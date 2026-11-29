@@ -10,3 +10,6 @@ red_codes = [1]
 exceptions = []
 max_attempts = 3
 timeout = 900
+
+# Operator-selected tracked engineering policy files; every role receives their pinned contents.
+# Example: authority = ["AGENTS.md", "docs/ENGINEERING_STANDARDS.md"]

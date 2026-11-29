@@ -4,7 +4,7 @@
 
 Install with Python 3.14 in a new venv; run the full self-compliance checks documented in README.md. Test the actual PI CLI flags with
 pi --help. This version uses print mode, text output, explicit provider/model, a dedicated
-agent directory, explicit role-specific system prompts, no extensions/skills/context
+agent directory, explicit role-specific system prompts, no extensions/MCP/skills/context
 files/templates and read,grep,find,ls only.
 If the installed PI version lacks these options or Shared Bridge requires a provider extension,
 stop and adapt the adapter with a tested, narrowly allowlisted provider extension. Do not switch
@@ -32,7 +32,10 @@ opt-in, never use it against production or unknown candidate code.
 The project-specific trusted verification suite should include full regression, coverage,
 lint, typing, compliance, secret scanning and any applicable frontend checks, using absolute
 trusted executables when needed. Use a disposable DB, not production credentials.
-Keep operator policy and commands outside target repo; guard test runner configuration,
+Keep operator policy and commands outside target repo. Set authority in policy.toml to the exact
+tracked project standards and approved architecture files; their pinned contents enter every role
+context and cannot be changed by an agent. Missing or oversized documents block the run.
+Guard test runner configuration,
 fixtures, dependencies, workflow files and architecture contracts via immutable patterns.
 For adversarial security, mount independent tests and runner outside candidate control;
 v0.1 freezes content but does not defend against malicious Python import/test-runner manipulation.

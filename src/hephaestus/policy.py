@@ -58,6 +58,7 @@ class Policy:
     exceptions: tuple[str, ...]
     max_attempts: int
     timeout: int
+    authority: tuple[str, ...] = ()
 
     @classmethod
     def load(cls, path: Path) -> Policy:
@@ -79,5 +80,8 @@ class Policy:
         source, tests = strings(data["source"]), strings(data["tests"])
         if not source or not tests:
             raise EngineeringError("Explicit source and test scopes are mandatory")
+        authority = strings(data.get("authority", []))
+        for name in authority:
+            safe_path(name)
         return cls(source, tests, strings(data.get("immutable", [])), verify, red,
-                   tuple(codes), strings(data.get("exceptions", [])), attempts, timeout)
+                   tuple(codes), strings(data.get("exceptions", [])), attempts, timeout, authority)

@@ -115,3 +115,12 @@ def test_cli_invalid_agent_directory(invocation: Path) -> None:
     invocation.write_text(invocation.read_text().replace(
         f'agent_dir = "{invocation.parent}"', f'agent_dir = "{invocation}"'))
     assert cli.main() == 2
+
+
+def test_policy_authority_is_explicit_and_relative(tmp_path: Path) -> None:
+    path = tmp_path / "policy.toml"
+    path.write_text(VALID + 'authority = ["docs/standards.md"]\n')
+    assert Policy.load(path).authority == ("docs/standards.md",)
+    path.write_text(VALID + 'authority = ["../outside.md"]\n')
+    with pytest.raises(EngineeringError, match="Invalid relative path"):
+        Policy.load(path)

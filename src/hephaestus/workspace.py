@@ -62,7 +62,7 @@ class Workspace:
         return tuple(sorted(changes))
 
     def _authorize(self, role: Role, name: str) -> None:
-        if protected(name) or matches(name, self.policy.immutable):
+        if protected(name) or matches(name, self.policy.immutable) or name in self.policy.authority:
             raise EngineeringError("Protected path: " + name)
         is_test = matches(name, self.policy.tests) or any(
             part in ("test", "tests") or part.startswith("test_") or part.endswith("_test.py")
@@ -85,7 +85,8 @@ class Workspace:
     def freeze_tests(self) -> dict[str, str]:
         return {name: digest for name, digest in manifest(self.root).items()
                 if not matches(name, self.policy.source) or matches(name, self.policy.tests)
-                or protected(name) or matches(name, self.policy.immutable)}
+                or protected(name) or matches(name, self.policy.immutable)
+                or name in self.policy.authority}
 
     def assert_frozen(self, frozen: dict[str, str]) -> None:
         current = manifest(self.root)

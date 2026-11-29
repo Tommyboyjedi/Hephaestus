@@ -273,3 +273,32 @@ def test_review_evidence_is_not_silently_truncated(
     else:
         assert status == "accepted"
         assert "actual failure at start" in agent.review_prompt
+
+
+class PolicyAwareAgent(ScriptedAgent):
+    def execute(self, assignment: Assignment) -> dict[str, object]:
+        assert "project-specific invariant" in assignment.prompt
+        assert "approved_project_policy" in assignment.prompt
+        return super().execute(assignment)
+
+
+@pytest.mark.parametrize("exists", [False, True])
+def test_operator_policy_reaches_every_role(repository: Path, tmp_path: Path, exists: bool) -> None:
+    from dataclasses import replace
+
+    if exists:
+        (repository / "src/policy.md").write_text("project-specific invariant")
+        subprocess.run(["git", "add", "."], cwd=repository, check=True)
+        subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                        "commit", "-m", "authority"], cwd=repository, check=True)
+    output = tmp_path / "authority"
+    assignment = job(repository, output)
+    assignment = replace(assignment, policy=replace(assignment.policy, authority=("src/policy.md",)))
+    agent = PolicyAwareAgent()
+    assert build_workflow(agent, FakeVerifier()).run(assignment) == (
+        "accepted" if exists else "blocked")
+    if exists:
+        assert len(agent.calls) == 5
+    else:
+        assert not agent.calls
+        assert "Missing approved authority document" in (output / "escalation.json").read_text()

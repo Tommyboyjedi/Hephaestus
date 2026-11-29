@@ -5,6 +5,7 @@ import shutil
 from pathlib import Path
 
 from .domain import EngineeringError
+from .policy import safe_path
 from .ports import Job, PreparedRepository
 from .workspace import manifest, snapshot
 
@@ -18,6 +19,17 @@ class GitRepository:
 
     def diff(self, baseline: Path, candidate: Path) -> str:
         return candidate_diff(baseline, candidate)
+
+    def authority(self, baseline: Path, paths: tuple[str, ...]) -> dict[str, str]:
+        result: dict[str, str] = {}
+        for name in paths:
+            path = baseline / safe_path(name)
+            if not path.is_file() or path.is_symlink():
+                raise EngineeringError("Missing approved authority document: " + name)
+            result[name] = path.read_text(encoding="utf-8")
+        if sum(len(content) for content in result.values()) > 128_000:
+            raise EngineeringError("Authority documents exceed context budget")
+        return result
 
 
 def candidate_diff(baseline: Path, candidate: Path) -> str:

@@ -66,9 +66,10 @@ exit or missing status as failure. Never treat a candidate directory alone as an
 - Fresh sessions rather than shared conversation histories; structured handovers.
 - Tests are authored before implementation, immutable for that assignment.
 - Verification commands and allowed paths are controlled by an operator outside agent context.
+- Operator-selected authority documents are supplied from the pinned baseline to every role and protected.
 - No service/UI/database for this first CLI slice. Run evidence is immutable-by-convention local
   artifacts, not an operational task database. Hermes/n8n owns scheduling and persistence.
-- PI extensions are disabled initially to avoid context injection and extra tools. Integrations
+- PI extensions and MCP are disabled initially to avoid context injection and extra tools. Integrations
   must be reintroduced deliberately after the basic four-role benchmark succeeds.
 
 ## Limits (v0.3)

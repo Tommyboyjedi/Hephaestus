@@ -149,7 +149,9 @@ class Workflow:
                                       "source_scope": job.policy.source,
                                       "test_scope": job.policy.tests,
                                       "immutable": job.policy.immutable,
-                                      "approved_exceptions": job.policy.exceptions}
+                                      "approved_exceptions": job.policy.exceptions,
+                                      "approved_project_policy": self.services.repository.authority(
+                                          baseline, job.policy.authority)}
         for command in (*job.policy.verify, job.policy.red):
             if self.team.verify(command, (baseline, journal)) != 0:
                 raise EngineeringError("Baseline verification failed")

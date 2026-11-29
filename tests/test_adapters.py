@@ -30,6 +30,7 @@ def test_role_adapter_is_independent(tmp_path: Path, role: Role) -> None:
     assert request.argv[:2] == ("isolate", "pi")
     assert "--no-session" in request.argv
     assert "--no-extensions" in request.argv
+    assert "--no-mcp" in request.argv
     assert request.argv[request.argv.index("--tools") + 1] == "read,grep,find,ls"
     assert request.argv[request.argv.index("--provider") + 1] == "bridge"
     assert request.stdin == "task"
