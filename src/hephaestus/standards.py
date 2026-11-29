@@ -9,8 +9,11 @@ def classes(root: Path, name: str) -> dict[str, ast.ClassDef]:
     path = root / name
     if not path.is_file():
         return {}
-    return {node.name: node for node in ast.parse(path.read_text()).body
-            if isinstance(node, ast.ClassDef)}
+    tree = ast.parse(path.read_text())
+    found = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
+    if sum(isinstance(node, ast.ClassDef) for node in ast.walk(tree)) != len(found):
+        raise EngineeringError("Nested or duplicate classes require architectural approval: " + name)
+    return found
 
 
 def base_name(node: ast.expr) -> str:
@@ -56,11 +59,21 @@ class Standards:
             if not name.endswith(".py"):
                 continue
             existing = classes(baseline, name)
-            for class_name, node in classes(candidate, name).items():
+            current = classes(candidate, name)
+            for class_name, old in existing.items():
+                if protocol(old) and (class_name not in current or
+                        ast.dump(old) != ast.dump(current[class_name])):
+                    raise EngineeringError("Existing Protocol changed: " + class_name)
+            for class_name, node in current.items():
                 if node.end_lineno is None or node.end_lineno - node.lineno + 1 > 100:
                     raise EngineeringError("Class exceeds 100 lines: " + name + ":" + class_name)
-                if (class_name not in existing and methods(node) and not protocol(node)
-                        and name + ":" + class_name not in exceptions
+                old = existing.get(class_name)
+                if old is not None and ast.dump(old) == ast.dump(node):
+                    continue
+                if name + ":" + class_name in exceptions:
+                    continue
+                check_methods(node)
+                if (class_name not in existing and not protocol(node)
                         and (name, class_name) not in indexed):
                     raise EngineeringError("Missing new behavioural contract: " + class_name)
         for contract in contracts:
@@ -75,12 +88,15 @@ class Standards:
             raise EngineeringError("Unfulfilled Protocol: " + contract.protocol)
         constructors = [node for node in consumer.body if isinstance(node, ast.FunctionDef)
                         and node.name == "__init__"]
-        if not any(injected_and_used(consumer, node, contract.protocol) for node in constructors):
+        if not any(injected_and_used(consumer, node, (contract.protocol, methods(iface)))
+                   for node in constructors):
             raise EngineeringError("Consumer does not use injected Protocol: " + contract.consumer)
 
 
-def injected_and_used(consumer: ast.ClassDef, constructor: ast.FunctionDef, name: str) -> bool:
+def injected_and_used(consumer: ast.ClassDef, constructor: ast.FunctionDef,
+                      specification: tuple[str, set[str]]) -> bool:
     """Check that the annotated constructor dependency is actually stored and used."""
+    name, interface_methods = specification
     arguments = {arg.arg for arg in (*constructor.args.posonlyargs, *constructor.args.args,
                                    *constructor.args.kwonlyargs)
                  if arg.annotation is not None and base_name(arg.annotation) == name}
@@ -98,9 +114,24 @@ def injected_and_used(consumer: ast.ClassDef, constructor: ast.FunctionDef, name
             continue
         stored.update(target.attr for target in targets if isinstance(target, ast.Attribute)
                       and isinstance(target.value, ast.Name) and target.value.id == "self")
-    return any(isinstance(item, ast.Attribute) and item.attr in stored
-               and isinstance(item.ctx, ast.Load) and isinstance(item.value, ast.Name)
-               and item.value.id == "self"
-               for method in consumer.body if isinstance(method, (ast.FunctionDef,
-                   ast.AsyncFunctionDef)) and method.name != "__init__"
-               for item in ast.walk(method))
+    calls = {ast.unparse(item.func) for method in consumer.body
+             if isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef))
+             and method.name != "__init__" for item in ast.walk(method)
+             if isinstance(item, ast.Call)}
+    return any(f"self.{field}.{method}" in calls for field in stored
+               for method in interface_methods)
+
+
+def check_methods(node: ast.ClassDef) -> None:
+    for method in node.body:
+        if not isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        args = method.args
+        positional = [*args.posonlyargs, *args.args]
+        if positional and positional[0].arg in ("self", "cls"):
+            positional = positional[1:]
+        substantive = [*positional, *args.kwonlyargs]
+        if len(substantive) > 2 or args.vararg or args.kwarg:
+            raise EngineeringError("Too many substantive parameters: " + node.name + "." + method.name)
+        if method.returns is None or any(arg.annotation is None for arg in substantive):
+            raise EngineeringError("Missing type annotation: " + node.name + "." + method.name)

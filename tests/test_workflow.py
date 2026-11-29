@@ -167,3 +167,66 @@ def test_blockers_are_durable(repository: Path, tmp_path: Path, role: Role, mess
     assert agent.calls[-1] == role
     assert message in next(output.glob("*-failure.json")).read_text()
     assert not list(output.glob("*-accepted-manifest.json"))
+
+
+class ConsultingAgent(ScriptedAgent):
+    def __init__(self, scenario: str) -> None:
+        super().__init__()
+        self.scenario = scenario
+        self.asked = False
+
+    def execute(self, assignment: Assignment) -> dict[str, object]:
+        if assignment.phase == "consultation":
+            self.calls.append(assignment.role)
+            if self.scenario == "invalid_advice":
+                return {"files": []}
+            return {"advice": "reuse approved interface",
+                    "requires_operator": self.scenario == "material_change"}
+        if assignment.role == Role.DEVELOPER and (
+                not self.asked or self.scenario == "loop"):
+            self.calls.append(assignment.role)
+            self.asked = True
+            return {"escalation": {"target": "architect", "reason": "which interface?"}}
+        if assignment.role == Role.DEVELOPER:
+            assert "reuse approved interface" in assignment.prompt
+        return super().execute(assignment)
+
+
+@pytest.mark.parametrize(("scenario", "status", "reason"), [
+    ("clarify", "accepted", ""),
+    ("material_change", "blocked", "reuse approved interface"),
+    ("loop", "blocked", "Consultation budget exhausted"),
+    ("invalid_advice", "blocked", "Invalid consultation response"),
+])
+def test_controlled_consultation(repository: Path, tmp_path: Path,
+                                 scenario: str, status: str, reason: str) -> None:
+    agent = ConsultingAgent(scenario)
+    output = tmp_path / "consult"
+    assert build_workflow(agent, FakeVerifier()).run(job(repository, output)) == status
+    assert agent.calls.count(Role.ARCHITECT) >= 2
+    assert (output / "candidate/tests/test_old.py").read_text() == "assert True"
+    if status == "blocked":
+        assert reason in (output / "escalation.json").read_text()
+        assert not list(output.glob("*-accepted-manifest.json"))
+    else:
+        assert not (output / "escalation.json").exists()
+
+
+class PreflightRejectingAgent(ScriptedAgent):
+    def execute(self, assignment: Assignment) -> dict[str, object]:
+        report = super().execute(assignment)
+        if assignment.phase == "preflight":
+            assert "red_evidence" in assignment.prompt
+            report.update(verdict="reject", findings=["incorrect red test"])
+        return report
+
+
+def test_preflight_has_veto(repository: Path, tmp_path: Path) -> None:
+    agent = PreflightRejectingAgent()
+    output = tmp_path / "preflight"
+    assert build_workflow(agent, FakeVerifier()).run(job(repository, output)) == "blocked"
+    assert Role.DEVELOPER not in agent.calls
+    report = json.loads((output / "escalation.json").read_text())
+    assert report["source"] == "reviewer"
+    assert report["target"] == "operator"
+    assert "incorrect red test" in str(report)

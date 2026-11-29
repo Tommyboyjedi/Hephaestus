@@ -63,7 +63,7 @@ def test_contract_required_for_new_behaviour(tmp_path: Path) -> None:
     base, candidate = tmp_path / "base", tmp_path / "candidate"
     base.mkdir()
     candidate.mkdir()
-    (candidate / "service.py").write_text("class Service:\n    def run(self): pass\n")
+    (candidate / "service.py").write_text("class Service:\n    def run(self) -> None: pass\n")
     with pytest.raises(EngineeringError, match="Missing"):
         Standards().check((base, candidate), (("service.py",), (), ()))
 
@@ -74,9 +74,9 @@ def test_contract_checks_consumer(tmp_path: Path) -> None:
     candidate.mkdir()
     (candidate / "service.py").write_text(
         "from typing import Protocol\nclass Port(Protocol):\n"
-        "    def run(self): ...\nclass Service:\n    def run(self): pass\n"
-        "class Consumer:\n    def __init__(self, port: Port): self.port = port\n"
-        "    def execute(self): return self.port.run()\n")
+        "    def run(self) -> None: ...\nclass Service:\n    def run(self) -> None: pass\n"
+        "class Consumer:\n    def __init__(self, port: Port) -> None: self.port = port\n"
+        "    def execute(self) -> None: return self.port.run()\n")
     (base / "service.py").write_text("class Consumer: pass\n")
     contracts = parse_contracts([{"implementation_file": "service.py",
         "implementation": "Service", "protocol_file": "service.py", "protocol": "Port",
@@ -147,4 +147,32 @@ def test_existing_class_size_limit(tmp_path: Path) -> None:
     (candidate / "service.py").write_text(
         "class Service:\n" + "".join(f"    field{i} = {i}\n" for i in range(101)))
     with pytest.raises(EngineeringError, match="Class exceeds 100 lines"):
+        Standards().check((base, candidate), (("service.py",), (), ()))
+
+
+@pytest.mark.parametrize(("code", "reason"), [
+    ("class Private:\n    def _run(self) -> None: pass\n", "Missing new behavioural contract"),
+    ("class Data: pass\n", "Missing new behavioural contract"),
+    ("class Nested:\n    class Inner: pass\n", "Nested or duplicate classes"),
+    ("class Bad:\n    def run(self, a: int, b: int, c: int) -> None: pass\n",
+     "Too many substantive parameters"),
+    ("class Bad:\n    def run(self, a): pass\n", "Missing type annotation"),
+])
+def test_candidate_standards_fail_closed(tmp_path: Path, code: str, reason: str) -> None:
+    base, candidate = tmp_path / "base", tmp_path / "candidate"
+    base.mkdir()
+    candidate.mkdir()
+    (candidate / "service.py").write_text(code)
+    with pytest.raises(EngineeringError, match=reason):
+        Standards().check((base, candidate), (("service.py",), (), ()))
+
+
+def test_existing_protocol_cannot_be_redefined(tmp_path: Path) -> None:
+    base, candidate = tmp_path / "base", tmp_path / "candidate"
+    base.mkdir()
+    candidate.mkdir()
+    original = "from typing import Protocol\nclass Port(Protocol):\n    def run(self) -> int: ...\n"
+    (base / "service.py").write_text(original)
+    (candidate / "service.py").write_text(original.replace("-> int", "-> str"))
+    with pytest.raises(EngineeringError, match="Existing Protocol changed"):
         Standards().check((base, candidate), (("service.py",), (), ()))

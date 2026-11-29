@@ -165,7 +165,6 @@ class Workflow:
                 **context, "phase": "implementation"}))
             try:
                 workspace.apply(Role.DEVELOPER, response)
-                workspace.assert_frozen(frozen)
                 changed = tuple(name for name, digest in workspace.current_manifest().items()
                                 if workspace.baseline.get(name) != digest
                                 and name not in frozen)
@@ -173,7 +172,9 @@ class Workflow:
             except (EngineeringError, SyntaxError) as error:
                 context["feedback"] = str(error)
                 journal.record("rejected", context["feedback"])
+                workspace.assert_frozen(frozen)
                 continue
+            workspace.assert_frozen(frozen)
             codes = [self.team.verify(command, (root, journal))
                      for command in (*job.policy.verify, job.policy.red)]
             review = self.team.role((Role.REVIEWER, root), (journal, {
