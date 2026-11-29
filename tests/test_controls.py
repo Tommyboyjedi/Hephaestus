@@ -75,11 +75,17 @@ def test_contract_checks_consumer(tmp_path: Path) -> None:
     (candidate / "service.py").write_text(
         "from typing import Protocol\nclass Port(Protocol):\n"
         "    def run(self): ...\nclass Service:\n    def run(self): pass\n"
-        "class Consumer:\n    def __init__(self, port: Port): self.port = port\n")
+        "class Consumer:\n    def __init__(self, port: Port): self.port = port\n"
+        "    def execute(self): return self.port.run()\n")
+    (base / "service.py").write_text("class Consumer: pass\n")
     contracts = parse_contracts([{"implementation_file": "service.py",
         "implementation": "Service", "protocol_file": "service.py", "protocol": "Port",
         "consumer_file": "service.py", "consumer": "Consumer"}])
     Standards().check((base, candidate), (("service.py",), contracts, ()))
+    path = candidate / "service.py"
+    path.write_text(path.read_text().replace("return self.port.run()", "return 1"))
+    with pytest.raises(EngineeringError, match="does not use injected Protocol"):
+        Standards().check((base, candidate), (("service.py",), contracts, ()))
 
 
 def test_review_fails_closed() -> None:

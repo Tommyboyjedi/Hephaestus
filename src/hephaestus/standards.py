@@ -75,7 +75,30 @@ class Standards:
             raise EngineeringError("Unfulfilled Protocol: " + contract.protocol)
         constructors = [node for node in consumer.body if isinstance(node, ast.FunctionDef)
                         and node.name == "__init__"]
-        if not any(arg.annotation is not None and base_name(arg.annotation) == contract.protocol
-                   for node in constructors for arg in (*node.args.posonlyargs, *node.args.args,
-                                                        *node.args.kwonlyargs)):
-            raise EngineeringError("Consumer lacks injected Protocol: " + contract.consumer)
+        if not any(injected_and_used(consumer, node, contract.protocol) for node in constructors):
+            raise EngineeringError("Consumer does not use injected Protocol: " + contract.consumer)
+
+
+def injected_and_used(consumer: ast.ClassDef, constructor: ast.FunctionDef, name: str) -> bool:
+    """Check that the annotated constructor dependency is actually stored and used."""
+    arguments = {arg.arg for arg in (*constructor.args.posonlyargs, *constructor.args.args,
+                                   *constructor.args.kwonlyargs)
+                 if arg.annotation is not None and base_name(arg.annotation) == name}
+    stored: set[str] = set()
+    for item in ast.walk(constructor):
+        if isinstance(item, ast.Assign):
+            targets, value = item.targets, item.value
+        elif isinstance(item, ast.AnnAssign):
+            targets, value = [item.target], item.value
+        else:
+            continue
+        if not isinstance(value, ast.Name) or value.id not in arguments:
+            continue
+        stored.update(target.attr for target in targets if isinstance(target, ast.Attribute)
+                      and isinstance(target.value, ast.Name) and target.value.id == "self")
+    return any(isinstance(item, ast.Attribute) and item.attr in stored
+               and isinstance(item.ctx, ast.Load) and isinstance(item.value, ast.Name)
+               and item.value.id == "self"
+               for method in consumer.body if isinstance(method, (ast.FunctionDef,
+                   ast.AsyncFunctionDef)) and method.name != "__init__"
+               for item in ast.walk(method))

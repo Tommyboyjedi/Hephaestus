@@ -171,7 +171,8 @@ def candidate_diff(baseline: Path, candidate: Path) -> str:
         sections.extend(difflib.unified_diff(
             old.splitlines(keepends=True), new.splitlines(keepends=True),
             fromfile="baseline/" + name, tofile="candidate/" + name))
-    result = "".join(sections)
+    result = "".join(line if line.endswith("\n") else line + "\n\\ No newline at end of file\n"
+                     for line in sections)
     if len(result) > 400_000:
         raise EngineeringError("Candidate exceeds independent review context budget")
     return result

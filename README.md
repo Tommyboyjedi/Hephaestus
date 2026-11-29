@@ -41,7 +41,8 @@ is the only supported write path. Role sessions run sequentially.
 Copy examples/runtime.toml and examples/policy.toml outside the target repository; edit them
 with actual approved PI configuration and narrow project-specific path globs and commands.
 Use a dedicated PI agent directory and confirm the provider is connected to RackAI Shared Bridge.
-Read docs/DEPLOYMENT.md before running any agent. The existing PI installation is not modified.
+Read docs/DEPLOYMENT.md before running any agent. For the first real four-role assignment,
+follow examples/smoke/README.md; it exercises substitution through an existing Protocol. The existing PI installation is not modified.
 
     hephaestus run --repository /path/to/disposable/project \
       --revision HEAD --task /path/to/task.md \

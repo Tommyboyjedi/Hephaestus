@@ -1,0 +1,9 @@
+source = ["src/formatting.py"]
+tests = ["tests/test_lower*.py"]
+immutable = ["tests/test_formatting.py"]
+verify = [["python", "-m", "pytest", "-q"]]
+red = ["python", "-m", "pytest", "-q"]
+red_codes = [1]
+exceptions = []
+max_attempts = 3
+timeout = 300
