@@ -1,8 +1,10 @@
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
+from hephaestus.adapters import LocalVerifier
 from hephaestus.domain import Assignment, CommandResult, Role
 from hephaestus.policy import Policy
 from hephaestus.workflow import EngineeringTeam, Job, Workflow
@@ -12,6 +14,7 @@ class ScriptedAgent:
     def __init__(self, bad: bool = False) -> None:
         self.calls: list[Role] = []
         self.bad = bad
+        self.review_prompt = ""
 
     def execute(self, assignment: Assignment) -> dict[str, object]:
         self.calls.append(assignment.role)
@@ -20,11 +23,12 @@ class ScriptedAgent:
                 return {"design": "return 2", "contracts": []}
             case Role.TESTER:
                 return {"rationale": "new behaviour", "files": [
-                    {"path": "tests/test_new.py", "content": "assert True"}]}
+                    {"path": "tests/test_new.py", "content": "from pathlib import Path\n\ndef test_value():\n    assert Path('src/value.py').read_text() == 'value = 2'\n"}]}
             case Role.DEVELOPER:
                 return {"files": [{"path": "tests/test_old.py" if self.bad else "src/value.py",
                                    "content": "value = 2"}]}
             case Role.REVIEWER:
+                self.review_prompt = assignment.prompt
                 return {"verdict": "approve", "findings": [], "solid": dict.fromkeys("SOLID", True),
                         "polymorphism": True, "test_adequacy": True}
         raise AssertionError("Unexpected role")
@@ -61,6 +65,8 @@ def test_complete_workflow(repository: Path, tmp_path: Path) -> None:
     output = tmp_path / "output"
     assert Workflow(EngineeringTeam(agent, FakeVerifier())).run(job(repository, output)) == "accepted"
     assert agent.calls == [Role.ARCHITECT, Role.TESTER, Role.DEVELOPER, Role.REVIEWER]
+    assert "-value = 1" in agent.review_prompt
+    assert "+value = 2" in agent.review_prompt
     assert (output / "candidate/src/value.py").read_text() == "value = 2"
     assert (repository / "src/value.py").read_text() == "value = 1"
 
@@ -72,3 +78,38 @@ def test_rejected_test_edits_are_bounded(repository: Path, tmp_path: Path) -> No
     assert agent.calls.count(Role.DEVELOPER) == 2
     assert Role.REVIEWER not in agent.calls
     assert (output / "candidate/tests/test_old.py").read_text() == "assert True"
+
+
+
+def test_real_pytest_red_to_green(repository: Path, tmp_path: Path) -> None:
+    command = (sys.executable, "-m", "pytest", "-q")
+    policy = Policy(("src/*",), ("tests/*",), (), (command,), command, (1,), (), 2, 60)
+    # Give the baseline an actual collected test, not just a module-level assertion.
+    old = repository / "tests/test_old.py"
+    old.write_text("def test_existing():\n    assert True\n")
+    subprocess.run(["git", "add", "."], cwd=repository, check=True)
+    subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                    "commit", "-m", "baseline test"], cwd=repository, check=True)
+    output = tmp_path / "real-run"
+    outcome = Workflow(EngineeringTeam(ScriptedAgent(), LocalVerifier(((), 60)))).run(
+        Job(repository, "HEAD", "new value", output, policy))
+    assert outcome == "accepted"
+    logs = [p.read_text() for p in sorted(output.glob("*-verification.json"))]
+    assert any("1 failed" in log for log in logs)
+    assert any("2 passed" in log for log in logs)
+
+
+class RejectingAgent(ScriptedAgent):
+    def execute(self, assignment: Assignment) -> dict[str, object]:
+        result = super().execute(assignment)
+        if assignment.role == Role.REVIEWER:
+            result.update(verdict="reject", findings=["architectural regression"])
+        return result
+
+
+def test_green_suite_cannot_override_reviewer(repository: Path, tmp_path: Path) -> None:
+    agent = RejectingAgent()
+    output = tmp_path / "rejected"
+    assert Workflow(EngineeringTeam(agent, FakeVerifier())).run(job(repository, output)) == "blocked"
+    assert agent.calls.count(Role.REVIEWER) == 2
+    assert not list(output.glob("*-accepted-manifest.json"))

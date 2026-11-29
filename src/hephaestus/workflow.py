@@ -1,3 +1,4 @@
+import difflib
 import json
 import shutil
 from dataclasses import dataclass
@@ -47,8 +48,10 @@ class EngineeringTeam:
             shutil.rmtree(view)
         shutil.copytree(root, view)
         path = journal.record(role.value + "-input", evidence).with_suffix(".raw")
+        instruction = prompt(role, evidence)
+        path.with_suffix(".prompt").write_text(instruction, encoding="utf-8")
         try:
-            response = self.agent.execute(Assignment(role, view, prompt(role, evidence), path))
+            response = self.agent.execute(Assignment(role, view, instruction, path))
             journal.record(role.value + "-output", response)
         finally:
             shutil.rmtree(view)
@@ -135,6 +138,7 @@ class Workflow:
                      for command in (*job.policy.verify, job.policy.red)]
             review = self.team.role((Role.REVIEWER, root), (journal, {
                 **context, "verification_codes": codes, "developer_summary": response.get("summary"),
+                "candidate_diff": candidate_diff(baseline, root),
                 "verification_logs": [p.read_text()[-12000:] for p in
                     sorted(journal.root.glob("*-verification.json"))[-len(codes):]]}))
             workspace.assert_frozen(frozen)
@@ -153,3 +157,21 @@ def approved(review: dict[str, object]) -> bool:
             and isinstance(solid, dict) and set(solid) == set("SOLID")
             and all(value is True for value in solid.values())
             and review.get("polymorphism") is True and review.get("test_adequacy") is True)
+
+
+def candidate_diff(baseline: Path, candidate: Path) -> str:
+    """Give the reviewer the actual delta, not the developer's summary."""
+    before, after = manifest(baseline), manifest(candidate)
+    sections: list[str] = []
+    for name in sorted(before.keys() | after.keys()):
+        if before.get(name) == after.get(name):
+            continue
+        old = (baseline / name).read_text(encoding="utf-8") if name in before else ""
+        new = (candidate / name).read_text(encoding="utf-8") if name in after else ""
+        sections.extend(difflib.unified_diff(
+            old.splitlines(keepends=True), new.splitlines(keepends=True),
+            fromfile="baseline/" + name, tofile="candidate/" + name))
+    result = "".join(sections)
+    if len(result) > 400_000:
+        raise EngineeringError("Candidate exceeds independent review context budget")
+    return result

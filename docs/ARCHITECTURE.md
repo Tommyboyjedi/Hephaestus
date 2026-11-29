@@ -9,7 +9,8 @@
 | External project manager | Assigns task, manages schedule and escalation | Delivery |
 | Controller | Enforces deterministic gates | Never accepts a failed gate |
 
-Architect design is not authority to change operator-approved requirements. Reviewer can reject,
+Architect design is not authority to change operator-approved requirements. Reviewer receives the complete baseline-to-candidate unified diff, independent verification logs,
+and the approved requirements, rather than relying on the developer's account. Reviewer can reject,
 but cannot modify tests, requirements or code. Developer receives feedback and must revise within
 the attempt budget. A changed requirement or defective frozen test requires an operator decision
 and a new run; no role can quietly redefine it.

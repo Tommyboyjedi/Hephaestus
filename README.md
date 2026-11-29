@@ -18,7 +18,8 @@ Bridge routes inference to Maxi-Brain.
    verification configuration or operator-protected paths.
 6. Controller checks new Python behavioural classes against Protocol contracts, verifies hashes,
    and runs trusted verification commands on disposable copies.
-7. Reviewer independently evaluates SOLID, polymorphism, scope, test adequacy and correctness.
+7. Reviewer independently evaluates the actual baseline-to-candidate diff, SOLID, polymorphism,
+   scope, test adequacy and correctness.
 8. Failed gates return evidence to a fresh developer context, up to the configured attempt budget.
 9. Only all green verification commands plus a strict reviewer approval produce accepted status.
    Otherwise the assignment is blocked. No auto-push, merge or deployment.
