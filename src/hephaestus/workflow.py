@@ -9,6 +9,8 @@ from .prompts import prompt
 from .standards import parse_contracts
 from .workspace import manifest
 
+logger = logging.getLogger(__name__)
+
 
 class Journal:
     def __init__(self, root: Path) -> None:
@@ -76,7 +78,7 @@ class Workflow:
             result = self._run(job, journal)
         except Exception as error:
             # Terminal workflow boundary: report failures, never accept incomplete work.
-            logging.exception("Engineering workflow failed")
+            logger.exception("Engineering workflow failed")
             result = "blocked"
             journal.record("failure", {"type": type(error).__name__, "message": str(error)})
         journal.record("final", {"status": result})

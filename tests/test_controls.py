@@ -95,3 +95,55 @@ def test_review_fails_closed() -> None:
     assert not approved({**report, "findings": ["race"]})
     assert not approved({**report, "polymorphism": False})
     assert not approved({**report, "solid": {"S": True}})
+
+
+@pytest.mark.parametrize("response", [
+    {},
+    {"files": []},
+    {"files": [{"path": "src/main.py"}]},
+    {"files": [{"path": "src/main.py", "content": 1}]},
+    {"files": [{"path": "src/main.py", "content": "first"},
+               {"path": "src/main.py", "content": "second"}]},
+])
+def test_invalid_proposal_is_rejected_atomically(
+        workspace: Workspace, response: dict[str, object]) -> None:
+    before = manifest(workspace.root)
+    with pytest.raises(EngineeringError):
+        workspace.apply(Role.DEVELOPER, response)
+    assert manifest(workspace.root) == before
+
+
+def test_governance_files_are_protected_under_broad_scope(tmp_path: Path) -> None:
+    workspace = Workspace(tmp_path, Policy(("*",), ("tests/*",), (), (("true",),),
+                                          ("true",), (1,), (), 3, 10))
+    for name in ("architecture.json", "scripts/check_architecture.py",
+                 "docs/ENGINEERING_STANDARDS.md"):
+        with pytest.raises(EngineeringError, match="Protected path"):
+            workspace.apply(Role.DEVELOPER, change(name))
+        assert not (tmp_path / name).exists()
+
+
+def test_symlink_cannot_redirect_replacement(workspace: Workspace, tmp_path: Path) -> None:
+    outside = tmp_path.parent / "outside.txt"
+    outside.write_text("unchanged")
+    (workspace.root / "src/link.py").symlink_to(outside)
+    with pytest.raises(EngineeringError, match="Symlink"):
+        workspace.apply(Role.DEVELOPER, change("src/link.py"))
+    assert outside.read_text() == "unchanged"
+
+
+@pytest.mark.parametrize("raw", [None, [{}], ["invalid"]])
+def test_architect_contracts_must_have_valid_schema(raw: object) -> None:
+    with pytest.raises(EngineeringError):
+        parse_contracts(raw)
+
+
+def test_existing_class_size_limit(tmp_path: Path) -> None:
+    base, candidate = tmp_path / "base", tmp_path / "candidate"
+    base.mkdir()
+    candidate.mkdir()
+    (base / "service.py").write_text("class Service:\n    pass\n")
+    (candidate / "service.py").write_text(
+        "class Service:\n" + "".join(f"    field{i} = {i}\n" for i in range(101)))
+    with pytest.raises(EngineeringError, match="Class exceeds 100 lines"):
+        Standards().check((base, candidate), (("service.py",), (), ()))

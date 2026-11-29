@@ -9,6 +9,7 @@ from .domain import EngineeringError
 
 # These files cannot be changed by either implementation role, even if globbed.
 PROTECTED = (".git", ".github", ".pi", ".gitignore", "AGENTS.md", "CLAUDE.md",
+             "architecture.json", "check_architecture.py", "ENGINEERING_STANDARDS.md",
              "pyproject.toml", "requirements*.txt", "uv.lock", "poetry.lock",
              "package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock",
              "pytest.ini", "setup.cfg", "setup.py", "tox.ini", "conftest.py",

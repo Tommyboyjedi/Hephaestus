@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -113,4 +114,53 @@ def test_green_suite_cannot_override_reviewer(repository: Path, tmp_path: Path) 
     output = tmp_path / "rejected"
     assert build_workflow(agent, FakeVerifier()).run(job(repository, output)) == "blocked"
     assert agent.calls.count(Role.REVIEWER) == 2
+    assert not list(output.glob("*-accepted-manifest.json"))
+
+
+class FailureAgent(ScriptedAgent):
+    def __init__(self, fail_at: Role) -> None:
+        super().__init__()
+        self.fail_at = fail_at
+
+    def execute(self, assignment: Assignment) -> dict[str, object]:
+        if assignment.role == self.fail_at:
+            self.calls.append(assignment.role)
+            return {"blocked": "unresolved requirement"}
+        return super().execute(assignment)
+
+
+class FixedVerifier:
+    def __init__(self, code: int) -> None:
+        self.code = code
+
+    def execute(self, command: tuple[str, ...], workspace: Path) -> CommandResult:
+        return CommandResult(self.code, "fixed verification result")
+
+
+@pytest.mark.parametrize(("code", "roles", "message"), [
+    (1, [], "Baseline verification failed"),
+    (0, [Role.ARCHITECT, Role.TESTER], "New tests did not produce expected red result"),
+])
+def test_verification_gates_stop_before_development(
+        repository: Path, tmp_path: Path, code: int, roles: list[Role], message: str) -> None:
+    agent = ScriptedAgent()
+    output = tmp_path / "blocked"
+    assert build_workflow(agent, FixedVerifier(code)).run(job(repository, output)) == "blocked"
+    assert agent.calls == roles
+    assert json.loads((output / "status.json").read_text()) == {"status": "blocked"}
+    assert message in next(output.glob("*-failure.json")).read_text()
+    assert not list(output.glob("*-accepted-manifest.json"))
+    assert (repository / "src/value.py").read_text() == "value = 1"
+
+
+@pytest.mark.parametrize(("role", "message"), [
+    (Role.ARCHITECT, "Architect did not produce design"),
+    (Role.DEVELOPER, "Developer reported a blocker"),
+])
+def test_blockers_are_durable(repository: Path, tmp_path: Path, role: Role, message: str) -> None:
+    agent = FailureAgent(role)
+    output = tmp_path / "blocked"
+    assert build_workflow(agent, FakeVerifier()).run(job(repository, output)) == "blocked"
+    assert agent.calls[-1] == role
+    assert message in next(output.glob("*-failure.json")).read_text()
     assert not list(output.glob("*-accepted-manifest.json"))
