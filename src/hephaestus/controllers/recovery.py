@@ -45,11 +45,17 @@ class Recovery:
         context = replace(context, recovery_diagnosis=diagnosis, preflight=None, candidate_diff="",
                           verification_codes=(), verification_logs=(), completed_steps=())
         request = replace(request, context=context)
-        if diagnosis.owner == "architect":
-            request = self._replan(request)
-        elif diagnosis.owner == "tester":
-            request = self._supplement_tests(request)
-        return self._preflight(request)
+        try:
+            if diagnosis.owner == "architect":
+                request = self._replan(request)
+            elif diagnosis.owner == "tester":
+                request = self._supplement_tests(request)
+            return self._preflight(request)
+        except (EngineeringError, SyntaxError) as error:
+            if not journal.has_escalation():
+                journal.record_escalation(Blocker(diagnosis.owner, str(error),
+                    feedback=context.feedback, diagnosis=diagnosis))
+            raise
 
     def _replan(self, request: DeliveryRequest) -> DeliveryRequest:
         original = request.context.architecture

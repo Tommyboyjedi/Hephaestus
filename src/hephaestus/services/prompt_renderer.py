@@ -18,7 +18,7 @@ class PromptRenderer:
             mode = NormalizationPrompt().text
         recovery = RecoveryPrompt()
         modes = {"design": recovery.planning, "recovery_diagnosis": recovery.diagnosis,
-                 "recovery_design": recovery.planning + "\\n" + recovery.replan,
+                 "recovery_design": recovery.planning + "\n" + recovery.replan,
                  "recovery_test_design": recovery.tests, "implementation_step": recovery.implementation,
                  "recovery_preflight": recovery.preflight}
         mode = modes.get(phase, mode)

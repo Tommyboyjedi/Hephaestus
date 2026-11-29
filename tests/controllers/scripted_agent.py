@@ -21,7 +21,10 @@ class ScriptedAgent:
     def execute(self, assignment: Assignment) -> RoleResponse:
         self.calls.append(assignment.role)
         if assignment.phase == "recovery_diagnosis":
-            return RecoveryDiagnosis("requester", "Correction budget exhausted", (assignment.prompt,),
+            reason = ("New tests did not produce expected red result"
+                      if "New tests did not produce expected red result" in assignment.prompt
+                      else "Correction budget exhausted")
+            return RecoveryDiagnosis("requester", reason, ("Recorded failure evidence",),
                                      "Review original failure evidence")
         if assignment.role == Role.ARCHITECT:
             return ArchitectPlan("return 2", (), ("src/demo/data_classes/value.py",),

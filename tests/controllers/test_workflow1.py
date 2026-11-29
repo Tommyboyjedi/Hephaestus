@@ -62,7 +62,7 @@ class TestWorkflow1:
 
     @pytest.mark.parametrize(("code", "roles", "message"), [
         (1, [], "Baseline verification failed"),
-        (0, [Role.REVIEWER, Role.ARCHITECT, Role.TESTER], "New tests did not produce expected red result"),
+        (0, [Role.REVIEWER, Role.ARCHITECT, Role.TESTER, Role.REVIEWER], "New tests did not produce expected red result"),
     ])
     def test_verification_gates_stop_before_development(self,
             repository: Path, tmp_path: Path, code: int, roles: list[Role], message: str) -> None:

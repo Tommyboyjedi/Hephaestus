@@ -1,3 +1,4 @@
+from dataclasses import replace
 from subprocess import TimeoutExpired
 
 from hephaestus.configuration.pi_config import PiConfig
@@ -14,6 +15,7 @@ class PiAgent:
         self.services = services
 
     def execute(self, assignment: Assignment) -> RoleResponse:
+        original = assignment
         for attempt in range(self.config.invocation_attempts):
             try:
                 return self._execute(assignment)
@@ -26,6 +28,8 @@ class PiAgent:
                         path.with_suffix(f".attempt-{attempt + 1}{suffix}").write_bytes(path.read_bytes())
                 if attempt + 1 == self.config.invocation_attempts:
                     raise
+                assignment = replace(original, prompt=original.prompt + "\n\nPrevious invocation failed: "
+                                     + str(error) + ". Return one valid report; do not alter requirements.")
         raise EngineeringError("Invalid PI invocation attempt budget")
 
     def _execute(self, assignment: Assignment) -> RoleResponse:

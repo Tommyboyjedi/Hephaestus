@@ -1,6 +1,7 @@
 import json
 import shutil
 from dataclasses import asdict, replace
+from pathlib import Path
 
 from hephaestus.data_classes.engineering.delivery_request import DeliveryRequest
 from hephaestus.data_classes.engineering.delivery_services import DeliveryServices
@@ -33,7 +34,7 @@ class Delivery:
                     shutil.copytree(request.root, checkpoint)
                 if request.context.preflight is None:
                     continue
-                context = self._round(request)
+                context = self._round(request, checkpoint)
                 if context is None:
                     return "accepted"
                 request = replace(request, context=context)
@@ -43,11 +44,15 @@ class Delivery:
         finally:
             shutil.rmtree(checkpoint)
 
-    def _round(self, request: DeliveryRequest) -> EvidenceContext | None:
+    def _round(self, request: DeliveryRequest, checkpoint: Path) -> EvidenceContext | None:
         job, journal, workspace = request.job, request.journal, request.workspace
         baseline, root = request.baseline, request.root
         context = request.context
         for attempt in range(job.policy.max_attempts):
+            if attempt and context.architecture is not None and context.architecture.steps:
+                workspace.assert_frozen(request.frozen)
+                shutil.rmtree(root)
+                shutil.copytree(checkpoint, root)
             context = replace(context, attempt=attempt + 1)
             try:
                 summary = self.services.steps.apply(request, context)
@@ -92,9 +97,9 @@ class Delivery:
                 journal.record("accepted-manifest", json.dumps({
                     item.path: item.digest for item in workspace.current_manifest().entries}))
                 return None
-            context = self._failure(context, Feedback("Correction required", codes,
-                                     assessment, review, evidence.verification_logs))
-            journal.record("attempt-feedback", json.dumps(asdict(context.feedback)))
+            feedback = Feedback("Correction required", codes, assessment, review, evidence.verification_logs)
+            context = self._failure(context, feedback)
+            journal.record("attempt-feedback", json.dumps(asdict(feedback)))
         return context
 
     def _failure(self, context: EvidenceContext, feedback: Feedback) -> EvidenceContext:

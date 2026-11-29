@@ -51,7 +51,7 @@ class TestRecovery:
         assert (output / "candidate/tests/data_classes/test_value.py").exists()
 
     @pytest.mark.parametrize("mode", ["scope", "weaken", "step_scope", "preflight_veto",
-                                     "technical", "requester", "persistent"])
+                                     "technical", "requester", "persistent", "frozen"])
     def test_recovery_is_bounded_and_fail_closed(self, tmp_path: Path, mode: str) -> None:
         root = WorkflowFixtures.repository(tmp_path)
         output = tmp_path / "run"

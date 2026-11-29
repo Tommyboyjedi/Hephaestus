@@ -23,7 +23,7 @@ class RecoveryAgent:
         self.phases.append(phase)
         if phase == "recovery_diagnosis":
             assert "failures" in assignment.prompt
-            owner = self.mode if self.mode in ("developer", "tester", "technical", "requester") else "architect"
+            owner = self.mode if self.mode in ("developer", "tester", "technical", "requester") else ("tester" if self.mode == "frozen" else "architect")
             return RecoveryDiagnosis(owner, "Repeated failure", ("implementation evidence",), "Split behaviour")
         if phase in ("design", "recovery_design"):
             return self._plan(phase)

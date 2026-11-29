@@ -24,6 +24,7 @@ A changed architecture registry is proposed only through architecture_manifest."
     tests: str = """RECOVERY TEST DESIGN: inspect the diagnosis and original frozen tests.
 Propose only additional test files; preserve every existing test and acceptance criterion.
 If a frozen test is incorrect or must be changed, escalate to the requester with evidence.
+If the initial tests did not produce the required red failure, propose additional valid red tests.
 Do not remove, replace, skip or weaken tests."""
     implementation: str = """IMPLEMENTATION STEP: implement only behaviour_step and its approved paths.
 Earlier steps are present in the candidate; preserve their behaviour. The complete original task,

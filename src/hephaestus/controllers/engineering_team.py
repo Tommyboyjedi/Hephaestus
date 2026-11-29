@@ -1,6 +1,7 @@
 import json
 import shutil
 from dataclasses import asdict, replace
+from subprocess import TimeoutExpired
 
 from hephaestus.data_classes.engineering.assignment import Assignment
 from hephaestus.data_classes.engineering.role_request import RoleRequest
@@ -34,10 +35,15 @@ class EngineeringTeam:
                 journal.record_escalation(Blocker(role.value, route.reason))
                 raise EngineeringError(route.reason)
             if attempt == self.services.limits.consultations:
+                journal.record_escalation(Blocker(role.value, "Consultation budget exhausted"))
                 raise EngineeringError("Consultation budget exhausted")
             advice = self._invoke(replace(request, role=Role(route.target), evidence=replace(
                 evidence, phase="consultation", requester=role.value, question=route.reason)))
-            clarification = self.services.reports.validate_advice(advice)
+            try:
+                clarification = self.services.reports.validate_advice(advice)
+            except EngineeringError as error:
+                journal.record_escalation(Blocker(route.target, str(error)))
+                raise
             if clarification.requires_operator:
                 journal.record_escalation(Blocker(route.target, clarification.advice))
                 raise EngineeringError(clarification.advice)
@@ -57,7 +63,11 @@ class EngineeringTeam:
         instruction = self.services.prompts.render(role, evidence)
         path.with_suffix(".prompt").write_text(instruction, encoding="utf-8")
         try:
-            response = self.agent.execute(Assignment(role, view, instruction, path, evidence.phase))
+            try:
+                response = self.agent.execute(Assignment(role, view, instruction, path, evidence.phase))
+            except (EngineeringError, TimeoutExpired, OSError) as error:
+                journal.record_escalation(Blocker(role.value, "Agent invocation failed: " + str(error)))
+                raise
             journal.record(role.value + "-output", self.services.codec.encode(response))
         finally:
             shutil.rmtree(view)

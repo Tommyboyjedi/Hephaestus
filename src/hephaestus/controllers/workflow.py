@@ -84,10 +84,13 @@ class Workflow:
         added = workspace.apply(Role.TESTER, tests)
         self.services.standards.check_tests(StandardsRequest(baseline, root, added, (), (), scope))
         frozen = workspace.freeze_tests()
-        if self.team.verify(VerificationRequest(root, journal, job.policy.red)) not in job.policy.red_codes:
-            raise EngineeringError("New tests did not produce expected red result")
+        red = self.team.verify(VerificationRequest(root, journal, job.policy.red))
         context = replace(context, test_rationale=tests.description,
                           red_evidence=journal.verification_logs(1))
+        if red not in job.policy.red_codes:
+            context = replace(context, feedback=Feedback("New tests did not produce expected red result"))
+            return self.services.delivery.run(DeliveryRequest(
+                job, journal, workspace, baseline, root, plan.contracts, frozen, scope, context))
         preflight = self.team.role(RoleRequest(Role.REVIEWER, root, journal, replace(
             context, phase="preflight", candidate_diff=self.services.repository.diff(baseline, root))))
         if isinstance(preflight, Review) and self.services.reports.review_approved(preflight):
