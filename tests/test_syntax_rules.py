@@ -6,9 +6,6 @@ from hephaestus.configuration import EngineeringLimits
 from hephaestus.syntax_rules import SyntaxInspector
 
 
-
-
-
 class TestSyntax:
     @pytest.mark.parametrize(("size", "accepted"), [(100, True), (101, False)])
     def test_class_limit_excludes_decorator(self, size: int, accepted: bool) -> None:

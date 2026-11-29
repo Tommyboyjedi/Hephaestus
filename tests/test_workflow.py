@@ -251,7 +251,7 @@ class TestWorkflow1:
         (1, [], "Baseline verification failed"),
         (0, [Role.ARCHITECT, Role.TESTER], "New tests did not produce expected red result"),
     ])
-    def test_verification_gates_stop_before_development(self, 
+    def test_verification_gates_stop_before_development(self,
             repository: Path, tmp_path: Path, code: int, roles: list[Role], message: str) -> None:
         agent = ScriptedAgent()
         output = tmp_path / "blocked"
@@ -319,7 +319,7 @@ class TestWorkflow2:
         assert (repository / "tests/test_old.py").read_text() == "assert True"
 
     @pytest.mark.parametrize("excessive", [False, True])
-    def test_review_evidence_is_not_silently_truncated(self, 
+    def test_review_evidence_is_not_silently_truncated(self,
             repository: Path, tmp_path: Path, excessive: bool) -> None:
         agent = ScriptedAgent()
         output = tmp_path / "evidence"
@@ -351,7 +351,7 @@ class TestWorkflow2:
             assert not agent.calls
             assert "Missing approved authority document" in (output / "escalation.json").read_text()
 
-    def test_tester_can_veto_green_verification_and_reviewer(self, 
+    def test_tester_can_veto_green_verification_and_reviewer(self,
             repository: Path, tmp_path: Path) -> None:
         agent = FunctionalVetoAgent()
         output = tmp_path / "test-veto"
@@ -373,7 +373,7 @@ class TestWorkflow3:
         assert not (output / "candidate/src/unapproved.py").exists()
         assert "outside approved architectural scope" in (output / "escalation.json").read_text()
 
-    def test_engineering_rules_cannot_be_overridden_by_green_suite(self, 
+    def test_engineering_rules_cannot_be_overridden_by_green_suite(self,
             repository: Path, tmp_path: Path) -> None:
         output = tmp_path / "engineering-veto"
         assert Composition().build_workflow(EngineeringVetoAgent(), FakeVerifier()).run(

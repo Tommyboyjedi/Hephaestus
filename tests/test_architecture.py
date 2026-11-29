@@ -9,9 +9,6 @@ import pytest
 from hephaestus.composition import Composition
 
 
-
-
-
 class ArchitectureFixtures:
     @staticmethod
     def isolated(tmp_path: Path) -> Path:

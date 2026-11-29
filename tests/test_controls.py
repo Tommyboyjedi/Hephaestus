@@ -5,7 +5,7 @@ import pytest
 
 from hephaestus.collaboration import RoleReports
 from hephaestus.configuration import EngineeringLimits
-from hephaestus.domain import EngineeringError, Role
+from hephaestus.domain import Contract, EngineeringError, Role
 from hephaestus.inventory import FileInventory
 from hephaestus.policy import Policy
 from hephaestus.ports import StandardsRequest
@@ -18,18 +18,18 @@ from hephaestus.workspace import Workspace, WorkspaceSettings
 
 class FixtureReports:
     @staticmethod
-    def contracts(raw: object) -> tuple:
+    def contracts(serialized: str) -> tuple[Contract, ...]:
         report = ReportCodec(PayloadParser()).decode(json.dumps({
-            "design": "fixture", "contracts": raw, "source_paths": ["service.py"],
+            "design": "fixture", "contracts": json.loads(serialized), "source_paths": ["service.py"],
             "invariants": ["fixture"], "acceptance": ["fixture"]}))
         assert isinstance(report, ArchitectPlan)
         return report.contracts
 
     @staticmethod
-    def approved(raw: object) -> bool:
+    def approved(serialized: str) -> bool:
         try:
             return RoleReports(ReviewCriteria()).review_approved(
-                ReportCodec(PayloadParser()).decode(json.dumps(raw)))
+                ReportCodec(PayloadParser()).decode(serialized))
         except EngineeringError:
             return False
 
@@ -105,9 +105,9 @@ class TestControls1:
         (base / "service.py").write_text(
             "class Consumer:\n    def __init__(self, port: Port) -> None: self.port = port\n"
             "    def execute(self) -> None: return self.port.run()\n")
-        contracts = FixtureReports.contracts([{"implementation_file": "service.py",
+        contracts = FixtureReports.contracts(json.dumps([{"implementation_file": "service.py",
             "implementation": "Service", "protocol_file": "service.py", "protocol": "Port",
-            "consumer_file": "service.py", "consumer": "Consumer"}])
+            "consumer_file": "service.py", "consumer": "Consumer"}]))
         Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
                 StandardsRequest(base, candidate, ("service.py",), contracts, ()))
         path = candidate / "service.py"
@@ -124,12 +124,12 @@ class TestControls1:
         report = {"verdict": "approve", "findings": [], "solid": dict.fromkeys("SOLID", True),
                   "polymorphism": True, "test_adequacy": True, "engineering_compliant": True,
                   "evidence": dict.fromkeys([*"SOLID", "polymorphism", "tests", *ReviewCriteria().engineering_rules], "fixture evidence")}
-        assert FixtureReports.approved(report)
-        assert not FixtureReports.approved({**report, "findings": ["race"]})
-        assert not FixtureReports.approved({**report, "polymorphism": False})
-        assert not FixtureReports.approved({**report, "solid": {"S": True}})
-        assert not FixtureReports.approved({**report, "engineering_compliant": False})
-        assert not FixtureReports.approved({**report, "evidence": {"S": "only one rule"}})
+        assert FixtureReports.approved(json.dumps(report))
+        assert not FixtureReports.approved(json.dumps({**report, "findings": ["race"]}))
+        assert not FixtureReports.approved(json.dumps({**report, "polymorphism": False}))
+        assert not FixtureReports.approved(json.dumps({**report, "solid": {"S": True}}))
+        assert not FixtureReports.approved(json.dumps({**report, "engineering_compliant": False}))
+        assert not FixtureReports.approved(json.dumps({**report, "evidence": {"S": "only one rule"}}))
 
 
 class TestControls2:
@@ -137,19 +137,19 @@ class TestControls2:
     def workspace(self, tmp_path: Path) -> Workspace:
         return ControlFixtures.workspace(tmp_path)
 
-    @pytest.mark.parametrize("response", [
+    @pytest.mark.parametrize("response", [json.dumps(item) for item in [
         {},
         {"files": []},
         {"files": [{"path": "src/main.py"}]},
         {"files": [{"path": "src/main.py", "content": 1}]},
         {"files": [{"path": "src/main.py", "content": "first"},
                    {"path": "src/main.py", "content": "second"}]},
-    ])
-    def test_invalid_proposal_is_rejected_atomically(self, 
-            workspace: Workspace, response: dict[str, object]) -> None:
+    ]])
+    def test_invalid_proposal_is_rejected_atomically(self,
+            workspace: Workspace, response: str) -> None:
         before = FileInventory().scan(workspace.root)
         with pytest.raises(EngineeringError):
-            raw = {"summary": "fixture", **response}
+            raw = {"summary": "fixture", **json.loads(response)}
             parsed = ReportCodec(PayloadParser()).decode(json.dumps(raw))
             assert isinstance(parsed, FileProposal)
             workspace.apply(Role.DEVELOPER, parsed)
@@ -172,8 +172,8 @@ class TestControls2:
             workspace.apply(Role.DEVELOPER, ControlFixtures.change("src/link.py"))
         assert outside.read_text() == "unchanged"
 
-    @pytest.mark.parametrize("raw", [None, [{}], ["invalid"]])
-    def test_architect_contracts_must_have_valid_schema(self, raw: object) -> None:
+    @pytest.mark.parametrize("raw", ["null", "[{}]", '["invalid"]'])
+    def test_architect_contracts_must_have_valid_schema(self, raw: str) -> None:
         with pytest.raises(EngineeringError):
             FixtureReports.contracts(raw)
 
@@ -223,7 +223,7 @@ class TestControls3:
                     "protocol_file": "src/a.py", "protocol": "Port",
                     "consumer_file": "src/b.py", "consumer": "B"}
         with pytest.raises(EngineeringError, match="Duplicate implementation"):
-            FixtureReports.contracts([contract, contract])
+            FixtureReports.contracts(json.dumps([contract, contract]))
 
     def test_existing_modified_class_needs_own_contract_or_exception(self, tmp_path: Path) -> None:
         base, candidate = tmp_path / "base", tmp_path / "candidate"
@@ -245,7 +245,7 @@ class TestControls3:
         (("def work() -> None:\n    match 1:\n        case 1: pass\n"
           "        case 2: pass\n        case 3: pass\n        case _: pass\n"), "ENG-006"),
     ])
-    def test_target_rules_include_standalone_functions(self, 
+    def test_target_rules_include_standalone_functions(self,
             tmp_path: Path, code: str, reason: str) -> None:
         base, candidate = tmp_path / "base", tmp_path / "candidate"
         base.mkdir()

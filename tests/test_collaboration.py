@@ -11,19 +11,19 @@ from hephaestus.reports import ArchitectPlan, Escalation, ReviewCriteria
 
 class FixtureCodec:
     @staticmethod
-    def advice(raw: object) -> None:
+    def advice(serialized: str) -> None:
         RoleReports(ReviewCriteria()).validate_advice(
-            ReportCodec(PayloadParser()).decode(json.dumps(raw)))
+            ReportCodec(PayloadParser()).decode(serialized))
 
     @staticmethod
-    def approved(raw: object) -> bool:
+    def approved(serialized: str) -> bool:
         return RoleReports(ReviewCriteria()).test_approved(
-            ReportCodec(PayloadParser()).decode(json.dumps(raw)))
+            ReportCodec(PayloadParser()).decode(serialized))
 
     @staticmethod
-    def validate(raw: object) -> None:
+    def validate(serialized: str) -> None:
         RoleReports(ReviewCriteria()).validate_report((Role.TESTER, "test_review"),
-            ReportCodec(PayloadParser()).decode(json.dumps(raw)))
+            ReportCodec(PayloadParser()).decode(serialized))
 
 
 class TestCollaboration:
@@ -35,7 +35,7 @@ class TestCollaboration:
     def test_authorized_routes(self, role: Role, target: str) -> None:
         assert RoleAuthority().escalation(role, Escalation(target, "why?")) == Escalation(target, "why?")
 
-    @pytest.mark.parametrize(("role", "response"), [
+    @pytest.mark.parametrize(("role", "response"), [(role, json.dumps(response)) for role, response in [
         (Role.ARCHITECT, {"escalation": {"target": "developer", "reason": "do it"}}),
         (Role.TESTER, {"escalation": {"target": "tester", "reason": "loop"}}),
         (Role.DEVELOPER, {"escalation": {"target": "architect", "reason": ""}}),
@@ -43,10 +43,10 @@ class TestCollaboration:
         (Role.DEVELOPER, {"escalation": {"target": "operator", "reason": "why"}, "files": []}),
         (Role.DEVELOPER, {"blocked": ""}),
         (Role.TESTER, {"escalation": []}),
-    ])
-    def test_unauthorized_routes(self, role: Role, response: dict[str, object]) -> None:
+    ]])
+    def test_unauthorized_routes(self, role: Role, response: str) -> None:
         with pytest.raises(EngineeringError):
-            RoleAuthority().escalation(role, ReportCodec(PayloadParser()).decode(json.dumps(response)))
+            RoleAuthority().escalation(role, ReportCodec(PayloadParser()).decode(response))
 
     @pytest.mark.parametrize("role", list(Role))
     def test_no_cross_role_proposals(self, role: Role) -> None:
@@ -55,9 +55,9 @@ class TestCollaboration:
                 ReportCodec(PayloadParser()).decode('{"files":[],"verdict":"approve"}'))
 
     def test_advice_cannot_write(self) -> None:
-        FixtureCodec.advice({"advice": "clarify", "requires_operator": False})
+        FixtureCodec.advice(json.dumps({"advice": "clarify", "requires_operator": False}))
         with pytest.raises(EngineeringError):
-            FixtureCodec.advice({"advice": "clarify", "requires_operator": False, "files": []})
+            FixtureCodec.advice(json.dumps({"advice": "clarify", "requires_operator": False, "files": []}))
 
     @pytest.mark.parametrize("scope", [[], ["src/*"], ["tests/test_new.py"],
                                        ["../escape.py"], ["src/x.py", "src/x.py"],
@@ -70,11 +70,11 @@ class TestCollaboration:
 
     def test_tester_final_report_cannot_propose_writes(self) -> None:
         report = {"verdict": "pass", "findings": [], "evidence": "test_x"}
-        FixtureCodec.validate(report)
-        assert FixtureCodec.approved(report)
+        FixtureCodec.validate(json.dumps(report))
+        assert FixtureCodec.approved(json.dumps(report))
         with pytest.raises(EngineeringError):
-            FixtureCodec.validate({**report, "files": []})
-        assert not FixtureCodec.approved({**report, "findings": ["defect"]})
+            FixtureCodec.validate(json.dumps({**report, "files": []}))
+        assert not FixtureCodec.approved(json.dumps({**report, "findings": ["defect"]}))
 
     def test_proposal_cannot_be_empty(self) -> None:
         with pytest.raises(EngineeringError, match="Empty"):

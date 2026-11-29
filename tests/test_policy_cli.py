@@ -1,5 +1,6 @@
 import json
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,7 @@ from hephaestus.policy import Policy
 from hephaestus.ports import Job
 
 
+@dataclass(frozen=True)
 class PolicyDefaults:
     text: str = """source = ["src/*"]
 tests = ["tests/*"]
