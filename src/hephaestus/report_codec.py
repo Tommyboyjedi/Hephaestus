@@ -34,10 +34,12 @@ class PayloadParser:
             raise EngineeringError("Architect must supply a contracts array")
         contracts = []
         for item in raw["contracts"]:
-            if set(item) != set(Contract.__dataclass_fields__) or not all(
+            if not isinstance(item, dict) or set(item) != set(Contract.__dataclass_fields__) or not all(
                     isinstance(value, str) and value for value in item.values()):
                 raise EngineeringError("Invalid architectural contract")
             contracts.append(Contract(**item))
+        if len({(item.implementation_file, item.implementation) for item in contracts}) != len(contracts):
+            raise EngineeringError("Duplicate implementation contract")
         return ArchitectPlan(self._text(raw["design"]), tuple(contracts),
                              self._texts(raw["source_paths"]), self._texts(raw["invariants"]),
                              self._texts(raw["acceptance"]))
@@ -83,7 +85,7 @@ class PayloadParser:
         raw = json.loads(record.text)
         if "blocked" in raw:
             return Escalation("operator", self._text(raw["blocked"]), True)
-        if set(raw["escalation"]) != {"target", "reason"}:
+        if not isinstance(raw["escalation"], dict) or set(raw["escalation"]) != {"target", "reason"}:
             raise EngineeringError("Invalid escalation schema")
         return Escalation(self._text(raw["escalation"]["target"]),
                           self._text(raw["escalation"]["reason"]))

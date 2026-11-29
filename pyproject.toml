@@ -10,7 +10,7 @@ requires-python = ">=3.14"
 dependencies = []
 
 [project.scripts]
-hephaestus = "hephaestus.cli:Cli.main"
+hephaestus = "hephaestus.composition:Composition.main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.4", "pytest-cov>=6", "ruff>=0.12", "mypy>=1.17"]

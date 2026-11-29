@@ -5,13 +5,15 @@ import tomllib
 from pathlib import Path
 
 from .adapters import PiConfig
-from .composition import Composition
 from .domain import EngineeringError
 from .policy import Policy
-from .ports import Job, WorkflowPort
+from .ports import Job, WorkflowPort, WorkflowFactoryPort
 
 
 class Cli:
+    def __init__(self, factory: WorkflowFactoryPort) -> None:
+        self.factory = factory
+
     @staticmethod
     def parser() -> argparse.ArgumentParser:
         root = argparse.ArgumentParser(prog="hephaestus")
@@ -24,9 +26,8 @@ class Cli:
         return root
 
 
-    @staticmethod
-    def main() -> int:
-        args = Cli.parser().parse_args()
+    def run(self) -> int:
+        args = self.parser().parse_args()
         try:
             policy = Policy.load(Path(args.policy))
             runtime = tomllib.loads(Path(args.runtime).read_text())
@@ -44,10 +45,10 @@ class Cli:
                 raise EngineeringError("PI agent directory is not a directory")
             config = PiConfig(runtime.get("pi", "pi"), provider, model,
                               policy.timeout, directory, pi_prefix)
-            workflow = Composition().compose(config, (verify_prefix, policy.timeout))
+            workflow = self.factory.compose(config, (verify_prefix, policy.timeout))
             job = Job(Path(args.repository).resolve(), args.revision, Path(args.task).read_text(),
                       Path(args.output).resolve(), policy)
-            outcome = Cli.execute_job(workflow, job)
+            outcome = self.execute_job(workflow, job)
             print(json.dumps({"status": outcome, "output": str(job.output)}))
             return 0 if outcome == "accepted" else 1
         except (OSError, ValueError, KeyError, EngineeringError) as error:
@@ -59,6 +60,3 @@ class Cli:
     def execute_job(workflow: WorkflowPort, job: Job) -> str:
         return workflow.run(job)
 
-
-if __name__ == "__main__":
-    raise SystemExit(Cli.main())

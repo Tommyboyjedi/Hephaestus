@@ -40,7 +40,7 @@ class Policy:
     @staticmethod
     def safe_path(value: str) -> PurePosixPath:
         path = PurePosixPath(value)
-        if (not value or path.is_absolute() or "\\\\" in value or "\\x00" in value
+        if (not value or path.is_absolute() or "\\" in value or "\x00" in value
                 or any(part in ("", ".", "..") for part in value.split("/"))):
             raise EngineeringError("Invalid relative path: " + repr(value))
         return path

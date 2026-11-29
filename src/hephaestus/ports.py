@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from .adapters import PiConfig
 from .configuration import EngineeringLimits
 from .context import Blocker, EvidenceContext
 from .domain import Contract, Role, Verifier
@@ -150,3 +151,11 @@ class WorkflowServices:
     reports: RoleReportsPort
     authority: RoleAuthorityPort
     standards: StandardsPort
+
+
+class WorkflowFactoryPort(Protocol):
+    def compose(self, config: PiConfig, verification: tuple[tuple[str, ...], int]) -> WorkflowPort: ...
+
+
+class CliPort(Protocol):
+    def run(self) -> int: ...

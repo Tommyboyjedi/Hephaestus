@@ -3,13 +3,14 @@
 from pathlib import Path
 
 from .adapters import LocalVerifier, PiAgent, PiConfig, PiServices, SubprocessRunner
+from .cli import Cli
 from .collaboration import RoleAuthority, RoleReports
 from .configuration import EngineeringLimits
 from .domain import Agent, Verifier
 from .inventory import FileInventory, InventoryPort
 from .policy import Policy
 from .ports import (
-    DeliveryServices, JournalPort, TeamServices, WorkflowPort, WorkflowServices, WorkspacePort,
+    CliPort, DeliveryServices, JournalPort, TeamServices, WorkflowPort, WorkflowServices, WorkspacePort,
 )
 from .prompts import PromptRenderer, PromptText
 from .report_codec import PayloadParser, ReportCodec
@@ -49,3 +50,12 @@ class Composition:
         return self.build_workflow(PiAgent(config, PiServices(
             runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()))),
             LocalVerifier(verification, runner))
+
+    @staticmethod
+    def main() -> int:
+        cli: CliPort = Cli(Composition())
+        return cli.run()
+
+
+if __name__ == "__main__":
+    raise SystemExit(Composition.main())
