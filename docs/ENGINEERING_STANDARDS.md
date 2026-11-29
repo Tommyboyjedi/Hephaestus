@@ -107,7 +107,9 @@ constructors, dictionary-returning locals and dictionary fields in DTO dataclass
 - ENG-020: subpackages may group related responsibilities; no misc, miscellaneous, common, helpers,
   utils or utilities packages. Cohesion of domain subdivisions requires reviewer judgement.
 - ENG-021: tests mirror the source classifications under tests/<classification>/, optionally with
-  corresponding responsibility subpackages. Test doubles are permitted in test packages.
+  corresponding responsibility subpackages. The source directory must exist or appear in the
+  approved architect plan during test design, and exist in the completed candidate. Test doubles
+  are permitted in test packages.
 
 The shared package checker evaluates all Hephaestus production and test modules and every changed
 or new Python file in commissioned assignments. Untouched legacy files are not automatically

@@ -25,6 +25,9 @@ class SyntaxInspector:
     def inspect_package(self, path: str, tree: ast.Module) -> tuple[str, ...]:
         return self.services.packages.inspect(path, tree)
 
+    def inspect_mirror(self, path: str, source_paths: tuple[str, ...]) -> tuple[str, ...]:
+        return self.services.packages.inspect_mirror(path, source_paths)
+
     def inspect_layout(self, tree: ast.AST) -> tuple[str, ...]:
         errors = list(self.services.boundaries.inspect_boundaries(tree))
         methods = {id(child) for node in ast.walk(tree) if isinstance(node, ast.ClassDef)

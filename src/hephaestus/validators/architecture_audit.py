@@ -22,6 +22,8 @@ class ArchitectureAudit:
                           for issue in self.services.syntax.inspect(module.tree))
             module_path = 'src/hephaestus/' + module.name.replace('.', '/') + '.py'
             errors.extend(self.services.syntax.inspect_package(module_path, module.tree))
+        source_paths = tuple('src/hephaestus/' + module.name.replace('.', '/') + '.py'
+                             for module in source.modules)
         for directory in (root / 'tests', root / 'scripts'):
             for path in sorted(directory.rglob('*.py')):
                 tree = ast.parse(path.read_text())
@@ -30,6 +32,8 @@ class ArchitectureAudit:
                 if directory.name == 'tests':
                     errors.extend(self.services.syntax.inspect_package(
                         path.relative_to(root).as_posix(), tree))
+                    errors.extend(self.services.syntax.inspect_mirror(
+                        path.relative_to(root).as_posix(), source_paths))
         for entry in registry.exceptions:
             if not self.services.bindings.exception_valid(entry, source):
                 errors.append(entry.name + ": exception is stale or now contains additional behaviour")

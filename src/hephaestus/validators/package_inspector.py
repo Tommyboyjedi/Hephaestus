@@ -42,6 +42,21 @@ class PackageInspector:
         errors.extend(self.dependencies.inspect(path, tree))
         return tuple(errors)
 
+    def inspect_mirror(self, path: str, source_paths: tuple[str, ...]) -> tuple[str, ...]:
+        parts = PurePosixPath(path).parts
+        if parts[0] != "tests" or parts[-1] == "__init__.py":
+            return ()
+        directory = parts[1:-1]
+        for name in source_paths:
+            source = PurePosixPath(name).parts
+            index = 2 if source[0] == "src" else 1
+            if (source[0] != "tests" and source[-1].endswith(".py")
+                    and source[-1] != "__init__.py" and directory
+                    and source[index:index + len(directory)] == directory
+                    and len(source) > index + len(directory)):
+                return ()
+        return ("ENG-021 No corresponding source directory for " + path,)
+
     def _initializer(self, tree: ast.Module) -> tuple[str, ...]:
         if any(not isinstance(node, ast.Pass) and not (
                 isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)

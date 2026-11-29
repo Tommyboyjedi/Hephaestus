@@ -46,11 +46,14 @@ class Standards:
         self._structure(request)
 
     def _structure(self, request: StandardsRequest) -> None:
+        source_paths = (*request.planned_source_paths, *(path.relative_to(request.candidate).as_posix()
+                        for path in request.candidate.rglob('*.py')))
         for name in request.changed:
             if not name.endswith('.py'):
                 continue
             tree = ast.parse((request.candidate / Policy.safe_path(name)).read_text())
-            issues = self.syntax.inspect_package(name, tree)
+            issues = (*self.syntax.inspect_package(name, tree),
+                      *self.syntax.inspect_mirror(name, source_paths))
             if issues:
                 raise EngineeringError(name + ': ' + '; '.join(issues))
 

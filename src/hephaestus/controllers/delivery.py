@@ -39,6 +39,10 @@ class Delivery:
                                 and not request.frozen.contains(item.path))
                 self.services.standards.check(StandardsRequest(
                     baseline, root, changed, request.contracts, job.policy.exceptions))
+                tests = tuple(item.path for item in request.frozen.entries
+                              if item.path.startswith('tests/')
+                              and workspace.baseline.get(item.path) is None)
+                self.services.standards.check_tests(StandardsRequest(baseline, root, tests, (), ()))
             except (EngineeringError, SyntaxError) as error:
                 context = replace(context, feedback=Feedback(str(error)))
                 journal.record("rejected", json.dumps(str(error)))

@@ -11,3 +11,4 @@ class StandardsRequest:
     changed: tuple[str, ...]
     contracts: tuple[Contract, ...]
     exceptions: tuple[str, ...]
+    planned_source_paths: tuple[str, ...] = ()

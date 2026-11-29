@@ -66,7 +66,7 @@ class Workflow:
         if not isinstance(tests, FileProposal):
             raise EngineeringError("Tester did not propose tests")
         added = workspace.apply(Role.TESTER, tests)
-        self.services.standards.check_tests(StandardsRequest(baseline, root, added, (), ()))
+        self.services.standards.check_tests(StandardsRequest(baseline, root, added, (), (), scope))
         frozen = workspace.freeze_tests()
         if self.team.verify(VerificationRequest(root, journal, job.policy.red)) not in job.policy.red_codes:
             raise EngineeringError("New tests did not produce expected red result")

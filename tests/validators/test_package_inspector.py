@@ -66,3 +66,22 @@ class TestPackageInspector:
                                    ("tests/test_service.py",), (), ())
         with pytest.raises(EngineeringError, match="ENG-021"):
             Standards(Composition().syntax(), ContractInspection()).check_tests(request)
+
+    def test_test_subdirectory_mirrors_source(self) -> None:
+        syntax = Composition().syntax()
+        path = "tests/services/formatting/test_lower.py"
+        assert not syntax.inspect_mirror(path, ("src/demo/services/formatting/lower.py",))
+        assert any("ENG-021" in item for item in syntax.inspect_mirror(
+            path, ("src/demo/services/unrelated.py",)))
+
+    def test_planned_source_directory_can_be_used_before_implementation(self, tmp_path: Path) -> None:
+        name = "tests/services/formatting/test_lower.py"
+        path = tmp_path / name
+        path.parent.mkdir(parents=True)
+        path.write_text("class TestLower:\n    def test_value(self) -> None: pass\n")
+        standards = Standards(Composition().syntax(), ContractInspection())
+        request = StandardsRequest(tmp_path / "baseline", tmp_path, (name,), (), (),
+                                   ("src/demo/services/formatting/lower.py",))
+        standards.check_tests(request)
+        with pytest.raises(EngineeringError, match="ENG-021"):
+            standards.check_tests(StandardsRequest(tmp_path / "baseline", tmp_path, (name,), (), ()))
