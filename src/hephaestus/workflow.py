@@ -1,52 +1,43 @@
 import json
 import logging
 import shutil
+from dataclasses import asdict, replace
 from pathlib import Path
-from typing import Never
 
+from .configuration import EngineeringLimits
+from .context import Blocker, Consultation, EvidenceContext, Feedback
 from .domain import Agent, Assignment, EngineeringError, Role
 from .ports import (
-    DeliveryRequest,
-    DeliveryServices,
-    Job,
-    JournalPort,
-    TeamPort,
-    TeamServices,
-    WorkflowServices,
-    WorkspacePort,
+    DeliveryRequest, DeliveryServices, Job, JournalPort, RoleRequest, StandardsRequest,
+    TeamPort, TeamServices, VerificationRequest, WorkflowServices, WorkspacePort,
 )
-from .prompts import prompt
-from .standards import parse_contracts
-from .workspace import manifest
-
-logger = logging.getLogger(__name__)
-
-MAX_CONSULTATIONS = 2
-MAX_REVIEW_EVIDENCE_CHARS = 400_000
+from .reports import ArchitectPlan, FileProposal, Review, RoleResponse, TestAssessment
 
 
 class Journal:
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, limits: EngineeringLimits) -> None:
         self.root = root
+        self.limits = limits
         self.index = 0
 
-    def record(self, name: str, data: object) -> Path:
+    def record(self, name: str, serialized: str) -> Path:
         self.index += 1
         path = self.root / f"{self.index:03d}-{name}.json"
-        path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+        path.write_text(serialized, encoding="utf-8")
         return path
 
-    def verification_logs(self, count: int) -> list[str]:
+    def verification_logs(self, count: int) -> tuple[str, ...]:
         paths = sorted(self.root.glob("*-verification.json"))[-count:]
-        logs = [path.read_text() for path in paths]
-        if len(paths) != count or sum(len(log) for log in logs) > MAX_REVIEW_EVIDENCE_CHARS:
+        logs = tuple(path.read_text() for path in paths)
+        if len(paths) != count or sum(len(log) for log in logs) > self.limits.review_chars:
             raise EngineeringError("Verification evidence missing or exceeds review budget")
         return logs
 
-    def record_escalation(self, details: dict[str, object]) -> None:
-        report = {**details, "target": "operator", "action": "resolve and commission a new run"}
-        self.record("escalation", report)
-        (self.root / "escalation.json").write_text(json.dumps(report, indent=2))
+    def record_escalation(self, details: Blocker) -> None:
+        serialized = json.dumps({**asdict(details), "target": "operator",
+                                 "action": "resolve and commission a new run"}, indent=2)
+        self.record("escalation", serialized)
+        (self.root / "escalation.json").write_text(serialized)
 
     def has_escalation(self) -> bool:
         return (self.root / "escalation.json").exists()
@@ -57,75 +48,68 @@ class EngineeringTeam:
         self.agent = agent
         self.services = services
 
-    def role(self, assignment: tuple[Role, Path], context: tuple[JournalPort, dict[str, object]]
-             ) -> dict[str, object]:
-        role, root = assignment
-        journal, evidence = context
-        handover = dict(evidence)
-        history: list[dict[str, object]] = []
-        for attempt in range(MAX_CONSULTATIONS + 1):
-            response = self._invoke(assignment, (journal, handover))
+    def role(self, request: RoleRequest) -> RoleResponse:
+        role, journal, evidence = request.role, request.journal, request.evidence
+        handover = evidence
+        for attempt in range(self.services.limits.consultations + 1):
+            response = self._invoke(replace(request, evidence=handover))
             route = self.services.authority.escalation(role, response)
             if route is None:
-                self.services.reports.validate_report(
-                    (role, str(evidence.get("phase", "assignment"))), response)
+                self.services.reports.validate_report((role, evidence.phase), response)
                 return response
-            target, reason = route
-            journal.record("handover", {"source": role.value, "target": target, "reason": reason})
-            if target == "operator":
-                block(journal, {"source": role.value, "reason": reason})
-            if attempt == MAX_CONSULTATIONS:
-                block(journal, {"source": role.value, "reason": "Consultation budget exhausted"})
-            advice = self._invoke((Role(target), root), (journal, {
-                **evidence, "phase": "consultation", "requester": role.value, "question": reason,
-            }))
-            self.services.reports.validate_advice(advice)
-            if advice["requires_operator"] is True:
-                block(journal, {"source": target, "reason": str(advice["advice"])})
-            history.append({"role": target, "question": reason, "advice": advice["advice"]})
-            handover["consultations"] = history
+            journal.record("handover", json.dumps({
+                "source": role.value, "target": route.target, "reason": route.reason}))
+            if route.target == "operator":
+                journal.record_escalation(Blocker(role.value, route.reason))
+                raise EngineeringError(route.reason)
+            if attempt == self.services.limits.consultations:
+                raise EngineeringError("Consultation budget exhausted")
+            advice = self._invoke(replace(request, role=Role(route.target), evidence=replace(
+                evidence, phase="consultation", requester=role.value, question=route.reason)))
+            clarification = self.services.reports.validate_advice(advice)
+            if clarification.requires_operator:
+                journal.record_escalation(Blocker(route.target, clarification.advice))
+                raise EngineeringError(clarification.advice)
+            handover = replace(handover, consultations=(*handover.consultations,
+                Consultation(route.target, route.reason, clarification.advice)))
         raise AssertionError("Unreachable consultation state")
 
-    def _invoke(self, assignment: tuple[Role, Path],
-                context: tuple[JournalPort, dict[str, object]]) -> dict[str, object]:
-        role, root = assignment
-        journal, evidence = context
-        before = manifest(root)
-        # Agents read a disposable copy, never the canonical candidate via their working directory.
+    def _invoke(self, request: RoleRequest) -> RoleResponse:
+        role, root, journal, evidence = (
+            request.role, request.root, request.journal, request.evidence)
+        before = self.services.inventory.scan(root)
         view = journal.root / "agent-view"
         if view.exists():
             shutil.rmtree(view)
         shutil.copytree(root, view)
-        path = journal.record(role.value + "-input", evidence).with_suffix(".raw")
-        instruction = prompt(role, evidence)
+        path = journal.record(role.value + "-input", json.dumps(asdict(evidence))).with_suffix(".raw")
+        instruction = self.services.prompts.render(role, evidence)
         path.with_suffix(".prompt").write_text(instruction, encoding="utf-8")
         try:
-            response = self.agent.execute(Assignment(
-                role, view, instruction, path, str(evidence.get("phase", "assignment"))))
-            journal.record(role.value + "-output", response)
+            response = self.agent.execute(Assignment(role, view, instruction, path, evidence.phase))
+            journal.record(role.value + "-output", self.services.codec.encode(response))
         finally:
             shutil.rmtree(view)
-        if manifest(root) != before:
+        if self.services.inventory.scan(root) != before:
             raise EngineeringError("Agent modified canonical candidate")
         return response
 
-    def verify(self, command: tuple[str, ...], context: tuple[Path, JournalPort]) -> int:
-        root, journal = context
-        before = manifest(root)
+    def verify(self, request: VerificationRequest) -> int:
+        root, journal = request.root, request.journal
+        before = self.services.inventory.scan(root)
         target = journal.root / "verification-view"
         if target.exists():
             shutil.rmtree(target)
         shutil.copytree(root, target)
         try:
-            result = self.services.verifier.execute(command, target)
-            journal.record("verification", {"command": command, "code": result.code,
-                                            "output": result.output})
-            after = manifest(target)
-            if any(after.get(name) != digest for name, digest in before.items()):
+            result = self.services.verifier.execute(request.command, target)
+            journal.record("verification", json.dumps({
+                "command": request.command, "code": result.code, "output": result.output}))
+            if not self.services.inventory.scan(target).includes(before):
                 raise EngineeringError("Verifier modified tracked inputs in its execution view")
         finally:
             shutil.rmtree(target)
-        if manifest(root) != before:
+        if self.services.inventory.scan(root) != before:
             raise EngineeringError("Verifier modified canonical candidate")
         return result.code
 
@@ -134,6 +118,7 @@ class Workflow:
     def __init__(self, team: TeamPort, services: WorkflowServices) -> None:
         self.team = team
         self.services = services
+        self.logger = logging.getLogger(__name__)
 
     def run(self, job: Job) -> str:
         if job.output.resolve().is_relative_to(job.repository.resolve()):
@@ -143,63 +128,56 @@ class Workflow:
         try:
             result = self._run(job, journal)
         except Exception as error:
-            # Terminal workflow boundary: report failures, never accept incomplete work.
-            logger.exception("Engineering workflow failed")
+            self.logger.exception("Engineering workflow failed")
             result = "blocked"
-            journal.record("failure", {"type": type(error).__name__, "message": str(error)})
+            journal.record("failure", json.dumps({"type": type(error).__name__, "message": str(error)}))
             if not journal.has_escalation():
-                journal.record_escalation({"source": "controller", "reason": str(error)})
-        journal.record("final", {"status": result})
-        (job.output / "status.json").write_text(json.dumps({"status": result}))
+                journal.record_escalation(Blocker("controller", str(error)))
+        serialized = json.dumps({"status": result})
+        journal.record("final", serialized)
+        (job.output / "status.json").write_text(serialized)
         return result
 
     def _run(self, job: Job, journal: JournalPort) -> str:
         prepared = self.services.repository.prepare(job)
         baseline, root, sha = prepared.baseline, prepared.candidate, prepared.revision
         workspace: WorkspacePort = self.services.workspace(root, job.policy)
-        context: dict[str, object] = {"task": job.task, "revision": sha,
-                                      "source_scope": job.policy.source,
-                                      "test_scope": job.policy.tests,
-                                      "immutable": job.policy.immutable,
-                                      "approved_exceptions": job.policy.exceptions,
-                                      "approved_project_policy": self.services.repository.authority(
-                                          baseline, job.policy.authority)}
+        context = EvidenceContext(job.task, sha, job.policy.source, job.policy.tests,
+                                  job.policy.immutable, job.policy.exceptions,
+                                  self.services.repository.authority(baseline, job.policy.authority))
         for command in (*job.policy.verify, job.policy.red):
-            if self.team.verify(command, (baseline, journal)) != 0:
+            if self.team.verify(VerificationRequest(baseline, journal, command)) != 0:
                 raise EngineeringError("Baseline verification failed")
-        plan = self.team.role((Role.ARCHITECT, root), (journal, {**context, "phase": "design"}))
-        if not isinstance(plan.get("design"), str) or not plan["design"]:
+        plan = self.team.role(RoleRequest(Role.ARCHITECT, root, journal,
+                                         replace(context, phase="design")))
+        if not isinstance(plan, ArchitectPlan):
             raise EngineeringError("Architect did not produce design")
-        contracts = parse_contracts(plan.get("contracts"))
-        scope = self.services.authority.approved_scope(plan["source_paths"], job.policy)
-        context["architecture"] = plan
-        context["approved_source_paths"] = scope
-        tests = self.team.role((Role.TESTER, root), (journal, {**context, "phase": "test_design"}))
-        workspace.apply(Role.TESTER, tests)
+        scope = self.services.authority.approved_scope(plan, job.policy)
+        context = replace(context, architecture=plan, approved_source_paths=scope)
+        tests = self.team.role(RoleRequest(Role.TESTER, root, journal,
+                                          replace(context, phase="test_design")))
+        if not isinstance(tests, FileProposal):
+            raise EngineeringError("Tester did not propose tests")
+        added = workspace.apply(Role.TESTER, tests)
+        self.services.standards.check_tests(StandardsRequest(baseline, root, added, (), ()))
         frozen = workspace.freeze_tests()
-        # Explicitly freeze tester additions even if source scope overlaps.
-        frozen.update({name: digest for name, digest in workspace.current_manifest().items()
-                       if name not in workspace.baseline})
-        if self.team.verify(job.policy.red, (root, journal)) not in job.policy.red_codes:
+        if self.team.verify(VerificationRequest(root, journal, job.policy.red)) not in job.policy.red_codes:
             raise EngineeringError("New tests did not produce expected red result")
-        context["test_rationale"] = tests["rationale"]
-        context["red_evidence"] = journal.verification_logs(1)
-        preflight = self.team.role((Role.REVIEWER, root), (journal, {
-            **context, "phase": "preflight",
-            "candidate_diff": self.services.repository.diff(baseline, root),
-        }))
-        if not self.services.reports.review_approved(preflight):
-            block(journal, {"source": "reviewer", "reason": "Preflight rejected",
-                            "review": preflight})
-        context["preflight"] = preflight
-        context["feedback"] = "New tests frozen; baseline green, new tests red; preflight approved."
+        context = replace(context, test_rationale=tests.description,
+                          red_evidence=journal.verification_logs(1))
+        preflight = self.team.role(RoleRequest(Role.REVIEWER, root, journal, replace(
+            context, phase="preflight", candidate_diff=self.services.repository.diff(baseline, root))))
+        if not isinstance(preflight, Review) or not self.services.reports.review_approved(preflight):
+            journal.record_escalation(Blocker("reviewer", "Preflight rejected",
+                                              preflight if isinstance(preflight, Review) else None))
+            raise EngineeringError("Preflight rejected")
+        context = replace(context, preflight=preflight, feedback=Feedback(
+            "New tests frozen; baseline green, new tests red; preflight approved."))
         return self.services.delivery.run(DeliveryRequest(
-            job, journal, workspace, baseline, root, contracts, frozen, scope, context))
+            job, journal, workspace, baseline, root, plan.contracts, frozen, scope, context))
 
 
 class Delivery:
-    """Own implementation correction, independent test assessment and final quality gates."""
-
     def __init__(self, team: TeamPort, services: DeliveryServices) -> None:
         self.team = team
         self.services = services
@@ -207,49 +185,49 @@ class Delivery:
     def run(self, request: DeliveryRequest) -> str:
         job, journal, workspace = request.job, request.journal, request.workspace
         baseline, root = request.baseline, request.root
-        context = dict(request.context)
+        context = request.context
         for attempt in range(job.policy.max_attempts):
-            context["attempt"] = attempt + 1
-            response = self.team.role((Role.DEVELOPER, root), (journal, {
-                **context, "phase": "implementation"}))
+            context = replace(context, attempt=attempt + 1)
+            response = self.team.role(RoleRequest(Role.DEVELOPER, root, journal,
+                                                 replace(context, phase="implementation")))
             try:
                 self.services.authority.validate_source_proposal(response, request.scope)
+                if not isinstance(response, FileProposal):
+                    raise EngineeringError("Developer did not propose source")
                 workspace.apply(Role.DEVELOPER, response)
-                changed = tuple(name for name, digest in workspace.current_manifest().items()
-                                if workspace.baseline.get(name) != digest
-                                and name not in request.frozen)
-                self.services.standards.check((baseline, root), (
-                    changed, request.contracts, job.policy.exceptions))
+                changed = tuple(item.path for item in workspace.current_manifest().entries
+                                if workspace.baseline.get(item.path) != item.digest
+                                and not request.frozen.contains(item.path))
+                self.services.standards.check(StandardsRequest(
+                    baseline, root, changed, request.contracts, job.policy.exceptions))
             except (EngineeringError, SyntaxError) as error:
-                context["feedback"] = str(error)
-                journal.record("rejected", context["feedback"])
+                context = replace(context, feedback=Feedback(str(error)))
+                journal.record("rejected", json.dumps(str(error)))
                 workspace.assert_frozen(request.frozen)
                 continue
             workspace.assert_frozen(request.frozen)
-            codes = [self.team.verify(command, (root, journal))
-                     for command in (*job.policy.verify, job.policy.red)]
-            evidence = {
-                **context, "verification_codes": codes,
-                "candidate_diff": self.services.repository.diff(baseline, root),
-                "verification_logs": journal.verification_logs(len(codes)),
-            }
-            assessment = self.team.role((Role.TESTER, root), (journal, {
-                **evidence, "phase": "test_review"}))
-            review = self.team.role((Role.REVIEWER, root), (journal, {
-                **evidence, "phase": "final_review", "test_assessment": assessment,
-                "developer_summary": response["summary"],
-            }))
+            codes = tuple(self.team.verify(VerificationRequest(root, journal, command))
+                          for command in (*job.policy.verify, job.policy.red))
+            evidence = replace(context, verification_codes=codes,
+                               candidate_diff=self.services.repository.diff(baseline, root),
+                               verification_logs=journal.verification_logs(len(codes)))
+            assessment = self.team.role(RoleRequest(Role.TESTER, root, journal,
+                                                   replace(evidence, phase="test_review")))
+            if not isinstance(assessment, TestAssessment):
+                raise EngineeringError("Tester did not assess candidate")
+            review = self.team.role(RoleRequest(Role.REVIEWER, root, journal, replace(
+                evidence, phase="final_review", test_assessment=assessment,
+                developer_summary=response.description)))
+            if not isinstance(review, Review):
+                raise EngineeringError("Reviewer did not assess candidate")
             workspace.assert_frozen(request.frozen)
             if (all(code == 0 for code in codes) and self.services.reports.test_approved(assessment)
                     and self.services.reports.review_approved(review)):
-                journal.record("accepted-manifest", workspace.current_manifest())
+                journal.record("accepted-manifest", json.dumps({
+                    item.path: item.digest for item in workspace.current_manifest().entries}))
                 return "accepted"
-            context["feedback"] = {"verification_codes": codes, "test_assessment": assessment,
-                                   "review": review, "logs": evidence["verification_logs"]}
-        block(journal, {"source": "controller", "reason": "Correction budget exhausted",
-                        "feedback": context["feedback"]})
-
-
-def block(journal: JournalPort, details: dict[str, object]) -> Never:
-    journal.record_escalation(details)
-    raise EngineeringError(str(details["reason"]))
+            context = replace(context, feedback=Feedback("Correction required", codes,
+                                                         assessment, review, evidence.verification_logs))
+        journal.record_escalation(Blocker("controller", "Correction budget exhausted",
+                                          feedback=context.feedback))
+        raise EngineeringError("Correction budget exhausted")
