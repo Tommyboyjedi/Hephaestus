@@ -1,0 +1,50 @@
+import json
+
+from hephaestus.data_classes.architecture.contract import Contract
+from hephaestus.data_classes.engineering.assignment import Assignment
+from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
+from hephaestus.data_classes.reports.file_change import FileChange
+from hephaestus.data_classes.reports.file_proposal import FileProposal
+from hephaestus.data_classes.reports.role_response import RoleResponse
+from hephaestus.enums.role import Role
+from tests.controllers.scripted_agent import ScriptedAgent
+
+
+class SmokeAgent:
+    def __init__(self) -> None:
+        self.reviewer = ScriptedAgent()
+
+    def execute(self, assignment: Assignment) -> RoleResponse:
+        if assignment.role == Role.ARCHITECT:
+            manifest = json.loads((assignment.workspace / "architecture.json").read_text())
+            manifest["bindings"].append({
+                "implementation": "services.lower_formatter.LowerFormatter",
+                "port": "interfaces.formatter.Formatter",
+                "consumer_module": "services.report", "receiver": "self._formatter",
+                "annotation_sites": ["services.report.Report.__init__.formatter"]})
+            path = "src/demo/services/lower_formatter.py"
+            contract = Contract(path, "LowerFormatter", "src/demo/interfaces/formatter.py", "Formatter",
+                                "src/demo/services/report.py", "Report")
+            return ArchitectPlan("Reuse Formatter through Report", (contract,), (path,),
+                                 ("Preserve UpperFormatter",), ("Lowercase substitution",),
+                                 json.dumps(manifest))
+        if assignment.role == Role.TESTER and assignment.phase == "test_design":
+            code = ("import importlib.util\n\n"
+                    "from src.demo.services.report import Report\n"
+                    "from src.demo.services.upper_formatter import UpperFormatter\n\n\n"
+                    "class TestLowerFormatter:\n"
+                    "    def test_substitution(self) -> None:\n"
+                    "        assert importlib.util.find_spec('src.demo.services.lower_formatter') is not None\n"
+                    "        from src.demo.services.lower_formatter import LowerFormatter\n\n"
+                    "        assert Report(LowerFormatter()).render('HELLO') == 'hello'\n"
+                    "        assert Report(LowerFormatter()).render('') == ''\n"
+                    "        assert Report(LowerFormatter()).render('Ä') == 'ä'\n"
+                    "        assert Report(UpperFormatter()).render('hello') == 'HELLO'\n")
+            return FileProposal("Test polymorphic substitution", (
+                FileChange("tests/services/test_lower_formatter.py", code),), "rationale")
+        if assignment.role == Role.DEVELOPER:
+            return FileProposal("Implement existing Formatter contract", (
+                FileChange("src/demo/services/lower_formatter.py",
+                           "class LowerFormatter:\n    def format(self, value: str) -> str:\n"
+                           "        return value.lower()\n"),), "summary")
+        return self.reviewer.execute(assignment)
