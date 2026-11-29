@@ -1,0 +1,47 @@
+from dataclasses import dataclass
+from enum import StrEnum
+from pathlib import Path
+from typing import Protocol
+
+
+class Role(StrEnum):
+    ARCHITECT = "architect"
+    TESTER = "tester"
+    DEVELOPER = "developer"
+    REVIEWER = "reviewer"
+
+
+@dataclass(frozen=True)
+class Assignment:
+    role: Role
+    workspace: Path
+    prompt: str
+    artifact: Path
+
+
+@dataclass(frozen=True)
+class CommandResult:
+    code: int
+    output: str
+
+
+@dataclass(frozen=True)
+class Contract:
+    implementation_file: str
+    implementation: str
+    protocol_file: str
+    protocol: str
+    consumer_file: str
+    consumer: str
+
+
+class Agent(Protocol):
+    def execute(self, assignment: Assignment) -> dict[str, object]: ...
+
+
+class Verifier(Protocol):
+    def execute(self, command: tuple[str, ...], workspace: Path) -> CommandResult: ...
+
+
+class EngineeringError(RuntimeError):
+    """A controlled engineering failure; never an acceptance."""

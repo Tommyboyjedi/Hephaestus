@@ -1,0 +1,60 @@
+# Deployment and acceptance
+
+## 1. Local verification
+
+Install with Python 3.14 in a new venv; run pytest and Ruff. Test the actual PI CLI flags with
+pi --help. This version uses print mode, text output, explicit provider/model, a dedicated
+agent directory, no extensions/skills/context files/templates and read,grep,find,ls only.
+If the installed PI version lacks these options or Shared Bridge requires a provider extension,
+stop and adapt the adapter with a tested, narrowly allowlisted provider extension. Do not switch
+to a hosted model. Do not silently drop a security-related option.
+
+## 2. Runtime
+
+The operator must configure the exact existing Shared Bridge provider and Maxi-Brain identifier;
+verify a small request in RackAI logs before setting confirmed_shared_bridge=true. That field
+records an operator assertion, not a network attestation. Keep auth outside the repository and
+out of captured role evidence. Restrict run artifact access and redact before sharing.
+
+pi_prefix and verify_prefix are argv prefixes for trusted site-specific isolation wrappers.
+The wrapper receives the actual executable and arguments, inherits the disposable workspace
+as working directory, and preserves stdin, stdout, stderr and exit status. Wrappers must
+provide filesystem isolation (read-only agent view, no access to canonical candidate,
+controller, original repository, other jobs or secrets; only required provider config),
+process limits/cleanup, and network isolation (PI can reach Shared Bridge only; verifier
+network disabled except explicitly approved disposable services). The verifier requires write
+access to its own disposable view and dedicated test services. Use dedicated service identity;
+do not expose production DB, Git credentials or Docker socket. Prefix presence is not proof
+of isolation. Audit wrappers before using live mode. Unsandboxed mode is explicit development
+opt-in, never use it against production or unknown candidate code.
+
+The project-specific trusted verification suite should include full regression, coverage,
+lint, typing, compliance, secret scanning and any applicable frontend checks, using absolute
+trusted executables when needed. Use a disposable DB, not production credentials.
+Keep operator policy and commands outside target repo; guard test runner configuration,
+fixtures, dependencies, workflow files and architecture contracts via immutable patterns.
+For adversarial security, mount independent tests and runner outside candidate control;
+v0.1 freezes content but does not defend against malicious Python import/test-runner manipulation.
+
+## 3. First live benchmark
+
+Use a tiny disposable Python project before HappieChappie. Confirm each role gets an independent
+context, the approved model handles JSON, logs correlate with Shared Bridge, the original
+checkout remains unchanged, and the tester's new tests fail on baseline then pass after changes.
+Exercise rejected edits to old tests, dependency changes, reviewer rejection and retry exhaustion.
+Review the actual red failure output to distinguish an assertion from fixture/import errors.
+
+Then benchmark HappieChappie from 946b07893e02a9588eaa32edba812fc800014680 in an isolated
+environment. Protect existing rollback, memory isolation and recovery tests. Configure approved
+source/test paths and the full project pipeline. Compare attempts, regressions, test integrity,
+token use and accepted outcomes against single-agent PI. The source baseline may need its
+existing Python/DB setup; do not modify it to make the benchmark pass.
+
+## 4. Integration contract
+
+Hermes/n8n invokes the CLI with operator-created task/policy/runtime inputs, a pinned revision
+and a unique output directory. It captures exit status and status.json and stores the job
+reference. An accepted candidate requires operator or separate trusted promotion; compare
+accepted-manifest to candidate before importing changes. An interrupted or blocked run
+must not be promoted. Retry with a new run directory. No long-running API or scheduler
+is included; external project management retains responsibility for job lifecycle.

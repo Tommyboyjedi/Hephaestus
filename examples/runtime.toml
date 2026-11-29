@@ -1,0 +1,10 @@
+# Copy outside the repository. These are placeholders, not actual RackAI credentials.
+pi = "pi"
+provider = "REPLACE_WITH_SHARED_BRIDGE_PROVIDER"
+model = "REPLACE_WITH_MAXI_BRAIN_MODEL_ID"
+agent_dir = "/absolute/path/to/dedicated/pi-agent-config"
+confirmed_shared_bridge = false
+# Trusted operator-owned launch wrappers. They must isolate the process, enforce
+# filesystem and network policy, and preserve stdin/stdout/exit status.
+pi_prefix = []
+verify_prefix = []

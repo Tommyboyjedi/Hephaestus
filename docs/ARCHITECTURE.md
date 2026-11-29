@@ -1,0 +1,31 @@
+# Architecture and authority
+
+| Role | Authority | Success |
+| --- | --- | --- |
+| Architect | Proposes design, contracts and invariants; no writes | Smallest correct maintainable design |
+| Tester | Proposes new tests only | Exposes defects and proves requirements |
+| Developer | Proposes scoped source changes | Implements approved design without regressions |
+| Reviewer | Independent quality decision, no writes | Rejects unsupported claims, coupling and defects |
+| External project manager | Assigns task, manages schedule and escalation | Delivery |
+| Controller | Enforces deterministic gates | Never accepts a failed gate |
+
+Architect design is not authority to change operator-approved requirements. Reviewer can reject,
+but cannot modify tests, requirements or code. Developer receives feedback and must revise within
+the attempt budget. A changed requirement or defective frozen test requires an operator decision
+and a new run; no role can quietly redefine it.
+
+Core ports: Agent and Verifier in domain.py. PiAgent and LocalVerifier implement them structurally.
+Workflow composes EngineeringTeam, Workspace and Standards. Policy is operator-owned. The
+agent adapter is replaceable without changing workflow semantics. The project is intentionally
+not a second task system, editor, inference engine or memory server.
+
+SOLID enforcement combines AST checks for new public behavioural classes and Protocol injection,
+trusted project typing/compliance and independent reviewer checks for all five principles.
+New behavioural components should be discoverable and substitutable even when only one concrete
+implementation currently exists. Explicit exceptions are operator policy, never agent-created.
+
+Security model: candidate and baseline are disposable Git snapshots; no Git metadata or
+uncommitted source is included. Role views and verification views are copies. All roles receive
+only read tools; external OS isolation is still required. Test files and configuration are
+protected with path authorization and hashes. The controller does not claim semantic proof
+of every invariant. The independent verification suite and operator remain ultimate authority.

@@ -1,0 +1,12 @@
+# Operator-owned configuration, outside the target checkout.
+source = ["src/*.py", "src/**/*.py"]
+tests = ["tests/test_*.py", "tests/**/test_*.py"]
+immutable = ["docs/architecture/*", "docs/contracts/*", "hc_compliance/*"]
+# All commands must run from the project root without modifying the canonical candidate.
+verify = [["python", "-m", "pytest", "-q"]]
+# This command must be green on baseline and red after new tests are introduced.
+red = ["python", "-m", "pytest", "-q"]
+red_codes = [1]
+exceptions = []
+max_attempts = 3
+timeout = 900
