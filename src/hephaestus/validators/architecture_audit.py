@@ -27,9 +27,8 @@ class ArchitectureAudit:
                 tree = ast.parse(path.read_text())
                 errors.extend(str(path.relative_to(root)) + ': ' + issue for issue in
                               self.services.syntax.inspect(tree, "test" if directory.name == "tests" else "application"))
+                errors.extend(self.services.syntax.inspect_package(path.relative_to(root).as_posix(), tree))
                 if directory.name == 'tests':
-                    errors.extend(self.services.syntax.inspect_package(
-                        path.relative_to(root).as_posix(), tree))
                     errors.extend(self.services.syntax.inspect_mirror(
                         path.relative_to(root).as_posix(), source_paths))
         for entry in registry.exceptions:
@@ -38,6 +37,19 @@ class ArchitectureAudit:
         for binding in registry.bindings:
             errors.extend(self.services.bindings.check(binding, source))
         errors.extend(self._dependencies(source, registry))
+        errors.extend(self._examples(root))
+        return tuple(errors)
+
+    def _examples(self, root: Path) -> tuple[str, ...]:
+        examples = root / "examples"
+        projects = tuple(sorted(path.parent for path in examples.rglob("architecture.json")))
+        errors: list[str] = []
+        for path in examples.rglob("*.py"):
+            if not any(path.is_relative_to(project) for project in projects):
+                errors.append("Unregistered example project: " + path.relative_to(root).as_posix())
+        for project in projects:
+            errors.extend(project.relative_to(root).as_posix() + ": " + issue
+                          for issue in self.audit(project))
         return tuple(errors)
 
     def _registration(self, registry: Registry, source: SourceIndex) -> tuple[str, ...]:

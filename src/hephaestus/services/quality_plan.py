@@ -15,7 +15,9 @@ class QualityPlan:
         typing = tuple("./" + name for name in sources)
         if (root / "scripts").is_dir():
             typing = (*typing, "./scripts")
-        coverage = tuple("--cov=" + name for name in sources)
+        directories = {path.parent.relative_to(root).as_posix() for name in sources
+                       for path in (root / name).rglob("*.py")}
+        coverage = tuple("--cov=" + name for name in sorted({*sources, *directories}))
         if not sources:
             return (self.requirements.lint, self.requirements.secrets)
         return (self.requirements.lint, (*self.requirements.typing, *typing),

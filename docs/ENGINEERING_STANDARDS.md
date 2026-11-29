@@ -148,10 +148,12 @@ Registry bindings name implementation, port, consumer_module, receiver, annotati
 optional additional_consumers (each with module and receiver). Dependency bundles, typed local
 bindings and constructor injection use the same binding checker. Full registration and checks
 are mandatory at intake and on both normalized and feature candidates. Self and target check the
-same test/tooling layout; examples are separate sample projects, not production imports.
+same test/tooling layout. Each Python example must belong to a separately registered example
+project, recursively audited by the same architecture gate. Example execution checks are separate
+from the main application's coverage.
 
 The mandatory quality command plan is also shared: Ruff (Python 3.14, 100-character line length),
-strict mypy, pytest with 90% branch-inclusive application-source coverage, and Gitleaks. Requester
+strict mypy, pytest with 90% branch-inclusive application-source coverage (including namespace-package directories), and Gitleaks. Requester
 verify/red commands supplement these gates, never replace them. They run in disposable verification
 views at intake (when structure passes), normalization acceptance and feature acceptance.
 Missing tools, failed commands and missing evidence cannot yield acceptance.

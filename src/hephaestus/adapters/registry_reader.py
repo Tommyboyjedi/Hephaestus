@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ast
 import json
+import subprocess
 from pathlib import Path
 
 from hephaestus.data_classes.architecture.binding import Binding
@@ -34,19 +35,27 @@ class RegistryReader:
         )
 
     def index(self, root: Path) -> SourceIndex:
-        paths = tuple(path for path in sorted(root.rglob("*.py"))
+        paths = tuple(path for path in self._paths(root)
                       if path.relative_to(root).parts[0] not in ("tests", "scripts", "examples"))
-        roots = {self._package(path.relative_to(root)) for path in paths}
+        roots = {self._package(path.relative_to(root)) for path in paths
+                 if path.relative_to(root).as_posix() not in ("src/__init__.py", "__init__.py")}
         multiple = len(roots) > 1
         modules = []
         for path in paths:
             relative = path.relative_to(root)
             package = self._package(relative)
             name = ".".join(relative.relative_to(package).with_suffix("").parts)
-            if multiple:
+            if multiple or relative.as_posix() == "src/__init__.py":
                 name = package.name + "." + name
             modules.append(ModuleSource(name, ast.parse(path.read_text()), relative.as_posix()))
         return SourceIndex(tuple(modules))
+
+    def _paths(self, root: Path) -> tuple[Path, ...]:
+        if (root / ".git").exists():
+            tracked = subprocess.check_output(
+                ["git", "-C", str(root), "ls-files", "-z", "--", "*.py"], text=True)
+            return tuple(root / name for name in sorted(tracked.split("\x00")) if name)
+        return tuple(sorted(root.rglob("*.py")))
 
     def _package(self, path: Path) -> Path:
         parts = path.parts
