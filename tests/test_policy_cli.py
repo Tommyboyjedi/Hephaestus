@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from hephaestus import cli
+from hephaestus.composition import Composition
 from hephaestus.domain import EngineeringError
-from hephaestus.policy import Policy, safe_path, strings
+from hephaestus.policy import Policy
 from hephaestus.ports import Job
 
 VALID = """source = ["src/*"]
@@ -51,13 +51,13 @@ def test_bad_policy_is_rejected(tmp_path: Path, content: str) -> None:
 @pytest.mark.parametrize("value", [None, "x", ["x", 1], [""]])
 def test_invalid_string_array(value: object) -> None:
     with pytest.raises(EngineeringError):
-        strings(value)
+        Policy.strings(value)
 
 
 @pytest.mark.parametrize("value", ["", "/tmp/file", "a\\b", "a\x00b", "a/./b", "a//b"])
 def test_invalid_path(value: str) -> None:
     with pytest.raises(EngineeringError):
-        safe_path(value)
+        Policy.safe_path(value)
 
 
 class StubWorkflow:
@@ -89,8 +89,8 @@ def invocation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_cli_workflow_port(invocation: Path, monkeypatch: pytest.MonkeyPatch,
                            capsys: pytest.CaptureFixture[str], status: str, code: int) -> None:
     stub = StubWorkflow(status)
-    monkeypatch.setattr(cli, "compose", lambda *_: stub)
-    assert cli.main() == code
+    monkeypatch.setattr(Composition, "compose", lambda *_: stub)
+    assert Composition.main() == code
     assert stub.job is not None
     assert stub.job.task == "test"
     assert json.loads(capsys.readouterr().out)["status"] == status
@@ -98,7 +98,7 @@ def test_cli_workflow_port(invocation: Path, monkeypatch: pytest.MonkeyPatch,
 
 def test_cli_requires_isolation(invocation: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(sys, "argv", sys.argv[:-1])
-    assert cli.main() == 2
+    assert Composition.main() == 2
 
 
 @pytest.mark.parametrize(("old", "new"), [
@@ -108,13 +108,13 @@ def test_cli_requires_isolation(invocation: Path, monkeypatch: pytest.MonkeyPatc
 ])
 def test_cli_fails_closed(invocation: Path, old: str, new: str) -> None:
     invocation.write_text(invocation.read_text().replace(old, new))
-    assert cli.main() == 2
+    assert Composition.main() == 2
 
 
 def test_cli_invalid_agent_directory(invocation: Path) -> None:
     invocation.write_text(invocation.read_text().replace(
         f'agent_dir = "{invocation.parent}"', f'agent_dir = "{invocation}"'))
-    assert cli.main() == 2
+    assert Composition.main() == 2
 
 
 def test_policy_authority_is_explicit_and_relative(tmp_path: Path) -> None:

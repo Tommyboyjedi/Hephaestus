@@ -5,7 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from hephaestus.adapters import LocalVerifier, PiAgent, PiConfig, SubprocessRunner
+from hephaestus.adapters import LocalVerifier, PiAgent, PiConfig, PiServices, SubprocessRunner
+from hephaestus.prompts import PromptRenderer, PromptText
+from hephaestus.report_codec import PayloadParser, ReportCodec
+from hephaestus.reports import Escalation
 from hephaestus.domain import Assignment, EngineeringError, ProcessOutput, ProcessSpec, Role
 
 
@@ -21,10 +24,10 @@ class StubRunner:
 
 @pytest.mark.parametrize("role", list(Role))
 def test_role_adapter_is_independent(tmp_path: Path, role: Role) -> None:
-    runner = StubRunner(ProcessOutput(0, '{"design":"ok"}', "diagnostic"))
-    agent = PiAgent(PiConfig("pi", "bridge", "maxi", 30, tmp_path, ("isolate",)), runner)
+    runner = StubRunner(ProcessOutput(0, '{"blocked":"ok"}', "diagnostic"))
+    agent = PiAgent(PiConfig("pi", "bridge", "maxi", 30, tmp_path, ("isolate",)), PiServices(runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText())))
     artifact = tmp_path / "result.raw"
-    assert agent.execute(Assignment(role, tmp_path, "task", artifact)) == {"design": "ok"}
+    assert agent.execute(Assignment(role, tmp_path, "task", artifact)) == Escalation("operator", "ok", True)
     request = runner.request
     assert request is not None
     assert request.argv[:2] == ("isolate", "pi")
@@ -45,7 +48,8 @@ def test_role_adapter_is_independent(tmp_path: Path, role: Role) -> None:
     (ProcessOutput(0, "[]", ""), "nonobject"),
 ])
 def test_bad_pi_output_fails_closed(tmp_path: Path, output: ProcessOutput, message: str) -> None:
-    agent = PiAgent(PiConfig("pi", "bridge", "maxi", 30, tmp_path), StubRunner(output))
+    agent = PiAgent(PiConfig("pi", "bridge", "maxi", 30, tmp_path), PiServices(
+        StubRunner(output), ReportCodec(PayloadParser()), PromptRenderer(PromptText())))
     with pytest.raises(EngineeringError, match=message):
         agent.execute(Assignment(Role.DEVELOPER, tmp_path, "task", tmp_path / "result.raw"))
 
