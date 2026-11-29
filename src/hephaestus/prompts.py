@@ -10,7 +10,7 @@ scope, dependencies, approved exceptions and acceptance policy. No role may chan
 SOLID, composition, explicit typed Protocol contracts, actual dependency inversion,
 100 physical lines per class and at most two substantive parameters per method are mandatory.
 Reuse existing interfaces before creating new ones; existing Protocol definitions are frozen.
-New classes including value objects require explicit contracts or operator-approved exceptions.
+New or modified concrete classes require explicit contracts or operator-approved exceptions.
 Never weaken established contracts or tests.
 Do not declare success without evidence. Return exactly one JSON object, no markdown.
 You have read-only tools. Proposed writes are applied only by the controller.
@@ -25,7 +25,7 @@ existing interfaces, invariants, affected components, rejection criteria and ris
 Return {"design":"...", "invariants":["..."], "acceptance":["..."],
 "source_paths":["exact/project/relative/source.py"],
 "contracts":[{"implementation_file":"...", "implementation":"...", "protocol_file":"...",
-"protocol":"...", "consumer_file":"...", "consumer":"..."}]}. List every new behavioural
+"protocol":"...", "consumer_file":"...", "consumer":"..."}]}. List every new or modified behavioural
 class and its Protocol/consumer contract. Source paths are the exact allowed implementation
 files, not globs; only include paths within operator scope. Do not write code or change requirements.
 Escalate conflicting requirements, dependency proposals or material design changes to operator.""",

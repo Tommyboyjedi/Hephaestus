@@ -40,6 +40,33 @@ def annotation_names(tree: ast.AST) -> set[str]:
             if isinstance(item, ast.Name)}
 
 
+def annotation_site(site: str, modules: dict[str, ast.Module]) -> str:
+    """Resolve the declared parameter/local/field at its named lexical boundary."""
+    parts = site.split(".")
+    scope: ast.AST | None = modules.get(parts[0])
+    for part in parts[1:-1]:
+        if not isinstance(scope, (ast.Module, ast.ClassDef)):
+            return ""
+        scope = next((node for node in scope.body
+                      if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+                      and node.name == part), None)
+    if scope is None:
+        return ""
+    name = parts[-1]
+    if isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        arguments = (*scope.args.posonlyargs, *scope.args.args, *scope.args.kwonlyargs)
+        for arg in arguments:
+            if arg.arg == name and arg.annotation is not None:
+                return ast.unparse(arg.annotation)
+    if isinstance(scope, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+        for item in scope.body:
+            if (isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name)
+                    and item.target.id == name):
+                return ast.unparse(item.annotation)
+    return ""
+
+
+
 def class_rules(key: str, node: ast.ClassDef) -> list[str]:
     errors: list[str] = []
     start = min([node.lineno, *(item.lineno for item in node.decorator_list)])
@@ -58,7 +85,7 @@ def class_rules(key: str, node: ast.ClassDef) -> list[str]:
     return errors
 
 
-def contract_rules(binding: dict[str, str], context: tuple[
+def contract_rules(binding: dict[str, Any], context: tuple[
         dict[str, ast.ClassDef], dict[str, ast.Module]]) -> list[str]:
     classes, modules = context
     implementation, port = binding["implementation"], binding["port"]
@@ -78,6 +105,9 @@ def contract_rules(binding: dict[str, str], context: tuple[
     annotation = modules[binding["annotation_module"]]
     if interface.name not in annotation_names(annotation):
         errors.append(implementation + ": no consuming Protocol annotation")
+    sites = binding.get("annotation_sites", [])
+    if not sites or any(annotation_site(site, modules) != interface.name for site in sites):
+        errors.append(implementation + ": registered consumer boundary lacks exact Protocol type")
     receiver = binding["receiver"]
     calls = {ast.unparse(node.func) for node in ast.walk(modules[binding["consumer_module"]])
              if isinstance(node, ast.Call)}

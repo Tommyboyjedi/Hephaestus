@@ -77,7 +77,9 @@ def test_contract_checks_consumer(tmp_path: Path) -> None:
         "    def run(self) -> None: ...\nclass Service:\n    def run(self) -> None: pass\n"
         "class Consumer:\n    def __init__(self, port: Port) -> None: self.port = port\n"
         "    def execute(self) -> None: return self.port.run()\n")
-    (base / "service.py").write_text("class Consumer: pass\n")
+    (base / "service.py").write_text(
+        "class Consumer:\n    def __init__(self, port: Port) -> None: self.port = port\n"
+        "    def execute(self) -> None: return self.port.run()\n")
     contracts = parse_contracts([{"implementation_file": "service.py",
         "implementation": "Service", "protocol_file": "service.py", "protocol": "Port",
         "consumer_file": "service.py", "consumer": "Consumer"}])
@@ -187,3 +189,14 @@ def test_duplicate_implementation_contract_rejected() -> None:
                 "consumer_file": "src/b.py", "consumer": "B"}
     with pytest.raises(EngineeringError, match="Duplicate implementation"):
         parse_contracts([contract, contract])
+
+
+def test_existing_modified_class_needs_own_contract_or_exception(tmp_path: Path) -> None:
+    base, candidate = tmp_path / "base", tmp_path / "candidate"
+    base.mkdir()
+    candidate.mkdir()
+    (base / "service.py").write_text("class Legacy:\n    def run(self) -> int: return 1\n")
+    (candidate / "service.py").write_text("class Legacy:\n    def run(self) -> int: return 2\n")
+    with pytest.raises(EngineeringError, match="Missing modified behavioural contract"):
+        Standards().check((base, candidate), (("service.py",), (), ()))
+    Standards().check((base, candidate), (("service.py",), (), ("service.py:Legacy",)))

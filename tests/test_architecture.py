@@ -62,3 +62,11 @@ def test_value_exception_cannot_become_mutable(isolated: Path) -> None:
     path = isolated / "src/hephaestus/domain.py"
     path.write_text(path.read_text().replace("@dataclass(frozen=True)", "@dataclass", 1))
     assert any("domain.Assignment: exception is stale" in error for error in audit(isolated))
+
+
+def test_unrelated_protocol_annotation_cannot_hide_untyped_consumer(isolated: Path) -> None:
+    path = isolated / "src/hephaestus/workflow.py"
+    source = path.read_text().replace("team: TeamPort", "team: object", 1)
+    path.write_text(source)
+    assert any("registered consumer boundary lacks exact Protocol type"
+               in error for error in audit(isolated))

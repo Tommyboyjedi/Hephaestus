@@ -27,3 +27,7 @@ require explicit approval rather than silent bypasses.
 Concrete implementation inheritance and duplicate contract registrations are rejected by the
 target structural checker. The self-audit also rejects mutable dataclass exceptions and entries
 that overlap an interface and an exception. These are structural checks, not semantic proofs.
+
+Modified concrete classes, including legacy components, must have a real contract or explicit
+operator-approved exception. The self-audit checks the exact registered parameter, local or
+field annotation at the consuming boundary; a reference elsewhere in the module is insufficient.

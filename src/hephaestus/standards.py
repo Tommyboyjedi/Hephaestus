@@ -38,7 +38,7 @@ def methods(node: ast.ClassDef) -> set[str]:
 def parse_contracts(raw: object) -> tuple[Contract, ...]:
     if not isinstance(raw, list):
         raise EngineeringError("Architect must supply a contracts array")
-    result = []
+    result: list[Contract] = []
     for item in raw:
         if (not isinstance(item, dict) or set(item) != set(Contract.__dataclass_fields__)
                 or not all(isinstance(value, str) and value for value in item.values())):
@@ -59,6 +59,8 @@ class Standards:
         baseline, candidate = roots
         changed, contracts, exceptions = specification
         indexed = {(c.implementation_file, c.implementation): c for c in contracts}
+        for contract in contracts:
+            self._contract(candidate, contract)
         for name in changed:
             if not name.endswith(".py"):
                 continue
@@ -78,11 +80,9 @@ class Standards:
                 if name + ":" + class_name in exceptions:
                     continue
                 check_methods(node)
-                if (class_name not in existing and not protocol(node)
-                        and (name, class_name) not in indexed):
-                    raise EngineeringError("Missing new behavioural contract: " + class_name)
-        for contract in contracts:
-            self._contract(candidate, contract)
+                if not protocol(node) and (name, class_name) not in indexed:
+                    kind = "new" if class_name not in existing else "modified"
+                    raise EngineeringError("Missing " + kind + " behavioural contract: " + class_name)
 
     def _contract(self, root: Path, contract: Contract) -> None:
         impl = classes(root, contract.implementation_file).get(contract.implementation)

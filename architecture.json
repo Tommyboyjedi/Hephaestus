@@ -5,70 +5,105 @@
       "port": "domain.Agent",
       "annotation_module": "workflow",
       "consumer_module": "workflow",
-      "receiver": "self.agent"
+      "receiver": "self.agent",
+      "annotation_sites": [
+        "workflow.EngineeringTeam.__init__.agent"
+      ]
     },
     {
       "implementation": "adapters.LocalVerifier",
       "port": "domain.Verifier",
       "annotation_module": "workflow",
       "consumer_module": "workflow",
-      "receiver": "self.verifier"
+      "receiver": "self.verifier",
+      "annotation_sites": [
+        "workflow.EngineeringTeam.__init__.verifier"
+      ]
     },
     {
       "implementation": "adapters.SubprocessRunner",
       "port": "domain.ProcessRunner",
       "annotation_module": "adapters",
       "consumer_module": "adapters",
-      "receiver": "self.runner"
+      "receiver": "self.runner",
+      "annotation_sites": [
+        "adapters.PiAgent.__init__.runner",
+        "adapters.LocalVerifier.__init__.runner"
+      ]
     },
     {
       "implementation": "workflow.EngineeringTeam",
       "port": "ports.TeamPort",
       "annotation_module": "workflow",
       "consumer_module": "workflow",
-      "receiver": "self.team"
+      "receiver": "self.team",
+      "annotation_sites": [
+        "workflow.Workflow.__init__.team",
+        "workflow.Delivery.__init__.team"
+      ]
     },
     {
       "implementation": "workflow.Journal",
       "port": "ports.JournalPort",
       "annotation_module": "workflow",
       "consumer_module": "workflow",
-      "receiver": "journal"
+      "receiver": "journal",
+      "annotation_sites": [
+        "workflow.Workflow.run.journal",
+        "ports.DeliveryRequest.journal"
+      ]
     },
     {
       "implementation": "workspace.Workspace",
       "port": "ports.WorkspacePort",
       "annotation_module": "workflow",
       "consumer_module": "workflow",
-      "receiver": "workspace"
+      "receiver": "workspace",
+      "annotation_sites": [
+        "workflow.Workflow._run.workspace",
+        "ports.DeliveryRequest.workspace"
+      ]
     },
     {
       "implementation": "standards.Standards",
       "port": "ports.StandardsPort",
       "annotation_module": "ports",
       "consumer_module": "workflow",
-      "receiver": "self.services.standards"
+      "receiver": "self.services.standards",
+      "annotation_sites": [
+        "ports.DeliveryServices.standards"
+      ]
     },
     {
       "implementation": "repository.GitRepository",
       "port": "ports.RepositoryPort",
       "annotation_module": "ports",
       "consumer_module": "workflow",
-      "receiver": "self.services.repository"
+      "receiver": "self.services.repository",
+      "annotation_sites": [
+        "ports.WorkflowServices.repository",
+        "ports.DeliveryServices.repository"
+      ]
     },
     {
       "implementation": "workflow.Workflow",
       "port": "ports.WorkflowPort",
       "annotation_module": "cli",
       "consumer_module": "cli",
-      "receiver": "workflow"
+      "receiver": "workflow",
+      "annotation_sites": [
+        "cli.execute_job.workflow"
+      ]
     },
     {
       "implementation": "workflow.Delivery",
       "port": "ports.DeliveryPort",
       "annotation_module": "ports",
       "consumer_module": "workflow",
-      "receiver": "self.services.delivery"
+      "receiver": "self.services.delivery",
+      "annotation_sites": [
+        "ports.WorkflowServices.delivery"
+      ]
     }
   ],
   "exceptions": [

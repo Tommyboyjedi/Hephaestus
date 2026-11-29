@@ -306,7 +306,7 @@ def test_operator_policy_reaches_every_role(repository: Path, tmp_path: Path, ex
         assert "Missing approved authority document" in (output / "escalation.json").read_text()
 
 
-class TestVetoAgent(ScriptedAgent):
+class TesterVetoAgent(ScriptedAgent):
     def execute(self, assignment: Assignment) -> dict[str, object]:
         report = super().execute(assignment)
         if assignment.phase == "test_review":
@@ -319,7 +319,7 @@ class TestVetoAgent(ScriptedAgent):
 
 def test_tester_can_veto_green_verification_and_reviewer(
         repository: Path, tmp_path: Path) -> None:
-    agent = TestVetoAgent()
+    agent = TesterVetoAgent()
     output = tmp_path / "test-veto"
     assert build_workflow(agent, FakeVerifier()).run(job(repository, output)) == "blocked"
     assert agent.calls.count(Role.TESTER) == 3

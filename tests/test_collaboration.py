@@ -3,10 +3,12 @@ import pytest
 from hephaestus.collaboration import (
     approved_scope,
     escalation,
-    test_approved as assessment_approved,
     validate_advice,
     validate_report,
     validate_source_proposal,
+)
+from hephaestus.collaboration import (
+    test_approved as assessment_approved,
 )
 from hephaestus.domain import EngineeringError, Role
 from hephaestus.policy import Policy
