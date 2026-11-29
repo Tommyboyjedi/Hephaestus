@@ -3,9 +3,7 @@
 Mandatory for production source: SOLID, composition over inheritance, typed structural Protocol
 interfaces with actual consumers, explicit injection, central composition, 100 physical lines
 per class and at most two substantive parameters per method. Value/request objects, enums and
-controlled exceptions are explicitly listed with reasons in architecture.json. Pure functions and
-standalone AST/CLI tooling may be used for small stateless transformations and entry points;
-they must not conceal stateful behavioural services. No implicit exception for new classes.
+controlled exceptions are explicitly listed with reasons in architecture.json. All authored functions belong to classes, including CLI and AST tooling. No implicit exception for new classes.
 
 Acceptance requires Ruff, strict mypy, architecture audit, all tests, 90% branch-inclusive
 coverage and secret scanning. The architecture audit checks registered classes, stale exceptions,
@@ -19,7 +17,7 @@ The first implementation of the audit and its exception register is a proposed b
 independently verified. A failed gate must be corrected rather than weakened.
 
 Target-project checks protect existing Protocol definitions and enforce class-size, typed methods,
-method arity and explicit contracts on new classes. The consumer must actually dispatch through
+method arity and explicit contracts on all applicable classes. The consumer must actually dispatch through
 an injected interface, and must not directly construct the named implementation. Exceptions are
 operator-owned. This is intentionally a conservative Python subset; framework-specific patterns
 require explicit approval rather than silent bypasses.
@@ -28,7 +26,7 @@ Concrete implementation inheritance and duplicate contract registrations are rej
 target structural checker. The self-audit also rejects mutable dataclass exceptions and entries
 that overlap an interface and an exception. These are structural checks, not semantic proofs.
 
-Modified concrete classes, including legacy components, must have a real contract or explicit
+All concrete behavioural classes, including legacy components, must have a real contract or explicit
 operator-approved exception. The self-audit checks the exact registered parameter, local or
 field annotation at the consuming boundary; a reference elsewhere in the module is insufficient.
 
@@ -41,7 +39,7 @@ without imposing HappieChappie's web/database stack on this independent CLI.
 
 | Rule | Hephaestus enforcement |
 | --- | --- |
-| ENG-001 OOP | Role decisions in injected classes; exact standalone-function registry; target rejects unapproved standalone functions |
+| ENG-001 OOP | Role decisions in injected classes; no standalone functions |
 | ENG-002 Size | Maximum 100 physical lines from class declaration, excluding decorators |
 | ENG-003 Inheritance | Registered concrete implementations use composition; explicit value/framework exceptions |
 | ENG-004 Parameters | All application functions and methods: max two, no variadics, including optional and keyword-only |
@@ -58,8 +56,6 @@ without imposing HappieChappie's web/database stack on this independent CLI.
 | ENG-015 Git delivery | Pinned Git baseline, independent candidate, CI and operator promotion |
 | ENG-016 Maintainability | Independent review and structural gates; no duplicated business logic |
 
-The function registry is a proposed set of narrow ENG-001 exceptions for entry points,
-composition, parsing, rendering and AST measurements; it requires operator review.
 Target exceptions are exact file:symbol identifiers from operator policy, never agent-created;
 they do not waive signature, branch or class-size checks. Test fixtures and tool entry points
 are separate from application source; semantic SOLID, test adequacy, technology and persistence
@@ -93,3 +89,44 @@ Self-audit also checks test and tooling classes for the object-only prohibitions
 The existing pytest framework's fixture and parametrization signatures are excluded from application
 arity checks; new target tests undergo the full syntax gate. Imported type aliases, common mapping
 constructors, dictionary-returning locals and dictionary fields in DTO dataclasses are checked.
+
+## ENG-017–021: package structure
+
+- ENG-017: Python modules reside in src/<application>/<classification>/ or <application>/<classification>/.
+  Classifications: data_classes, interfaces, services, controllers, repositories, adapters, validators,
+  configuration, factories, enums, exceptions, entrypoints. Protocols belong in interfaces; dataclasses
+  in data_classes or configuration; enums and exceptions in their respective packages.
+- ENG-018: one top-level class per snake_case module, including tests. Empty/docstring package
+  initializers and single named type-alias modules in data_classes are the only nonclass modules.
+- ENG-019: only factories import concrete application services; other source packages depend on
+  interfaces, data_classes, configuration, enums and exceptions. No package initializer re-exports.
+- ENG-020: subpackages may group related responsibilities; no misc, miscellaneous, common, helpers,
+  utils or utilities packages. Cohesion of domain subdivisions requires reviewer judgement.
+- ENG-021: tests mirror the source classifications under tests/<classification>/, optionally with
+  corresponding responsibility subpackages. The source directory must exist or appear in the
+  approved architect plan during test design, and exist in the completed candidate. Test doubles
+  are permitted in test packages.
+
+The shared package checker evaluates all Hephaestus production and test modules and the entire candidate repository on intake and before acceptance. Existing legacy code is
+mandatorily normalized before feature work; no legacy standard or grandfathering. The reviewer must supply
+evidence for ENG-017–021 alongside the existing rules. The checker validates imports statically,
+not all dynamic imports or cross-language dependencies. Project-specific verification remains mandatory.
+
+## Mandatory normalization (no legacy exemptions)
+
+Every job starts with whole-repository compliance inspection and, if structurally clean, independent intake review. A failed structural scan directly triggers remediation. Any
+noncompliance makes behaviour-preserving normalization mandatory, but requires a single
+explicit approval from the requesting agent before any refactoring begins. A request may include
+preapproval. Without it, return approval_required and the pinned revision/evidence; no migration
+or feature work is permitted. Once approved, normalize before the requested feature reaches its architect. Exact migration paths must be approved by the architect;
+only the tester may migrate tests and only the developer may migrate source. Deletions require
+explicit null content and are forbidden in ordinary feature work. Original snapshots, trusted
+verification commands, protected files and independent approvals remain authoritative. Normalization
+must pass the whole-repository scan, trusted verification and tester/reviewer review before a new
+normalized baseline is established. Failure blocks feature work; no partial candidate is accepted.
+
+Feature scope does not limit mandatory normalization of tracked Python source and tests; the
+requesting agent's normalization approval provides that authority. Explicit protected/immutable paths, project
+requirements and trusted verification settings remain binding. If those conflict with required
+normalization, the run escalates and blocks, rather than accepting a legacy exception. A fresh
+attempt starts from the original baseline. The final feature reviewer reviews the whole repository.

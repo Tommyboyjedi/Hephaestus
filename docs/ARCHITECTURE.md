@@ -66,3 +66,21 @@ DeliveryPort separates implementation correction from workflow preparation. Arch
 are exact, operator-authorized files, immutable within the run. The tester has a separate
 post-implementation test_review phase with an evidence-backed pass/fail report. Acceptance needs
 all deterministic gates, tester pass and independent reviewer approval. Both vetoes are binding.
+
+The production package is classified into interfaces, data_classes, configuration, controllers,
+services, repositories, adapters, validators, factories, enums, exceptions and entrypoints.
+The architecture registry references fully qualified module/class paths. The package gate is shared
+by the self-audit and candidate validation; tests mirror the classification structure.
+
+## Intake governance — one standard
+
+Use of Hephaestus makes normalization mandatory if needed. The requesting agent must approve
+it once per job, either upfront or after receiving approval_required. No approval means no
+refactoring or feature work; no legacy-standard bypass. Hephaestus does not manage approval
+queues or project scheduling.
+The original revision is retained. The intake review and whole-repository structural scan precede
+feature design. An architect scopes behavior-preserving migration, the tester owns test relocation
+and preservation, the developer owns source migration, and the reviewer independently approves
+only after the whole repository and trusted verification pass. Feature work starts against the
+normalized baseline; the final full-repository scan cannot be bypassed by narrow feature scope.
+Protected files remain protected; a conflict escalates and blocks, never permits legacy rules.

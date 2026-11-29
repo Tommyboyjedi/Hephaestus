@@ -1,11 +1,11 @@
 # Add lowercase formatting
 
-Add a LowerFormatter to src/formatting.py implementing the existing Formatter Protocol.
-It must return Python str.lower() of the input, including empty strings and Unicode.
-Existing UpperFormatter and Report behaviour must remain unchanged.
-Report must consume the same Formatter abstraction, not inspect concrete implementation types.
-Do not add dependencies, change any existing test, change verification settings, or introduce
-a separate formatting abstraction. Add regression tests using Report with LowerFormatter and
-UpperFormatter. To obtain an assertion failure on the baseline, a new test can access
-LowerFormatter through getattr(formatting, "LowerFormatter", None), assert it exists, then
-exercise substitution through Report. Do not cause a collection/import failure.
+Add LowerFormatter in src/demo/services/lower_formatter.py implementing the existing Formatter
+Protocol in src/demo/interfaces/formatter.py. Return Python str.lower() for empty strings,
+Unicode and ordinary input. Existing UpperFormatter and Report behaviour must remain unchanged.
+Report in src/demo/services/report.py must consume the same abstraction. No new dependencies,
+existing test modifications, verification changes or separate abstraction.
+Add tests/services/test_lower_formatter.py containing class TestLowerFormatter with typed test
+methods. To obtain an assertion failure on the baseline, use importlib.util.find_spec on
+"src.demo.services.lower_formatter", assert it exists, then import the class inside the test.
+Do not cause a collection/import failure. Test substitution through Report with both formatters.

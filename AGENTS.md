@@ -21,3 +21,13 @@
 - Run the architecture checker, strict mypy, Ruff, full tests with at least 90% branch coverage
   and secret scanning before accepting changes. Do not waive failed checks.
 - No agent may unilaterally change the architecture registry or acceptance pipeline.
+
+- ENG-017–021: classify source by responsibility, one class per snake_case module, only factories
+  construct/import concrete services, no catch-all packages, tests mirror source classifications.
+
+- Mandatory whole-repository compliance at intake and before acceptance; legacy code must be
+  normalized before feature work. Never grandfather old source or tests. Only the controlled
+  normalization phase may relocate/refactor existing tests while preserving behavior and coverage.
+
+- Mandatory normalization requires explicit requesting-agent approval (preapproval permitted).
+  If approval is absent, return approval_required before migration or feature development.

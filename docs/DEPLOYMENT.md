@@ -64,3 +64,14 @@ reference. An accepted candidate requires operator or separate trusted promotion
 accepted-manifest to candidate before importing changes. An interrupted or blocked run
 must not be promoted. Retry with a new run directory. No long-running API or scheduler
 is included; external project management retains responsibility for job lifecycle.
+
+Mandatory normalization can relocate files outside the ordinary feature scope, but not protected
+or explicitly immutable paths. If feature scope refers to obsolete paths after normalization,
+resolve that operator authority before continuing; never silently expand feature scope. Inspect
+normalized-manifest and normalized-baseline separately from the final accepted-manifest.
+
+The requesting agent can supply --approve-normalization on the initial request. Otherwise exit 3
+and status.json status approval_required hand the decision back, with approval-required.json
+containing the exact snapshot revision and evidence filenames. To approve, submit the same job
+at that pinned revision with a new output directory and --approve-normalization. No separate
+approval database, waiting process or project-manager role exists inside Hephaestus.

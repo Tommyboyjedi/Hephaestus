@@ -10,6 +10,11 @@ Bridge routes inference to Maxi-Brain.
 ## Workflow
 
 1. Snapshot an explicit Git commit without touching the original checkout; verify baseline.
+   Audit the entire repository and obtain independent intake approval. If any noncompliance exists,
+   require one requesting-agent approval before running mandatory normalization with all four roles.
+   Pass `--approve-normalization` with the initial request to preapprove; otherwise stop with
+   `approval_required` and an approval-required.json report before any refactoring.
+   Establish a separate, verified normalized baseline; failure blocks feature work.
 2. Architect reads the snapshot and returns design and explicit interface contracts.
 3. Tester independently proposes new tests; controller validates scope and freezes them.
 4. Require the configured test command to fail with an expected exit code before implementation.
@@ -54,10 +59,12 @@ follow examples/smoke/README.md; it exercises substitution through an existing P
       --policy /path/to/policy.toml --runtime /path/to/runtime.toml \
       --output /path/to/new/run-directory
 
-Output: status.json, baseline, candidate, timestamp-ordered (sequence-numbered) JSON evidence,
+Output: status.json, original baseline, normalized-baseline (if required), candidate, sequence-numbered JSON evidence,
 raw role outputs, verification logs and an accepted-manifest if successful. Exit 0 accepted,
-1 blocked, 2 configuration/start failure. External project managers should treat every other
-exit or missing status as failure. Never treat a candidate directory alone as an accepted result.
+1 blocked, 2 configuration/start failure, 3 normalization approval required. Exit 3 is an
+intentional handover to the requesting agent, not a failure. The requesting agent can resubmit
+the same task and exact revision from approval-required.json, with a new output directory and
+`--approve-normalization`. Any other exit or missing status is a failure. Never treat a candidate directory alone as an accepted result.
 
 ## Design decisions
 
@@ -82,7 +89,7 @@ sandbox wrappers and egress enforcement are not shipped. The operator must expli
 unsandboxed mode for trusted disposable development only. No secrets in task/evidence files.
 Static Protocol checks are structural and incomplete; they cannot prove SOLID or Liskov semantics.
 Existing Protocol definitions are frozen; new classes need contracts or explicit policy exemptions.
-Changed/new class methods must be typed, with at most two substantive parameters. The target
+All application class methods must be typed, with at most two substantive parameters. The target
 project still needs its own trusted typing, coverage, lint and semantic verification suite.
 A red exit code alone is not proof of a meaningful test failure; independent review remains required.
 Full-file proposals support additions and replacement, not deletion or renaming.
@@ -105,3 +112,8 @@ and candidate evidence before Reviewer final acceptance. Either role can veto a 
 The operator requires class-only implementation, frozen configuration defaults and typed
 records rather than dictionary-based service interfaces. JSON remains the PI wire and run
 artifact format; the application exchanges typed role messages and manifests.
+
+## v0.7 classified packages
+
+Source modules are organised by architectural responsibility with one class per file. See
+[ENG-017–021](docs/ENGINEERING_STANDARDS.md) for the enforced package/dependency rules.

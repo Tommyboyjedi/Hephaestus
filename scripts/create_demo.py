@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 
-class DemoCommand:
+class CreateDemo:
     @staticmethod
     def main() -> None:
         parser = argparse.ArgumentParser(description=__doc__)
@@ -21,4 +21,4 @@ class DemoCommand:
 
 
 if __name__ == "__main__":
-    DemoCommand.main()
+    CreateDemo.main()

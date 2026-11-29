@@ -1,298 +1,425 @@
 {
   "bindings": [
     {
-      "implementation": "adapters.PiAgent",
-      "port": "domain.Agent",
-      "consumer_module": "workflow",
+      "implementation": "adapters.pi_agent.PiAgent",
+      "port": "interfaces.engineering.agent.Agent",
+      "consumer_module": "controllers.engineering_team",
       "receiver": "self.agent",
       "annotation_sites": [
-        "workflow.EngineeringTeam.__init__.agent"
-      ]
+        "controllers.engineering_team.EngineeringTeam.__init__.agent"
+      ],
+      "additional_consumers": []
     },
     {
-      "implementation": "adapters.LocalVerifier",
-      "port": "domain.Verifier",
-      "consumer_module": "workflow",
+      "implementation": "adapters.local_verifier.LocalVerifier",
+      "port": "interfaces.verification.verifier.Verifier",
+      "consumer_module": "controllers.engineering_team",
       "receiver": "self.services.verifier",
       "annotation_sites": [
-        "ports.TeamServices.verifier"
-      ]
+        "data_classes.engineering.team_services.TeamServices.verifier"
+      ],
+      "additional_consumers": []
     },
     {
-      "implementation": "adapters.SubprocessRunner",
-      "port": "domain.ProcessRunner",
-      "consumer_module": "adapters",
+      "implementation": "adapters.subprocess_runner.SubprocessRunner",
+      "port": "interfaces.verification.process_runner.ProcessRunner",
+      "consumer_module": "adapters.local_verifier",
       "receiver": "self.runner",
       "annotation_sites": [
-        "adapters.PiServices.runner",
-        "adapters.LocalVerifier.__init__.runner"
-      ]
-    },
-    {
-      "implementation": "workflow.EngineeringTeam",
-      "port": "ports.TeamPort",
-      "consumer_module": "workflow",
-      "receiver": "self.team",
-      "annotation_sites": [
-        "workflow.Workflow.__init__.team",
-        "workflow.Delivery.__init__.team"
-      ]
-    },
-    {
-      "implementation": "workflow.Journal",
-      "port": "ports.JournalPort",
-      "consumer_module": "workflow",
-      "receiver": "journal",
-      "annotation_sites": [
-        "workflow.Workflow.run.journal",
-        "ports.DeliveryRequest.journal"
-      ]
-    },
-    {
-      "implementation": "workspace.Workspace",
-      "port": "ports.WorkspacePort",
-      "consumer_module": "workflow",
-      "receiver": "workspace",
-      "annotation_sites": [
-        "workflow.Workflow._run.workspace",
-        "ports.DeliveryRequest.workspace"
-      ]
-    },
-    {
-      "implementation": "standards.Standards",
-      "port": "ports.StandardsPort",
-      "consumer_module": "workflow",
-      "receiver": "self.services.standards",
-      "annotation_sites": [
-        "ports.DeliveryServices.standards",
-        "ports.WorkflowServices.standards"
-      ]
-    },
-    {
-      "implementation": "repository.GitRepository",
-      "port": "ports.RepositoryPort",
-      "consumer_module": "workflow",
-      "receiver": "self.services.repository",
-      "annotation_sites": [
-        "ports.WorkflowServices.repository",
-        "ports.DeliveryServices.repository"
-      ]
-    },
-    {
-      "implementation": "workflow.Workflow",
-      "port": "ports.WorkflowPort",
-      "consumer_module": "cli",
-      "receiver": "workflow",
-      "annotation_sites": [
-        "cli.Cli.execute_job.workflow"
-      ]
-    },
-    {
-      "implementation": "workflow.Delivery",
-      "port": "ports.DeliveryPort",
-      "consumer_module": "workflow",
-      "receiver": "self.services.delivery",
-      "annotation_sites": [
-        "ports.WorkflowServices.delivery"
-      ]
-    },
-    {
-      "implementation": "collaboration.RoleReports",
-      "port": "ports.RoleReportsPort",
-      "consumer_module": "workflow",
-      "receiver": "self.services.reports",
-      "annotation_sites": [
-        "ports.TeamServices.reports",
-        "ports.WorkflowServices.reports",
-        "ports.DeliveryServices.reports"
-      ]
-    },
-    {
-      "implementation": "collaboration.RoleAuthority",
-      "port": "ports.RoleAuthorityPort",
-      "consumer_module": "workflow",
-      "receiver": "self.services.authority",
-      "annotation_sites": [
-        "ports.TeamServices.authority",
-        "ports.WorkflowServices.authority",
-        "ports.DeliveryServices.authority"
-      ]
-    },
-    {
-      "implementation": "inventory.FileInventory",
-      "port": "inventory.InventoryPort",
-      "consumer_module": "workflow",
-      "receiver": "self.services.inventory",
-      "annotation_sites": [
-        "ports.TeamServices.inventory",
-        "workspace.WorkspaceSettings.inventory",
-        "repository.GitRepository.__init__.inventory"
-      ]
-    },
-    {
-      "implementation": "prompts.PromptRenderer",
-      "port": "prompts.PromptPort",
-      "consumer_module": "workflow",
-      "receiver": "self.services.prompts",
-      "annotation_sites": [
-        "ports.TeamServices.prompts",
-        "adapters.PiServices.prompts"
+        "data_classes.engineering.pi_services.PiServices.runner",
+        "adapters.local_verifier.LocalVerifier.__init__.runner"
       ],
       "additional_consumers": [
         {
-          "module": "adapters",
+          "module": "adapters.pi_agent",
+          "receiver": "self.services.runner"
+        }
+      ]
+    },
+    {
+      "implementation": "controllers.engineering_team.EngineeringTeam",
+      "port": "interfaces.engineering.team_port.TeamPort",
+      "consumer_module": "controllers.workflow",
+      "receiver": "self.team",
+      "annotation_sites": [
+        "controllers.workflow.Workflow.__init__.team",
+        "controllers.delivery.Delivery.__init__.team"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.delivery",
+          "receiver": "self.team"
+        }
+      ]
+    },
+    {
+      "implementation": "services.journal.Journal",
+      "port": "interfaces.repository.journal_port.JournalPort",
+      "consumer_module": "controllers.workflow",
+      "receiver": "journal",
+      "annotation_sites": [
+        "controllers.workflow.Workflow.run.journal",
+        "data_classes.engineering.delivery_request.DeliveryRequest.journal"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.delivery",
+          "receiver": "journal"
+        },
+        {
+          "module": "controllers.engineering_team",
+          "receiver": "journal"
+        }
+      ]
+    },
+    {
+      "implementation": "services.workspace.Workspace",
+      "port": "interfaces.repository.workspace_port.WorkspacePort",
+      "consumer_module": "controllers.workflow",
+      "receiver": "workspace",
+      "annotation_sites": [
+        "controllers.workflow.Workflow._run.workspace",
+        "data_classes.engineering.delivery_request.DeliveryRequest.workspace"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.delivery",
+          "receiver": "workspace"
+        },
+        {
+          "module": "controllers.normalization",
+          "receiver": "request.workspace"
+        }
+      ]
+    },
+    {
+      "implementation": "validators.standards.Standards",
+      "port": "interfaces.validation.standards_port.StandardsPort",
+      "consumer_module": "controllers.delivery",
+      "receiver": "self.services.standards",
+      "annotation_sites": [
+        "data_classes.engineering.delivery_services.DeliveryServices.standards",
+        "data_classes.engineering.workflow_services.WorkflowServices.standards"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.workflow",
+          "receiver": "self.services.standards"
+        }
+      ]
+    },
+    {
+      "implementation": "repositories.git_repository.GitRepository",
+      "port": "interfaces.repository.repository_port.RepositoryPort",
+      "consumer_module": "controllers.workflow",
+      "receiver": "self.services.repository",
+      "annotation_sites": [
+        "data_classes.engineering.workflow_services.WorkflowServices.repository",
+        "data_classes.engineering.delivery_services.DeliveryServices.repository"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.delivery",
+          "receiver": "self.services.repository"
+        }
+      ]
+    },
+    {
+      "implementation": "controllers.workflow.Workflow",
+      "port": "interfaces.engineering.workflow_port.WorkflowPort",
+      "consumer_module": "entrypoints.cli",
+      "receiver": "workflow",
+      "annotation_sites": [
+        "entrypoints.cli.Cli.execute_job.workflow"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.delivery.Delivery",
+      "port": "interfaces.engineering.delivery_port.DeliveryPort",
+      "consumer_module": "controllers.workflow",
+      "receiver": "self.services.delivery",
+      "annotation_sites": [
+        "data_classes.engineering.workflow_services.WorkflowServices.delivery"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.role_reports.RoleReports",
+      "port": "interfaces.engineering.role_reports_port.RoleReportsPort",
+      "consumer_module": "controllers.engineering_team",
+      "receiver": "self.services.reports",
+      "annotation_sites": [
+        "data_classes.engineering.team_services.TeamServices.reports",
+        "data_classes.engineering.workflow_services.WorkflowServices.reports",
+        "data_classes.engineering.delivery_services.DeliveryServices.reports"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.workflow",
+          "receiver": "self.services.reports"
+        },
+        {
+          "module": "controllers.delivery",
+          "receiver": "self.services.reports"
+        }
+      ]
+    },
+    {
+      "implementation": "services.role_authority.RoleAuthority",
+      "port": "interfaces.engineering.role_authority_port.RoleAuthorityPort",
+      "consumer_module": "controllers.engineering_team",
+      "receiver": "self.services.authority",
+      "annotation_sites": [
+        "data_classes.engineering.team_services.TeamServices.authority",
+        "data_classes.engineering.workflow_services.WorkflowServices.authority",
+        "data_classes.engineering.delivery_services.DeliveryServices.authority"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.workflow",
+          "receiver": "self.services.authority"
+        },
+        {
+          "module": "controllers.delivery",
+          "receiver": "self.services.authority"
+        }
+      ]
+    },
+    {
+      "implementation": "services.file_inventory.FileInventory",
+      "port": "interfaces.repository.inventory_port.InventoryPort",
+      "consumer_module": "controllers.engineering_team",
+      "receiver": "self.services.inventory",
+      "annotation_sites": [
+        "data_classes.engineering.team_services.TeamServices.inventory",
+        "data_classes.engineering.workspace_settings.WorkspaceSettings.inventory",
+        "repositories.git_repository.GitRepository.__init__.inventory"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.prompt_renderer.PromptRenderer",
+      "port": "interfaces.engineering.prompt_port.PromptPort",
+      "consumer_module": "controllers.engineering_team",
+      "receiver": "self.services.prompts",
+      "annotation_sites": [
+        "data_classes.engineering.team_services.TeamServices.prompts",
+        "data_classes.engineering.pi_services.PiServices.prompts"
+      ],
+      "additional_consumers": [
+        {
+          "module": "adapters.pi_agent",
           "receiver": "self.services.prompts"
         }
       ]
     },
     {
-      "implementation": "report_codec.ReportCodec",
-      "port": "reports.ReportCodecPort",
-      "consumer_module": "workflow",
+      "implementation": "adapters.report_codec.ReportCodec",
+      "port": "interfaces.verification.report_codec_port.ReportCodecPort",
+      "consumer_module": "controllers.engineering_team",
       "receiver": "self.services.codec",
       "annotation_sites": [
-        "ports.TeamServices.codec",
-        "adapters.PiServices.codec"
+        "data_classes.engineering.team_services.TeamServices.codec",
+        "data_classes.engineering.pi_services.PiServices.codec"
       ],
       "additional_consumers": [
         {
-          "module": "adapters",
+          "module": "adapters.pi_agent",
           "receiver": "self.services.codec"
         }
       ]
     },
     {
-      "implementation": "report_codec.PayloadParser",
-      "port": "report_codec.PayloadParserPort",
-      "consumer_module": "report_codec",
+      "implementation": "adapters.payload_parser.PayloadParser",
+      "port": "interfaces.verification.payload_parser_port.PayloadParserPort",
+      "consumer_module": "adapters.report_codec",
       "receiver": "self.parser",
       "annotation_sites": [
-        "report_codec.ReportCodec.__init__.parser"
-      ]
+        "adapters.report_codec.ReportCodec.__init__.parser"
+      ],
+      "additional_consumers": []
     },
     {
-      "implementation": "syntax_rules.SyntaxInspector",
-      "port": "syntax_rules.SyntaxPort",
-      "consumer_module": "standards",
+      "implementation": "validators.syntax_inspector.SyntaxInspector",
+      "port": "interfaces.validation.syntax_port.SyntaxPort",
+      "consumer_module": "validators.standards",
       "receiver": "self.syntax",
       "annotation_sites": [
-        "standards.Standards.__init__.syntax",
-        "audit.AuditServices.syntax"
+        "validators.standards.Standards.__init__.syntax",
+        "data_classes.architecture.audit_services.AuditServices.syntax"
       ],
       "additional_consumers": [
         {
-          "module": "audit",
+          "module": "validators.architecture_audit",
           "receiver": "self.services.syntax"
+        },
+        {
+          "module": "validators.repository_compliance",
+          "receiver": "self.syntax"
         }
       ]
     },
     {
-      "implementation": "standards.ContractInspection",
-      "port": "standards.ContractInspectionPort",
-      "consumer_module": "standards",
+      "implementation": "validators.contract_inspection.ContractInspection",
+      "port": "interfaces.validation.contract_inspection_port.ContractInspectionPort",
+      "consumer_module": "validators.standards",
       "receiver": "self.contracts",
       "annotation_sites": [
-        "standards.Standards.__init__.contracts"
-      ]
+        "validators.standards.Standards.__init__.contracts"
+      ],
+      "additional_consumers": []
     },
     {
-      "implementation": "composition.Composition",
-      "port": "ports.WorkflowFactoryPort",
-      "consumer_module": "cli",
+      "implementation": "factories.composition.Composition",
+      "port": "interfaces.engineering.workflow_factory_port.WorkflowFactoryPort",
+      "consumer_module": "entrypoints.cli",
       "receiver": "self.factory",
       "annotation_sites": [
-        "cli.Cli.__init__.factory"
-      ]
+        "entrypoints.cli.Cli.__init__.factory"
+      ],
+      "additional_consumers": []
     },
     {
-      "implementation": "cli.Cli",
-      "port": "ports.CliPort",
-      "consumer_module": "composition",
+      "implementation": "entrypoints.cli.Cli",
+      "port": "interfaces.engineering.cli_port.CliPort",
+      "consumer_module": "factories.composition",
       "receiver": "cli",
       "annotation_sites": [
-        "composition.Composition.main.cli"
-      ]
+        "factories.composition.Composition.main.cli"
+      ],
+      "additional_consumers": []
     },
     {
-      "implementation": "audit.ArchitectureAudit",
-      "port": "audit.ArchitectureAuditPort",
-      "consumer_module": "composition",
+      "implementation": "validators.architecture_audit.ArchitectureAudit",
+      "port": "interfaces.validation.architecture_audit_port.ArchitectureAuditPort",
+      "consumer_module": "factories.composition",
       "receiver": "auditor",
       "annotation_sites": [
-        "composition.Composition.audit.auditor"
-      ]
+        "factories.composition.Composition.audit.auditor"
+      ],
+      "additional_consumers": []
     },
     {
-      "implementation": "audit_contracts.BindingAudit",
-      "port": "audit_contracts.BindingAuditPort",
-      "consumer_module": "audit",
+      "implementation": "validators.binding_audit.BindingAudit",
+      "port": "interfaces.validation.binding_audit_port.BindingAuditPort",
+      "consumer_module": "validators.architecture_audit",
       "receiver": "self.services.bindings",
       "annotation_sites": [
-        "audit.AuditServices.bindings"
-      ]
+        "data_classes.architecture.audit_services.AuditServices.bindings"
+      ],
+      "additional_consumers": []
     },
     {
-      "implementation": "audit_records.RegistryReader",
-      "port": "audit_records.RegistryPort",
-      "consumer_module": "audit",
+      "implementation": "adapters.registry_reader.RegistryReader",
+      "port": "interfaces.validation.registry_port.RegistryPort",
+      "consumer_module": "validators.architecture_audit",
       "receiver": "self.services.registry",
       "annotation_sites": [
-        "audit.AuditServices.registry"
-      ]
+        "data_classes.architecture.audit_services.AuditServices.registry"
+      ],
+      "additional_consumers": []
     },
     {
-      "implementation": "boundary_rules.BoundaryInspector",
-      "port": "boundary_rules.BoundaryPort",
-      "consumer_module": "syntax_rules",
-      "receiver": "self.boundaries",
+      "implementation": "validators.boundary_inspector.BoundaryInspector",
+      "port": "interfaces.validation.boundary_port.BoundaryPort",
+      "consumer_module": "validators.syntax_inspector",
+      "receiver": "self.services.boundaries",
       "annotation_sites": [
-        "syntax_rules.SyntaxInspector.__init__.boundaries"
+        "data_classes.architecture.syntax_services.SyntaxServices.boundaries"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "validators.package_inspector.PackageInspector",
+      "port": "interfaces.validation.package_port.PackagePort",
+      "consumer_module": "validators.syntax_inspector",
+      "receiver": "self.services.packages",
+      "annotation_sites": [
+        "data_classes.architecture.syntax_services.SyntaxServices.packages"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "validators.package_dependency_inspector.PackageDependencyInspector",
+      "port": "interfaces.validation.package_dependency_port.PackageDependencyPort",
+      "consumer_module": "validators.package_inspector",
+      "receiver": "self.dependencies",
+      "annotation_sites": [
+        "validators.package_inspector.PackageInspector.__init__.dependencies"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.normalization.Normalization",
+      "port": "interfaces.engineering.normalization_port.NormalizationPort",
+      "consumer_module": "controllers.workflow",
+      "receiver": "self.services.normalization",
+      "annotation_sites": [
+        "data_classes.engineering.workflow_services.WorkflowServices.normalization"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "validators.repository_compliance.RepositoryCompliance",
+      "port": "interfaces.validation.repository_compliance_port.RepositoryCompliancePort",
+      "consumer_module": "controllers.normalization",
+      "receiver": "self.services.compliance",
+      "annotation_sites": [
+        "data_classes.engineering.normalization_services.NormalizationServices.compliance",
+        "data_classes.engineering.delivery_services.DeliveryServices.compliance"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.delivery",
+          "receiver": "self.services.compliance"
+        }
       ]
     }
   ],
   "exceptions": [
     {
-      "name": "domain.Role",
+      "name": "enums.role.Role",
       "reason": "Enum: closed set of engineering roles, not a service.",
       "methods": []
     },
     {
-      "name": "domain.Assignment",
+      "name": "data_classes.engineering.assignment.Assignment",
       "reason": "Immutable request value.",
       "methods": []
     },
     {
-      "name": "domain.CommandResult",
+      "name": "data_classes.verification.command_result.CommandResult",
       "reason": "Immutable verification result.",
       "methods": []
     },
     {
-      "name": "domain.Contract",
+      "name": "data_classes.architecture.contract.Contract",
       "reason": "Immutable architectural contract value.",
       "methods": []
     },
     {
-      "name": "domain.EngineeringError",
+      "name": "exceptions.engineering_error.EngineeringError",
       "reason": "RuntimeError subtype for controlled failures, not a service.",
       "methods": []
     },
     {
-      "name": "domain.ProcessSpec",
+      "name": "data_classes.verification.process_spec.ProcessSpec",
       "reason": "Immutable process request.",
       "methods": []
     },
     {
-      "name": "domain.ProcessOutput",
+      "name": "data_classes.verification.process_output.ProcessOutput",
       "reason": "Immutable process result.",
       "methods": []
     },
     {
-      "name": "adapters.PiConfig",
+      "name": "configuration.pi_config.PiConfig",
       "reason": "Immutable PI configuration.",
       "methods": []
     },
     {
-      "name": "policy.Policy",
+      "name": "configuration.policy.Policy",
       "reason": "Immutable policy value; load is the configuration parsing factory.",
       "methods": [
         "load",
@@ -303,116 +430,116 @@
       ]
     },
     {
-      "name": "ports.Job",
+      "name": "data_classes.engineering.job.Job",
       "reason": "Immutable engineering assignment.",
       "methods": []
     },
     {
-      "name": "ports.PreparedRepository",
+      "name": "data_classes.repository.prepared_repository.PreparedRepository",
       "reason": "Immutable snapshot result.",
       "methods": []
     },
     {
-      "name": "ports.WorkflowServices",
+      "name": "data_classes.engineering.workflow_services.WorkflowServices",
       "reason": "Immutable dependency bundle of abstract ports and factories.",
       "methods": []
     },
     {
-      "name": "ports.DeliveryRequest",
+      "name": "data_classes.engineering.delivery_request.DeliveryRequest",
       "reason": "Frozen request container for implementation phase inputs and evidence.",
       "methods": []
     },
     {
-      "name": "ports.DeliveryServices",
+      "name": "data_classes.engineering.delivery_services.DeliveryServices",
       "reason": "Frozen dependency bundle containing abstract ports.",
       "methods": []
     },
     {
-      "name": "ports.TeamServices",
+      "name": "data_classes.engineering.team_services.TeamServices",
       "reason": "Frozen dependency bundle for independent role execution.",
       "methods": []
     },
     {
-      "name": "configuration.EngineeringLimits",
+      "name": "configuration.engineering_limits.EngineeringLimits",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "policy.PathConfiguration",
+      "name": "configuration.path_configuration.PathConfiguration",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "adapters.PiServices",
+      "name": "data_classes.engineering.pi_services.PiServices",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "reports.FileChange",
+      "name": "data_classes.reports.file_change.FileChange",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "reports.FileProposal",
+      "name": "data_classes.reports.file_proposal.FileProposal",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "reports.ArchitectPlan",
+      "name": "data_classes.reports.architect_plan.ArchitectPlan",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "reports.EvidenceItem",
+      "name": "data_classes.reports.evidence_item.EvidenceItem",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "reports.SolidAssessment",
+      "name": "data_classes.reports.solid_assessment.SolidAssessment",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": [
         "passed"
       ]
     },
     {
-      "name": "reports.Review",
+      "name": "data_classes.reports.review.Review",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "reports.TestAssessment",
+      "name": "data_classes.reports.test_assessment.TestAssessment",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "reports.Advice",
+      "name": "data_classes.reports.advice.Advice",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "reports.Escalation",
+      "name": "data_classes.reports.escalation.Escalation",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "reports.ReviewCriteria",
+      "name": "configuration.review_criteria.ReviewCriteria",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": [
         "names"
       ]
     },
     {
-      "name": "report_codec.JsonRecord",
+      "name": "data_classes.reports.json_record.JsonRecord",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "inventory.FileDigest",
+      "name": "data_classes.repository.file_digest.FileDigest",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "inventory.Manifest",
+      "name": "data_classes.repository.manifest.Manifest",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": [
         "get",
@@ -421,89 +548,89 @@
       ]
     },
     {
-      "name": "inventory.AuthorityDocument",
+      "name": "data_classes.repository.authority_document.AuthorityDocument",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "inventory.AuthorityDocuments",
+      "name": "data_classes.repository.authority_documents.AuthorityDocuments",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "context.Consultation",
+      "name": "data_classes.reports.consultation.Consultation",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "context.Feedback",
+      "name": "data_classes.reports.feedback.Feedback",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "context.EvidenceContext",
+      "name": "data_classes.reports.evidence_context.EvidenceContext",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "context.Blocker",
+      "name": "data_classes.reports.blocker.Blocker",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "ports.StandardsRequest",
+      "name": "data_classes.engineering.standards_request.StandardsRequest",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "ports.RoleRequest",
+      "name": "data_classes.engineering.role_request.RoleRequest",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "ports.VerificationRequest",
+      "name": "data_classes.engineering.verification_request.VerificationRequest",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "workspace.WorkspaceSettings",
+      "name": "data_classes.engineering.workspace_settings.WorkspaceSettings",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "prompts.PromptText",
+      "name": "configuration.prompt_text.PromptText",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "standards.ClassIndex",
+      "name": "data_classes.architecture.class_index.ClassIndex",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": [
         "get"
       ]
     },
     {
-      "name": "audit_records.Binding",
+      "name": "data_classes.architecture.binding.Binding",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "audit_records.ValueException",
+      "name": "data_classes.architecture.value_exception.ValueException",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "audit_records.Registry",
+      "name": "data_classes.architecture.registry.Registry",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "audit_records.ModuleSource",
+      "name": "data_classes.architecture.module_source.ModuleSource",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "audit_records.SourceIndex",
+      "name": "data_classes.architecture.source_index.SourceIndex",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": [
         "module",
@@ -512,13 +639,43 @@
       ]
     },
     {
-      "name": "audit.AuditServices",
+      "name": "data_classes.architecture.audit_services.AuditServices",
       "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
       "methods": []
     },
     {
-      "name": "audit_records.ConsumerSite",
+      "name": "data_classes.architecture.consumer_site.ConsumerSite",
       "reason": "Immutable consumer location.",
+      "methods": []
+    },
+    {
+      "name": "configuration.package_rules.PackageRules",
+      "reason": "Immutable configuration or abstract dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.syntax_services.SyntaxServices",
+      "reason": "Immutable configuration or abstract dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.migration_proposal.MigrationProposal",
+      "reason": "Immutable request or configuration record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.normalization_request.NormalizationRequest",
+      "reason": "Immutable request or configuration record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.normalization_services.NormalizationServices",
+      "reason": "Immutable request or configuration record.",
+      "methods": []
+    },
+    {
+      "name": "configuration.normalization_prompt.NormalizationPrompt",
+      "reason": "Immutable request or configuration record.",
       "methods": []
     }
   ]
