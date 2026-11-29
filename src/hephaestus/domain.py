@@ -45,3 +45,22 @@ class Verifier(Protocol):
 
 class EngineeringError(RuntimeError):
     """A controlled engineering failure; never an acceptance."""
+
+
+@dataclass(frozen=True)
+class ProcessSpec:
+    argv: tuple[str, ...]
+    cwd: Path
+    timeout: int
+    stdin: str = ""
+
+
+@dataclass(frozen=True)
+class ProcessOutput:
+    code: int
+    stdout: str
+    stderr: str
+
+
+class ProcessRunner(Protocol):
+    def execute(self, spec: ProcessSpec) -> ProcessOutput: ...

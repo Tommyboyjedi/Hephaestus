@@ -78,3 +78,9 @@ Static Protocol checks are structural and incomplete; they cannot prove SOLID or
 A red exit code alone is not proof of a meaningful test failure; independent review remains required.
 Full-file proposals support additions and replacement, not deletion or renaming.
 No cross-job memory, distributed swarm, automatic restart or remote API in this initial version.
+
+## Self-compliance (v0.2)
+
+Run `python scripts/check_architecture.py`, `mypy --strict src/hephaestus scripts/check_architecture.py`,
+`ruff check .` and `python -m pytest --cov=hephaestus --cov-branch --cov-fail-under=90`.
+The architecture registry and CI enforce the same standards on Hephaestus itself. See architecture docs.

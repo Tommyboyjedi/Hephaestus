@@ -86,6 +86,8 @@ def injected_and_used(consumer: ast.ClassDef, constructor: ast.FunctionDef, name
                  if arg.annotation is not None and base_name(arg.annotation) == name}
     stored: set[str] = set()
     for item in ast.walk(constructor):
+        targets: list[ast.expr]
+        value: ast.expr | None
         if isinstance(item, ast.Assign):
             targets, value = item.targets, item.value
         elif isinstance(item, ast.AnnAssign):

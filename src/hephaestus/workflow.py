@@ -1,23 +1,13 @@
 import difflib
 import json
 import shutil
-from dataclasses import dataclass
 from pathlib import Path
 
 from .domain import Agent, Assignment, EngineeringError, Role, Verifier
-from .policy import Policy
+from .ports import Job, JournalPort, TeamPort, WorkflowServices, WorkspacePort
 from .prompts import prompt
-from .standards import Standards, parse_contracts
-from .workspace import Workspace, manifest, snapshot
-
-
-@dataclass(frozen=True)
-class Job:
-    repository: Path
-    revision: str
-    task: str
-    output: Path
-    policy: Policy
+from .standards import parse_contracts
+from .workspace import manifest, snapshot
 
 
 class Journal:
@@ -37,7 +27,7 @@ class EngineeringTeam:
         self.agent = agent
         self.verifier = verifier
 
-    def role(self, assignment: tuple[Role, Path], context: tuple[Journal, dict[str, object]]
+    def role(self, assignment: tuple[Role, Path], context: tuple[JournalPort, dict[str, object]]
              ) -> dict[str, object]:
         role, root = assignment
         journal, evidence = context
@@ -59,7 +49,7 @@ class EngineeringTeam:
             raise EngineeringError("Agent modified canonical candidate")
         return response
 
-    def verify(self, command: tuple[str, ...], context: tuple[Path, Journal]) -> int:
+    def verify(self, command: tuple[str, ...], context: tuple[Path, JournalPort]) -> int:
         root, journal = context
         target = journal.root / "verification-view"
         if target.exists():
@@ -75,12 +65,13 @@ class EngineeringTeam:
 
 
 class Workflow:
-    def __init__(self, team: EngineeringTeam) -> None:
+    def __init__(self, team: TeamPort, services: WorkflowServices) -> None:
         self.team = team
+        self.services = services
 
     def run(self, job: Job) -> str:
         job.output.mkdir(mode=0o700, parents=True, exist_ok=False)
-        journal = Journal(job.output)
+        journal: JournalPort = self.services.journal(job.output)
         try:
             result = self._run(job, journal)
         except Exception as error:
@@ -90,11 +81,11 @@ class Workflow:
         (job.output / "status.json").write_text(json.dumps({"status": result}))
         return result
 
-    def _run(self, job: Job, journal: Journal) -> str:
+    def _run(self, job: Job, journal: JournalPort) -> str:
         baseline, root = job.output / "baseline", job.output / "candidate"
         sha = snapshot(job.repository, job.revision, baseline)
         shutil.copytree(baseline, root)
-        workspace = Workspace(root, job.policy)
+        workspace: WorkspacePort = self.services.workspace(root, job.policy)
         context: dict[str, object] = {"task": job.task, "revision": sha,
                                       "source_scope": job.policy.source,
                                       "test_scope": job.policy.tests,
@@ -129,7 +120,7 @@ class Workflow:
                 changed = tuple(name for name, digest in manifest(root).items()
                                 if workspace.baseline.get(name) != digest
                                 and name not in frozen)
-                Standards().check((baseline, root), (changed, contracts, job.policy.exceptions))
+                self.services.standards.check((baseline, root), (changed, contracts, job.policy.exceptions))
             except (EngineeringError, SyntaxError) as error:
                 context["feedback"] = str(error)
                 journal.record("rejected", context["feedback"])

@@ -9,3 +9,10 @@
 - Maintain separation of policy, execution adapters, workflow and target workspace.
 - No automated merge, push or deployment without separate operator approval.
 - Test deterministic controls and failure cases before integrating live PI.
+
+- Concrete services may only be assembled in composition.py. Inject ports into consumers.
+- Every production behavioural class needs a real Protocol and a consuming boundary; explicit
+  value-type and framework exceptions must be documented in the self-compliance registry.
+- Run the architecture checker, strict mypy, Ruff, full tests with at least 90% branch coverage
+  and secret scanning before accepting changes. Do not waive failed checks.
+- No agent may unilaterally change the architecture registry or acceptance pipeline.

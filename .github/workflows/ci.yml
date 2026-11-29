@@ -7,9 +7,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
       - run: python -m pip install -e ".[dev]"
       - run: ruff check .
-      - run: python -m pytest -q
+      - run: mypy --strict src/hephaestus scripts/check_architecture.py
+      - run: python scripts/check_architecture.py
+      - run: python -m pytest --cov=hephaestus --cov-branch --cov-report=term-missing --cov-fail-under=90
+      - name: Scan tracked source for secrets
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.3 dir /repo --redact --no-banner

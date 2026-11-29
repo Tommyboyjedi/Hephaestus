@@ -1,0 +1,58 @@
+"""Engineering ports and immutable request/configuration objects."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Protocol
+
+from .domain import Contract, Role
+from .policy import Policy
+
+
+@dataclass(frozen=True)
+class Job:
+    repository: Path
+    revision: str
+    task: str
+    output: Path
+    policy: Policy
+
+
+class JournalPort(Protocol):
+    @property
+    def root(self) -> Path: ...
+    def record(self, name: str, data: object) -> Path: ...
+
+
+class WorkspacePort(Protocol):
+    @property
+    def baseline(self) -> dict[str, str]: ...
+    def apply(self, role: Role, response: dict[str, object]) -> tuple[str, ...]: ...
+    def freeze_tests(self) -> dict[str, str]: ...
+    def assert_frozen(self, frozen: dict[str, str]) -> None: ...
+
+
+class StandardsPort(Protocol):
+    def check(
+        self,
+        roots: tuple[Path, Path],
+        specification: tuple[tuple[str, ...], tuple[Contract, ...], tuple[str, ...]],
+    ) -> None: ...
+
+
+class TeamPort(Protocol):
+    def role(
+        self, assignment: tuple[Role, Path], context: tuple[JournalPort, dict[str, object]]
+    ) -> dict[str, object]: ...
+    def verify(self, command: tuple[str, ...], context: tuple[Path, JournalPort]) -> int: ...
+
+
+class WorkflowPort(Protocol):
+    def run(self, job: Job) -> str: ...
+
+
+@dataclass(frozen=True)
+class WorkflowServices:
+    journal: Callable[[Path], JournalPort]
+    workspace: Callable[[Path, Policy], WorkspacePort]
+    standards: StandardsPort
