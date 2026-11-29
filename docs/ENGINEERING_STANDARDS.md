@@ -61,7 +61,7 @@ they do not waive signature, branch or class-size checks. Test fixtures and tool
 are separate from application source; semantic SOLID, test adequacy, technology and persistence
 review remain mandatory. No claim is made that Python AST alone validates TypeScript or SQL.
 
-The Reviewer must supply evidence for each ENG-001–021 rule (with justified non-applicability)
+The Reviewer must supply evidence for each ENG-001–022 rule (with justified non-applicability)
 and an affirmative engineering_compliant verdict, independently of SOLID and test adequacy.
 A green suite cannot override a negative or missing engineering verdict.
 
@@ -179,3 +179,21 @@ still apply to the combined result. Steps are bounded (six by default), as are c
 PI process/invalid wire-response failures receive a bounded retry with per-attempt evidence.
 The requester receives an explicit diagnosis when recovery fails. No automatic model switching,
 policy rewriting, task scheduling or persistent learning is authorized.
+
+## ENG-022 — duplication and reuse
+
+One authoritative implementation per business behaviour. Architect searches existing code across the
+repository before designing new behaviour and names reusable interfaces/implementations. Developer
+reuses or consolidates within approved scope. Reviewer explicitly compares equivalent responsibilities,
+including differently named methods, SQL queries, state transitions, validation and error handling,
+at intake, preflight and final acceptance. Unresolved duplication is a rejection, not a suggestion.
+The shared repository audit rejects repeated substantial Python statement blocks (four statements,
+at least 60 AST nodes by default), ignoring formatting and consistent local-name renaming while
+preserving attributes, external names and literals. This is a conservative clone detector, not
+semantic equivalence analysis. Trivial forwarding methods, test fixtures and independent example
+projects are not compared as production clones. Each example is audited within its own project.
+Similar code with genuinely different business semantics must not be coupled artificially. Do not
+introduce general-purpose utility dumping grounds or merge unrelated responsibilities. Prefer reuse
+through the established interfaces and composition. Any consolidation outside approved authority
+requires requester approval; existing noncompliance follows mandatory normalization. All tests and
+original acceptance remain binding. No agent can waive the duplicate-block gate.

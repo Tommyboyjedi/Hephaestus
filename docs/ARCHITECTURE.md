@@ -93,3 +93,6 @@ role, then obtains new red evidence and reviewer approval. StepDelivery separate
 architect-defined BehaviourStep, restricts writes to that step, and records completion; only the
 combined candidate can be accepted by Delivery. The default is one additional recovery round,
 with at most six steps and a bounded PI invocation retry. Invalid or unauthorized recovery blocks.
+
+The shared ArchitectureAudit invokes DuplicationInspector through DuplicationPort for production
+Python clone detection. Reviewer ENG-022 covers semantic duplication beyond the mechanical gate.

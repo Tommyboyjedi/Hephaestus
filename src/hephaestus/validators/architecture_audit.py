@@ -37,6 +37,7 @@ class ArchitectureAudit:
         for binding in registry.bindings:
             errors.extend(self.services.bindings.check(binding, source))
         errors.extend(self._dependencies(source, registry))
+        errors.extend(self.services.duplication.inspect(source))
         errors.extend(self._examples(root))
         return tuple(errors)
 

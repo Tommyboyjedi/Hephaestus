@@ -39,3 +39,6 @@
 - Prefer small ordered behavioural steps for complex work. Recovery must preserve original scope,
   acceptance criteria, frozen tests and mandatory quality checks. Diagnose, then route responsibility;
   never repeatedly retry without an explicit bound. No partial candidate is an accepted delivery.
+
+- ENG-022: search for existing equivalent behaviour before implementation; consolidate true duplication
+  through typed interfaces. Independent reviewer must give concrete reuse/duplication evidence.

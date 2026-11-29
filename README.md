@@ -129,3 +129,5 @@ replace lint, strict typing, 90% branch coverage or secret scanning with a weake
 Persistent implementation failure triggers independent diagnosis and one bounded recovery round.
 Architects may specify ordered behavioural steps in initial or recovery plans; the controller
 commissions each separately and accepts only the full, independently verified candidate.
+
+ENG-022 requires repository-wide duplication review and a shared mechanical Python clone gate.

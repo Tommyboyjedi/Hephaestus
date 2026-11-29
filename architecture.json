@@ -512,6 +512,16 @@
         "data_classes.engineering.delivery_services.DeliveryServices.steps"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "validators.duplication_inspector.DuplicationInspector",
+      "port": "interfaces.validation.duplication_port.DuplicationPort",
+      "consumer_module": "validators.architecture_audit",
+      "receiver": "self.services.duplication",
+      "annotation_sites": [
+        "data_classes.architecture.audit_services.AuditServices.duplication"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -853,6 +863,16 @@
     {
       "name": "data_classes.engineering.recovery_services.RecoveryServices",
       "reason": "Immutable abstract dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "configuration.duplication_rules.DuplicationRules",
+      "reason": "Immutable duplication configuration or diagnostic value.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.duplicate_block.DuplicateBlock",
+      "reason": "Immutable duplication configuration or diagnostic value.",
       "methods": []
     }
   ]

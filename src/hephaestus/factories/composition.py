@@ -6,6 +6,7 @@ from hephaestus.adapters.pi_agent import PiAgent
 from hephaestus.adapters.registry_reader import RegistryReader
 from hephaestus.adapters.report_codec import ReportCodec
 from hephaestus.adapters.subprocess_runner import SubprocessRunner
+from hephaestus.configuration.duplication_rules import DuplicationRules
 from hephaestus.configuration.engineering_limits import EngineeringLimits
 from hephaestus.configuration.package_rules import PackageRules
 from hephaestus.configuration.pi_config import PiConfig
@@ -57,6 +58,7 @@ from hephaestus.validators.architecture_audit import ArchitectureAudit
 from hephaestus.validators.binding_audit import BindingAudit
 from hephaestus.validators.boundary_inspector import BoundaryInspector
 from hephaestus.validators.contract_inspection import ContractInspection
+from hephaestus.validators.duplication_inspector import DuplicationInspector
 from hephaestus.validators.package_dependency_inspector import PackageDependencyInspector
 from hephaestus.validators.package_inspector import PackageInspector
 from hephaestus.validators.repository_compliance import RepositoryCompliance
@@ -116,7 +118,7 @@ class Composition:
 
     def compliance(self) -> RepositoryCompliancePort:
         auditor: ArchitectureAuditPort = ArchitectureAudit(AuditServices(
-            RegistryReader(), BindingAudit(), self.syntax()))
+            RegistryReader(), BindingAudit(), self.syntax(), DuplicationInspector(DuplicationRules())))
         return RepositoryCompliance(auditor)
 
     def audit(self, root: Path) -> tuple[str, ...]:
