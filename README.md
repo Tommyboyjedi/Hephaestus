@@ -57,7 +57,7 @@ follow examples/smoke/README.md; it exercises substitution through an existing P
       --policy /path/to/policy.toml --runtime /path/to/runtime.toml \
       --output /path/to/new/run-directory
 
-Output: status.json, baseline, candidate, timestamp-ordered (sequence-numbered) JSON evidence,
+Output: status.json, original baseline, normalized-baseline (if required), candidate, sequence-numbered (sequence-numbered) JSON evidence,
 raw role outputs, verification logs and an accepted-manifest if successful. Exit 0 accepted,
 1 blocked, 2 configuration/start failure. External project managers should treat every other
 exit or missing status as failure. Never treat a candidate directory alone as an accepted result.

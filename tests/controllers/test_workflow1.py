@@ -1,5 +1,4 @@
 import json
-import subprocess
 import sys
 from pathlib import Path
 
@@ -46,12 +45,6 @@ class TestWorkflow1:
     def test_real_pytest_red_to_green(self, repository: Path, tmp_path: Path) -> None:
         command = (sys.executable, "-m", "pytest", "-q")
         policy = Policy(("src/*",), ("tests/*",), (), (command,), command, (1,), ("src/demo/data_classes/value.py:Value",), 2, 60)
-        # Give the baseline an actual collected test, not just a module-level assertion.
-        old = repository / "tests/data_classes/test_old.py"
-        old.write_text("class TestOld:\n    def test_existing(self) -> None:\n        assert True\n")
-        subprocess.run(["git", "add", "."], cwd=repository, check=True)
-        subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
-                        "commit", "-m", "baseline test"], cwd=repository, check=True)
         output = tmp_path / "real-run"
         outcome = Composition().build_workflow(ScriptedAgent(), LocalVerifier(((), 60), SubprocessRunner())).run(
             Job(repository, "HEAD", "new value", output, policy))

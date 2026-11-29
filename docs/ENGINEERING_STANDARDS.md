@@ -122,3 +122,9 @@ explicit null content and are forbidden in ordinary feature work. Original snaps
 verification commands, protected files and independent approvals remain authoritative. Normalization
 must pass the whole-repository scan, trusted verification and tester/reviewer review before a new
 normalized baseline is established. Failure blocks feature work; no partial candidate is accepted.
+
+Feature scope does not limit mandatory normalization of tracked Python source and tests; the
+normalization mandate provides that authority. Explicit protected/immutable paths, project
+requirements and trusted verification settings remain binding. If those conflict with required
+normalization, the run escalates and blocks, rather than accepting a legacy exception. A fresh
+attempt starts from the original baseline. The final feature reviewer reviews the whole repository.
