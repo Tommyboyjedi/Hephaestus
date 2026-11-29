@@ -200,3 +200,21 @@ def test_existing_modified_class_needs_own_contract_or_exception(tmp_path: Path)
     with pytest.raises(EngineeringError, match="Missing modified behavioural contract"):
         Standards().check((base, candidate), (("service.py",), (), ()))
     Standards().check((base, candidate), (("service.py",), (), ("service.py:Legacy",)))
+
+
+@pytest.mark.parametrize(("code", "reason"), [
+    ("def work() -> None: pass\n", "ENG-001"),
+    ("def work(a: int, b: int, c: int) -> None: pass\n", "ENG-004"),
+    ("def work(a: Any) -> None: pass\n", "ENG-005"),
+    ("def work(*args: int) -> None: pass\n", "ENG-004"),
+    ("def work() -> None:\n    match 1:\n        case 1: pass\n"
+     "        case 2: pass\n        case 3: pass\n        case _: pass\n", "ENG-006"),
+])
+def test_target_rules_include_standalone_functions(
+        tmp_path: Path, code: str, reason: str) -> None:
+    base, candidate = tmp_path / "base", tmp_path / "candidate"
+    base.mkdir()
+    candidate.mkdir()
+    (candidate / "service.py").write_text(code)
+    with pytest.raises(EngineeringError, match=reason):
+        Standards().check((base, candidate), (("service.py",), (), ()))

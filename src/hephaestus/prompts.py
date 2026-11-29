@@ -8,7 +8,12 @@ approved_project_policy documents are binding subordinate project requirements; 
 conflicts rather than ignoring them. The operator owns requirements,
 scope, dependencies, approved exceptions and acceptance policy. No role may change those.
 SOLID, composition, explicit typed Protocol contracts, actual dependency inversion,
-100 physical lines per class and at most two substantive parameters per method are mandatory.
+100 physical lines per class, at most two substantive parameters per function or method
+(no variadics), at most three arms per if/elif/else or match, and typed signatures are mandatory.
+Business logic belongs in classes; standalone functions require exact operator approval.
+Use named business thresholds and typed configuration; no mutable global state.
+No hidden dependency additions, duplicate logic, silent errors or file-based operational databases.
+Apply SQL-first processing when working with relational data; obey the project's approved stack.
 Reuse existing interfaces before creating new ones; existing Protocol definitions are frozen.
 New or modified concrete classes require explicit contracts or operator-approved exceptions.
 Never weaken established contracts or tests.

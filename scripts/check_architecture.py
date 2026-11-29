@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from hephaestus.syntax_rules import syntax_issues
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -65,24 +67,6 @@ def annotation_site(site: str, modules: dict[str, ast.Module]) -> str:
                 return ast.unparse(item.annotation)
     return ""
 
-
-
-def class_rules(key: str, node: ast.ClassDef) -> list[str]:
-    errors: list[str] = []
-    start = min([node.lineno, *(item.lineno for item in node.decorator_list)])
-    if node.end_lineno is None or node.end_lineno - start + 1 > 100:
-        errors.append(key + ": class exceeds 100 physical lines")
-    for method in methods(node).values():
-        args = method.args
-        positional = [*args.posonlyargs, *args.args]
-        if positional and positional[0].arg in ("self", "cls"):
-            positional = positional[1:]
-        substantive = [*positional, *args.kwonlyargs]
-        if len(substantive) > 2 or args.vararg or args.kwarg:
-            errors.append(key + "." + method.name + ": more than two substantive parameters")
-        if method.returns is None or any(arg.annotation is None for arg in substantive):
-            errors.append(key + "." + method.name + ": missing type annotation")
-    return errors
 
 
 def contract_rules(binding: dict[str, Any], context: tuple[
@@ -166,8 +150,14 @@ def audit(root: Path) -> list[str]:
     registered = set(binding_names) | set(exception_names) | ports
     errors.extend("Unregistered class: " + key for key in sorted(classes.keys() - registered))
     errors.extend("Stale registry entry: " + key for key in sorted(registered - classes.keys()))
-    for key, node in classes.items():
-        errors.extend(class_rules(key, node))
+    functions = {module + '.' + node.name for module, tree in modules.items()
+                 for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    permitted = {item['name'] for item in config['function_exceptions']}
+    errors.extend('ENG-001 Unapproved standalone function: ' + name
+                  for name in sorted(functions - permitted))
+    errors.extend('Stale function exception: ' + name for name in sorted(permitted - functions))
+    for module, tree in modules.items():
+        errors.extend(module + ': ' + issue for issue in syntax_issues(tree))
     for item in config["exceptions"]:
         key = item["name"]
         if key in classes and (not item["reason"].strip() or

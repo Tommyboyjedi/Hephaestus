@@ -7,6 +7,11 @@ from pathlib import Path, PurePosixPath
 
 from .domain import EngineeringError
 
+DEFAULT_ATTEMPTS = 3
+DEFAULT_TIMEOUT_SECONDS = 900
+MAX_TIMEOUT_SECONDS = 7200
+MAX_ATTEMPTS = 10
+
 # These files cannot be changed by either implementation role, even if globbed.
 PROTECTED = (".git", ".github", ".pi", ".gitignore", "AGENTS.md", "CLAUDE.md",
              "architecture.json", "check_architecture.py", "ENGINEERING_STANDARDS.md",
@@ -71,11 +76,11 @@ class Policy:
         if not red or any(not item for item in verify):
             raise EngineeringError("Empty verification command")
         codes = data.get("red_codes", [1])
-        attempts = data.get("max_attempts", 3)
-        timeout = data.get("timeout", 900)
+        attempts = data.get("max_attempts", DEFAULT_ATTEMPTS)
+        timeout = data.get("timeout", DEFAULT_TIMEOUT_SECONDS)
         if (not isinstance(codes, list) or not codes or any(type(c) is not int or c <= 0
-                for c in codes) or type(attempts) is not int or not 1 <= attempts <= 10
-                or type(timeout) is not int or not 1 <= timeout <= 7200):
+                for c in codes) or type(attempts) is not int or not 1 <= attempts <= MAX_ATTEMPTS
+                or type(timeout) is not int or not 1 <= timeout <= MAX_TIMEOUT_SECONDS):
             raise EngineeringError("Invalid policy limits")
         source, tests = strings(data["source"]), strings(data["tests"])
         if not source or not tests:

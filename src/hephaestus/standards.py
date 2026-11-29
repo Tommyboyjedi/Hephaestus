@@ -3,6 +3,7 @@ from pathlib import Path
 
 from .domain import Contract, EngineeringError
 from .policy import safe_path
+from .syntax_rules import syntax_issues
 
 
 def classes(root: Path, name: str) -> dict[str, ast.ClassDef]:
@@ -66,20 +67,24 @@ class Standards:
                 continue
             existing = classes(baseline, name)
             current = classes(candidate, name)
+            tree = ast.parse((candidate / name).read_text())
+            issues = syntax_issues(tree)
+            if issues:
+                raise EngineeringError(name + ': ' + '; '.join(issues))
+            for node in tree.body:
+                if (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                        and name + ':' + node.name not in exceptions):
+                    raise EngineeringError('ENG-001 Unapproved standalone function: ' + node.name)
             for class_name, previous in existing.items():
                 if protocol(previous) and (class_name not in current or
                         ast.dump(previous) != ast.dump(current[class_name])):
                     raise EngineeringError("Existing Protocol changed: " + class_name)
             for class_name, node in current.items():
-                start = min([node.lineno, *(item.lineno for item in node.decorator_list)])
-                if node.end_lineno is None or node.end_lineno - start + 1 > 100:
-                    raise EngineeringError("Class exceeds 100 lines: " + name + ":" + class_name)
                 old = existing.get(class_name)
                 if old is not None and ast.dump(old) == ast.dump(node):
                     continue
                 if name + ":" + class_name in exceptions:
                     continue
-                check_methods(node)
                 if not protocol(node) and (name, class_name) not in indexed:
                     kind = "new" if class_name not in existing else "modified"
                     raise EngineeringError("Missing " + kind + " behavioural contract: " + class_name)
@@ -98,14 +103,15 @@ class Standards:
                                    + contract.consumer)
         constructors = [node for node in consumer.body if isinstance(node, ast.FunctionDef)
                         and node.name == "__init__"]
-        if not any(injected_and_used(consumer, node, (contract.protocol, methods(iface)))
+        if not any(injected_and_used((consumer, node), (contract.protocol, methods(iface)))
                    for node in constructors):
             raise EngineeringError("Consumer does not use injected Protocol: " + contract.consumer)
 
 
-def injected_and_used(consumer: ast.ClassDef, constructor: ast.FunctionDef,
+def injected_and_used(nodes: tuple[ast.ClassDef, ast.FunctionDef],
                       specification: tuple[str, set[str]]) -> bool:
     """Check that the annotated constructor dependency is actually stored and used."""
+    consumer, constructor = nodes
     name, interface_methods = specification
     arguments = {arg.arg for arg in (*constructor.args.posonlyargs, *constructor.args.args,
                                    *constructor.args.kwonlyargs)
@@ -130,18 +136,3 @@ def injected_and_used(consumer: ast.ClassDef, constructor: ast.FunctionDef,
              if isinstance(item, ast.Call)}
     return any(f"self.{field}.{method}" in calls for field in stored
                for method in interface_methods)
-
-
-def check_methods(node: ast.ClassDef) -> None:
-    for method in node.body:
-        if not isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            continue
-        args = method.args
-        positional = [*args.posonlyargs, *args.args]
-        if positional and positional[0].arg in ("self", "cls"):
-            positional = positional[1:]
-        substantive = [*positional, *args.kwonlyargs]
-        if len(substantive) > 2 or args.vararg or args.kwarg:
-            raise EngineeringError("Too many substantive parameters: " + node.name + "." + method.name)
-        if method.returns is None or any(arg.annotation is None for arg in substantive):
-            raise EngineeringError("Missing type annotation: " + node.name + "." + method.name)

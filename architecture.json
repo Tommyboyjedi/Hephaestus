@@ -208,5 +208,203 @@
       "reason": "Frozen dependency bundle for independent role execution.",
       "methods": []
     }
+  ],
+  "function_exceptions": [
+    {
+      "name": "cli.parser",
+      "rule": "ENG-001",
+      "reason": "CLI argument declaration",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "cli.main",
+      "rule": "ENG-001",
+      "reason": "CLI entry point",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "cli.execute_job",
+      "rule": "ENG-001",
+      "reason": "Thin WorkflowPort delegation",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "composition.journal_factory",
+      "rule": "ENG-001",
+      "reason": "Composition root factory",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "composition.workspace_factory",
+      "rule": "ENG-001",
+      "reason": "Composition root factory",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "composition.build_workflow",
+      "rule": "ENG-001",
+      "reason": "Composition root",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "composition.compose",
+      "rule": "ENG-001",
+      "reason": "Composition root",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "collaboration.nonempty",
+      "rule": "ENG-001",
+      "reason": "Primitive schema predicate",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "collaboration.text_list",
+      "rule": "ENG-001",
+      "reason": "Primitive schema predicate",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "policy.safe_path",
+      "rule": "ENG-001",
+      "reason": "Relative path validation",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "policy.matches",
+      "rule": "ENG-001",
+      "reason": "Glob predicate",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "policy.protected",
+      "rule": "ENG-001",
+      "reason": "Protected path predicate",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "policy.strings",
+      "rule": "ENG-001",
+      "reason": "TOML array decoding",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "prompts.system_prompt",
+      "rule": "ENG-001",
+      "reason": "Stateless role prompt rendering",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "prompts.prompt",
+      "rule": "ENG-001",
+      "reason": "Stateless evidence serialization",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "repository.candidate_diff",
+      "rule": "ENG-001",
+      "reason": "Stateless filesystem diff measurement",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "workspace.manifest",
+      "rule": "ENG-001",
+      "reason": "Stateless file hashing",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "workflow.block",
+      "rule": "ENG-001",
+      "reason": "Terminal escalation adapter",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "standards.classes",
+      "rule": "ENG-001",
+      "reason": "AST class indexing",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "standards.base_name",
+      "rule": "ENG-001",
+      "reason": "AST name extraction",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "standards.protocol",
+      "rule": "ENG-001",
+      "reason": "AST Protocol predicate",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "standards.methods",
+      "rule": "ENG-001",
+      "reason": "AST public method extraction",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "standards.parse_contracts",
+      "rule": "ENG-001",
+      "reason": "Decode external JSON contract schema",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "standards.injected_and_used",
+      "rule": "ENG-001",
+      "reason": "AST dependency measurement",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "syntax_rules.signature_issues",
+      "rule": "ENG-001",
+      "reason": "AST signature measurement",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "syntax_rules.class_span",
+      "rule": "ENG-001",
+      "reason": "AST class line measurement",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "syntax_rules.if_arms",
+      "rule": "ENG-001",
+      "reason": "AST conditional measurement",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "syntax_rules.syntax_issues",
+      "rule": "ENG-001",
+      "reason": "Aggregate stateless AST measurements",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    }
   ]
 }

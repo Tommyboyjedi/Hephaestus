@@ -70,3 +70,17 @@ def test_unrelated_protocol_annotation_cannot_hide_untyped_consumer(isolated: Pa
     path.write_text(source)
     assert any("registered consumer boundary lacks exact Protocol type"
                in error for error in audit(isolated))
+
+
+def test_standalone_functions_and_conditional_complexity(isolated: Path) -> None:
+    path = isolated / "src/hephaestus/new.py"
+    path.write_text(
+        "def rogue(a: int, b: int, c: int) -> int:\n"
+        "    if a: return 1\n"
+        "    elif b: return 2\n"
+        "    elif c: return 3\n"
+        "    else: return 0\n")
+    errors = audit(isolated)
+    assert any("ENG-001" in error for error in errors)
+    assert any("ENG-004" in error for error in errors)
+    assert any("ENG-006" in error for error in errors)

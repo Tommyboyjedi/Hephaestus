@@ -3,7 +3,10 @@
 - Four distinct roles: Architect, Tester, Developer, Reviewer. External project manager owns scheduling.
 - Python 3.14, typed OOP, composition, SOLID, explicit Protocol interfaces at behavioural boundaries.
 - No weakening approved tests or standards. Keep each class at most 100 physical lines.
-- Prefer at most two substantive parameters; use typed request objects for growing contracts.
+- At most two substantive parameters per function or method; no variadics. Use typed request objects.
+- At most three branches per if/elif/else chain or match. No business logic in standalone functions.
+- Named thresholds, typed configuration, no mutable global application state. Follow ENG-001–016
+  as mapped in docs/ENGINEERING_STANDARDS.md; project-specific technology and persistence rules apply.
 - No access to hosted inference: all local inference must route through RackAI Shared Bridge.
 - Never grant an implementing agent the authority to change acceptance policy.
 - Maintain separation of policy, execution adapters, workflow and target workspace.
