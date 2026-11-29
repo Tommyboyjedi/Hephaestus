@@ -30,11 +30,8 @@ class Normalization:
 
     def run(self, request: NormalizationRequest) -> Path | None:
         root, baseline, journal = request.prepared.candidate, request.prepared.baseline, request.journal
-        issues = self.services.compliance.inspect(root)
-        context = replace(request.context, task="Normalize entire repository; preserve behaviour. No feature work.",
-                          source_scope=("*.py",), test_scope=("*.py",), compliance_findings=issues,
-                          verification_logs=journal.verification_logs(len(request.job.policy.verify) + 1))
-        journal.record("intake-compliance", json.dumps(issues))
+        context = self.services.intake.inspect(request)
+        issues = context.compliance_findings
         if not issues:
             review = self._role(request, (Role.REVIEWER, replace(context, phase="intake_review")))
             if self.services.reports.review_approved(review):
@@ -110,7 +107,8 @@ class Normalization:
             and request.workspace.baseline.get(item.path) != item.digest),
             context.architecture.contracts, request.job.policy.exceptions))
         codes = tuple(self.team.verify(VerificationRequest(root, journal, command))
-                      for command in (*request.job.policy.verify, request.job.policy.red))
+                      for command in (*request.job.policy.verify, request.job.policy.red,
+                                      *self.services.quality.commands(root)))
         evidence = replace(context, candidate_diff=self.services.repository.diff(baseline, root),
                            verification_codes=codes, verification_logs=journal.verification_logs(len(codes)))
         assessment = self._role(request, (Role.TESTER, replace(evidence, phase="normalization_test_review")))

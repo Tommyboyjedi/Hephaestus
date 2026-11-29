@@ -20,8 +20,8 @@ class TestNormalization:
         (root / "src/demo/data_classes/value.py").rename(root / "src/demo/legacy.py")
         (root / "tests/data_classes/test_old.py").unlink()
         (root / "tests/test_old.py").write_text(
-            "from pathlib import Path\n\ndef test_existing():\n"
-            "    assert 'class Value:' in Path('src/demo/legacy.py').read_text()\n")
+            "from src.demo.legacy import Value\n\ndef test_existing():\n"
+            "    assert isinstance(Value().value, int)\n")
         subprocess.run(["git", "add", "-A"], cwd=root, check=True)
         subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
                         "commit", "-m", "legacy fixture"], cwd=root, check=True)

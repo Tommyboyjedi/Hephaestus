@@ -26,9 +26,9 @@ class ScriptedAgent:
             if assignment.phase == "test_review":
                 return FunctionalAssessment("pass", (), "test_value")
             return FileProposal("new behaviour", (FileChange("tests/data_classes/test_value.py",
-                "from pathlib import Path\n\nclass TestValue:\n"
+                "from src.demo.data_classes.value import Value\n\nclass TestValue:\n"
                 "    def test_value(self) -> None:\n"
-                "        assert 'value: int = 2' in Path('src/demo/data_classes/value.py').read_text()\n"),),
+                "        assert Value().value == 2\n"),),
                 "rationale")
         if assignment.role == Role.DEVELOPER:
             return FileProposal("set value", (FileChange(

@@ -34,9 +34,9 @@ class NormalizationAgent:
                                      "name": "data_classes.value.Value", "reason": "Immutable test value",
                                      "methods": []}]}))
         if phase == "normalization_tests":
-            text = ("from pathlib import Path\n\nclass TestOld:\n"
+            text = ("from src.demo.data_classes.value import Value\n\nclass TestOld:\n"
                     "    def test_existing(self) -> None:\n"
-                    "        assert 'class Value:' in Path('src/demo/data_classes/value.py').read_text()\n")
+                    "        assert isinstance(Value().value, int)\n")
             return FileProposal("preserve original test assertion", (
                 FileChange("tests/test_old.py", None),
                 FileChange("tests/data_classes/test_old.py", text)), "rationale")

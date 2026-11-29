@@ -53,7 +53,8 @@ class Delivery:
                 continue
             workspace.assert_frozen(request.frozen)
             codes = tuple(self.team.verify(VerificationRequest(root, journal, command))
-                          for command in (*job.policy.verify, job.policy.red))
+                          for command in (*job.policy.verify, job.policy.red,
+                                          *self.services.quality.commands(root)))
             evidence = replace(context, verification_codes=codes,
                                candidate_diff=self.services.repository.diff(baseline, root),
                                verification_logs=journal.verification_logs(len(codes)))

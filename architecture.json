@@ -386,11 +386,16 @@
       "receiver": "self.services.compliance",
       "annotation_sites": [
         "data_classes.engineering.normalization_services.NormalizationServices.compliance",
-        "data_classes.engineering.delivery_services.DeliveryServices.compliance"
+        "data_classes.engineering.delivery_services.DeliveryServices.compliance",
+        "data_classes.engineering.intake_services.IntakeServices.compliance"
       ],
       "additional_consumers": [
         {
           "module": "controllers.delivery",
+          "receiver": "self.services.compliance"
+        },
+        {
+          "module": "controllers.repository_intake",
           "receiver": "self.services.compliance"
         }
       ]
@@ -410,6 +415,41 @@
           "receiver": "self.services.registry"
         }
       ]
+    },
+    {
+      "implementation": "services.quality_plan.QualityPlan",
+      "port": "interfaces.validation.quality_plan_port.QualityPlanPort",
+      "consumer_module": "controllers.delivery",
+      "receiver": "self.services.quality",
+      "annotation_sites": [
+        "data_classes.engineering.delivery_services.DeliveryServices.quality",
+        "data_classes.engineering.normalization_services.NormalizationServices.quality",
+        "data_classes.engineering.intake_services.IntakeServices.quality"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.normalization",
+          "receiver": "self.services.quality"
+        },
+        {
+          "module": "controllers.repository_intake",
+          "receiver": "self.services.quality"
+        },
+        {
+          "module": "factories.composition",
+          "receiver": "plan"
+        }
+      ]
+    },
+    {
+      "implementation": "controllers.repository_intake.RepositoryIntake",
+      "port": "interfaces.engineering.repository_intake_port.RepositoryIntakePort",
+      "consumer_module": "controllers.normalization",
+      "receiver": "self.services.intake",
+      "annotation_sites": [
+        "data_classes.engineering.normalization_services.NormalizationServices.intake"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -716,6 +756,16 @@
     {
       "name": "data_classes.engineering.registry_update_request.RegistryUpdateRequest",
       "reason": "Immutable controller-owned registry request.",
+      "methods": []
+    },
+    {
+      "name": "configuration.verification_requirements.VerificationRequirements",
+      "reason": "Immutable verification defaults or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.intake_services.IntakeServices",
+      "reason": "Immutable verification defaults or dependency bundle.",
       "methods": []
     }
   ]

@@ -13,7 +13,11 @@ class Standards:
         self.contracts = contracts
 
     def check_tests(self, request: StandardsRequest) -> None:
-        self._syntax(request)
+        for name in request.changed:
+            if name.endswith('.py'):
+                issues = self.syntax.inspect_layout(ast.parse((request.candidate / Policy.safe_path(name)).read_text()))
+                if issues:
+                    raise EngineeringError(name + ': ' + '; '.join(issues))
         self._structure(request)
 
     def check(self, request: StandardsRequest) -> None:

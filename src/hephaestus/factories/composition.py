@@ -11,14 +11,17 @@ from hephaestus.configuration.package_rules import PackageRules
 from hephaestus.configuration.pi_config import PiConfig
 from hephaestus.configuration.policy import Policy
 from hephaestus.configuration.prompt_text import PromptText
+from hephaestus.configuration.verification_requirements import VerificationRequirements
 from hephaestus.configuration.review_criteria import ReviewCriteria
 from hephaestus.controllers.delivery import Delivery
 from hephaestus.controllers.engineering_team import EngineeringTeam
 from hephaestus.controllers.normalization import Normalization
+from hephaestus.controllers.repository_intake import RepositoryIntake
 from hephaestus.controllers.workflow import Workflow
 from hephaestus.data_classes.architecture.audit_services import AuditServices
 from hephaestus.data_classes.architecture.syntax_services import SyntaxServices
 from hephaestus.data_classes.engineering.delivery_services import DeliveryServices
+from hephaestus.data_classes.engineering.intake_services import IntakeServices
 from hephaestus.data_classes.engineering.normalization_services import NormalizationServices
 from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.engineering.team_services import TeamServices
@@ -33,12 +36,14 @@ from hephaestus.interfaces.repository.journal_port import JournalPort
 from hephaestus.interfaces.repository.workspace_port import WorkspacePort
 from hephaestus.interfaces.validation.contract_inspection_port import ContractInspectionPort
 from hephaestus.interfaces.validation.architecture_audit_port import ArchitectureAuditPort
+from hephaestus.interfaces.validation.quality_plan_port import QualityPlanPort
 from hephaestus.interfaces.validation.syntax_port import SyntaxPort
 from hephaestus.interfaces.verification.verifier import Verifier
 from hephaestus.repositories.git_repository import GitRepository
 from hephaestus.services.file_inventory import FileInventory
 from hephaestus.services.journal import Journal
 from hephaestus.services.prompt_renderer import PromptRenderer
+from hephaestus.services.quality_plan import QualityPlan
 from hephaestus.services.registry_update import RegistryUpdate
 from hephaestus.services.role_authority import RoleAuthority
 from hephaestus.services.role_reports import RoleReports
@@ -75,8 +80,11 @@ class Composition:
         auditor: ArchitectureAuditPort = ArchitectureAudit(AuditServices(RegistryReader(), BindingAudit(), self.syntax()))
         compliance = RepositoryCompliance(auditor)
         registry = RegistryUpdate(RegistryReader())
-        normalization = Normalization(team, NormalizationServices(compliance, repository, reports, standards, registry))
-        delivery = Delivery(team, DeliveryServices(standards, compliance, repository, reports, authority))
+        quality: QualityPlanPort = QualityPlan(VerificationRequirements())
+        intake = RepositoryIntake(team, IntakeServices(compliance, quality))
+        normalization = Normalization(team, NormalizationServices(compliance, repository, reports,
+            standards, registry, quality, intake))
+        delivery = Delivery(team, DeliveryServices(standards, compliance, repository, reports, authority, quality))
         services = WorkflowServices(self.journal_factory, self.workspace_factory, repository,
                                     delivery, reports, authority, standards, normalization, registry)
         return Workflow(team, services)
@@ -86,6 +94,10 @@ class Composition:
         return self.build_workflow(PiAgent(config, PiServices(
             runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()))),
             LocalVerifier(verification, runner))
+
+    def quality_commands(self, root: Path) -> tuple[tuple[str, ...], ...]:
+        plan: QualityPlanPort = QualityPlan(VerificationRequirements())
+        return plan.commands(root)
 
     def contracts(self) -> ContractInspectionPort:
         return ContractInspection(RegistryReader(), BindingAudit())
