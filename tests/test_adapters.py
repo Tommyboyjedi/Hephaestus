@@ -39,7 +39,7 @@ def test_role_adapter_is_independent(tmp_path: Path, role: Role) -> None:
     assert request.stdin == "task"
     assert artifact.with_suffix(".system").read_text() in request.argv
     assert artifact.with_suffix(".stderr").read_text() == "diagnostic"
-    assert json.loads(artifact.read_text()) == {"design": "ok"}
+    assert json.loads(artifact.read_text()) == {"blocked": "ok"}
 
 
 @pytest.mark.parametrize(("output", "message"), [

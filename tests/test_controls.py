@@ -1,12 +1,37 @@
+import json
 from pathlib import Path
 
 import pytest
 
-from hephaestus.collaboration import ENGINEERING_RULES, RoleReports
+from hephaestus.collaboration import RoleReports
+from hephaestus.configuration import EngineeringLimits
 from hephaestus.domain import EngineeringError, Role
 from hephaestus.policy import Policy
-from hephaestus.standards import Standards, parse_contracts
-from hephaestus.workspace import Workspace, manifest
+from hephaestus.standards import ContractInspection, Standards
+from hephaestus.syntax_rules import SyntaxInspector
+from hephaestus.ports import StandardsRequest
+from hephaestus.report_codec import PayloadParser, ReportCodec
+from hephaestus.reports import ArchitectPlan, FileChange, FileProposal, ReviewCriteria
+from hephaestus.inventory import FileInventory
+from hephaestus.workspace import Workspace, WorkspaceSettings
+
+
+class FixtureReports:
+    @staticmethod
+    def contracts(raw: object) -> tuple:
+        report = ReportCodec(PayloadParser()).decode(json.dumps({
+            "design": "fixture", "contracts": raw, "source_paths": ["service.py"],
+            "invariants": ["fixture"], "acceptance": ["fixture"]}))
+        assert isinstance(report, ArchitectPlan)
+        return report.contracts
+
+    @staticmethod
+    def approved(raw: object) -> bool:
+        try:
+            return RoleReports(ReviewCriteria()).review_approved(
+                ReportCodec(PayloadParser()).decode(json.dumps(raw)))
+        except EngineeringError:
+            return False
 
 
 @pytest.fixture
@@ -14,22 +39,22 @@ def workspace(tmp_path: Path) -> Workspace:
     (tmp_path / "tests").mkdir()
     (tmp_path / "tests/test_existing.py").write_text("assert True")
     (tmp_path / "src").mkdir()
-    return Workspace(tmp_path, Policy(("src/*",), ("tests/*",), ("src/locked.py",),
-                                     (("true",),), ("true",), (1,), (), 3, 10))
+    return Workspace(tmp_path, WorkspaceSettings(Policy(("src/*",), ("tests/*",),
+        ("src/locked.py",), (("true",),), ("true",), (1,), (), 3, 10), FileInventory()))
 
 
-def change(path: str, content: str = "x = 1") -> dict[str, object]:
-    return {"files": [{"path": path, "content": content}]}
+def change(path: str, content: str = "x = 1") -> FileProposal:
+    return FileProposal("fixture", (FileChange(path, content),), "summary")
 
 
 @pytest.mark.parametrize("name", ["tests/test_existing.py", "tests/test_new.py",
                                   "../escape.py", "src/locked.py", "src/conftest.py",
                                   "src/package.json", ".github/workflows/ci.yml"])
 def test_developer_rejects_protected_paths(workspace: Workspace, name: str) -> None:
-    before = manifest(workspace.root)
+    before = FileInventory().scan(workspace.root)
     with pytest.raises(EngineeringError):
         workspace.apply(Role.DEVELOPER, change(name))
-    assert manifest(workspace.root) == before
+    assert FileInventory().scan(workspace.root) == before
 
 
 def test_tester_can_only_add_tests(workspace: Workspace) -> None:
@@ -46,9 +71,8 @@ def test_reviewer_cannot_write(workspace: Workspace) -> None:
 
 def test_batch_authorized_before_any_write(workspace: Workspace) -> None:
     with pytest.raises(EngineeringError):
-        workspace.apply(Role.DEVELOPER, {"files": [
-            {"path": "src/main.py", "content": "x = 1"},
-            {"path": "tests/test_existing.py", "content": "pass"}]})
+        workspace.apply(Role.DEVELOPER, FileProposal("fixture", (
+            FileChange("src/main.py", "x = 1"), FileChange("tests/test_existing.py", "pass")), "summary"))
     assert not (workspace.root / "src/main.py").exists()
 
 
@@ -65,7 +89,8 @@ def test_contract_required_for_new_behaviour(tmp_path: Path) -> None:
     candidate.mkdir()
     (candidate / "service.py").write_text("class Service:\n    def run(self) -> None: pass\n")
     with pytest.raises(EngineeringError, match="Missing"):
-        Standards().check((base, candidate), (("service.py",), (), ()))
+        Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+            StandardsRequest(base, candidate, ("service.py",), (), ()))
 
 
 def test_contract_checks_consumer(tmp_path: Path) -> None:
@@ -80,29 +105,32 @@ def test_contract_checks_consumer(tmp_path: Path) -> None:
     (base / "service.py").write_text(
         "class Consumer:\n    def __init__(self, port: Port) -> None: self.port = port\n"
         "    def execute(self) -> None: return self.port.run()\n")
-    contracts = parse_contracts([{"implementation_file": "service.py",
+    contracts = FixtureReports.contracts([{"implementation_file": "service.py",
         "implementation": "Service", "protocol_file": "service.py", "protocol": "Port",
         "consumer_file": "service.py", "consumer": "Consumer"}])
-    Standards().check((base, candidate), (("service.py",), contracts, ()))
+    Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+            StandardsRequest(base, candidate, ("service.py",), contracts, ()))
     path = candidate / "service.py"
     path.write_text(path.read_text().replace("return self.port.run()", "return 1"))
     with pytest.raises(EngineeringError, match="does not use injected Protocol"):
-        Standards().check((base, candidate), (("service.py",), contracts, ()))
+        Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+            StandardsRequest(base, candidate, ("service.py",), contracts, ()))
     path.write_text(path.read_text().replace("return 1", "return Service().run()"))
     with pytest.raises(EngineeringError, match="directly constructs concrete"):
-        Standards().check((base, candidate), (("service.py",), contracts, ()))
+        Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+            StandardsRequest(base, candidate, ("service.py",), contracts, ()))
 
 
 def test_review_fails_closed() -> None:
     report = {"verdict": "approve", "findings": [], "solid": dict.fromkeys("SOLID", True),
               "polymorphism": True, "test_adequacy": True, "engineering_compliant": True,
-              "evidence": dict.fromkeys([*"SOLID", "polymorphism", "tests", *ENGINEERING_RULES], "fixture evidence")}
-    assert RoleReports().review_approved(report)
-    assert not RoleReports().review_approved({**report, "findings": ["race"]})
-    assert not RoleReports().review_approved({**report, "polymorphism": False})
-    assert not RoleReports().review_approved({**report, "solid": {"S": True}})
-    assert not RoleReports().review_approved({**report, "engineering_compliant": False})
-    assert not RoleReports().review_approved({**report, "evidence": {"S": "only one rule"}})
+              "evidence": dict.fromkeys([*"SOLID", "polymorphism", "tests", *ReviewCriteria().engineering_rules], "fixture evidence")}
+    assert FixtureReports.approved(report)
+    assert not FixtureReports.approved({**report, "findings": ["race"]})
+    assert not FixtureReports.approved({**report, "polymorphism": False})
+    assert not FixtureReports.approved({**report, "solid": {"S": True}})
+    assert not FixtureReports.approved({**report, "engineering_compliant": False})
+    assert not FixtureReports.approved({**report, "evidence": {"S": "only one rule"}})
 
 
 @pytest.mark.parametrize("response", [
@@ -115,15 +143,18 @@ def test_review_fails_closed() -> None:
 ])
 def test_invalid_proposal_is_rejected_atomically(
         workspace: Workspace, response: dict[str, object]) -> None:
-    before = manifest(workspace.root)
+    before = FileInventory().scan(workspace.root)
     with pytest.raises(EngineeringError):
-        workspace.apply(Role.DEVELOPER, response)
-    assert manifest(workspace.root) == before
+        raw = {"summary": "fixture", **response}
+        parsed = ReportCodec(PayloadParser()).decode(json.dumps(raw))
+        assert isinstance(parsed, FileProposal)
+        workspace.apply(Role.DEVELOPER, parsed)
+    assert FileInventory().scan(workspace.root) == before
 
 
 def test_governance_files_are_protected_under_broad_scope(tmp_path: Path) -> None:
-    workspace = Workspace(tmp_path, Policy(("*",), ("tests/*",), (), (("true",),),
-                                          ("true",), (1,), (), 3, 10))
+    workspace = Workspace(tmp_path, WorkspaceSettings(Policy(("*",), ("tests/*",), (),
+        (("true",),), ("true",), (1,), (), 3, 10), FileInventory()))
     for name in ("architecture.json", "scripts/check_architecture.py",
                  "docs/ENGINEERING_STANDARDS.md"):
         with pytest.raises(EngineeringError, match="Protected path"):
@@ -143,7 +174,7 @@ def test_symlink_cannot_redirect_replacement(workspace: Workspace, tmp_path: Pat
 @pytest.mark.parametrize("raw", [None, [{}], ["invalid"]])
 def test_architect_contracts_must_have_valid_schema(raw: object) -> None:
     with pytest.raises(EngineeringError):
-        parse_contracts(raw)
+        FixtureReports.contracts(raw)
 
 
 def test_existing_class_size_limit(tmp_path: Path) -> None:
@@ -154,7 +185,8 @@ def test_existing_class_size_limit(tmp_path: Path) -> None:
     (candidate / "service.py").write_text(
         "class Service:\n" + "".join(f"    field{i} = {i}\n" for i in range(101)))
     with pytest.raises(EngineeringError, match="Class exceeds 100 lines"):
-        Standards().check((base, candidate), (("service.py",), (), ()))
+        Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+            StandardsRequest(base, candidate, ("service.py",), (), ()))
 
 
 @pytest.mark.parametrize(("code", "reason"), [
@@ -171,7 +203,8 @@ def test_candidate_standards_fail_closed(tmp_path: Path, code: str, reason: str)
     candidate.mkdir()
     (candidate / "service.py").write_text(code)
     with pytest.raises(EngineeringError, match=reason):
-        Standards().check((base, candidate), (("service.py",), (), ()))
+        Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+            StandardsRequest(base, candidate, ("service.py",), (), ()))
 
 
 def test_existing_protocol_cannot_be_redefined(tmp_path: Path) -> None:
@@ -182,7 +215,8 @@ def test_existing_protocol_cannot_be_redefined(tmp_path: Path) -> None:
     (base / "service.py").write_text(original)
     (candidate / "service.py").write_text(original.replace("-> int", "-> str"))
     with pytest.raises(EngineeringError, match="Existing Protocol changed"):
-        Standards().check((base, candidate), (("service.py",), (), ()))
+        Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+            StandardsRequest(base, candidate, ("service.py",), (), ()))
 
 
 def test_duplicate_implementation_contract_rejected() -> None:
@@ -190,7 +224,7 @@ def test_duplicate_implementation_contract_rejected() -> None:
                 "protocol_file": "src/a.py", "protocol": "Port",
                 "consumer_file": "src/b.py", "consumer": "B"}
     with pytest.raises(EngineeringError, match="Duplicate implementation"):
-        parse_contracts([contract, contract])
+        FixtureReports.contracts([contract, contract])
 
 
 def test_existing_modified_class_needs_own_contract_or_exception(tmp_path: Path) -> None:
@@ -200,8 +234,10 @@ def test_existing_modified_class_needs_own_contract_or_exception(tmp_path: Path)
     (base / "service.py").write_text("class Legacy:\n    def run(self) -> int: return 1\n")
     (candidate / "service.py").write_text("class Legacy:\n    def run(self) -> int: return 2\n")
     with pytest.raises(EngineeringError, match="Missing modified behavioural contract"):
-        Standards().check((base, candidate), (("service.py",), (), ()))
-    Standards().check((base, candidate), (("service.py",), (), ("service.py:Legacy",)))
+        Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+            StandardsRequest(base, candidate, ("service.py",), (), ()))
+    Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+        StandardsRequest(base, candidate, ("service.py",), (), ("service.py:Legacy",)))
 
 
 @pytest.mark.parametrize(("code", "reason"), [
@@ -219,4 +255,5 @@ def test_target_rules_include_standalone_functions(
     candidate.mkdir()
     (candidate / "service.py").write_text(code)
     with pytest.raises(EngineeringError, match=reason):
-        Standards().check((base, candidate), (("service.py",), (), ()))
+        Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+            StandardsRequest(base, candidate, ("service.py",), (), ()))

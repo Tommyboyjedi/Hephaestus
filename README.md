@@ -99,3 +99,9 @@ The architecture registry and CI enforce the same standards on Hephaestus itself
 Architect approves exact source paths inside the operator's policy. Developer proposals cannot
 expand that scope. After implementation, the Tester independently assesses actual verification
 and candidate evidence before Reviewer final acceptance. Either role can veto a green suite.
+
+## v0.6 object-only contracts
+
+The operator requires class-only implementation, frozen configuration defaults and typed
+records rather than dictionary-based service interfaces. JSON remains the PI wire and run
+artifact format; the application exchanges typed role messages and manifests.

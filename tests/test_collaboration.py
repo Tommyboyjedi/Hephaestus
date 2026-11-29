@@ -1,8 +1,29 @@
+import json
+
 import pytest
 
 from hephaestus.collaboration import RoleAuthority, RoleReports
 from hephaestus.domain import EngineeringError, Role
 from hephaestus.policy import Policy
+from hephaestus.report_codec import PayloadParser, ReportCodec
+from hephaestus.reports import ArchitectPlan, Escalation, ReviewCriteria
+
+
+class FixtureCodec:
+    @staticmethod
+    def advice(raw: object) -> None:
+        RoleReports(ReviewCriteria()).validate_advice(
+            ReportCodec(PayloadParser()).decode(json.dumps(raw)))
+
+    @staticmethod
+    def approved(raw: object) -> bool:
+        return RoleReports(ReviewCriteria()).test_approved(
+            ReportCodec(PayloadParser()).decode(json.dumps(raw)))
+
+    @staticmethod
+    def validate(raw: object) -> None:
+        RoleReports(ReviewCriteria()).validate_report((Role.TESTER, "test_review"),
+            ReportCodec(PayloadParser()).decode(json.dumps(raw)))
 
 
 @pytest.mark.parametrize(("role", "target"), [
@@ -11,8 +32,7 @@ from hephaestus.policy import Policy
     (Role.REVIEWER, "tester"), (Role.REVIEWER, "architect"),
 ])
 def test_authorized_routes(role: Role, target: str) -> None:
-    assert RoleAuthority().escalation(role, {"escalation": {"target": target, "reason": "why?"}}) == (
-        target, "why?")
+    assert RoleAuthority().escalation(role, Escalation(target, "why?")) == Escalation(target, "why?")
 
 
 @pytest.mark.parametrize(("role", "response"), [
@@ -26,19 +46,20 @@ def test_authorized_routes(role: Role, target: str) -> None:
 ])
 def test_unauthorized_routes(role: Role, response: dict[str, object]) -> None:
     with pytest.raises(EngineeringError):
-        RoleAuthority().escalation(role, response)
+        RoleAuthority().escalation(role, ReportCodec(PayloadParser()).decode(json.dumps(response)))
 
 
 @pytest.mark.parametrize("role", list(Role))
 def test_no_cross_role_proposals(role: Role) -> None:
     with pytest.raises(EngineeringError, match="report schema"):
-        RoleReports().validate_report((role, "assignment"), {"files": [], "verdict": "approve"})
+        RoleReports(ReviewCriteria()).validate_report((role, "assignment"),
+            ReportCodec(PayloadParser()).decode('{"files":[],"verdict":"approve"}'))
 
 
 def test_advice_cannot_write() -> None:
-    RoleReports().validate_advice({"advice": "clarify", "requires_operator": False})
+    FixtureCodec.advice({"advice": "clarify", "requires_operator": False})
     with pytest.raises(EngineeringError):
-        RoleReports().validate_advice({"advice": "clarify", "requires_operator": False, "files": []})
+        FixtureCodec.advice({"advice": "clarify", "requires_operator": False, "files": []})
 
 
 @pytest.mark.parametrize("scope", [[], ["src/*"], ["tests/test_new.py"],
@@ -48,18 +69,19 @@ def test_architect_cannot_expand_operator_scope(scope: list[str]) -> None:
     policy = Policy(("src/*",), ("tests/*",), ("src/locked.py",), (("true",),),
                     ("false",), (1,), (), 3, 10, ("src/policy.md",))
     with pytest.raises(EngineeringError):
-        RoleAuthority().approved_scope(scope, policy)
+        RoleAuthority().approved_scope(ArchitectPlan("fixture", (), tuple(scope), ("i",), ("a",)), policy)
 
 
 def test_tester_final_report_cannot_propose_writes() -> None:
     report = {"verdict": "pass", "findings": [], "evidence": "test_x"}
-    RoleReports().validate_report((Role.TESTER, "test_review"), report)
-    assert RoleReports().test_approved(report)
+    FixtureCodec.validate(report)
+    assert FixtureCodec.approved(report)
     with pytest.raises(EngineeringError):
-        RoleReports().validate_report((Role.TESTER, "test_review"), {**report, "files": []})
-    assert not RoleReports().test_approved({**report, "findings": ["defect"]})
+        FixtureCodec.validate({**report, "files": []})
+    assert not FixtureCodec.approved({**report, "findings": ["defect"]})
 
 
 def test_proposal_cannot_be_empty() -> None:
     with pytest.raises(EngineeringError, match="Empty"):
-        RoleAuthority().validate_source_proposal({"files": []}, ("src/value.py",))
+        RoleAuthority().validate_source_proposal(ReportCodec(PayloadParser()).decode(
+            '{"summary":"fixture","files":[]}'), ("src/value.py",))
