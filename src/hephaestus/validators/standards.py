@@ -13,11 +13,7 @@ class Standards:
         self.contracts = contracts
 
     def check_tests(self, request: StandardsRequest) -> None:
-        for name in request.changed:
-            if name.endswith('.py'):
-                issues = self.syntax.inspect(ast.parse((request.candidate / Policy.safe_path(name)).read_text()), "test")
-                if issues:
-                    raise EngineeringError(name + ': ' + '; '.join(issues))
+        self._syntax(request, "test")
         self._structure(request)
 
     def check_step(self, request: StandardsRequest) -> None:
@@ -66,11 +62,11 @@ class Standards:
             if issues:
                 raise EngineeringError(name + ': ' + '; '.join(issues))
 
-    def _syntax(self, request: StandardsRequest) -> None:
+    def _syntax(self, request: StandardsRequest, mode: str = "application") -> None:
         for name in request.changed:
             if not name.endswith(".py"):
                 continue
             tree = ast.parse((request.candidate / Policy.safe_path(name)).read_text())
-            issues = self.syntax.inspect(tree)
+            issues = self.syntax.inspect(tree, mode)
             if issues:
                 raise EngineeringError(name + ": " + "; ".join(issues))

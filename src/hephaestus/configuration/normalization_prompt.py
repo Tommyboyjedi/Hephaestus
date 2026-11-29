@@ -19,5 +19,5 @@ include the replacement at its compliant path. An empty files list is allowed fo
 with no necessary changes. No protected files, dependencies, verification commands or
 behaviour changes. Tester normalization_test_review: use verdict/findings/evidence schema.
 Reviewer normalization_final_review: inspect full repository, original-to-candidate diff,
-test preservation, and trusted green verification. Require all 21 rules and SOLID, not just
+test preservation, and trusted green verification. Require all 22 rules and SOLID, not just
 the reported defects. Escalate if migration needs protected files or other authority."""

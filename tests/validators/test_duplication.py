@@ -12,10 +12,10 @@ from tests.validators.architecture_fixtures import ArchitectureFixtures
 class TestDuplication:
     def _code(self, name: str, argument: str) -> str:
         return (f"class {name}:\n    def run(self, {argument}: int) -> int:\n"
-                f"        value = {argument} + 1\n"
-                "        if value > 10:\n            value = value * 2\n"
-                "        result = value + 5\n"
-                "        return result * 3\n")
+                f"        value = max({argument} + 1, 0)\n"
+                "        if value > 10 and value % 2 == 0:\n            value = value * 2 + 3\n"
+                "        result = value + 5 + value // 2\n"
+                "        return result * 3 + value\n")
 
     def test_renamed_locals_and_formatting_detected(self) -> None:
         first = self._code("First", "amount")

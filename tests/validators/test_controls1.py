@@ -106,3 +106,5 @@ class TestControls1:
         assert not FixtureReports.approved(json.dumps({**report, "solid": {"S": True}}))
         assert not FixtureReports.approved(json.dumps({**report, "engineering_compliant": False}))
         assert not FixtureReports.approved(json.dumps({**report, "evidence": {"S": "only one rule"}}))
+        del report["evidence"]["ENG-022"]
+        assert not FixtureReports.approved(json.dumps(report))

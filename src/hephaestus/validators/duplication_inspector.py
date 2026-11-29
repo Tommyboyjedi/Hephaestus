@@ -1,5 +1,5 @@
 import ast
-import re
+from copy import deepcopy
 
 from hephaestus.configuration.duplication_rules import DuplicationRules
 from hephaestus.data_classes.architecture.duplicate_block import DuplicateBlock
@@ -53,12 +53,10 @@ class DuplicationInspector:
         return tuple(result)
 
     def _fingerprint(self, statements: tuple[ast.stmt, ...], local: frozenset[str]) -> str:
-        # Keep external names, attributes, operators and literals; normalize local names.
-        text = ast.dump(ast.Module(body=list(statements), type_ignores=[]), include_attributes=False)
+        # Mutate only a detached AST, not the original source or string literals.
+        tree = deepcopy(ast.Module(body=list(statements), type_ignores=[]))
         names: dict[str, str] = {}
-        for match in re.finditer(r"Name\(id='([A-Za-z_]\w*)'", text):
-            name = match.group(1)
-            if name in local:
-                names.setdefault(name, "$local" + str(len(names)))
-        return re.sub(r"Name\(id='([A-Za-z_]\w*)'",
-                      lambda match: "Name(id='" + names.get(match.group(1), match.group(1)) + "'", text)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Name) and node.id in local:
+                node.id = names.setdefault(node.id, "$local" + str(len(names)))
+        return ast.dump(tree, include_attributes=False)

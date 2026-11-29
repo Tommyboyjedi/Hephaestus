@@ -197,3 +197,6 @@ introduce general-purpose utility dumping grounds or merge unrelated responsibil
 through the established interfaces and composition. Any consolidation outside approved authority
 requires requester approval; existing noncompliance follows mandatory normalization. All tests and
 original acceptance remain binding. No agent can waive the duplicate-block gate.
+
+The shared syntax validation path for both application and test methods is consolidated, rather
+than separately implementing the same parse/inspect/reject sequence in Standards.
