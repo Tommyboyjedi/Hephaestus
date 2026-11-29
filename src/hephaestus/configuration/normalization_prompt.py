@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class NormalizationPrompt:
-    text: str = """MANDATORY REPOSITORY NORMALIZATION. This phase supersedes ordinary feature-only
+    text: str = """MANDATORY REPOSITORY NORMALIZATION. These explicit instructions take precedence over ordinary feature-only
 scope, test immutability and red-test requirements ONLY for controlled behaviour-preserving
 migration. Never perform requested feature work here. All existing Python code, not just changed
 files, must comply. Inspect the entire repository, including existing tests. Intake reviewer:

@@ -13,7 +13,7 @@ class WorkflowFixtures:
         (root / "src/demo/data_classes").mkdir(parents=True)
         (root / "tests/data_classes").mkdir(parents=True)
         (root / "src/demo/data_classes/value.py").write_text("from dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Value:\n    value: int = 1\n")
-        (root / "tests/data_classes/test_old.py").write_text("class TestOld:\\n    def test_existing(self) -> None:\\n        assert True\\n")
+        (root / "tests/data_classes/test_old.py").write_text("class TestOld:\n    def test_existing(self) -> None:\n        assert True\n")
         for command in (["init"], ["add", "."], ["-c", "user.name=Test", "-c",
             "user.email=test@example.invalid", "commit", "-m", "baseline"]):
             subprocess.run(["git", *command], cwd=root, check=True, capture_output=True)

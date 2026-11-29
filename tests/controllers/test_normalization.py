@@ -1,0 +1,73 @@
+import subprocess
+import sys
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from hephaestus.adapters.local_verifier import LocalVerifier
+from hephaestus.adapters.subprocess_runner import SubprocessRunner
+from hephaestus.factories.composition import Composition
+from tests.controllers.normalization_agent import NormalizationAgent
+from tests.controllers.workflow_fixtures import WorkflowFixtures
+
+
+class TestNormalization:
+    @pytest.fixture
+    def repository(self, tmp_path: Path) -> Path:
+        root = WorkflowFixtures.repository(tmp_path)
+        (root / "src/demo/data_classes/value.py").rename(root / "src/demo/legacy.py")
+        (root / "tests/data_classes/test_old.py").unlink()
+        (root / "tests/test_old.py").write_text(
+            "from pathlib import Path\n\ndef test_existing():\n"
+            "    assert 'class Value:' in Path('src/demo/legacy.py').read_text()\n")
+        subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+        subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                        "commit", "-m", "legacy fixture"], cwd=root, check=True)
+        return root
+
+    def test_normalization_then_feature_with_real_pytest(self, repository: Path, tmp_path: Path) -> None:
+        output = tmp_path / "run"
+        job = WorkflowFixtures.job(repository, output)
+        command = (sys.executable, "-m", "pytest", "-q")
+        job = replace(job, policy=replace(job.policy, source=("src/demo/data_classes/value.py",),
+                                         verify=(command,), red=command, timeout=60))
+        agent = NormalizationAgent()
+        assert Composition().build_workflow(agent, LocalVerifier(((), 60), SubprocessRunner())).run(job) == "accepted"
+        assert agent.phases[:6] == ["normalization_design", "normalization_tests", "normalization_preflight",
+            "normalization_implementation", "normalization_test_review", "normalization_final_review"]
+        assert agent.phases[6] == "design"
+        assert (output / "baseline/src/demo/legacy.py").exists()
+        assert (repository / "src/demo/legacy.py").exists()
+        assert not (output / "candidate/src/demo/legacy.py").exists()
+        assert not (output / "candidate/tests/test_old.py").exists()
+        assert "value: int = 1" in (output / "normalized-baseline/src/demo/data_classes/value.py").read_text()
+        assert "value: int = 2" in (output / "candidate/src/demo/data_classes/value.py").read_text()
+        assert list(output.glob("*-normalized-manifest.json"))
+        assert list(output.glob("*-accepted-manifest.json"))
+
+    @pytest.mark.parametrize("mode", ["leave_legacy", "reviewer_veto", "tester_veto", "cross_role", "protected"])
+    def test_unresolved_normalization_prevents_feature(self, repository: Path,
+                                                      tmp_path: Path, mode: str) -> None:
+        output = tmp_path / "blocked"
+        job = WorkflowFixtures.job(repository, output)
+        command = (sys.executable, "-m", "pytest", "-q")
+        job = replace(job, policy=replace(job.policy, verify=(command,), red=command, timeout=60))
+        agent = NormalizationAgent(mode)
+        assert Composition().build_workflow(agent, LocalVerifier(((), 60), SubprocessRunner())).run(job) == "blocked"
+        assert "design" not in agent.phases
+        assert not list(output.glob("*-normalized-manifest.json"))
+        assert not list(output.glob("*-accepted-manifest.json"))
+        assert (repository / "src/demo/legacy.py").exists()
+
+    def test_intake_semantic_veto_blocks_feature(self, tmp_path: Path) -> None:
+        root = WorkflowFixtures.repository(tmp_path)
+        output = tmp_path / "blocked"
+        job = WorkflowFixtures.job(root, output)
+        command = (sys.executable, "-m", "pytest", "-q")
+        job = replace(job, policy=replace(job.policy, verify=(command,), red=command, timeout=60))
+        agent = NormalizationAgent("intake_veto")
+        assert Composition().build_workflow(agent, LocalVerifier(((), 60), SubprocessRunner())).run(job) == "blocked"
+        assert agent.phases[0] == "intake_review"
+        assert "normalization_design" in agent.phases
+        assert "design" not in agent.phases

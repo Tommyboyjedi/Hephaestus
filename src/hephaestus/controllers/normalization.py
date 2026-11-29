@@ -53,6 +53,8 @@ class Normalization:
             try:
                 result = self._attempt(request, context)
             except (EngineeringError, SyntaxError) as error:
+                if journal.has_escalation():
+                    raise
                 journal.record("normalization-rejected", json.dumps(str(error)))
                 context = replace(context, feedback=Feedback(str(error)))
                 continue
