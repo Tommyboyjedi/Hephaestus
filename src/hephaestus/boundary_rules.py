@@ -59,9 +59,9 @@ class BoundaryInspector:
                 targets = item.targets if isinstance(item, ast.Assign) else [item.target]
                 if item.value is not None and self._mapping(item.value, (forbidden, mappings)):
                     mappings.update(ast.unparse(target) for target in targets)
-        for item in ast.walk(node):
-            if isinstance(item, ast.Return) and item.value is not None and self._mapping(
-                    item.value, (forbidden, mappings)):
+        for returned in ast.walk(node):
+            if isinstance(returned, ast.Return) and returned.value is not None and self._mapping(
+                    returned.value, (forbidden, mappings)):
                 errors.append("ENG-005 Dictionary returned across a method boundary: " + node.name)
         return tuple(errors)
 
