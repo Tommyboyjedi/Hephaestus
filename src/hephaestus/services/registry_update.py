@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from hephaestus.data_classes.architecture.registry import Registry
 from hephaestus.data_classes.engineering.registry_update_request import RegistryUpdateRequest
 from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.interfaces.validation.registry_port import RegistryPort
@@ -20,7 +21,7 @@ class RegistryUpdate:
         try:
             previous = self.registry.load(request.baseline)
         except (OSError, ValueError, TypeError, KeyError):
-            raise EngineeringError("Invalid existing registry requires requester correction") from None
+            previous = Registry((), ())
         for entry in proposed.exceptions:
             if entry in previous.exceptions or not entry.methods:
                 continue

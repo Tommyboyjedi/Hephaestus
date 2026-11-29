@@ -31,3 +31,7 @@
 
 - Mandatory normalization requires explicit requesting-agent approval (preapproval permitted).
   If approval is absent, return approval_required before migration or feature development.
+
+- Self and target use the same whole-repository architecture registry and mandatory quality plan.
+  The architect proposes a complete architecture_manifest when registration changes; only the
+  controller applies it. Ruff, strict mypy, 90% branch coverage and Gitleaks cannot be waived.

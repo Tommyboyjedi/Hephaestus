@@ -48,8 +48,8 @@ class TestWorkflow1:
         output = tmp_path / "real-run"
         outcome = Composition().build_workflow(ScriptedAgent(), LocalVerifier(((), 60), SubprocessRunner())).run(
             Job(repository, "HEAD", "new value", output, policy))
-        assert outcome == "accepted"
         logs = [p.read_text() for p in sorted(output.glob("*-verification.json"))]
+        assert outcome == "accepted", "\n".join(logs)
         assert any("1 failed" in log for log in logs)
         assert any("2 passed" in log for log in logs)
 

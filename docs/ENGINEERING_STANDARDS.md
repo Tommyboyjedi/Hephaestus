@@ -61,7 +61,7 @@ they do not waive signature, branch or class-size checks. Test fixtures and tool
 are separate from application source; semantic SOLID, test adequacy, technology and persistence
 review remain mandatory. No claim is made that Python AST alone validates TypeScript or SQL.
 
-The Reviewer must supply evidence for each ENG-001–016 rule (with justified non-applicability)
+The Reviewer must supply evidence for each ENG-001–021 rule (with justified non-applicability)
 and an affirmative engineering_compliant verdict, independently of SOLID and test adequacy.
 A green suite cannot override a negative or missing engineering verdict.
 
@@ -86,8 +86,8 @@ checks do not prove every dynamically constructed value's type; strict typing an
 inspection remain mandatory. No agent may introduce exceptions to these three rules.
 
 Self-audit also checks test and tooling classes for the object-only prohibitions and class-size limit.
-The existing pytest framework's fixture and parametrization signatures are excluded from application
-arity checks; new target tests undergo the full syntax gate. Imported type aliases, common mapping
+Pytest fixture and parametrization signatures are treated consistently in self and target checks;
+production arity limits remain mandatory. Imported type aliases, common mapping
 constructors, dictionary-returning locals and dictionary fields in DTO dataclasses are checked.
 
 ## ENG-017–021: package structure
@@ -130,3 +130,28 @@ requesting agent's normalization approval provides that authority. Explicit prot
 requirements and trusted verification settings remain binding. If those conflict with required
 normalization, the run escalates and blocks, rather than accepting a legacy exception. A fresh
 attempt starts from the original baseline. The final feature reviewer reviews the whole repository.
+
+
+## Shared acceptance — no separate self and target standards
+
+Both self CI and target intake/acceptance invoke the same repository-wide ArchitectureAudit.
+Every production class must appear in architecture.json as a binding, Protocol or immutable
+value/enum/exception entry. Names are relative to the application package for a single package
+and package-qualified for multiple packages. An empty registry cannot exempt legacy services.
+The architect may propose a complete registry replacement via the typed plan's
+architecture_manifest (serialized JSON text). Only the controller applies it to the disposable
+candidate; the preflight reviewer sees the actual change. Developer/tester edits remain forbidden.
+New method-bearing exceptions require explicit requester approval; existing registered exceptions
+must remain exact and valid. Explicit immutable/authority registry paths cannot be changed.
+
+Registry bindings name implementation, port, consumer_module, receiver, annotation_sites and
+optional additional_consumers (each with module and receiver). Dependency bundles, typed local
+bindings and constructor injection use the same binding checker. Full registration and checks
+are mandatory at intake and on both normalized and feature candidates. Self and target check the
+same test/tooling layout; examples are separate sample projects, not production imports.
+
+The mandatory quality command plan is also shared: Ruff (Python 3.14, 100-character line length),
+strict mypy, pytest with 90% branch-inclusive application-source coverage, and Gitleaks. Requester
+verify/red commands supplement these gates, never replace them. They run in disposable verification
+views at intake (when structure passes), normalization acceptance and feature acceptance.
+Missing tools, failed commands and missing evidence cannot yield acceptance.

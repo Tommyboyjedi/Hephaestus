@@ -289,18 +289,12 @@
     {
       "implementation": "validators.architecture_audit.ArchitectureAudit",
       "port": "interfaces.validation.architecture_audit_port.ArchitectureAuditPort",
-      "consumer_module": "factories.composition",
-      "receiver": "auditor",
+      "consumer_module": "validators.repository_compliance",
+      "receiver": "self.auditor",
       "annotation_sites": [
-        "factories.composition.Composition.audit.auditor",
         "validators.repository_compliance.RepositoryCompliance.__init__.auditor"
       ],
-      "additional_consumers": [
-        {
-          "module": "validators.repository_compliance",
-          "receiver": "self.auditor"
-        }
-      ]
+      "additional_consumers": []
     },
     {
       "implementation": "validators.binding_audit.BindingAudit",

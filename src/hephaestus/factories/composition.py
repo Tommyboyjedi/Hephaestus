@@ -11,8 +11,8 @@ from hephaestus.configuration.package_rules import PackageRules
 from hephaestus.configuration.pi_config import PiConfig
 from hephaestus.configuration.policy import Policy
 from hephaestus.configuration.prompt_text import PromptText
-from hephaestus.configuration.verification_requirements import VerificationRequirements
 from hephaestus.configuration.review_criteria import ReviewCriteria
+from hephaestus.configuration.verification_requirements import VerificationRequirements
 from hephaestus.controllers.delivery import Delivery
 from hephaestus.controllers.engineering_team import EngineeringTeam
 from hephaestus.controllers.normalization import Normalization
@@ -34,9 +34,10 @@ from hephaestus.interfaces.engineering.workflow_port import WorkflowPort
 from hephaestus.interfaces.repository.inventory_port import InventoryPort
 from hephaestus.interfaces.repository.journal_port import JournalPort
 from hephaestus.interfaces.repository.workspace_port import WorkspacePort
-from hephaestus.interfaces.validation.contract_inspection_port import ContractInspectionPort
 from hephaestus.interfaces.validation.architecture_audit_port import ArchitectureAuditPort
+from hephaestus.interfaces.validation.contract_inspection_port import ContractInspectionPort
 from hephaestus.interfaces.validation.quality_plan_port import QualityPlanPort
+from hephaestus.interfaces.validation.repository_compliance_port import RepositoryCompliancePort
 from hephaestus.interfaces.validation.syntax_port import SyntaxPort
 from hephaestus.interfaces.verification.verifier import Verifier
 from hephaestus.repositories.git_repository import GitRepository
@@ -77,8 +78,7 @@ class Composition:
             verifier, reports, authority, self.inventory, prompts, codec, self.limits))
         repository = GitRepository(self.limits, self.inventory)
         standards = Standards(self.syntax(), self.contracts())
-        auditor: ArchitectureAuditPort = ArchitectureAudit(AuditServices(RegistryReader(), BindingAudit(), self.syntax()))
-        compliance = RepositoryCompliance(auditor)
+        compliance = self.compliance()
         registry = RegistryUpdate(RegistryReader())
         quality: QualityPlanPort = QualityPlan(VerificationRequirements())
         intake = RepositoryIntake(team, IntakeServices(compliance, quality))
@@ -107,10 +107,13 @@ class Composition:
         return SyntaxInspector(self.limits, SyntaxServices(BoundaryInspector(),
             PackageInspector(rules, PackageDependencyInspector(rules))))
 
-    def audit(self, root: Path) -> tuple[str, ...]:
+    def compliance(self) -> RepositoryCompliancePort:
         auditor: ArchitectureAuditPort = ArchitectureAudit(AuditServices(
             RegistryReader(), BindingAudit(), self.syntax()))
-        return auditor.audit(root)
+        return RepositoryCompliance(auditor)
+
+    def audit(self, root: Path) -> tuple[str, ...]:
+        return self.compliance().inspect(root)
 
     @staticmethod
     def main() -> int:

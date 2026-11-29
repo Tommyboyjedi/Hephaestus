@@ -117,3 +117,9 @@ artifact format; the application exchanges typed role messages and manifests.
 
 Source modules are organised by architectural responsibility with one class per file. See
 [ENG-017–021](docs/ENGINEERING_STANDARDS.md) for the enforced package/dependency rules.
+
+## v0.8 shared acceptance
+
+The same repository-wide architecture.json audit and mandatory quality command plan are used for
+Hephaestus CI, incoming projects, normalized baselines and final candidates. A requester cannot
+replace lint, strict typing, 90% branch coverage or secret scanning with a weaker verify command.

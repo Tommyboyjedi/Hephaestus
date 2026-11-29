@@ -4,8 +4,8 @@ from hephaestus.interfaces.engineering.repository_intake_port import RepositoryI
 from hephaestus.interfaces.engineering.role_reports_port import RoleReportsPort
 from hephaestus.interfaces.repository.repository_port import RepositoryPort
 from hephaestus.interfaces.validation.quality_plan_port import QualityPlanPort
-from hephaestus.interfaces.validation.repository_compliance_port import RepositoryCompliancePort
 from hephaestus.interfaces.validation.registry_update_port import RegistryUpdatePort
+from hephaestus.interfaces.validation.repository_compliance_port import RepositoryCompliancePort
 from hephaestus.interfaces.validation.standards_port import StandardsPort
 
 
