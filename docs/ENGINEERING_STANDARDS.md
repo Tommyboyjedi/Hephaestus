@@ -155,3 +155,7 @@ strict mypy, pytest with 90% branch-inclusive application-source coverage, and G
 verify/red commands supplement these gates, never replace them. They run in disposable verification
 views at intake (when structure passes), normalization acceptance and feature acceptance.
 Missing tools, failed commands and missing evidence cannot yield acceptance.
+
+Only pytest-collected test methods and fixture methods in Test classes receive the framework arity
+exception. Typing, branch, class size, dictionary and standalone-function checks still apply to tests.
+The identical syntax path is used for both self and target test code; scripts use application rules.

@@ -26,7 +26,7 @@ class ArchitectureAudit:
             for path in sorted(directory.rglob('*.py')):
                 tree = ast.parse(path.read_text())
                 errors.extend(str(path.relative_to(root)) + ': ' + issue for issue in
-                              self.services.syntax.inspect_layout(tree))
+                              self.services.syntax.inspect(tree, "test" if directory.name == "tests" else "application"))
                 if directory.name == 'tests':
                     errors.extend(self.services.syntax.inspect_package(
                         path.relative_to(root).as_posix(), tree))

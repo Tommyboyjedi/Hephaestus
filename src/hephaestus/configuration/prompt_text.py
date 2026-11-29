@@ -54,6 +54,7 @@ Consultations are advisory; they cannot change the approved design, requirements
     Tests must fail for missing behaviour on baseline, not an import/fixture or collection error.
     Return {"rationale":"...", "files":[{"path":"...", "content":"complete UTF-8 file"}]}.
     Use pytest test classes with typed methods; no standalone test functions or module-level values.
+    Only pytest framework-injected test and fixture arguments may exceed the two-parameter limit.
     Do not edit existing tests or application source. Escalate unclear design to architect,
     conflicting requirements or defective frozen tests to operator.
     In test_review, independently assess the actual candidate, frozen tests, red and green evidence.
