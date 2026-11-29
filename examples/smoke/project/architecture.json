@@ -1,0 +1,41 @@
+{
+  "bindings": [
+    {
+      "implementation": "services.upper_formatter.UpperFormatter",
+      "port": "interfaces.formatter.Formatter",
+      "consumer_module": "services.report",
+      "receiver": "self._formatter",
+      "annotation_sites": [
+        "services.report.Report.__init__.formatter"
+      ]
+    },
+    {
+      "implementation": "services.report.Report",
+      "port": "interfaces.report_port.ReportPort",
+      "consumer_module": "entrypoints.demo_command",
+      "receiver": "report",
+      "annotation_sites": [
+        "entrypoints.demo_command.DemoCommand.run.report"
+      ]
+    },
+    {
+      "implementation": "factories.demo_factory.DemoFactory",
+      "port": "interfaces.report_factory_port.ReportFactoryPort",
+      "consumer_module": "entrypoints.demo_command",
+      "receiver": "self.factory",
+      "annotation_sites": [
+        "entrypoints.demo_command.DemoCommand.__init__.factory"
+      ]
+    },
+    {
+      "implementation": "entrypoints.demo_command.DemoCommand",
+      "port": "interfaces.command_port.CommandPort",
+      "consumer_module": "factories.demo_factory",
+      "receiver": "command",
+      "annotation_sites": [
+        "factories.demo_factory.DemoFactory.main.command"
+      ]
+    }
+  ],
+  "exceptions": []
+}

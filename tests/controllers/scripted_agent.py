@@ -26,14 +26,14 @@ class ScriptedAgent:
             if assignment.phase == "test_review":
                 return FunctionalAssessment("pass", (), "test_value")
             return FileProposal("new behaviour", (FileChange("tests/data_classes/test_value.py",
-                "from src.demo.data_classes.value import Value\n\nclass TestValue:\n"
+                "from src.demo.data_classes.value import Value\n\n\nclass TestValue:\n"
                 "    def test_value(self) -> None:\n"
                 "        assert Value().value == 2\n"),),
                 "rationale")
         if assignment.role == Role.DEVELOPER:
             return FileProposal("set value", (FileChange(
                 "tests/data_classes/test_old.py" if self.bad else "src/demo/data_classes/value.py",
-                "from dataclasses import dataclass\n\n@dataclass(frozen=True)\n"
+                "from dataclasses import dataclass\n\n\n@dataclass(frozen=True)\n"
                 "class Value:\n    value: int = 2\n"),), "summary")
         self.review_prompt = assignment.prompt
         return Review("approve", (), SolidAssessment(True, True, True, True, True),

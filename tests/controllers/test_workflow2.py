@@ -35,7 +35,7 @@ class TestWorkflow2:
         output = tmp_path / "consult"
         assert Composition().build_workflow(agent, FakeVerifier()).run(WorkflowFixtures.job(repository, output)) == status
         assert agent.calls.count(Role.ARCHITECT) >= 2
-        assert (output / "candidate/tests/data_classes/test_old.py").read_text() == "from src.demo.data_classes.value import Value\n\nclass TestOld:\n    def test_existing(self) -> None:\n        assert isinstance(Value().value, int)\n"
+        assert (output / "candidate/tests/data_classes/test_old.py").read_text() == "from src.demo.data_classes.value import Value\n\n\nclass TestOld:\n    def test_existing(self) -> None:\n        assert isinstance(Value().value, int)\n"
         if status == "blocked":
             assert reason in (output / "escalation.json").read_text()
             assert not list(output.glob("*-accepted-manifest.json"))
@@ -59,7 +59,7 @@ class TestWorkflow2:
         assert result == "blocked"
         assert not agent.calls
         assert "Verifier modified tracked inputs" in (output / "escalation.json").read_text()
-        assert (repository / "tests/data_classes/test_old.py").read_text() == "from src.demo.data_classes.value import Value\n\nclass TestOld:\n    def test_existing(self) -> None:\n        assert isinstance(Value().value, int)\n"
+        assert (repository / "tests/data_classes/test_old.py").read_text() == "from src.demo.data_classes.value import Value\n\n\nclass TestOld:\n    def test_existing(self) -> None:\n        assert isinstance(Value().value, int)\n"
 
     @pytest.mark.parametrize("excessive", [False, True])
     def test_review_evidence_is_not_silently_truncated(self,
