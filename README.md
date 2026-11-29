@@ -24,7 +24,7 @@ Bridge routes inference to Maxi-Brain.
 9. Only all green verification commands plus a strict reviewer approval produce accepted status.
    Otherwise the assignment is blocked. No auto-push, merge or deployment.
 
-All role sessions are separate and use explicit provider/model identifiers. Agents only receive
+All role sessions are separate and use explicit role-specific system prompts and provider/model identifiers. Agents only receive
 read/search tools and return JSON, not shell commands. A controller-mediated file replacement
 is the only supported write path. Role sessions run sequentially.
 

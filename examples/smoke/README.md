@@ -6,10 +6,9 @@ The task requires a second implementation using the same interface, and tests fo
 From Hephaestus root, with the development venv active:
 
     python scripts/create_demo.py /tmp/hephaestus-smoke-repo
-    python -m pytest -q /tmp/hephaestus-smoke-repo/tests
+    (cd /tmp/hephaestus-smoke-repo && python -m pytest -q)
 
-The second command is optional and should be run from the smoke repository directory instead
-if Python cannot resolve the target project's src package from Hephaestus.
+The second command verifies the baseline from the target project's own directory.
 
 Create an operator-owned runtime config from examples/runtime.toml, as described in
 docs/DEPLOYMENT.md. Then, from Hephaestus root:

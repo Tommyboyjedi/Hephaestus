@@ -4,7 +4,8 @@
 
 Install with Python 3.14 in a new venv; run pytest and Ruff. Test the actual PI CLI flags with
 pi --help. This version uses print mode, text output, explicit provider/model, a dedicated
-agent directory, no extensions/skills/context files/templates and read,grep,find,ls only.
+agent directory, explicit role-specific system prompts, no extensions/skills/context
+files/templates and read,grep,find,ls only.
 If the installed PI version lacks these options or Shared Bridge requires a provider extension,
 stop and adapt the adapter with a tested, narrowly allowlisted provider extension. Do not switch
 to a hosted model. Do not silently drop a security-related option.

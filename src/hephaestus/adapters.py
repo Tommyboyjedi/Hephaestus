@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .domain import Assignment, CommandResult, EngineeringError
+from .prompts import COMMON, ROLES
 
 
 @dataclass(frozen=True)
@@ -48,11 +49,13 @@ class PiAgent:
 
     def execute(self, assignment: Assignment) -> dict[str, object]:
         c = self.config
+        system = COMMON + "\n\n" + ROLES[assignment.role]
+        assignment.artifact.with_suffix(".system").write_text(system, encoding="utf-8")
         command = (*c.prefix, c.executable, "--print", "--mode", "text", "--no-session",
                    "--no-extensions", "--no-skills", "--no-prompt-templates",
                    "--no-context-files", "--agent-dir", str(c.agent_dir),
                    "--provider", c.provider, "--model", c.model,
-                   "--tools", "read,grep,find,ls",
+                   "--system-prompt", system, "--tools", "read,grep,find,ls",
                    "Follow the engineering assignment supplied through stdin.")
         process = subprocess.Popen(command, cwd=assignment.workspace, text=True,
                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE,
