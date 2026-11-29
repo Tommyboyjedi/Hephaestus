@@ -4,10 +4,11 @@ import sys
 import tomllib
 from pathlib import Path
 
-from .adapters import LocalVerifier, PiAgent, PiConfig
+from .adapters import PiConfig
+from .composition import compose
 from .domain import EngineeringError
 from .policy import Policy, strings
-from .workflow import EngineeringTeam, Job, Workflow
+from .ports import Job, WorkflowPort
 
 
 def parser() -> argparse.ArgumentParser:
@@ -38,17 +39,21 @@ def main() -> int:
         directory = Path(runtime["agent_dir"]).expanduser().resolve(strict=True)
         if not directory.is_dir():
             raise EngineeringError("PI agent directory is not a directory")
-        agent = PiAgent(PiConfig(runtime.get("pi", "pi"), provider, model,
-                                 policy.timeout, directory, pi_prefix))
-        verifier = LocalVerifier((verify_prefix, policy.timeout))
+        config = PiConfig(runtime.get("pi", "pi"), provider, model,
+                          policy.timeout, directory, pi_prefix)
+        workflow = compose(config, (verify_prefix, policy.timeout))
         job = Job(Path(args.repository).resolve(), args.revision, Path(args.task).read_text(),
                   Path(args.output).resolve(), policy)
-        outcome = Workflow(EngineeringTeam(agent, verifier)).run(job)
+        outcome = execute_job(workflow, job)
         print(json.dumps({"status": outcome, "output": str(job.output)}))
         return 0 if outcome == "accepted" else 1
     except (OSError, ValueError, KeyError, EngineeringError) as error:
         print(json.dumps({"status": "blocked", "error": str(error)}), file=sys.stderr)
         return 2
+
+
+def execute_job(workflow: WorkflowPort, job: Job) -> str:
+    return workflow.run(job)
 
 
 if __name__ == "__main__":

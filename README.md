@@ -13,16 +13,21 @@ Bridge routes inference to Maxi-Brain.
 2. Architect reads the snapshot and returns design and explicit interface contracts.
 3. Tester independently proposes new tests; controller validates scope and freezes them.
 4. Require the configured test command to fail with an expected exit code before implementation.
-5. Developer reads candidate and proposes complete file replacements; controller applies only
+5. Reviewer preflight checks design, actual red evidence and test adequacy before development.
+6. Developer reads candidate and proposes complete file replacements; controller applies only
    authorized source changes. Developer cannot modify accepted tests, dependency manifests,
    verification configuration or operator-protected paths.
-6. Controller checks new Python behavioural classes against Protocol contracts, verifies hashes,
+7. Controller checks new Python behavioural classes against Protocol contracts, verifies hashes,
    and runs trusted verification commands on disposable copies.
-7. Reviewer independently evaluates the actual baseline-to-candidate diff, SOLID, polymorphism,
+8. Reviewer independently evaluates the actual baseline-to-candidate diff, SOLID, polymorphism,
    scope, test adequacy and correctness.
-8. Failed gates return evidence to a fresh developer context, up to the configured attempt budget.
-9. Only all green verification commands plus a strict reviewer approval produce accepted status.
+9. Failed gates return evidence to a fresh developer context, up to the configured attempt budget.
+10. Only all green verification commands plus a strict reviewer approval produce accepted status.
    Otherwise the assignment is blocked. No auto-push, merge or deployment.
+
+Roles may request bounded, read-only consultations through the controller. Material changes
+require operator approval and a new assignment. A blocked run produces escalation.json with
+an actionable reason for Hermes/n8n; review criteria require supporting evidence.
 
 All role sessions are separate and use explicit role-specific system prompts and provider/model identifiers. Agents only receive
 read/search tools and return JSON, not shell commands. A controller-mediated file replacement
@@ -61,12 +66,13 @@ exit or missing status as failure. Never treat a candidate directory alone as an
 - Fresh sessions rather than shared conversation histories; structured handovers.
 - Tests are authored before implementation, immutable for that assignment.
 - Verification commands and allowed paths are controlled by an operator outside agent context.
+- Operator-selected authority documents are supplied from the pinned baseline to every role and protected.
 - No service/UI/database for this first CLI slice. Run evidence is immutable-by-convention local
   artifacts, not an operational task database. Hermes/n8n owns scheduling and persistence.
-- PI extensions are disabled initially to avoid context injection and extra tools. Integrations
+- PI extensions and MCP are disabled initially to avoid context injection and extra tools. Integrations
   must be reintroduced deliberately after the basic four-role benchmark succeeds.
 
-## Limits (v0.1)
+## Limits (v0.3)
 
 This is the initial implementation, not a production security boundary or a live verified
 Sidecar deployment. See docs/DEPLOYMENT.md. PI flags and Shared Bridge configuration need
@@ -75,6 +81,21 @@ code, so isolation is required for untrusted jobs. The wrapper contract is provi
 sandbox wrappers and egress enforcement are not shipped. The operator must explicitly acknowledge
 unsandboxed mode for trusted disposable development only. No secrets in task/evidence files.
 Static Protocol checks are structural and incomplete; they cannot prove SOLID or Liskov semantics.
+Existing Protocol definitions are frozen; new classes need contracts or explicit policy exemptions.
+Changed/new class methods must be typed, with at most two substantive parameters. The target
+project still needs its own trusted typing, coverage, lint and semantic verification suite.
 A red exit code alone is not proof of a meaningful test failure; independent review remains required.
 Full-file proposals support additions and replacement, not deletion or renaming.
 No cross-job memory, distributed swarm, automatic restart or remote API in this initial version.
+
+## Self-compliance (v0.2)
+
+Run `python scripts/check_architecture.py`, `mypy --strict src/hephaestus scripts/check_architecture.py`,
+`ruff check .` and `python -m pytest --cov=hephaestus --cov-branch --cov-fail-under=90`.
+The architecture registry and CI enforce the same standards on Hephaestus itself. See architecture docs.
+
+## v0.4 acceptance boundary
+
+Architect approves exact source paths inside the operator's policy. Developer proposals cannot
+expand that scope. After implementation, the Tester independently assesses actual verification
+and candidate evidence before Reviewer final acceptance. Either role can veto a green suite.

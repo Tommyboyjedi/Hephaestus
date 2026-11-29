@@ -1,0 +1,410 @@
+{
+  "bindings": [
+    {
+      "implementation": "adapters.PiAgent",
+      "port": "domain.Agent",
+      "annotation_module": "workflow",
+      "consumer_module": "workflow",
+      "receiver": "self.agent",
+      "annotation_sites": [
+        "workflow.EngineeringTeam.__init__.agent"
+      ]
+    },
+    {
+      "implementation": "adapters.LocalVerifier",
+      "port": "domain.Verifier",
+      "annotation_module": "ports",
+      "consumer_module": "workflow",
+      "receiver": "self.services.verifier",
+      "annotation_sites": [
+        "ports.TeamServices.verifier"
+      ]
+    },
+    {
+      "implementation": "adapters.SubprocessRunner",
+      "port": "domain.ProcessRunner",
+      "annotation_module": "adapters",
+      "consumer_module": "adapters",
+      "receiver": "self.runner",
+      "annotation_sites": [
+        "adapters.PiAgent.__init__.runner",
+        "adapters.LocalVerifier.__init__.runner"
+      ]
+    },
+    {
+      "implementation": "workflow.EngineeringTeam",
+      "port": "ports.TeamPort",
+      "annotation_module": "workflow",
+      "consumer_module": "workflow",
+      "receiver": "self.team",
+      "annotation_sites": [
+        "workflow.Workflow.__init__.team",
+        "workflow.Delivery.__init__.team"
+      ]
+    },
+    {
+      "implementation": "workflow.Journal",
+      "port": "ports.JournalPort",
+      "annotation_module": "workflow",
+      "consumer_module": "workflow",
+      "receiver": "journal",
+      "annotation_sites": [
+        "workflow.Workflow.run.journal",
+        "ports.DeliveryRequest.journal"
+      ]
+    },
+    {
+      "implementation": "workspace.Workspace",
+      "port": "ports.WorkspacePort",
+      "annotation_module": "workflow",
+      "consumer_module": "workflow",
+      "receiver": "workspace",
+      "annotation_sites": [
+        "workflow.Workflow._run.workspace",
+        "ports.DeliveryRequest.workspace"
+      ]
+    },
+    {
+      "implementation": "standards.Standards",
+      "port": "ports.StandardsPort",
+      "annotation_module": "ports",
+      "consumer_module": "workflow",
+      "receiver": "self.services.standards",
+      "annotation_sites": [
+        "ports.DeliveryServices.standards"
+      ]
+    },
+    {
+      "implementation": "repository.GitRepository",
+      "port": "ports.RepositoryPort",
+      "annotation_module": "ports",
+      "consumer_module": "workflow",
+      "receiver": "self.services.repository",
+      "annotation_sites": [
+        "ports.WorkflowServices.repository",
+        "ports.DeliveryServices.repository"
+      ]
+    },
+    {
+      "implementation": "workflow.Workflow",
+      "port": "ports.WorkflowPort",
+      "annotation_module": "cli",
+      "consumer_module": "cli",
+      "receiver": "workflow",
+      "annotation_sites": [
+        "cli.execute_job.workflow"
+      ]
+    },
+    {
+      "implementation": "workflow.Delivery",
+      "port": "ports.DeliveryPort",
+      "annotation_module": "ports",
+      "consumer_module": "workflow",
+      "receiver": "self.services.delivery",
+      "annotation_sites": [
+        "ports.WorkflowServices.delivery"
+      ]
+    },
+    {
+      "implementation": "collaboration.RoleReports",
+      "port": "ports.RoleReportsPort",
+      "annotation_module": "ports",
+      "consumer_module": "workflow",
+      "receiver": "self.services.reports",
+      "annotation_sites": [
+        "ports.TeamServices.reports",
+        "ports.WorkflowServices.reports",
+        "ports.DeliveryServices.reports"
+      ]
+    },
+    {
+      "implementation": "collaboration.RoleAuthority",
+      "port": "ports.RoleAuthorityPort",
+      "annotation_module": "ports",
+      "consumer_module": "workflow",
+      "receiver": "self.services.authority",
+      "annotation_sites": [
+        "ports.TeamServices.authority",
+        "ports.WorkflowServices.authority",
+        "ports.DeliveryServices.authority"
+      ]
+    }
+  ],
+  "exceptions": [
+    {
+      "name": "domain.Role",
+      "reason": "Enum: closed set of engineering roles, not a service.",
+      "methods": []
+    },
+    {
+      "name": "domain.Assignment",
+      "reason": "Immutable request value.",
+      "methods": []
+    },
+    {
+      "name": "domain.CommandResult",
+      "reason": "Immutable verification result.",
+      "methods": []
+    },
+    {
+      "name": "domain.Contract",
+      "reason": "Immutable architectural contract value.",
+      "methods": []
+    },
+    {
+      "name": "domain.EngineeringError",
+      "reason": "RuntimeError subtype for controlled failures, not a service.",
+      "methods": []
+    },
+    {
+      "name": "domain.ProcessSpec",
+      "reason": "Immutable process request.",
+      "methods": []
+    },
+    {
+      "name": "domain.ProcessOutput",
+      "reason": "Immutable process result.",
+      "methods": []
+    },
+    {
+      "name": "adapters.PiConfig",
+      "reason": "Immutable PI configuration.",
+      "methods": []
+    },
+    {
+      "name": "policy.Policy",
+      "reason": "Immutable policy value; load is the configuration parsing factory.",
+      "methods": [
+        "load"
+      ]
+    },
+    {
+      "name": "ports.Job",
+      "reason": "Immutable engineering assignment.",
+      "methods": []
+    },
+    {
+      "name": "ports.PreparedRepository",
+      "reason": "Immutable snapshot result.",
+      "methods": []
+    },
+    {
+      "name": "ports.WorkflowServices",
+      "reason": "Immutable dependency bundle of abstract ports and factories.",
+      "methods": []
+    },
+    {
+      "name": "ports.DeliveryRequest",
+      "reason": "Frozen request container for implementation phase inputs and evidence.",
+      "methods": []
+    },
+    {
+      "name": "ports.DeliveryServices",
+      "reason": "Frozen dependency bundle containing abstract ports.",
+      "methods": []
+    },
+    {
+      "name": "ports.TeamServices",
+      "reason": "Frozen dependency bundle for independent role execution.",
+      "methods": []
+    }
+  ],
+  "function_exceptions": [
+    {
+      "name": "cli.parser",
+      "rule": "ENG-001",
+      "reason": "CLI argument declaration",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "cli.main",
+      "rule": "ENG-001",
+      "reason": "CLI entry point",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "cli.execute_job",
+      "rule": "ENG-001",
+      "reason": "Thin WorkflowPort delegation",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "composition.journal_factory",
+      "rule": "ENG-001",
+      "reason": "Composition root factory",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "composition.workspace_factory",
+      "rule": "ENG-001",
+      "reason": "Composition root factory",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "composition.build_workflow",
+      "rule": "ENG-001",
+      "reason": "Composition root",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "composition.compose",
+      "rule": "ENG-001",
+      "reason": "Composition root",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "collaboration.nonempty",
+      "rule": "ENG-001",
+      "reason": "Primitive schema predicate",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "collaboration.text_list",
+      "rule": "ENG-001",
+      "reason": "Primitive schema predicate",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "policy.safe_path",
+      "rule": "ENG-001",
+      "reason": "Relative path validation",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "policy.matches",
+      "rule": "ENG-001",
+      "reason": "Glob predicate",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "policy.protected",
+      "rule": "ENG-001",
+      "reason": "Protected path predicate",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "policy.strings",
+      "rule": "ENG-001",
+      "reason": "TOML array decoding",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "prompts.system_prompt",
+      "rule": "ENG-001",
+      "reason": "Stateless role prompt rendering",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "prompts.prompt",
+      "rule": "ENG-001",
+      "reason": "Stateless evidence serialization",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "repository.candidate_diff",
+      "rule": "ENG-001",
+      "reason": "Stateless filesystem diff measurement",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "workspace.manifest",
+      "rule": "ENG-001",
+      "reason": "Stateless file hashing",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "workflow.block",
+      "rule": "ENG-001",
+      "reason": "Terminal escalation adapter",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "standards.classes",
+      "rule": "ENG-001",
+      "reason": "AST class indexing",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "standards.base_name",
+      "rule": "ENG-001",
+      "reason": "AST name extraction",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "standards.protocol",
+      "rule": "ENG-001",
+      "reason": "AST Protocol predicate",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "standards.methods",
+      "rule": "ENG-001",
+      "reason": "AST public method extraction",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "standards.parse_contracts",
+      "rule": "ENG-001",
+      "reason": "Decode external JSON contract schema",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "standards.injected_and_used",
+      "rule": "ENG-001",
+      "reason": "AST dependency measurement",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "syntax_rules.signature_issues",
+      "rule": "ENG-001",
+      "reason": "AST signature measurement",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "syntax_rules.class_span",
+      "rule": "ENG-001",
+      "reason": "AST class line measurement",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "syntax_rules.if_arms",
+      "rule": "ENG-001",
+      "reason": "AST conditional measurement",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    },
+    {
+      "name": "syntax_rules.syntax_issues",
+      "rule": "ENG-001",
+      "reason": "Aggregate stateless AST measurements",
+      "approval": "Proposed for operator review in PR #1",
+      "review": "Review if responsibility or signature changes"
+    }
+  ]
+}

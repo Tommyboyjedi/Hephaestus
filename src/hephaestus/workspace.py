@@ -1,26 +1,11 @@
 import hashlib
-import io
-import subprocess
-import tarfile
 from pathlib import Path
 
 from .domain import EngineeringError, Role
 from .policy import Policy, matches, protected, safe_path
 
-
-def snapshot(repository: Path, revision: str, destination: Path) -> str:
-    sha = subprocess.check_output(
-        ["git", "-C", str(repository), "rev-parse", "--verify", "--end-of-options",
-         revision + "^{commit}"], text=True).strip()
-    archive = subprocess.check_output(["git", "-C", str(repository), "archive", sha])
-    destination.mkdir()
-    with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
-        for member in tar.getmembers():
-            safe_path(member.name.rstrip("/"))
-            if not (member.isfile() or member.isdir()):
-                raise EngineeringError("Nonregular tracked entry: " + member.name)
-        tar.extractall(destination, filter="data")
-    return sha
+MAX_PROPOSAL_FILES = 40
+MAX_FILE_BYTES = 512_000
 
 
 def manifest(root: Path) -> dict[str, str]:
@@ -41,7 +26,7 @@ class Workspace:
 
     def apply(self, role: Role, response: dict[str, object]) -> tuple[str, ...]:
         raw = response.get("files")
-        if not isinstance(raw, list) or not raw or len(raw) > 40:
+        if not isinstance(raw, list) or not raw or len(raw) > MAX_PROPOSAL_FILES:
             raise EngineeringError("Expected 1-40 file replacements")
         changes: dict[str, str] = {}
         for item in raw:
@@ -51,7 +36,7 @@ class Workspace:
             if not isinstance(name, str) or not isinstance(content, str):
                 raise EngineeringError("Path and content must be strings")
             safe_path(name)
-            if name in changes or len(content.encode()) > 512_000:
+            if name in changes or len(content.encode()) > MAX_FILE_BYTES:
                 raise EngineeringError("Duplicate or oversized replacement")
             self._authorize(role, name)
             changes[name] = content
@@ -62,7 +47,7 @@ class Workspace:
         return tuple(sorted(changes))
 
     def _authorize(self, role: Role, name: str) -> None:
-        if protected(name) or matches(name, self.policy.immutable):
+        if protected(name) or matches(name, self.policy.immutable) or name in self.policy.authority:
             raise EngineeringError("Protected path: " + name)
         is_test = matches(name, self.policy.tests) or any(
             part in ("test", "tests") or part.startswith("test_") or part.endswith("_test.py")
@@ -79,10 +64,14 @@ class Workspace:
         if path.exists() and not path.is_file():
             raise EngineeringError("Not a regular file: " + name)
 
+    def current_manifest(self) -> dict[str, str]:
+        return manifest(self.root)
+
     def freeze_tests(self) -> dict[str, str]:
         return {name: digest for name, digest in manifest(self.root).items()
                 if not matches(name, self.policy.source) or matches(name, self.policy.tests)
-                or protected(name) or matches(name, self.policy.immutable)}
+                or protected(name) or matches(name, self.policy.immutable)
+                or name in self.policy.authority}
 
     def assert_frozen(self, frozen: dict[str, str]) -> None:
         current = manifest(self.root)

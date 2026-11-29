@@ -1,0 +1,70 @@
+# Hephaestus engineering standards
+
+Mandatory for production source: SOLID, composition over inheritance, typed structural Protocol
+interfaces with actual consumers, explicit injection, central composition, 100 physical lines
+per class and at most two substantive parameters per method. Value/request objects, enums and
+controlled exceptions are explicitly listed with reasons in architecture.json. Pure functions and
+standalone AST/CLI tooling may be used for small stateless transformations and entry points;
+they must not conceal stateful behavioural services. No implicit exception for new classes.
+
+Acceptance requires Ruff, strict mypy, architecture audit, all tests, 90% branch-inclusive
+coverage and secret scanning. The architecture audit checks registered classes, stale exceptions,
+class/method limits, Protocol method presence, consuming annotations/calls and direct concrete
+dependencies outside composition. It is an AST-based detector, not a proof of SOLID or all
+possible dynamic dependencies. The reviewer must assess semantic substitutability, cohesion,
+interface segregation and whether the abstraction is genuinely appropriate.
+
+Changes to the registry, standards, protected tests and verification are operator-controlled.
+The first implementation of the audit and its exception register is a proposed baseline until
+independently verified. A failed gate must be corrected rather than weakened.
+
+Target-project checks protect existing Protocol definitions and enforce class-size, typed methods,
+method arity and explicit contracts on new classes. The consumer must actually dispatch through
+an injected interface, and must not directly construct the named implementation. Exceptions are
+operator-owned. This is intentionally a conservative Python subset; framework-specific patterns
+require explicit approval rather than silent bypasses.
+
+Concrete implementation inheritance and duplicate contract registrations are rejected by the
+target structural checker. The self-audit also rejects mutable dataclass exceptions and entries
+that overlap an interface and an exception. These are structural checks, not semantic proofs.
+
+Modified concrete classes, including legacy components, must have a real contract or explicit
+operator-approved exception. The self-audit checks the exact registered parameter, local or
+field annotation at the consuming boundary; a reference elsewhere in the module is insufficient.
+
+
+## Shared engineering rules (ENG-001–016)
+
+Source: HappieChappie approved engineering standards, docs/ENGINEERING_STANDARDS.md,
+stage12-reliability, approved 2026-11-24. The following mapping preserves their intent
+without imposing HappieChappie's web/database stack on this independent CLI.
+
+| Rule | Hephaestus enforcement |
+| --- | --- |
+| ENG-001 OOP | Role decisions in injected classes; exact standalone-function registry; target rejects unapproved standalone functions |
+| ENG-002 Size | Maximum 100 physical lines from class declaration, excluding decorators |
+| ENG-003 Inheritance | Registered concrete implementations use composition; explicit value/framework exceptions |
+| ENG-004 Parameters | All application functions and methods: max two, no variadics, including optional and keyword-only |
+| ENG-005 Types | Strict mypy; signature annotations and explicit Any rejection; structured requests |
+| ENG-006 Branches | Max three conditional arms (if chains and match) |
+| ENG-007 SRP | Independent review; narrow ports |
+| ENG-008 Constants | Named limits, configuration; reviewer checks unexplained literals |
+| ENG-009 SQL-first | Applicable to relational target projects, not this CLI |
+| ENG-010 Persistence | No operational database in CLI; run evidence is an external artifact, scheduler owns durable state |
+| ENG-011 Boundaries | Explicit ports and composition root; dependency changes protected |
+| ENG-012 Stack | Python 3.14 CLI, PI and RackAI; target project stack remains operator-controlled |
+| ENG-013 Security | Fail closed, preserve evidence, secret scanning; OS isolation must be validated |
+| ENG-014 TDD | Baseline green/new tests red, protected tests, independent acceptance, regression checks |
+| ENG-015 Git delivery | Pinned Git baseline, independent candidate, CI and operator promotion |
+| ENG-016 Maintainability | Independent review and structural gates; no duplicated business logic |
+
+The function registry is a proposed set of narrow ENG-001 exceptions for entry points,
+composition, parsing, rendering and AST measurements; it requires operator review.
+Target exceptions are exact file:symbol identifiers from operator policy, never agent-created;
+they do not waive signature, branch or class-size checks. Test fixtures and tool entry points
+are separate from application source; semantic SOLID, test adequacy, technology and persistence
+review remain mandatory. No claim is made that Python AST alone validates TypeScript or SQL.
+
+The Reviewer must supply evidence for each ENG-001–016 rule (with justified non-applicability)
+and an affirmative engineering_compliant verdict, independently of SOLID and test adequacy.
+A green suite cannot override a negative or missing engineering verdict.

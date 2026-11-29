@@ -2,9 +2,9 @@
 
 ## 1. Local verification
 
-Install with Python 3.14 in a new venv; run pytest and Ruff. Test the actual PI CLI flags with
+Install with Python 3.14 in a new venv; run the full self-compliance checks documented in README.md. Test the actual PI CLI flags with
 pi --help. This version uses print mode, text output, explicit provider/model, a dedicated
-agent directory, explicit role-specific system prompts, no extensions/skills/context
+agent directory, explicit role-specific system prompts, no extensions/MCP/skills/context
 files/templates and read,grep,find,ls only.
 If the installed PI version lacks these options or Shared Bridge requires a provider extension,
 stop and adapt the adapter with a tested, narrowly allowlisted provider extension. Do not switch
@@ -32,7 +32,10 @@ opt-in, never use it against production or unknown candidate code.
 The project-specific trusted verification suite should include full regression, coverage,
 lint, typing, compliance, secret scanning and any applicable frontend checks, using absolute
 trusted executables when needed. Use a disposable DB, not production credentials.
-Keep operator policy and commands outside target repo; guard test runner configuration,
+Keep operator policy and commands outside target repo. Set authority in policy.toml to the exact
+tracked project standards and approved architecture files; their pinned contents enter every role
+context and cannot be changed by an agent. Missing or oversized documents block the run.
+Guard test runner configuration,
 fixtures, dependencies, workflow files and architecture contracts via immutable patterns.
 For adversarial security, mount independent tests and runner outside candidate control;
 v0.1 freezes content but does not defend against malicious Python import/test-runner manipulation.
@@ -43,7 +46,9 @@ Use a tiny disposable Python project before HappieChappie. Confirm each role get
 context, the approved model handles JSON, logs correlate with Shared Bridge, the original
 checkout remains unchanged, and the tester's new tests fail on baseline then pass after changes.
 Exercise rejected edits to old tests, dependency changes, reviewer rejection and retry exhaustion.
-Review the actual red failure output to distinguish an assertion from fixture/import errors.
+The reviewer preflight inspects the actual red failure output before any development. A red
+exit code is still not mechanical proof of a meaningful assertion; independently inspect the evidence.
+Commands must not modify tracked source or tests even inside their disposable execution view.
 
 Then benchmark HappieChappie from 946b07893e02a9588eaa32edba812fc800014680 in an isolated
 environment. Protect existing rollback, memory isolation and recovery tests. Configure approved
@@ -54,7 +59,7 @@ existing Python/DB setup; do not modify it to make the benchmark pass.
 ## 4. Integration contract
 
 Hermes/n8n invokes the CLI with operator-created task/policy/runtime inputs, a pinned revision
-and a unique output directory. It captures exit status and status.json and stores the job
+and a unique output directory. It captures exit status, status.json and escalation.json when blocked and stores the job
 reference. An accepted candidate requires operator or separate trusted promotion; compare
 accepted-manifest to candidate before importing changes. An interrupted or blocked run
 must not be promoted. Retry with a new run directory. No long-running API or scheduler

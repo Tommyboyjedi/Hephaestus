@@ -30,3 +30,39 @@ uncommitted source is included. Role views and verification views are copies. Al
 only read tools; external OS isolation is still required. Test files and configuration are
 protected with path authorization and hashes. The controller does not claim semantic proof
 of every invariant. The independent verification suite and operator remain ultimate authority.
+
+## Self-compliance
+
+Hephaestus uses its own explicit ports: Agent, Verifier, ProcessRunner, TeamPort, WorkspacePort,
+JournalPort, StandardsPort, RepositoryPort and WorkflowPort. Concrete construction is centralized in
+composition.py; Workflow receives a TeamPort and a value object containing abstract factories
+a StandardsPort and a RepositoryPort. PI and verification share an injected ProcessRunner, not duplicate process
+management. The CLI invokes WorkflowPort and knows only the composition entry point.
+The self-compliance audit covers every production class, structural contract methods, injection,
+class size and method arity; strict mypy checks structural signatures. Semantic SOLID and Liskov
+properties require review and behavioural tests, not merely an AST check. The CI gate must pass
+before release; a configured gate is not proof of a passing run.
+
+## Role collaboration and escalation
+
+The architect owns design, tester owns test proposals, developer owns source proposals, reviewer
+owns independent preflight and final quality decisions. Only the controller routes work.
+Architect can escalate to operator; tester to architect/operator; developer to architect,
+tester, reviewer/operator; reviewer to architect/tester/operator or reject implementation
+back to developer. Each role invocation permits at most two successful consultations before a
+third request exhausts its budget. The consulted agent receives a fresh read-only context and
+returns advisory clarification only. An advice requiring changes to scope, approved design,
+frozen tests or dependencies stops the assignment. No role can rewrite its own acceptance policy.
+Every started blocked run emits escalation.json and status.json for external project management.
+
+JournalPort owns the evidence and escalation persistence contract; consumers do not rely on the
+journal's filename convention. Verification output is complete within a 400,000-character
+review budget, otherwise the assignment is blocked. Verification commands may create scratch
+files, but changing tracked inputs in their disposable execution view is a blocking failure.
+
+## Final acceptance and scope
+
+DeliveryPort separates implementation correction from workflow preparation. Architect source_paths
+are exact, operator-authorized files, immutable within the run. The tester has a separate
+post-implementation test_review phase with an evidence-backed pass/fail report. Acceptance needs
+all deterministic gates, tester pass and independent reviewer approval. Both vetoes are binding.
