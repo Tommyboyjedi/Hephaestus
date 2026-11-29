@@ -4,9 +4,25 @@ import shutil
 from pathlib import Path
 from typing import Never
 
-from .collaboration import escalation, review_evidence, validate_advice, validate_report
+from .collaboration import (
+    approved_scope,
+    escalation,
+    review_evidence,
+    test_approved,
+    validate_advice,
+    validate_report,
+    validate_source_proposal,
+)
 from .domain import Agent, Assignment, EngineeringError, Role, Verifier
-from .ports import Job, JournalPort, TeamPort, WorkflowServices, WorkspacePort
+from .ports import (
+    DeliveryRequest,
+    DeliveryServices,
+    Job,
+    JournalPort,
+    TeamPort,
+    WorkflowServices,
+    WorkspacePort,
+)
 from .prompts import prompt
 from .standards import parse_contracts
 from .workspace import manifest
@@ -56,7 +72,7 @@ class EngineeringTeam:
             response = self._invoke(assignment, (journal, handover))
             route = escalation(role, response)
             if route is None:
-                validate_report(role, response)
+                validate_report(role, response, str(evidence.get("phase", "assignment")))
                 return response
             target, reason = route
             journal.record("handover", {"source": role.value, "target": target, "reason": reason})
@@ -159,7 +175,9 @@ class Workflow:
         if not isinstance(plan.get("design"), str) or not plan["design"]:
             raise EngineeringError("Architect did not produce design")
         contracts = parse_contracts(plan.get("contracts"))
+        scope = approved_scope(plan["source_paths"], job.policy)
         context["architecture"] = plan
+        context["approved_source_paths"] = scope
         tests = self.team.role((Role.TESTER, root), (journal, {**context, "phase": "test_design"}))
         workspace.apply(Role.TESTER, tests)
         frozen = workspace.freeze_tests()
@@ -179,35 +197,58 @@ class Workflow:
                             "review": preflight})
         context["preflight"] = preflight
         context["feedback"] = "New tests frozen; baseline green, new tests red; preflight approved."
+        return self.services.delivery.run(DeliveryRequest(
+            job, journal, workspace, baseline, root, contracts, frozen, scope, context))
+
+
+class Delivery:
+    """Own implementation correction, independent test assessment and final quality gates."""
+
+    def __init__(self, team: TeamPort, services: DeliveryServices) -> None:
+        self.team = team
+        self.services = services
+
+    def run(self, request: DeliveryRequest) -> str:
+        job, journal, workspace = request.job, request.journal, request.workspace
+        baseline, root = request.baseline, request.root
+        context = dict(request.context)
         for attempt in range(job.policy.max_attempts):
             context["attempt"] = attempt + 1
             response = self.team.role((Role.DEVELOPER, root), (journal, {
                 **context, "phase": "implementation"}))
             try:
+                validate_source_proposal(response, request.scope)
                 workspace.apply(Role.DEVELOPER, response)
                 changed = tuple(name for name, digest in workspace.current_manifest().items()
                                 if workspace.baseline.get(name) != digest
-                                and name not in frozen)
-                self.services.standards.check((baseline, root), (changed, contracts, job.policy.exceptions))
+                                and name not in request.frozen)
+                self.services.standards.check((baseline, root), (
+                    changed, request.contracts, job.policy.exceptions))
             except (EngineeringError, SyntaxError) as error:
                 context["feedback"] = str(error)
                 journal.record("rejected", context["feedback"])
-                workspace.assert_frozen(frozen)
+                workspace.assert_frozen(request.frozen)
                 continue
-            workspace.assert_frozen(frozen)
+            workspace.assert_frozen(request.frozen)
             codes = [self.team.verify(command, (root, journal))
                      for command in (*job.policy.verify, job.policy.red)]
-            review = self.team.role((Role.REVIEWER, root), (journal, {
-                **context, "phase": "final_review", "verification_codes": codes,
-                "developer_summary": response["summary"],
+            evidence = {
+                **context, "verification_codes": codes,
                 "candidate_diff": self.services.repository.diff(baseline, root),
-                "verification_logs": journal.verification_logs(len(codes))}))
-            workspace.assert_frozen(frozen)
-            if all(code == 0 for code in codes) and approved(review):
+                "verification_logs": journal.verification_logs(len(codes)),
+            }
+            assessment = self.team.role((Role.TESTER, root), (journal, {
+                **evidence, "phase": "test_review"}))
+            review = self.team.role((Role.REVIEWER, root), (journal, {
+                **evidence, "phase": "final_review", "test_assessment": assessment,
+                "developer_summary": response["summary"],
+            }))
+            workspace.assert_frozen(request.frozen)
+            if all(code == 0 for code in codes) and test_approved(assessment) and approved(review):
                 journal.record("accepted-manifest", workspace.current_manifest())
                 return "accepted"
-            context["feedback"] = {"verification_codes": codes, "review": review,
-                                   "logs": journal.verification_logs(len(codes))}
+            context["feedback"] = {"verification_codes": codes, "test_assessment": assessment,
+                                   "review": review, "logs": evidence["verification_logs"]}
         block(journal, {"source": "controller", "reason": "Correction budget exhausted",
                         "feedback": context["feedback"]})
 

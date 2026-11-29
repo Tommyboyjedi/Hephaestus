@@ -22,9 +22,11 @@ class ScriptedAgent:
         self.calls.append(assignment.role)
         match assignment.role:
             case Role.ARCHITECT:
-                return {"design": "return 2", "contracts": [],
+                return {"design": "return 2", "contracts": [], "source_paths": ["src/value.py"],
                         "invariants": ["old tests intact"], "acceptance": ["value is 2"]}
             case Role.TESTER:
+                if assignment.phase == "test_review":
+                    return {"verdict": "pass", "findings": [], "evidence": "test_value"}
                 return {"rationale": "new behaviour", "files": [
                     {"path": "tests/test_new.py", "content": "from pathlib import Path\n\ndef test_value():\n    assert Path('src/value.py').read_text() == 'value = 2'\n"}]}
             case Role.DEVELOPER:
@@ -69,7 +71,7 @@ def test_complete_workflow(repository: Path, tmp_path: Path) -> None:
     output = tmp_path / "output"
     assert build_workflow(agent, FakeVerifier()).run(job(repository, output)) == "accepted"
     assert agent.calls == [Role.ARCHITECT, Role.TESTER, Role.REVIEWER,
-                           Role.DEVELOPER, Role.REVIEWER]
+                           Role.DEVELOPER, Role.TESTER, Role.REVIEWER]
     assert "-value = 1" in agent.review_prompt
     assert "+value = 2" in agent.review_prompt
     assert (output / "candidate/src/value.py").read_text() == "value = 2"
@@ -298,7 +300,44 @@ def test_operator_policy_reaches_every_role(repository: Path, tmp_path: Path, ex
     assert build_workflow(agent, FakeVerifier()).run(assignment) == (
         "accepted" if exists else "blocked")
     if exists:
-        assert len(agent.calls) == 5
+        assert len(agent.calls) == 6
     else:
         assert not agent.calls
         assert "Missing approved authority document" in (output / "escalation.json").read_text()
+
+
+class TestVetoAgent(ScriptedAgent):
+    def execute(self, assignment: Assignment) -> dict[str, object]:
+        report = super().execute(assignment)
+        if assignment.phase == "test_review":
+            assert "verification_logs" in assignment.prompt
+            report.update(verdict="fail", findings=["unmet edge case"])
+        if assignment.phase == "final_review":
+            assert "unmet edge case" in assignment.prompt
+        return report
+
+
+def test_tester_can_veto_green_verification_and_reviewer(
+        repository: Path, tmp_path: Path) -> None:
+    agent = TestVetoAgent()
+    output = tmp_path / "test-veto"
+    assert build_workflow(agent, FakeVerifier()).run(job(repository, output)) == "blocked"
+    assert agent.calls.count(Role.TESTER) == 3
+    assert "unmet edge case" in (output / "escalation.json").read_text()
+    assert not list(output.glob("*-accepted-manifest.json"))
+
+
+class ScopeViolatingAgent(ScriptedAgent):
+    def execute(self, assignment: Assignment) -> dict[str, object]:
+        report = super().execute(assignment)
+        if assignment.role == Role.DEVELOPER:
+            report["files"] = [{"path": "src/unapproved.py", "content": "value = 2"}]
+        return report
+
+
+def test_developer_cannot_expand_architectural_scope(repository: Path, tmp_path: Path) -> None:
+    output = tmp_path / "scope"
+    assert build_workflow(ScopeViolatingAgent(), FakeVerifier()).run(
+        job(repository, output)) == "blocked"
+    assert not (output / "candidate/src/unapproved.py").exists()
+    assert "outside approved architectural scope" in (output / "escalation.json").read_text()

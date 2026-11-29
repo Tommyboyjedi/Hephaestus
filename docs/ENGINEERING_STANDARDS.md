@@ -23,3 +23,7 @@ method arity and explicit contracts on new classes. The consumer must actually d
 an injected interface, and must not directly construct the named implementation. Exceptions are
 operator-owned. This is intentionally a conservative Python subset; framework-specific patterns
 require explicit approval rather than silent bypasses.
+
+Concrete implementation inheritance and duplicate contract registrations are rejected by the
+target structural checker. The self-audit also rejects mutable dataclass exceptions and entries
+that overlap an interface and an exception. These are structural checks, not semantic proofs.

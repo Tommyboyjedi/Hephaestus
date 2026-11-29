@@ -62,6 +62,13 @@
       "annotation_module": "cli",
       "consumer_module": "cli",
       "receiver": "workflow"
+    },
+    {
+      "implementation": "workflow.Delivery",
+      "port": "ports.DeliveryPort",
+      "annotation_module": "ports",
+      "consumer_module": "workflow",
+      "receiver": "self.services.delivery"
     }
   ],
   "exceptions": [
@@ -125,6 +132,16 @@
     {
       "name": "ports.WorkflowServices",
       "reason": "Immutable dependency bundle of abstract ports and factories.",
+      "methods": []
+    },
+    {
+      "name": "ports.DeliveryRequest",
+      "reason": "Frozen request container for implementation phase inputs and evidence.",
+      "methods": []
+    },
+    {
+      "name": "ports.DeliveryServices",
+      "reason": "Frozen dependency bundle containing abstract ports.",
       "methods": []
     }
   ]

@@ -45,7 +45,11 @@ def parse_contracts(raw: object) -> tuple[Contract, ...]:
             raise EngineeringError("Invalid architectural contract")
         for key in ("implementation_file", "protocol_file", "consumer_file"):
             safe_path(item[key])
-        result.append(Contract(**item))
+        contract = Contract(**item)
+        if any((old.implementation_file, old.implementation) == (
+                contract.implementation_file, contract.implementation) for old in result):
+            raise EngineeringError("Duplicate implementation contract")
+        result.append(contract)
     return tuple(result)
 
 
@@ -65,7 +69,8 @@ class Standards:
                         ast.dump(previous) != ast.dump(current[class_name])):
                     raise EngineeringError("Existing Protocol changed: " + class_name)
             for class_name, node in current.items():
-                if node.end_lineno is None or node.end_lineno - node.lineno + 1 > 100:
+                start = min([node.lineno, *(item.lineno for item in node.decorator_list)])
+                if node.end_lineno is None or node.end_lineno - start + 1 > 100:
                     raise EngineeringError("Class exceeds 100 lines: " + name + ":" + class_name)
                 old = existing.get(class_name)
                 if old is not None and ast.dump(old) == ast.dump(node):
@@ -84,6 +89,7 @@ class Standards:
         iface = classes(root, contract.protocol_file).get(contract.protocol)
         consumer = classes(root, contract.consumer_file).get(contract.consumer)
         if (impl is None or iface is None or consumer is None or not protocol(iface)
+                or protocol(impl) or impl is iface or impl.bases
                 or not methods(iface) or not methods(iface) <= methods(impl)):
             raise EngineeringError("Unfulfilled Protocol: " + contract.protocol)
         if any(isinstance(node, ast.Call) and base_name(node.func) == contract.implementation

@@ -179,3 +179,11 @@ def test_existing_protocol_cannot_be_redefined(tmp_path: Path) -> None:
     (candidate / "service.py").write_text(original.replace("-> int", "-> str"))
     with pytest.raises(EngineeringError, match="Existing Protocol changed"):
         Standards().check((base, candidate), (("service.py",), (), ()))
+
+
+def test_duplicate_implementation_contract_rejected() -> None:
+    contract = {"implementation_file": "src/a.py", "implementation": "A",
+                "protocol_file": "src/a.py", "protocol": "Port",
+                "consumer_file": "src/b.py", "consumer": "B"}
+    with pytest.raises(EngineeringError, match="Duplicate implementation"):
+        parse_contracts([contract, contract])

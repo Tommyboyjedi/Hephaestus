@@ -93,3 +93,9 @@ No cross-job memory, distributed swarm, automatic restart or remote API in this 
 Run `python scripts/check_architecture.py`, `mypy --strict src/hephaestus scripts/check_architecture.py`,
 `ruff check .` and `python -m pytest --cov=hephaestus --cov-branch --cov-fail-under=90`.
 The architecture registry and CI enforce the same standards on Hephaestus itself. See architecture docs.
+
+## v0.4 acceptance boundary
+
+Architect approves exact source paths inside the operator's policy. Developer proposals cannot
+expand that scope. After implementation, the Tester independently assesses actual verification
+and candidate evidence before Reviewer final acceptance. Either role can veto a green suite.

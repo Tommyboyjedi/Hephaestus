@@ -1,6 +1,7 @@
 """Pure validation and routing rules; no role can grant itself new authority."""
 
 from .domain import EngineeringError, Role
+from .policy import Policy, matches, protected, safe_path
 
 ROUTES: dict[Role, frozenset[str]] = {
     Role.ARCHITECT: frozenset({"operator"}),
@@ -45,12 +46,18 @@ def review_evidence(response: dict[str, object]) -> bool:
             and all(nonempty(item) for item in evidence.values()))
 
 
-def validate_report(role: Role, response: dict[str, object]) -> None:
+def validate_report(role: Role, response: dict[str, object], phase: str = "assignment") -> None:
     if role == Role.ARCHITECT:
-        valid = (set(response) == {"design", "contracts", "invariants", "acceptance"}
+        valid = (set(response) == {"design", "contracts", "invariants", "acceptance", "source_paths"}
                  and nonempty(response["design"]) and isinstance(response["contracts"], list)
                  and text_list(response["invariants"]) and bool(response["invariants"])
-                 and text_list(response["acceptance"]) and bool(response["acceptance"]))
+                 and text_list(response["acceptance"]) and bool(response["acceptance"])
+                 and text_list(response["source_paths"]) and bool(response["source_paths"]))
+    elif role == Role.TESTER and phase == "test_review":
+        valid = (set(response) == {"verdict", "findings", "evidence"}
+                 and response["verdict"] in ("pass", "fail")
+                 and text_list(response["findings"]) and nonempty(response["evidence"])
+                 and (response["verdict"] != "fail" or bool(response["findings"])))
     elif role in (Role.TESTER, Role.DEVELOPER):
         key = "rationale" if role == Role.TESTER else "summary"
         valid = (set(response) == {key, "files"} and nonempty(response[key])
@@ -74,3 +81,33 @@ def validate_advice(response: dict[str, object]) -> None:
     if (set(response) != {"advice", "requires_operator"} or not nonempty(response["advice"])
             or type(response["requires_operator"]) is not bool):
         raise EngineeringError("Invalid consultation response")
+
+
+def test_approved(response: dict[str, object]) -> bool:
+    return (response.get("verdict") == "pass" and response.get("findings") == []
+            and nonempty(response.get("evidence")))
+
+
+def approved_scope(raw: object, policy: Policy) -> tuple[str, ...]:
+    if not isinstance(raw, list) or not raw:
+        raise EngineeringError("Architect must identify exact approved source paths")
+    scope: list[str] = []
+    for name in raw:
+        if not isinstance(name, str):
+            raise EngineeringError("Invalid architectural source path")
+        safe_path(name)
+        if (name in scope or any(char in name for char in "*?[]")
+                or not matches(name, policy.source) or matches(name, policy.tests)
+                or protected(name) or matches(name, policy.immutable) or name in policy.authority):
+            raise EngineeringError("Architect source path outside operator authority: " + name)
+        scope.append(name)
+    return tuple(scope)
+
+
+def validate_source_proposal(response: dict[str, object], scope: tuple[str, ...]) -> None:
+    raw = response.get("files")
+    if not isinstance(raw, list) or not raw:
+        raise EngineeringError("Empty developer proposal")
+    for item in raw:
+        if not isinstance(item, dict) or item.get("path") not in scope:
+            raise EngineeringError("Developer proposal outside approved architectural scope")

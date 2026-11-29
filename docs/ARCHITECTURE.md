@@ -59,3 +59,10 @@ JournalPort owns the evidence and escalation persistence contract; consumers do 
 journal's filename convention. Verification output is complete within a 400,000-character
 review budget, otherwise the assignment is blocked. Verification commands may create scratch
 files, but changing tracked inputs in their disposable execution view is a blocking failure.
+
+## Final acceptance and scope
+
+DeliveryPort separates implementation correction from workflow preparation. Architect source_paths
+are exact, operator-authorized files, immutable within the run. The tester has a separate
+post-implementation test_review phase with an evidence-backed pass/fail report. Acceptance needs
+all deterministic gates, tester pass and independent reviewer approval. Both vetoes are binding.

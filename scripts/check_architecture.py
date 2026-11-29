@@ -104,6 +104,15 @@ def dependency_rules(modules: dict[str, ast.Module], concrete: set[str]) -> list
     return errors
 
 
+def permitted_exception(node: ast.ClassDef) -> bool:
+    if any(name_of(base) in ("StrEnum", "Enum", "RuntimeError") for base in node.bases):
+        return True
+    return any(isinstance(decorator, ast.Call) and name_of(decorator.func) == "dataclass"
+               and any(keyword.arg == "frozen" and isinstance(keyword.value, ast.Constant)
+                       and keyword.value.value is True for keyword in decorator.keywords)
+               for decorator in node.decorator_list)
+
+
 def audit(root: Path) -> list[str]:
     config: dict[str, Any] = json.loads((root / "architecture.json").read_text())
     modules = {".".join(path.relative_to(root / "src/hephaestus").with_suffix("").parts):
@@ -121,7 +130,8 @@ def audit(root: Path) -> list[str]:
     binding_names = [item["implementation"] for item in config["bindings"]]
     exception_names = [item["name"] for item in config["exceptions"]]
     ports = {item["port"] for item in config["bindings"]}
-    if len(set(binding_names + exception_names)) != len(binding_names + exception_names):
+    if (len(set(binding_names + exception_names)) != len(binding_names + exception_names)
+            or ports & (set(binding_names) | set(exception_names))):
         errors.append("Duplicate or overlapping architecture registry entry")
     registered = set(binding_names) | set(exception_names) | ports
     errors.extend("Unregistered class: " + key for key in sorted(classes.keys() - registered))
@@ -131,7 +141,8 @@ def audit(root: Path) -> list[str]:
     for item in config["exceptions"]:
         key = item["name"]
         if key in classes and (not item["reason"].strip() or
-                set(methods(classes[key])) != set(item["methods"])):
+                set(methods(classes[key])) != set(item["methods"])
+                or not permitted_exception(classes[key])):
             errors.append(key + ": exception is stale or now contains additional behaviour")
     for binding in config["bindings"]:
         errors.extend(contract_rules(binding, (classes, modules)))

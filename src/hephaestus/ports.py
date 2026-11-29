@@ -69,8 +69,31 @@ class RepositoryPort(Protocol):
 
 
 @dataclass(frozen=True)
+class DeliveryRequest:
+    job: Job
+    journal: JournalPort
+    workspace: WorkspacePort
+    baseline: Path
+    root: Path
+    contracts: tuple[Contract, ...]
+    frozen: dict[str, str]
+    scope: tuple[str, ...]
+    context: dict[str, object]
+
+
+class DeliveryPort(Protocol):
+    def run(self, request: DeliveryRequest) -> str: ...
+
+
+@dataclass(frozen=True)
+class DeliveryServices:
+    standards: StandardsPort
+    repository: RepositoryPort
+
+
+@dataclass(frozen=True)
 class WorkflowServices:
     journal: Callable[[Path], JournalPort]
     workspace: Callable[[Path, Policy], WorkspacePort]
-    standards: StandardsPort
     repository: RepositoryPort
+    delivery: DeliveryPort

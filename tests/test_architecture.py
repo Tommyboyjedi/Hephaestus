@@ -56,3 +56,9 @@ def test_stale_exception_fails(isolated: Path) -> None:
     registry["exceptions"].append({"name": "domain.Gone", "reason": "gone", "methods": []})
     path.write_text(json.dumps(registry))
     assert any("Stale registry entry" in error for error in audit(isolated))
+
+
+def test_value_exception_cannot_become_mutable(isolated: Path) -> None:
+    path = isolated / "src/hephaestus/domain.py"
+    path.write_text(path.read_text().replace("@dataclass(frozen=True)", "@dataclass", 1))
+    assert any("domain.Assignment: exception is stale" in error for error in audit(isolated))
