@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 from typing import Protocol
 
 from hephaestus.data_classes.verification.process_output import ProcessOutput

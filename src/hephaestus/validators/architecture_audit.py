@@ -20,8 +20,8 @@ class ArchitectureAudit:
                 errors.append(module.name + ": nested classes are not allowed")
             errors.extend(module.name + ": " + issue
                           for issue in self.services.syntax.inspect(module.tree))
-            path = 'src/hephaestus/' + module.name.replace('.', '/') + '.py'
-            errors.extend(self.services.syntax.inspect_package(path, module.tree))
+            module_path = 'src/hephaestus/' + module.name.replace('.', '/') + '.py'
+            errors.extend(self.services.syntax.inspect_package(module_path, module.tree))
         for directory in (root / 'tests', root / 'scripts'):
             for path in sorted(directory.rglob('*.py')):
                 tree = ast.parse(path.read_text())

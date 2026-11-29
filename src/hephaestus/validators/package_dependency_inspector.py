@@ -22,14 +22,16 @@ class PackageDependencyInspector:
             if isinstance(node, ast.Import):
                 imports = tuple(alias.name for alias in node.names)
             elif isinstance(node, ast.ImportFrom):
+                if any(alias.name == "*" for alias in node.names):
+                    errors.append("ENG-019 Wildcard imports are prohibited")
                 imports = self._from(node, parts)
             for imported in imports:
                 segments = imported.split(".")
                 if segments[0] == "src":
                     segments = segments[1:]
-                if segments and segments[0] == package and len(segments) > 1:
-                    if segments[1] not in self.rules.abstract_categories:
-                        errors.append("ENG-019 Concrete package dependency: " + imported)
+                if (segments and segments[0] == package and len(segments) > 1
+                        and segments[1] not in self.rules.abstract_categories):
+                    errors.append("ENG-019 Concrete package dependency: " + imported)
         return tuple(errors)
 
     def _from(self, node: ast.ImportFrom, parts: tuple[str, ...]) -> tuple[str, ...]:

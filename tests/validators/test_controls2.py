@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+
 import pytest
 
 from hephaestus.adapters.payload_parser import PayloadParser

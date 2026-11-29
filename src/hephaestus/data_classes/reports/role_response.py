@@ -5,5 +5,4 @@ from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.test_assessment import TestAssessment
 
-
 type RoleResponse = ArchitectPlan | FileProposal | Review | TestAssessment | Advice | Escalation

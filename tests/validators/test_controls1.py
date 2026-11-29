@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+
 import pytest
 
 from hephaestus.configuration.review_criteria import ReviewCriteria

@@ -15,7 +15,10 @@ class PackageInspector:
         parts = PurePosixPath(path).parts
         classes = tuple(node for node in tree.body if isinstance(node, ast.ClassDef))
         if parts[-1] == "__init__.py":
-            return self._initializer(tree)
+            errors = self._initializer(tree)
+            if any(part in self.rules.forbidden_packages for part in parts[:-1]):
+                return (*errors, "ENG-020 Miscellaneous package: " + path)
+            return errors
         category = self._category(parts)
         errors: list[str] = []
         if category not in self.rules.categories or any(
@@ -24,7 +27,7 @@ class PackageInspector:
         aliases = tuple(node for node in tree.body if isinstance(node, ast.TypeAlias))
         if len(classes) != 1 or sum(isinstance(node, ast.ClassDef) for node in ast.walk(tree)) != 1:
             if not (not classes and category == "data_classes" and len(aliases) == 1
-                    and ast.unparse(aliases[0].name) and parts[-1] ==
+                    and parts[-1] ==
                     self._snake(ast.unparse(aliases[0].name)) + ".py"):
                 errors.append("ENG-018 Expected one class per source file: " + path)
         else:

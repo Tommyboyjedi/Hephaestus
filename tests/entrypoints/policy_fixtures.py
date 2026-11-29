@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+
 import pytest
 
 from tests.entrypoints.policy_defaults import PolicyDefaults

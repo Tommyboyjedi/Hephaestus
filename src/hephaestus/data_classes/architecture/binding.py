@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 from dataclasses import dataclass
 
 from hephaestus.data_classes.architecture.consumer_site import ConsumerSite

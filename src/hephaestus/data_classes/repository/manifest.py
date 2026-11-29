@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 from dataclasses import dataclass
 
 from hephaestus.data_classes.repository.file_digest import FileDigest

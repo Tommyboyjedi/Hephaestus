@@ -2,6 +2,7 @@ import json
 import subprocess
 from dataclasses import replace
 from pathlib import Path
+
 import pytest
 
 from hephaestus.enums.role import Role
