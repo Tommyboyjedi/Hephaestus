@@ -1,42 +1,33 @@
-import hashlib
+from dataclasses import dataclass
 from pathlib import Path
 
 from .domain import EngineeringError, Role
-from .policy import Policy, matches, protected, safe_path
+from .inventory import InventoryPort, Manifest
+from .policy import Policy
+from .reports import FileProposal
 
-MAX_PROPOSAL_FILES = 40
-MAX_FILE_BYTES = 512_000
 
-
-def manifest(root: Path) -> dict[str, str]:
-    result = {}
-    for path in sorted(root.rglob("*")):
-        if path.is_symlink() or not (path.is_dir() or path.is_file()):
-            raise EngineeringError("Nonregular candidate path: " + str(path))
-        if path.is_file():
-            result[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
-    return result
+@dataclass(frozen=True)
+class WorkspaceSettings:
+    policy: Policy
+    inventory: InventoryPort
 
 
 class Workspace:
-    def __init__(self, root: Path, policy: Policy) -> None:
+    def __init__(self, root: Path, services: WorkspaceSettings) -> None:
         self.root = root
-        self.policy = policy
-        self.baseline = manifest(root)
+        self.policy = services.policy
+        self.inventory = services.inventory
+        self.baseline = self.inventory.scan(root)
 
-    def apply(self, role: Role, response: dict[str, object]) -> tuple[str, ...]:
-        raw = response.get("files")
-        if not isinstance(raw, list) or not raw or len(raw) > MAX_PROPOSAL_FILES:
-            raise EngineeringError("Expected 1-40 file replacements")
+    def apply(self, role: Role, response: FileProposal) -> tuple[str, ...]:
+        if not response.files or len(response.files) > self.policy.limits.proposal_files:
+            raise EngineeringError("Expected bounded nonempty file replacements")
         changes: dict[str, str] = {}
-        for item in raw:
-            if not isinstance(item, dict) or set(item) != {"path", "content"}:
-                raise EngineeringError("Invalid file replacement")
-            name, content = item["path"], item["content"]
-            if not isinstance(name, str) or not isinstance(content, str):
-                raise EngineeringError("Path and content must be strings")
-            safe_path(name)
-            if name in changes or len(content.encode()) > MAX_FILE_BYTES:
+        for item in response.files:
+            name, content = item.path, item.content
+            self.policy.safe_path(name)
+            if name in changes or len(content.encode()) > self.policy.limits.file_bytes:
                 raise EngineeringError("Duplicate or oversized replacement")
             self._authorize(role, name)
             changes[name] = content
@@ -47,14 +38,14 @@ class Workspace:
         return tuple(sorted(changes))
 
     def _authorize(self, role: Role, name: str) -> None:
-        if protected(name) or matches(name, self.policy.immutable) or name in self.policy.authority:
+        if self.policy.is_protected(name):
             raise EngineeringError("Protected path: " + name)
-        is_test = matches(name, self.policy.tests) or any(
+        is_test = self.policy.matches(name, self.policy.tests) or any(
             part in ("test", "tests") or part.startswith("test_") or part.endswith("_test.py")
-            for part in safe_path(name).parts)
-        allowed = (role == Role.TESTER and is_test and name not in self.baseline
-                   and not (self.root / name).exists() and matches(name, self.policy.tests))
-        allowed |= (role == Role.DEVELOPER and not is_test and matches(name, self.policy.source))
+            for part in self.policy.safe_path(name).parts)
+        allowed = (role == Role.TESTER and is_test and not self.baseline.contains(name)
+                   and not (self.root / name).exists() and self.policy.matches(name, self.policy.tests))
+        allowed |= (role == Role.DEVELOPER and not is_test and self.policy.matches(name, self.policy.source))
         if not allowed:
             raise EngineeringError("Unauthorized " + role.value + " path: " + name)
         path = self.root / name
@@ -64,16 +55,16 @@ class Workspace:
         if path.exists() and not path.is_file():
             raise EngineeringError("Not a regular file: " + name)
 
-    def current_manifest(self) -> dict[str, str]:
-        return manifest(self.root)
+    def current_manifest(self) -> Manifest:
+        return self.inventory.scan(self.root)
 
-    def freeze_tests(self) -> dict[str, str]:
-        return {name: digest for name, digest in manifest(self.root).items()
-                if not matches(name, self.policy.source) or matches(name, self.policy.tests)
-                or protected(name) or matches(name, self.policy.immutable)
-                or name in self.policy.authority}
+    def freeze_tests(self) -> Manifest:
+        return Manifest(tuple(item for item in self.current_manifest().entries
+                              if not self.baseline.contains(item.path)
+                              or not self.policy.matches(item.path, self.policy.source)
+                              or self.policy.matches(item.path, self.policy.tests)
+                              or self.policy.is_protected(item.path)))
 
-    def assert_frozen(self, frozen: dict[str, str]) -> None:
-        current = manifest(self.root)
-        if any(current.get(name) != digest for name, digest in frozen.items()):
+    def assert_frozen(self, frozen: Manifest) -> None:
+        if not self.current_manifest().includes(frozen):
             raise EngineeringError("Protected candidate content changed")

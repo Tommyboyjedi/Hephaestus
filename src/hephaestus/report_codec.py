@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import asdict, dataclass
+from typing import Protocol
 
 from .domain import Contract, EngineeringError
 from .reports import (
@@ -17,32 +18,17 @@ class JsonRecord:
     text: str
 
 
-class ReportCodec:
-    def decode(self, text: str) -> RoleResponse:
-        try:
-            raw = json.loads(text)
-            if not isinstance(raw, dict):
-                raise EngineeringError("PI returned a nonobject")
-            keys = frozenset(raw)
-            decoders = {
-                frozenset(("design", "contracts", "source_paths", "invariants", "acceptance")):
-                    self._plan,
-                frozenset(("summary", "files")): self._proposal,
-                frozenset(("rationale", "files")): self._proposal,
-                frozenset(("verdict", "findings", "evidence")): self._test,
-                frozenset(("verdict", "findings", "solid", "polymorphism", "test_adequacy",
-                           "engineering_compliant", "evidence")): self._review,
-                frozenset(("advice", "requires_operator")): self._advice,
-                frozenset(("escalation",)): self._escalation,
-                frozenset(("blocked",)): self._escalation,
-            }
-            if keys not in decoders:
-                raise EngineeringError("Invalid role report schema")
-            return decoders[keys](JsonRecord(text))
-        except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
-            raise EngineeringError("PI did not return strict JSON or valid report schema") from error
+class PayloadParserPort(Protocol):
+    def plan(self, record: JsonRecord) -> ArchitectPlan: ...
+    def proposal(self, record: JsonRecord) -> FileProposal: ...
+    def test(self, record: JsonRecord) -> TestAssessment: ...
+    def review(self, record: JsonRecord) -> Review: ...
+    def advice(self, record: JsonRecord) -> Advice: ...
+    def escalation(self, record: JsonRecord) -> Escalation: ...
 
-    def _plan(self, record: JsonRecord) -> ArchitectPlan:
+
+class PayloadParser:
+    def plan(self, record: JsonRecord) -> ArchitectPlan:
         raw = json.loads(record.text)
         if not isinstance(raw["contracts"], list):
             raise EngineeringError("Architect must supply a contracts array")
@@ -56,7 +42,7 @@ class ReportCodec:
                              self._texts(raw["source_paths"]), self._texts(raw["invariants"]),
                              self._texts(raw["acceptance"]))
 
-    def _proposal(self, record: JsonRecord) -> FileProposal:
+    def proposal(self, record: JsonRecord) -> FileProposal:
         raw = json.loads(record.text)
         key = "summary" if "summary" in raw else "rationale"
         if not isinstance(raw["files"], list):
@@ -70,12 +56,12 @@ class ReportCodec:
             files.append(FileChange(item["path"], item["content"]))
         return FileProposal(self._text(raw[key]), tuple(files), key)
 
-    def _test(self, record: JsonRecord) -> TestAssessment:
+    def test(self, record: JsonRecord) -> TestAssessment:
         raw = json.loads(record.text)
         return TestAssessment(self._text(raw["verdict"]), self._texts(raw["findings"]),
                               self._text(raw["evidence"]))
 
-    def _review(self, record: JsonRecord) -> Review:
+    def review(self, record: JsonRecord) -> Review:
         raw = json.loads(record.text)
         solid = raw["solid"]
         if not isinstance(solid, dict) or set(solid) != set("SOLID"):
@@ -89,11 +75,11 @@ class ReportCodec:
                       tuple(EvidenceItem(key, self._text(value))
                             for key, value in raw["evidence"].items()))
 
-    def _advice(self, record: JsonRecord) -> Advice:
+    def advice(self, record: JsonRecord) -> Advice:
         raw = json.loads(record.text)
         return Advice(self._text(raw["advice"]), self._boolean(raw["requires_operator"]))
 
-    def _escalation(self, record: JsonRecord) -> Escalation:
+    def escalation(self, record: JsonRecord) -> Escalation:
         raw = json.loads(record.text)
         if "blocked" in raw:
             return Escalation("operator", self._text(raw["blocked"]), True)
@@ -116,6 +102,35 @@ class ReportCodec:
         if type(value) is not bool:
             raise EngineeringError("Expected boolean")
         return value
+
+
+class ReportCodec:
+    def __init__(self, parser: PayloadParserPort) -> None:
+        self.parser = parser
+
+    def decode(self, text: str) -> RoleResponse:
+        try:
+            raw = json.loads(text)
+            if not isinstance(raw, dict):
+                raise EngineeringError("PI returned a nonobject")
+            keys = frozenset(raw)
+            decoders = {
+                frozenset(("design", "contracts", "source_paths", "invariants", "acceptance")):
+                    self.parser.plan,
+                frozenset(("summary", "files")): self.parser.proposal,
+                frozenset(("rationale", "files")): self.parser.proposal,
+                frozenset(("verdict", "findings", "evidence")): self.parser.test,
+                frozenset(("verdict", "findings", "solid", "polymorphism", "test_adequacy",
+                           "engineering_compliant", "evidence")): self.parser.review,
+                frozenset(("advice", "requires_operator")): self.parser.advice,
+                frozenset(("escalation",)): self.parser.escalation,
+                frozenset(("blocked",)): self.parser.escalation,
+            }
+            if keys not in decoders:
+                raise EngineeringError("Invalid role report schema")
+            return decoders[keys](JsonRecord(text))
+        except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+            raise EngineeringError("PI did not return strict JSON or valid report schema") from error
 
     def encode(self, response: RoleResponse) -> str:
         return json.dumps(asdict(response), ensure_ascii=False)
