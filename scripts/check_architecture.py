@@ -106,8 +106,9 @@ def dependency_rules(modules: dict[str, ast.Module], concrete: set[str]) -> list
 
 def audit(root: Path) -> list[str]:
     config: dict[str, Any] = json.loads((root / "architecture.json").read_text())
-    modules = {path.stem: ast.parse(path.read_text())
-               for path in sorted((root / "src/hephaestus").glob("*.py"))}
+    modules = {".".join(path.relative_to(root / "src/hephaestus").with_suffix("").parts):
+               ast.parse(path.read_text())
+               for path in sorted((root / "src/hephaestus").rglob("*.py"))}
     classes = {module + "." + node.name: node for module, tree in modules.items()
                for node in tree.body if isinstance(node, ast.ClassDef)}
     errors = []

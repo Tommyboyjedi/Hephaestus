@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import tomllib
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
@@ -54,7 +56,7 @@ class Policy:
     timeout: int
 
     @classmethod
-    def load(cls, path: Path) -> "Policy":
+    def load(cls, path: Path) -> Policy:
         data = tomllib.loads(path.read_text())
         commands = data["verify"]
         if not isinstance(commands, list) or not commands:

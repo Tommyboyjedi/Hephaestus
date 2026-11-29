@@ -8,7 +8,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .domain import (
-    Assignment, CommandResult, EngineeringError, ProcessOutput, ProcessRunner, ProcessSpec,
+    Assignment,
+    CommandResult,
+    EngineeringError,
+    ProcessOutput,
+    ProcessRunner,
+    ProcessSpec,
 )
 from .prompts import COMMON, ROLES
 

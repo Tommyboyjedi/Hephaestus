@@ -60,9 +60,9 @@ class Standards:
                 if node.end_lineno is None or node.end_lineno - node.lineno + 1 > 100:
                     raise EngineeringError("Class exceeds 100 lines: " + name + ":" + class_name)
                 if (class_name not in existing and methods(node) and not protocol(node)
-                        and name + ":" + class_name not in exceptions):
-                    if (name, class_name) not in indexed:
-                        raise EngineeringError("Missing new behavioural contract: " + class_name)
+                        and name + ":" + class_name not in exceptions
+                        and (name, class_name) not in indexed):
+                    raise EngineeringError("Missing new behavioural contract: " + class_name)
         for contract in contracts:
             self._contract(candidate, contract)
 

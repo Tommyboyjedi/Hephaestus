@@ -1,4 +1,5 @@
 import json
+import logging
 import shutil
 from pathlib import Path
 
@@ -74,6 +75,8 @@ class Workflow:
         try:
             result = self._run(job, journal)
         except Exception as error:
+            # Terminal workflow boundary: report failures, never accept incomplete work.
+            logging.exception("Engineering workflow failed")
             result = "blocked"
             journal.record("failure", {"type": type(error).__name__, "message": str(error)})
         journal.record("final", {"status": result})
