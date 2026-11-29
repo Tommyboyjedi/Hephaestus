@@ -22,17 +22,19 @@ class ScriptedAgent:
         self.calls.append(assignment.role)
         match assignment.role:
             case Role.ARCHITECT:
-                return {"design": "return 2", "contracts": []}
+                return {"design": "return 2", "contracts": [],
+                        "invariants": ["old tests intact"], "acceptance": ["value is 2"]}
             case Role.TESTER:
                 return {"rationale": "new behaviour", "files": [
                     {"path": "tests/test_new.py", "content": "from pathlib import Path\n\ndef test_value():\n    assert Path('src/value.py').read_text() == 'value = 2'\n"}]}
             case Role.DEVELOPER:
-                return {"files": [{"path": "tests/test_old.py" if self.bad else "src/value.py",
+                return {"summary": "set value", "files": [{"path": "tests/test_old.py" if self.bad else "src/value.py",
                                    "content": "value = 2"}]}
             case Role.REVIEWER:
                 self.review_prompt = assignment.prompt
                 return {"verdict": "approve", "findings": [], "solid": dict.fromkeys("SOLID", True),
-                        "polymorphism": True, "test_adequacy": True}
+                        "polymorphism": True, "test_adequacy": True,
+                        "evidence": dict.fromkeys([*"SOLID", "polymorphism", "tests"], "fixture evidence")}
         raise AssertionError("Unexpected role")
 
 
@@ -66,7 +68,8 @@ def test_complete_workflow(repository: Path, tmp_path: Path) -> None:
     agent = ScriptedAgent()
     output = tmp_path / "output"
     assert build_workflow(agent, FakeVerifier()).run(job(repository, output)) == "accepted"
-    assert agent.calls == [Role.ARCHITECT, Role.TESTER, Role.DEVELOPER, Role.REVIEWER]
+    assert agent.calls == [Role.ARCHITECT, Role.TESTER, Role.REVIEWER,
+                           Role.DEVELOPER, Role.REVIEWER]
     assert "-value = 1" in agent.review_prompt
     assert "+value = 2" in agent.review_prompt
     assert (output / "candidate/src/value.py").read_text() == "value = 2"
@@ -78,7 +81,7 @@ def test_rejected_test_edits_are_bounded(repository: Path, tmp_path: Path) -> No
     output = tmp_path / "output"
     assert build_workflow(agent, FakeVerifier()).run(job(repository, output)) == "blocked"
     assert agent.calls.count(Role.DEVELOPER) == 2
-    assert Role.REVIEWER not in agent.calls
+    assert agent.calls.count(Role.REVIEWER) == 1
     assert (output / "candidate/tests/test_old.py").read_text() == "assert True"
 
 
@@ -104,7 +107,7 @@ def test_real_pytest_red_to_green(repository: Path, tmp_path: Path) -> None:
 class RejectingAgent(ScriptedAgent):
     def execute(self, assignment: Assignment) -> dict[str, object]:
         result = super().execute(assignment)
-        if assignment.role == Role.REVIEWER:
+        if assignment.role == Role.REVIEWER and assignment.phase == "final_review":
             result.update(verdict="reject", findings=["architectural regression"])
         return result
 
@@ -113,7 +116,7 @@ def test_green_suite_cannot_override_reviewer(repository: Path, tmp_path: Path) 
     agent = RejectingAgent()
     output = tmp_path / "rejected"
     assert build_workflow(agent, FakeVerifier()).run(job(repository, output)) == "blocked"
-    assert agent.calls.count(Role.REVIEWER) == 2
+    assert agent.calls.count(Role.REVIEWER) == 3
     assert not list(output.glob("*-accepted-manifest.json"))
 
 

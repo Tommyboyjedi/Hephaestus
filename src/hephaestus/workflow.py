@@ -2,7 +2,9 @@ import json
 import logging
 import shutil
 from pathlib import Path
+from typing import Never
 
+from .collaboration import escalation, review_evidence, validate_advice, validate_report
 from .domain import Agent, Assignment, EngineeringError, Role, Verifier
 from .ports import Job, JournalPort, TeamPort, WorkflowServices, WorkspacePort
 from .prompts import prompt
@@ -33,6 +35,34 @@ class EngineeringTeam:
              ) -> dict[str, object]:
         role, root = assignment
         journal, evidence = context
+        handover = dict(evidence)
+        history: list[dict[str, object]] = []
+        for attempt in range(3):
+            response = self._invoke(assignment, (journal, handover))
+            route = escalation(role, response)
+            if route is None:
+                validate_report(role, response)
+                return response
+            target, reason = route
+            journal.record("handover", {"source": role.value, "target": target, "reason": reason})
+            if target == "operator":
+                block(journal, {"source": role.value, "reason": reason})
+            if attempt == 2:
+                block(journal, {"source": role.value, "reason": "Consultation budget exhausted"})
+            advice = self._invoke((Role(target), root), (journal, {
+                **evidence, "phase": "consultation", "requester": role.value, "question": reason,
+            }))
+            validate_advice(advice)
+            if advice["requires_operator"] is True:
+                block(journal, {"source": target, "reason": str(advice["advice"])})
+            history.append({"role": target, "question": reason, "advice": advice["advice"]})
+            handover["consultations"] = history
+        raise AssertionError("Unreachable consultation state")
+
+    def _invoke(self, assignment: tuple[Role, Path],
+                context: tuple[JournalPort, dict[str, object]]) -> dict[str, object]:
+        role, root = assignment
+        journal, evidence = context
         before = manifest(root)
         # Agents read a disposable copy, never the canonical candidate via their working directory.
         view = journal.root / "agent-view"
@@ -43,7 +73,8 @@ class EngineeringTeam:
         instruction = prompt(role, evidence)
         path.with_suffix(".prompt").write_text(instruction, encoding="utf-8")
         try:
-            response = self.agent.execute(Assignment(role, view, instruction, path))
+            response = self.agent.execute(Assignment(
+                role, view, instruction, path, str(evidence.get("phase", "assignment"))))
             journal.record(role.value + "-output", response)
         finally:
             shutil.rmtree(view)
@@ -53,6 +84,7 @@ class EngineeringTeam:
 
     def verify(self, command: tuple[str, ...], context: tuple[Path, JournalPort]) -> int:
         root, journal = context
+        before = manifest(root)
         target = journal.root / "verification-view"
         if target.exists():
             shutil.rmtree(target)
@@ -61,9 +93,11 @@ class EngineeringTeam:
             result = self.verifier.execute(command, target)
             journal.record("verification", {"command": command, "code": result.code,
                                             "output": result.output})
-            return result.code
         finally:
             shutil.rmtree(target)
+        if manifest(root) != before:
+            raise EngineeringError("Verifier modified canonical candidate")
+        return result.code
 
 
 class Workflow:
@@ -72,6 +106,8 @@ class Workflow:
         self.services = services
 
     def run(self, job: Job) -> str:
+        if job.output.resolve().is_relative_to(job.repository.resolve()):
+            raise EngineeringError("Output must be outside the target repository")
         job.output.mkdir(mode=0o700, parents=True, exist_ok=False)
         journal: JournalPort = self.services.journal(job.output)
         try:
@@ -81,6 +117,8 @@ class Workflow:
             logger.exception("Engineering workflow failed")
             result = "blocked"
             journal.record("failure", {"type": type(error).__name__, "message": str(error)})
+            if not (job.output / "escalation.json").exists():
+                record_escalation(journal, {"source": "controller", "reason": str(error)})
         journal.record("final", {"status": result})
         (job.output / "status.json").write_text(json.dumps({"status": result}))
         return result
@@ -97,12 +135,12 @@ class Workflow:
         for command in (*job.policy.verify, job.policy.red):
             if self.team.verify(command, (baseline, journal)) != 0:
                 raise EngineeringError("Baseline verification failed")
-        plan = self.team.role((Role.ARCHITECT, root), (journal, context))
+        plan = self.team.role((Role.ARCHITECT, root), (journal, {**context, "phase": "design"}))
         if not isinstance(plan.get("design"), str) or not plan["design"]:
             raise EngineeringError("Architect did not produce design")
         contracts = parse_contracts(plan.get("contracts"))
         context["architecture"] = plan
-        tests = self.team.role((Role.TESTER, root), (journal, context))
+        tests = self.team.role((Role.TESTER, root), (journal, {**context, "phase": "test_design"}))
         workspace.apply(Role.TESTER, tests)
         frozen = workspace.freeze_tests()
         # Explicitly freeze tester additions even if source scope overlaps.
@@ -110,13 +148,21 @@ class Workflow:
                        if name not in workspace.baseline})
         if self.team.verify(job.policy.red, (root, journal)) not in job.policy.red_codes:
             raise EngineeringError("New tests did not produce expected red result")
-        context["test_rationale"] = tests.get("rationale", "")
-        context["feedback"] = "New tests frozen; baseline green, new tests red."
+        context["test_rationale"] = tests["rationale"]
+        context["red_evidence"] = verification_logs(journal, 1)
+        preflight = self.team.role((Role.REVIEWER, root), (journal, {
+            **context, "phase": "preflight",
+            "candidate_diff": self.services.repository.diff(baseline, root),
+        }))
+        if not approved(preflight):
+            block(journal, {"source": "reviewer", "reason": "Preflight rejected",
+                            "review": preflight})
+        context["preflight"] = preflight
+        context["feedback"] = "New tests frozen; baseline green, new tests red; preflight approved."
         for attempt in range(job.policy.max_attempts):
             context["attempt"] = attempt + 1
-            response = self.team.role((Role.DEVELOPER, root), (journal, context))
-            if "blocked" in response:
-                raise EngineeringError("Developer reported a blocker")
+            response = self.team.role((Role.DEVELOPER, root), (journal, {
+                **context, "phase": "implementation"}))
             try:
                 workspace.apply(Role.DEVELOPER, response)
                 workspace.assert_frozen(frozen)
@@ -131,18 +177,34 @@ class Workflow:
             codes = [self.team.verify(command, (root, journal))
                      for command in (*job.policy.verify, job.policy.red)]
             review = self.team.role((Role.REVIEWER, root), (journal, {
-                **context, "verification_codes": codes, "developer_summary": response.get("summary"),
+                **context, "phase": "final_review", "verification_codes": codes,
+                "developer_summary": response["summary"],
                 "candidate_diff": self.services.repository.diff(baseline, root),
-                "verification_logs": [p.read_text()[-12000:] for p in
-                    sorted(journal.root.glob("*-verification.json"))[-len(codes):]]}))
+                "verification_logs": verification_logs(journal, len(codes))}))
             workspace.assert_frozen(frozen)
             if all(code == 0 for code in codes) and approved(review):
                 journal.record("accepted-manifest", workspace.current_manifest())
                 return "accepted"
             context["feedback"] = {"verification_codes": codes, "review": review,
-                                   "logs": [p.read_text()[-12000:] for p in sorted(
-                                       journal.root.glob("*-verification.json"))[-len(codes):]]}
-        return "blocked"
+                                   "logs": verification_logs(journal, len(codes))}
+        block(journal, {"source": "controller", "reason": "Correction budget exhausted",
+                        "feedback": context["feedback"]})
+
+
+def verification_logs(journal: JournalPort, count: int) -> list[str]:
+    return [path.read_text()[-12000:] for path in
+            sorted(journal.root.glob("*-verification.json"))[-count:]]
+
+
+def record_escalation(journal: JournalPort, details: dict[str, object]) -> None:
+    report = {**details, "target": "operator", "action": "resolve and commission a new run"}
+    journal.record("escalation", report)
+    (journal.root / "escalation.json").write_text(json.dumps(report, indent=2))
+
+
+def block(journal: JournalPort, details: dict[str, object]) -> Never:
+    record_escalation(journal, details)
+    raise EngineeringError(str(details["reason"]))
 
 
 def approved(review: dict[str, object]) -> bool:
@@ -150,5 +212,6 @@ def approved(review: dict[str, object]) -> bool:
     return (review.get("verdict") == "approve" and review.get("findings") == []
             and isinstance(solid, dict) and set(solid) == set("SOLID")
             and all(value is True for value in solid.values())
-            and review.get("polymorphism") is True and review.get("test_adequacy") is True)
+            and review.get("polymorphism") is True and review.get("test_adequacy") is True
+            and review_evidence(review))
 

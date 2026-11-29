@@ -54,7 +54,7 @@ existing Python/DB setup; do not modify it to make the benchmark pass.
 ## 4. Integration contract
 
 Hermes/n8n invokes the CLI with operator-created task/policy/runtime inputs, a pinned revision
-and a unique output directory. It captures exit status and status.json and stores the job
+and a unique output directory. It captures exit status, status.json and escalation.json when blocked and stores the job
 reference. An accepted candidate requires operator or separate trusted promotion; compare
 accepted-manifest to candidate before importing changes. An interrupted or blocked run
 must not be promoted. Retry with a new run directory. No long-running API or scheduler

@@ -90,7 +90,8 @@ def test_contract_checks_consumer(tmp_path: Path) -> None:
 
 def test_review_fails_closed() -> None:
     report = {"verdict": "approve", "findings": [], "solid": dict.fromkeys("SOLID", True),
-              "polymorphism": True, "test_adequacy": True}
+              "polymorphism": True, "test_adequacy": True,
+              "evidence": dict.fromkeys([*"SOLID", "polymorphism", "tests"], "fixture evidence")}
     assert approved(report)
     assert not approved({**report, "findings": ["race"]})
     assert not approved({**report, "polymorphism": False})

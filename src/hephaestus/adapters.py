@@ -15,7 +15,7 @@ from .domain import (
     ProcessRunner,
     ProcessSpec,
 )
-from .prompts import COMMON, ROLES
+from .prompts import system_prompt
 
 
 class SubprocessRunner:
@@ -53,7 +53,7 @@ class PiAgent:
 
     def execute(self, assignment: Assignment) -> dict[str, object]:
         c = self.config
-        system = COMMON + "\n\n" + ROLES[assignment.role]
+        system = system_prompt(assignment.role, assignment.phase)
         assignment.artifact.with_suffix(".system").write_text(system, encoding="utf-8")
         command = (
             *c.prefix, c.executable, "--print", "--mode", "text", "--no-session",

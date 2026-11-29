@@ -42,3 +42,15 @@ The self-compliance audit covers every production class, structural contract met
 class size and method arity; strict mypy checks structural signatures. Semantic SOLID and Liskov
 properties require review and behavioural tests, not merely an AST check. The CI gate must pass
 before release; a configured gate is not proof of a passing run.
+
+## Role collaboration and escalation
+
+The architect owns design, tester owns test proposals, developer owns source proposals, reviewer
+owns independent preflight and final quality decisions. Only the controller routes work.
+Architect can escalate to operator; tester to architect/operator; developer to architect,
+tester, reviewer/operator; reviewer to architect/tester/operator or reject implementation
+back to developer. Each role invocation permits at most two successful consultations before a
+third request exhausts its budget. The consulted agent receives a fresh read-only context and
+returns advisory clarification only. An advice requiring changes to scope, approved design,
+frozen tests or dependencies stops the assignment. No role can rewrite its own acceptance policy.
+Every started blocked run emits escalation.json and status.json for external project management.

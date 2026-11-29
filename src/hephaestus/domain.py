@@ -17,6 +17,7 @@ class Assignment:
     workspace: Path
     prompt: str
     artifact: Path
+    phase: str = "assignment"
 
 
 @dataclass(frozen=True)
