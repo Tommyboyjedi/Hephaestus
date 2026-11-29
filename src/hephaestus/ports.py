@@ -1,12 +1,18 @@
-"""Engineering ports and immutable request/configuration objects."""
+"""Typed service contracts and composition requests."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from .adapters import PiConfig
+from .configuration import EngineeringLimits
+from .context import Blocker, EvidenceContext
 from .domain import Contract, Role, Verifier
+from .inventory import AuthorityDocuments, InventoryPort, Manifest
 from .policy import Policy
+from .prompts import PromptPort
+from .reports import Advice, ArchitectPlan, Escalation, FileProposal, ReportCodecPort, RoleResponse
 
 
 @dataclass(frozen=True)
@@ -21,40 +27,46 @@ class Job:
 class JournalPort(Protocol):
     @property
     def root(self) -> Path: ...
-    def record(self, name: str, data: object) -> Path: ...
-    def verification_logs(self, count: int) -> list[str]: ...
-    def record_escalation(self, details: dict[str, object]) -> None: ...
+    def record(self, name: str, serialized: str) -> Path: ...
+    def verification_logs(self, count: int) -> tuple[str, ...]: ...
+    def record_escalation(self, details: Blocker) -> None: ...
     def has_escalation(self) -> bool: ...
 
 
 class WorkspacePort(Protocol):
     @property
-    def baseline(self) -> dict[str, str]: ...
-    def apply(self, role: Role, response: dict[str, object]) -> tuple[str, ...]: ...
-    def current_manifest(self) -> dict[str, str]: ...
-    def freeze_tests(self) -> dict[str, str]: ...
-    def assert_frozen(self, frozen: dict[str, str]) -> None: ...
+    def baseline(self) -> Manifest: ...
+    def apply(self, role: Role, response: FileProposal) -> tuple[str, ...]: ...
+    def current_manifest(self) -> Manifest: ...
+    def freeze_tests(self) -> Manifest: ...
+    def assert_frozen(self, frozen: Manifest) -> None: ...
+
+
+@dataclass(frozen=True)
+class StandardsRequest:
+    baseline: Path
+    candidate: Path
+    changed: tuple[str, ...]
+    contracts: tuple[Contract, ...]
+    exceptions: tuple[str, ...]
 
 
 class StandardsPort(Protocol):
-    def check(
-        self,
-        roots: tuple[Path, Path],
-        specification: tuple[tuple[str, ...], tuple[Contract, ...], tuple[str, ...]],
-    ) -> None: ...
+    def check(self, request: StandardsRequest) -> None: ...
+    def check_tests(self, request: StandardsRequest) -> None: ...
 
 
 class RoleReportsPort(Protocol):
-    def validate_report(self, role_phase: tuple[Role, str], response: dict[str, object]) -> None: ...
-    def validate_advice(self, response: dict[str, object]) -> None: ...
-    def test_approved(self, response: dict[str, object]) -> bool: ...
-    def review_approved(self, review: dict[str, object]) -> bool: ...
+    def validate_report(self, role_phase: tuple[Role, str], response: RoleResponse) -> None: ...
+    def validate_advice(self, response: RoleResponse) -> Advice: ...
+    def test_approved(self, response: RoleResponse) -> bool: ...
+    def review_approved(self, review: RoleResponse) -> bool: ...
 
 
 class RoleAuthorityPort(Protocol):
-    def escalation(self, role: Role, response: dict[str, object]) -> tuple[str, str] | None: ...
-    def approved_scope(self, raw: object, policy: Policy) -> tuple[str, ...]: ...
-    def validate_source_proposal(self, response: dict[str, object], scope: tuple[str, ...]) -> None: ...
+    def escalation(self, role: Role, response: RoleResponse) -> Escalation | None: ...
+    def approved_scope(self, plan: ArchitectPlan, policy: Policy) -> tuple[str, ...]: ...
+    def validate_source_proposal(self, response: RoleResponse, scope: tuple[str, ...]) -> None: ...
 
 
 @dataclass(frozen=True)
@@ -62,13 +74,30 @@ class TeamServices:
     verifier: Verifier
     reports: RoleReportsPort
     authority: RoleAuthorityPort
+    inventory: InventoryPort
+    prompts: PromptPort
+    codec: ReportCodecPort
+    limits: EngineeringLimits
+
+
+@dataclass(frozen=True)
+class RoleRequest:
+    role: Role
+    root: Path
+    journal: JournalPort
+    evidence: EvidenceContext
+
+
+@dataclass(frozen=True)
+class VerificationRequest:
+    root: Path
+    journal: JournalPort
+    command: tuple[str, ...]
 
 
 class TeamPort(Protocol):
-    def role(
-        self, assignment: tuple[Role, Path], context: tuple[JournalPort, dict[str, object]]
-    ) -> dict[str, object]: ...
-    def verify(self, command: tuple[str, ...], context: tuple[Path, JournalPort]) -> int: ...
+    def role(self, request: RoleRequest) -> RoleResponse: ...
+    def verify(self, request: VerificationRequest) -> int: ...
 
 
 class WorkflowPort(Protocol):
@@ -85,7 +114,7 @@ class PreparedRepository:
 class RepositoryPort(Protocol):
     def prepare(self, job: Job) -> PreparedRepository: ...
     def diff(self, baseline: Path, candidate: Path) -> str: ...
-    def authority(self, baseline: Path, paths: tuple[str, ...]) -> dict[str, str]: ...
+    def authority(self, baseline: Path, paths: tuple[str, ...]) -> AuthorityDocuments: ...
 
 
 @dataclass(frozen=True)
@@ -96,9 +125,9 @@ class DeliveryRequest:
     baseline: Path
     root: Path
     contracts: tuple[Contract, ...]
-    frozen: dict[str, str]
+    frozen: Manifest
     scope: tuple[str, ...]
-    context: dict[str, object]
+    context: EvidenceContext
 
 
 class DeliveryPort(Protocol):
@@ -121,3 +150,12 @@ class WorkflowServices:
     delivery: DeliveryPort
     reports: RoleReportsPort
     authority: RoleAuthorityPort
+    standards: StandardsPort
+
+
+class WorkflowFactoryPort(Protocol):
+    def compose(self, config: PiConfig, verification: tuple[tuple[str, ...], int]) -> WorkflowPort: ...
+
+
+class CliPort(Protocol):
+    def run(self) -> int: ...

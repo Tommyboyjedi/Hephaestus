@@ -1,7 +1,12 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
+
+if TYPE_CHECKING:
+    from .reports import RoleResponse
 
 
 class Role(StrEnum):
@@ -37,7 +42,7 @@ class Contract:
 
 
 class Agent(Protocol):
-    def execute(self, assignment: Assignment) -> dict[str, object]: ...
+    def execute(self, assignment: Assignment) -> RoleResponse: ...
 
 
 class Verifier(Protocol):

@@ -1,138 +1,141 @@
 import ast
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Protocol
 
 from .domain import Contract, EngineeringError
-from .policy import safe_path
-from .syntax_rules import syntax_issues
+from .policy import Policy
+from .ports import StandardsRequest
+from .syntax_rules import SyntaxPort
 
 
-def classes(root: Path, name: str) -> dict[str, ast.ClassDef]:
-    path = root / name
-    if not path.is_file():
-        return {}
-    tree = ast.parse(path.read_text())
-    found = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
-    if sum(isinstance(node, ast.ClassDef) for node in ast.walk(tree)) != len(found):
-        raise EngineeringError("Nested or duplicate classes require architectural approval: " + name)
-    return found
+@dataclass(frozen=True)
+class ClassIndex:
+    entries: tuple[ast.ClassDef, ...]
+
+    def get(self, name: str) -> ast.ClassDef | None:
+        return next((node for node in self.entries if node.name == name), None)
 
 
-def base_name(node: ast.expr) -> str:
-    if isinstance(node, ast.Name):
-        return node.id
-    if isinstance(node, ast.Attribute):
-        return node.attr
-    if isinstance(node, ast.Subscript):
-        return base_name(node.value)
-    return ""
+class ContractInspectionPort(Protocol):
+    def classes(self, root: Path, name: str) -> ClassIndex: ...
+    def protocol(self, node: ast.ClassDef) -> bool: ...
+    def check(self, root: Path, contract: Contract) -> None: ...
 
 
-def protocol(node: ast.ClassDef) -> bool:
-    return any(base_name(base) == "Protocol" for base in node.bases)
+class ContractInspection:
+    def classes(self, root: Path, name: str) -> ClassIndex:
+        path = root / Policy.safe_path(name)
+        if not path.is_file():
+            return ClassIndex(())
+        tree = ast.parse(path.read_text())
+        found = tuple(node for node in tree.body if isinstance(node, ast.ClassDef))
+        if (sum(isinstance(node, ast.ClassDef) for node in ast.walk(tree)) != len(found)
+                or len({node.name for node in found}) != len(found)):
+            raise EngineeringError("Nested or duplicate classes require architectural approval: " + name)
+        return ClassIndex(found)
 
+    def _base_name(self, node: ast.expr) -> str:
+        if isinstance(node, ast.Subscript):
+            return self._base_name(node.value)
+        if isinstance(node, ast.Name):
+            return node.id
+        return node.attr if isinstance(node, ast.Attribute) else ""
 
-def methods(node: ast.ClassDef) -> set[str]:
-    return {item.name for item in node.body if isinstance(item, (ast.FunctionDef,
-            ast.AsyncFunctionDef)) and not item.name.startswith("_")}
+    def protocol(self, node: ast.ClassDef) -> bool:
+        return any(self._base_name(base) == "Protocol" for base in node.bases)
 
+    def _methods(self, node: ast.ClassDef) -> frozenset[str]:
+        return frozenset(item.name for item in node.body
+                         if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
+                         and not item.name.startswith("_"))
 
-def parse_contracts(raw: object) -> tuple[Contract, ...]:
-    if not isinstance(raw, list):
-        raise EngineeringError("Architect must supply a contracts array")
-    result: list[Contract] = []
-    for item in raw:
-        if (not isinstance(item, dict) or set(item) != set(Contract.__dataclass_fields__)
-                or not all(isinstance(value, str) and value for value in item.values())):
-            raise EngineeringError("Invalid architectural contract")
-        for key in ("implementation_file", "protocol_file", "consumer_file"):
-            safe_path(item[key])
-        contract = Contract(**item)
-        if any((old.implementation_file, old.implementation) == (
-                contract.implementation_file, contract.implementation) for old in result):
-            raise EngineeringError("Duplicate implementation contract")
-        result.append(contract)
-    return tuple(result)
-
-
-class Standards:
-    def check(self, roots: tuple[Path, Path], specification: tuple[
-            tuple[str, ...], tuple[Contract, ...], tuple[str, ...]]) -> None:
-        baseline, candidate = roots
-        changed, contracts, exceptions = specification
-        indexed = {(c.implementation_file, c.implementation): c for c in contracts}
-        for contract in contracts:
-            self._contract(candidate, contract)
-        for name in changed:
-            if not name.endswith(".py"):
-                continue
-            existing = classes(baseline, name)
-            current = classes(candidate, name)
-            tree = ast.parse((candidate / name).read_text())
-            issues = syntax_issues(tree)
-            if issues:
-                raise EngineeringError(name + ': ' + '; '.join(issues))
-            for node in tree.body:
-                if (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-                        and name + ':' + node.name not in exceptions):
-                    raise EngineeringError('ENG-001 Unapproved standalone function: ' + node.name)
-            for class_name, previous in existing.items():
-                if protocol(previous) and (class_name not in current or
-                        ast.dump(previous) != ast.dump(current[class_name])):
-                    raise EngineeringError("Existing Protocol changed: " + class_name)
-            for class_name, node in current.items():
-                old = existing.get(class_name)
-                if old is not None and ast.dump(old) == ast.dump(node):
-                    continue
-                if name + ":" + class_name in exceptions:
-                    continue
-                if not protocol(node) and (name, class_name) not in indexed:
-                    kind = "new" if class_name not in existing else "modified"
-                    raise EngineeringError("Missing " + kind + " behavioural contract: " + class_name)
-
-    def _contract(self, root: Path, contract: Contract) -> None:
-        impl = classes(root, contract.implementation_file).get(contract.implementation)
-        iface = classes(root, contract.protocol_file).get(contract.protocol)
-        consumer = classes(root, contract.consumer_file).get(contract.consumer)
-        if (impl is None or iface is None or consumer is None or not protocol(iface)
-                or protocol(impl) or impl is iface or impl.bases
-                or not methods(iface) or not methods(iface) <= methods(impl)):
+    def check(self, root: Path, contract: Contract) -> None:
+        impl = self.classes(root, contract.implementation_file).get(contract.implementation)
+        iface = self.classes(root, contract.protocol_file).get(contract.protocol)
+        consumer = self.classes(root, contract.consumer_file).get(contract.consumer)
+        if (impl is None or iface is None or consumer is None or not self.protocol(iface)
+                or self.protocol(impl) or impl is iface or impl.bases
+                or not self._methods(iface) or not self._methods(iface) <= self._methods(impl)):
             raise EngineeringError("Unfulfilled Protocol: " + contract.protocol)
-        if any(isinstance(node, ast.Call) and base_name(node.func) == contract.implementation
+        if any(isinstance(node, ast.Call) and self._base_name(node.func) == contract.implementation
                for node in ast.walk(consumer)):
             raise EngineeringError("Consumer directly constructs concrete implementation: "
                                    + contract.consumer)
         constructors = [node for node in consumer.body if isinstance(node, ast.FunctionDef)
                         and node.name == "__init__"]
-        if not any(injected_and_used((consumer, node), (contract.protocol, methods(iface)))
+        if not any(self._injected((consumer, node), (contract.protocol, self._methods(iface)))
                    for node in constructors):
             raise EngineeringError("Consumer does not use injected Protocol: " + contract.consumer)
 
+    def _injected(self, nodes: tuple[ast.ClassDef, ast.FunctionDef],
+                  specification: tuple[str, frozenset[str]]) -> bool:
+        consumer, constructor = nodes
+        name, methods = specification
+        arguments = {arg.arg for arg in (*constructor.args.posonlyargs, *constructor.args.args,
+                                       *constructor.args.kwonlyargs)
+                     if arg.annotation is not None and self._base_name(arg.annotation) == name}
+        stored: set[str] = set()
+        for item in ast.walk(constructor):
+            targets: list[ast.expr]
+            value: ast.expr | None
+            if isinstance(item, ast.Assign):
+                targets, value = item.targets, item.value
+            elif isinstance(item, ast.AnnAssign):
+                targets, value = [item.target], item.value
+            else:
+                continue
+            if not isinstance(value, ast.Name) or value.id not in arguments:
+                continue
+            stored.update(target.attr for target in targets if isinstance(target, ast.Attribute)
+                          and isinstance(target.value, ast.Name) and target.value.id == "self")
+        calls = {ast.unparse(item.func) for method in consumer.body
+                 if isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef))
+                 and method.name != "__init__" for item in ast.walk(method)
+                 if isinstance(item, ast.Call)}
+        return any(f"self.{field}.{method}" in calls for field in stored for method in methods)
 
-def injected_and_used(nodes: tuple[ast.ClassDef, ast.FunctionDef],
-                      specification: tuple[str, set[str]]) -> bool:
-    """Check that the annotated constructor dependency is actually stored and used."""
-    consumer, constructor = nodes
-    name, interface_methods = specification
-    arguments = {arg.arg for arg in (*constructor.args.posonlyargs, *constructor.args.args,
-                                   *constructor.args.kwonlyargs)
-                 if arg.annotation is not None and base_name(arg.annotation) == name}
-    stored: set[str] = set()
-    for item in ast.walk(constructor):
-        targets: list[ast.expr]
-        value: ast.expr | None
-        if isinstance(item, ast.Assign):
-            targets, value = item.targets, item.value
-        elif isinstance(item, ast.AnnAssign):
-            targets, value = [item.target], item.value
-        else:
-            continue
-        if not isinstance(value, ast.Name) or value.id not in arguments:
-            continue
-        stored.update(target.attr for target in targets if isinstance(target, ast.Attribute)
-                      and isinstance(target.value, ast.Name) and target.value.id == "self")
-    calls = {ast.unparse(item.func) for method in consumer.body
-             if isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef))
-             and method.name != "__init__" for item in ast.walk(method)
-             if isinstance(item, ast.Call)}
-    return any(f"self.{field}.{method}" in calls for field in stored
-               for method in interface_methods)
+
+class Standards:
+    def __init__(self, syntax: SyntaxPort, contracts: ContractInspectionPort) -> None:
+        self.syntax = syntax
+        self.contracts = contracts
+
+    def check_tests(self, request: StandardsRequest) -> None:
+        self._syntax(request)
+
+    def check(self, request: StandardsRequest) -> None:
+        self._syntax(request)
+        indexed = {(c.implementation_file, c.implementation) for c in request.contracts}
+        if len(indexed) != len(request.contracts):
+            raise EngineeringError("Duplicate implementation contract")
+        for contract in request.contracts:
+            self.contracts.check(request.candidate, contract)
+        for name in request.changed:
+            if not name.endswith(".py"):
+                continue
+            existing = self.contracts.classes(request.baseline, name)
+            current = self.contracts.classes(request.candidate, name)
+            for previous in existing.entries:
+                node = current.get(previous.name)
+                if self.contracts.protocol(previous) and (
+                        node is None or ast.dump(previous) != ast.dump(node)):
+                    raise EngineeringError("Existing Protocol changed: " + previous.name)
+            for node in current.entries:
+                old = existing.get(node.name)
+                if old is not None and ast.dump(old) == ast.dump(node):
+                    continue
+                if name + ":" + node.name in request.exceptions:
+                    continue
+                if not self.contracts.protocol(node) and (name, node.name) not in indexed:
+                    kind = "new" if old is None else "modified"
+                    raise EngineeringError("Missing " + kind + " behavioural contract: " + node.name)
+
+    def _syntax(self, request: StandardsRequest) -> None:
+        for name in request.changed:
+            if not name.endswith(".py"):
+                continue
+            tree = ast.parse((request.candidate / Policy.safe_path(name)).read_text())
+            issues = self.syntax.inspect(tree)
+            if issues:
+                raise EngineeringError(name + ": " + "; ".join(issues))

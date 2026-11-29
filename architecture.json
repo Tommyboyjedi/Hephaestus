@@ -3,7 +3,6 @@
     {
       "implementation": "adapters.PiAgent",
       "port": "domain.Agent",
-      "annotation_module": "workflow",
       "consumer_module": "workflow",
       "receiver": "self.agent",
       "annotation_sites": [
@@ -13,7 +12,6 @@
     {
       "implementation": "adapters.LocalVerifier",
       "port": "domain.Verifier",
-      "annotation_module": "ports",
       "consumer_module": "workflow",
       "receiver": "self.services.verifier",
       "annotation_sites": [
@@ -23,18 +21,16 @@
     {
       "implementation": "adapters.SubprocessRunner",
       "port": "domain.ProcessRunner",
-      "annotation_module": "adapters",
       "consumer_module": "adapters",
       "receiver": "self.runner",
       "annotation_sites": [
-        "adapters.PiAgent.__init__.runner",
+        "adapters.PiServices.runner",
         "adapters.LocalVerifier.__init__.runner"
       ]
     },
     {
       "implementation": "workflow.EngineeringTeam",
       "port": "ports.TeamPort",
-      "annotation_module": "workflow",
       "consumer_module": "workflow",
       "receiver": "self.team",
       "annotation_sites": [
@@ -45,7 +41,6 @@
     {
       "implementation": "workflow.Journal",
       "port": "ports.JournalPort",
-      "annotation_module": "workflow",
       "consumer_module": "workflow",
       "receiver": "journal",
       "annotation_sites": [
@@ -56,7 +51,6 @@
     {
       "implementation": "workspace.Workspace",
       "port": "ports.WorkspacePort",
-      "annotation_module": "workflow",
       "consumer_module": "workflow",
       "receiver": "workspace",
       "annotation_sites": [
@@ -67,17 +61,16 @@
     {
       "implementation": "standards.Standards",
       "port": "ports.StandardsPort",
-      "annotation_module": "ports",
       "consumer_module": "workflow",
       "receiver": "self.services.standards",
       "annotation_sites": [
-        "ports.DeliveryServices.standards"
+        "ports.DeliveryServices.standards",
+        "ports.WorkflowServices.standards"
       ]
     },
     {
       "implementation": "repository.GitRepository",
       "port": "ports.RepositoryPort",
-      "annotation_module": "ports",
       "consumer_module": "workflow",
       "receiver": "self.services.repository",
       "annotation_sites": [
@@ -88,17 +81,15 @@
     {
       "implementation": "workflow.Workflow",
       "port": "ports.WorkflowPort",
-      "annotation_module": "cli",
       "consumer_module": "cli",
       "receiver": "workflow",
       "annotation_sites": [
-        "cli.execute_job.workflow"
+        "cli.Cli.execute_job.workflow"
       ]
     },
     {
       "implementation": "workflow.Delivery",
       "port": "ports.DeliveryPort",
-      "annotation_module": "ports",
       "consumer_module": "workflow",
       "receiver": "self.services.delivery",
       "annotation_sites": [
@@ -108,7 +99,6 @@
     {
       "implementation": "collaboration.RoleReports",
       "port": "ports.RoleReportsPort",
-      "annotation_module": "ports",
       "consumer_module": "workflow",
       "receiver": "self.services.reports",
       "annotation_sites": [
@@ -120,13 +110,143 @@
     {
       "implementation": "collaboration.RoleAuthority",
       "port": "ports.RoleAuthorityPort",
-      "annotation_module": "ports",
       "consumer_module": "workflow",
       "receiver": "self.services.authority",
       "annotation_sites": [
         "ports.TeamServices.authority",
         "ports.WorkflowServices.authority",
         "ports.DeliveryServices.authority"
+      ]
+    },
+    {
+      "implementation": "inventory.FileInventory",
+      "port": "inventory.InventoryPort",
+      "consumer_module": "workflow",
+      "receiver": "self.services.inventory",
+      "annotation_sites": [
+        "ports.TeamServices.inventory",
+        "workspace.WorkspaceSettings.inventory",
+        "repository.GitRepository.__init__.inventory"
+      ]
+    },
+    {
+      "implementation": "prompts.PromptRenderer",
+      "port": "prompts.PromptPort",
+      "consumer_module": "workflow",
+      "receiver": "self.services.prompts",
+      "annotation_sites": [
+        "ports.TeamServices.prompts",
+        "adapters.PiServices.prompts"
+      ],
+      "additional_consumers": [
+        {
+          "module": "adapters",
+          "receiver": "self.services.prompts"
+        }
+      ]
+    },
+    {
+      "implementation": "report_codec.ReportCodec",
+      "port": "reports.ReportCodecPort",
+      "consumer_module": "workflow",
+      "receiver": "self.services.codec",
+      "annotation_sites": [
+        "ports.TeamServices.codec",
+        "adapters.PiServices.codec"
+      ],
+      "additional_consumers": [
+        {
+          "module": "adapters",
+          "receiver": "self.services.codec"
+        }
+      ]
+    },
+    {
+      "implementation": "report_codec.PayloadParser",
+      "port": "report_codec.PayloadParserPort",
+      "consumer_module": "report_codec",
+      "receiver": "self.parser",
+      "annotation_sites": [
+        "report_codec.ReportCodec.__init__.parser"
+      ]
+    },
+    {
+      "implementation": "syntax_rules.SyntaxInspector",
+      "port": "syntax_rules.SyntaxPort",
+      "consumer_module": "standards",
+      "receiver": "self.syntax",
+      "annotation_sites": [
+        "standards.Standards.__init__.syntax",
+        "audit.AuditServices.syntax"
+      ],
+      "additional_consumers": [
+        {
+          "module": "audit",
+          "receiver": "self.services.syntax"
+        }
+      ]
+    },
+    {
+      "implementation": "standards.ContractInspection",
+      "port": "standards.ContractInspectionPort",
+      "consumer_module": "standards",
+      "receiver": "self.contracts",
+      "annotation_sites": [
+        "standards.Standards.__init__.contracts"
+      ]
+    },
+    {
+      "implementation": "composition.Composition",
+      "port": "ports.WorkflowFactoryPort",
+      "consumer_module": "cli",
+      "receiver": "self.factory",
+      "annotation_sites": [
+        "cli.Cli.__init__.factory"
+      ]
+    },
+    {
+      "implementation": "cli.Cli",
+      "port": "ports.CliPort",
+      "consumer_module": "composition",
+      "receiver": "cli",
+      "annotation_sites": [
+        "composition.Composition.main.cli"
+      ]
+    },
+    {
+      "implementation": "audit.ArchitectureAudit",
+      "port": "audit.ArchitectureAuditPort",
+      "consumer_module": "composition",
+      "receiver": "auditor",
+      "annotation_sites": [
+        "composition.Composition.audit.auditor"
+      ]
+    },
+    {
+      "implementation": "audit_contracts.BindingAudit",
+      "port": "audit_contracts.BindingAuditPort",
+      "consumer_module": "audit",
+      "receiver": "self.services.bindings",
+      "annotation_sites": [
+        "audit.AuditServices.bindings"
+      ]
+    },
+    {
+      "implementation": "audit_records.RegistryReader",
+      "port": "audit_records.RegistryPort",
+      "consumer_module": "audit",
+      "receiver": "self.services.registry",
+      "annotation_sites": [
+        "audit.AuditServices.registry"
+      ]
+    },
+    {
+      "implementation": "boundary_rules.BoundaryInspector",
+      "port": "boundary_rules.BoundaryPort",
+      "consumer_module": "syntax_rules",
+      "receiver": "self.boundaries",
+      "annotation_sites": [
+        "syntax_rules.SyntaxInspector.__init__.boundaries"
       ]
     }
   ],
@@ -175,7 +295,11 @@
       "name": "policy.Policy",
       "reason": "Immutable policy value; load is the configuration parsing factory.",
       "methods": [
-        "load"
+        "load",
+        "safe_path",
+        "matches",
+        "is_protected",
+        "strings"
       ]
     },
     {
@@ -207,204 +331,195 @@
       "name": "ports.TeamServices",
       "reason": "Frozen dependency bundle for independent role execution.",
       "methods": []
-    }
-  ],
-  "function_exceptions": [
-    {
-      "name": "cli.parser",
-      "rule": "ENG-001",
-      "reason": "CLI argument declaration",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
     },
     {
-      "name": "cli.main",
-      "rule": "ENG-001",
-      "reason": "CLI entry point",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "configuration.EngineeringLimits",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "cli.execute_job",
-      "rule": "ENG-001",
-      "reason": "Thin WorkflowPort delegation",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "policy.PathConfiguration",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "composition.journal_factory",
-      "rule": "ENG-001",
-      "reason": "Composition root factory",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "adapters.PiServices",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "composition.workspace_factory",
-      "rule": "ENG-001",
-      "reason": "Composition root factory",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "reports.FileChange",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "composition.build_workflow",
-      "rule": "ENG-001",
-      "reason": "Composition root",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "reports.FileProposal",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "composition.compose",
-      "rule": "ENG-001",
-      "reason": "Composition root",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "reports.ArchitectPlan",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "collaboration.nonempty",
-      "rule": "ENG-001",
-      "reason": "Primitive schema predicate",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "reports.EvidenceItem",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "collaboration.text_list",
-      "rule": "ENG-001",
-      "reason": "Primitive schema predicate",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "reports.SolidAssessment",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": [
+        "passed"
+      ]
     },
     {
-      "name": "policy.safe_path",
-      "rule": "ENG-001",
-      "reason": "Relative path validation",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "reports.Review",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "policy.matches",
-      "rule": "ENG-001",
-      "reason": "Glob predicate",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "reports.TestAssessment",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "policy.protected",
-      "rule": "ENG-001",
-      "reason": "Protected path predicate",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "reports.Advice",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "policy.strings",
-      "rule": "ENG-001",
-      "reason": "TOML array decoding",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "reports.Escalation",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "prompts.system_prompt",
-      "rule": "ENG-001",
-      "reason": "Stateless role prompt rendering",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "reports.ReviewCriteria",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": [
+        "names"
+      ]
     },
     {
-      "name": "prompts.prompt",
-      "rule": "ENG-001",
-      "reason": "Stateless evidence serialization",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "report_codec.JsonRecord",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "repository.candidate_diff",
-      "rule": "ENG-001",
-      "reason": "Stateless filesystem diff measurement",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "inventory.FileDigest",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "workspace.manifest",
-      "rule": "ENG-001",
-      "reason": "Stateless file hashing",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "inventory.Manifest",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": [
+        "get",
+        "contains",
+        "includes"
+      ]
     },
     {
-      "name": "workflow.block",
-      "rule": "ENG-001",
-      "reason": "Terminal escalation adapter",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "inventory.AuthorityDocument",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "standards.classes",
-      "rule": "ENG-001",
-      "reason": "AST class indexing",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "inventory.AuthorityDocuments",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "standards.base_name",
-      "rule": "ENG-001",
-      "reason": "AST name extraction",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "context.Consultation",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "standards.protocol",
-      "rule": "ENG-001",
-      "reason": "AST Protocol predicate",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "context.Feedback",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "standards.methods",
-      "rule": "ENG-001",
-      "reason": "AST public method extraction",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "context.EvidenceContext",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "standards.parse_contracts",
-      "rule": "ENG-001",
-      "reason": "Decode external JSON contract schema",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "context.Blocker",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "standards.injected_and_used",
-      "rule": "ENG-001",
-      "reason": "AST dependency measurement",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "ports.StandardsRequest",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "syntax_rules.signature_issues",
-      "rule": "ENG-001",
-      "reason": "AST signature measurement",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "ports.RoleRequest",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "syntax_rules.class_span",
-      "rule": "ENG-001",
-      "reason": "AST class line measurement",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "ports.VerificationRequest",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "syntax_rules.if_arms",
-      "rule": "ENG-001",
-      "reason": "AST conditional measurement",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "workspace.WorkspaceSettings",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
     },
     {
-      "name": "syntax_rules.syntax_issues",
-      "rule": "ENG-001",
-      "reason": "Aggregate stateless AST measurements",
-      "approval": "Proposed for operator review in PR #1",
-      "review": "Review if responsibility or signature changes"
+      "name": "prompts.PromptText",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
+    },
+    {
+      "name": "standards.ClassIndex",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": [
+        "get"
+      ]
+    },
+    {
+      "name": "audit_records.Binding",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
+    },
+    {
+      "name": "audit_records.ValueException",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
+    },
+    {
+      "name": "audit_records.Registry",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
+    },
+    {
+      "name": "audit_records.ModuleSource",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
+    },
+    {
+      "name": "audit_records.SourceIndex",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": [
+        "module",
+        "class_node",
+        "class_names"
+      ]
+    },
+    {
+      "name": "audit.AuditServices",
+      "reason": "Immutable typed value, configuration, request or dependency record; not an interchangeable service.",
+      "methods": []
+    },
+    {
+      "name": "audit_records.ConsumerSite",
+      "reason": "Immutable consumer location.",
+      "methods": []
     }
   ]
 }

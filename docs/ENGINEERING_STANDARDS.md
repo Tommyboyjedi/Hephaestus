@@ -68,3 +68,28 @@ review remain mandatory. No claim is made that Python AST alone validates TypeSc
 The Reviewer must supply evidence for each ENG-001–016 rule (with justified non-applicability)
 and an affirmative engineering_compliant verdict, independently of SOLID and test adequacy.
 A green suite cannot override a negative or missing engineering verdict.
+
+
+## Mandatory object-only amendment (v0.6)
+
+The operator explicitly supersedes the earlier standalone-function exceptions. Every authored
+Python function is a method of a class, including CLI entry points, helpers and test methods.
+Module-level data/configuration assignments are prohibited: use frozen configuration dataclasses
+with defaults, and pass configuration to services through composition. Imports, type declarations
+and the conventional module entry-point guard are not runtime configuration variables.
+
+Application method and Protocol inputs/outputs must be typed records, classes, scalar values
+or typed collections of those values, never dictionaries or Mapping interfaces. Internal
+dictionaries (including class variables) and JSON/TOML parsing local to adapters are permitted.
+JSON is a wire format only: decode to explicit typed messages at the boundary, serialize at
+the reporting boundary. Do not hide a dictionary inside an opaque domain wrapper.
+
+The shared SyntaxInspector rejects standalone functions, module assignments, dictionary/Mapping/
+Any annotations and literal dictionary returns, as well as previous limits. These structural
+checks do not prove every dynamically constructed value's type; strict typing and reviewer
+inspection remain mandatory. No agent may introduce exceptions to these three rules.
+
+Self-audit also checks test and tooling classes for the object-only prohibitions and class-size limit.
+The existing pytest framework's fixture and parametrization signatures are excluded from application
+arity checks; new target tests undergo the full syntax gate. Imported type aliases, common mapping
+constructors, dictionary-returning locals and dictionary fields in DTO dataclasses are checked.

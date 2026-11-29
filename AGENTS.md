@@ -4,8 +4,10 @@
 - Python 3.14, typed OOP, composition, SOLID, explicit Protocol interfaces at behavioural boundaries.
 - No weakening approved tests or standards. Keep each class at most 100 physical lines.
 - At most two substantive parameters per function or method; no variadics. Use typed request objects.
-- At most three branches per if/elif/else chain or match. No business logic in standalone functions.
-- Named thresholds, typed configuration, no mutable global application state. Follow ENG-001–016
+- At most three branches per if/elif/else chain or match. No standalone functions anywhere; all functions are class methods.
+- No module-level variables; defaults live in frozen configuration dataclasses supplied through composition.
+- No dictionaries/Mapping as method inputs or outputs; typed records/scalars/typed collections only.
+- Dictionaries may exist inside methods/classes, including JSON parsing at adapter boundaries. Follow ENG-001–016
   as mapped in docs/ENGINEERING_STANDARDS.md; project-specific technology and persistence rules apply.
 - No access to hosted inference: all local inference must route through RackAI Shared Bridge.
 - Never grant an implementing agent the authority to change acceptance policy.

@@ -1,6 +1,5 @@
 """Adapters for PI and independent verification; process execution is injected."""
 
-import json
 import os
 import signal
 import subprocess
@@ -15,7 +14,8 @@ from .domain import (
     ProcessRunner,
     ProcessSpec,
 )
-from .prompts import system_prompt
+from .prompts import PromptPort
+from .reports import ReportCodecPort, RoleResponse
 
 
 class SubprocessRunner:
@@ -46,14 +46,21 @@ class PiConfig:
     prefix: tuple[str, ...] = ()
 
 
-class PiAgent:
-    def __init__(self, config: PiConfig, runner: ProcessRunner) -> None:
-        self.config = config
-        self.runner = runner
+@dataclass(frozen=True)
+class PiServices:
+    runner: ProcessRunner
+    codec: ReportCodecPort
+    prompts: PromptPort
 
-    def execute(self, assignment: Assignment) -> dict[str, object]:
+
+class PiAgent:
+    def __init__(self, config: PiConfig, services: PiServices) -> None:
+        self.config = config
+        self.services = services
+
+    def execute(self, assignment: Assignment) -> RoleResponse:
         c = self.config
-        system = system_prompt(assignment.role, assignment.phase)
+        system = self.services.prompts.system_prompt(assignment.role, assignment.phase)
         assignment.artifact.with_suffix(".system").write_text(system, encoding="utf-8")
         command = (
             *c.prefix, c.executable, "--print", "--mode", "text", "--no-session",
@@ -63,20 +70,14 @@ class PiAgent:
             "--system-prompt", system, "--tools", "read,grep,find,ls",
             "Follow the engineering assignment supplied through stdin.",
         )
-        result = self.runner.execute(ProcessSpec(
+        result = self.services.runner.execute(ProcessSpec(
             command, assignment.workspace, c.timeout, assignment.prompt,
         ))
         assignment.artifact.write_text(result.stdout, encoding="utf-8")
         assignment.artifact.with_suffix(".stderr").write_text(result.stderr, encoding="utf-8")
         if result.code:
             raise EngineeringError("PI failed for " + assignment.role.value)
-        try:
-            report = json.loads(result.stdout)
-        except json.JSONDecodeError as error:
-            raise EngineeringError("PI did not return strict JSON") from error
-        if not isinstance(report, dict):
-            raise EngineeringError("PI returned a nonobject")
-        return report
+        return self.services.codec.decode(result.stdout)
 
 
 class LocalVerifier:
