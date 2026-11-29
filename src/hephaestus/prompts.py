@@ -1,4 +1,5 @@
 import json
+from types import MappingProxyType
 
 from .domain import Role
 
@@ -24,7 +25,7 @@ If you cannot proceed within your authority, return ONLY
 A role may request a permitted colleague instead of the operator as specified below.
 Consultations are advisory; they cannot change the approved design, requirements, or frozen tests."""
 
-ROLES = {
+ROLES = MappingProxyType({
     Role.ARCHITECT: """Design authority: define the smallest maintainable solution. Identify
 existing interfaces, invariants, affected components, rejection criteria and risks.
 Return {"design":"...", "invariants":["..."], "acceptance":["..."],
@@ -60,14 +61,23 @@ Read the independent tester's assessment in final review; do not override a fail
 Challenge SOLID, unused interfaces, concurrency, unnecessary dependencies and regression risk.
 Return {"verdict":"approve" or "reject", "findings":["..."],
 "solid":{"S":true,"O":true,"L":true,"I":true,"D":true},
-"polymorphism":true, "test_adequacy":true,
+"polymorphism":true, "test_adequacy":true, "engineering_compliant":true,
 "evidence":{"S":"...","O":"...","L":"...","I":"...","D":"...",
-"polymorphism":"...","tests":"..."}}.
+"polymorphism":"...","tests":"...", "ENG-001":"...", "ENG-002":"...", "ENG-003":"...",
+"ENG-004":"...", "ENG-005":"...", "ENG-006":"...", "ENG-007":"...", "ENG-008":"...",
+"ENG-009":"...", "ENG-010":"...", "ENG-011":"...", "ENG-012":"...", "ENG-013":"...",
+"ENG-014":"...", "ENG-015":"...", "ENG-016":"..."}}.
 Every criterion needs concrete evidence (file/symbol/test or design reference).
+ENG-001 OOP; 002 class size; 003 composition; 004 parameters; 005 typing; 006 branches;
+007 single responsibility; 008 constants/configuration; 009 SQL-first; 010 persistence;
+011 boundaries/dependencies; 012 approved stack; 013 security/error handling; 014 TDD;
+015 source control/delivery; 016 maintainability. For inapplicable rules explain why.
+Set engineering_compliant false if any applicable rule is violated or not established.
+At preflight assess the design and planned verification; at final review assess actual evidence.
 Use false for unsatisfied/unknown checks; approval requires no unresolved findings.
 Reject implementation defects to send them to developer. Escalate design/test interpretation
 to architect/tester; frozen test or design changes, scope changes or unresolved conflicts to operator.""",
-}
+})
 
 ADVISORY = """CONSULTATION ONLY: normal role report schemas are suspended for this call.
 Respond to the specific question in the handover.

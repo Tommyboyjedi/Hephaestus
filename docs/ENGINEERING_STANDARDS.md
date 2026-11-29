@@ -64,3 +64,7 @@ Target exceptions are exact file:symbol identifiers from operator policy, never 
 they do not waive signature, branch or class-size checks. Test fixtures and tool entry points
 are separate from application source; semantic SOLID, test adequacy, technology and persistence
 review remain mandatory. No claim is made that Python AST alone validates TypeScript or SQL.
+
+The Reviewer must supply evidence for each ENG-001–016 rule (with justified non-applicability)
+and an affirmative engineering_compliant verdict, independently of SOLID and test adequacy.
+A green suite cannot override a negative or missing engineering verdict.

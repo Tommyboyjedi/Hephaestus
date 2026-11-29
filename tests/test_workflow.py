@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from hephaestus.adapters import LocalVerifier, SubprocessRunner
+from hephaestus.collaboration import ENGINEERING_RULES
 from hephaestus.composition import build_workflow
 from hephaestus.domain import Assignment, CommandResult, Role
 from hephaestus.policy import Policy
@@ -35,8 +36,9 @@ class ScriptedAgent:
             case Role.REVIEWER:
                 self.review_prompt = assignment.prompt
                 return {"verdict": "approve", "findings": [], "solid": dict.fromkeys("SOLID", True),
-                        "polymorphism": True, "test_adequacy": True,
-                        "evidence": dict.fromkeys([*"SOLID", "polymorphism", "tests"], "fixture evidence")}
+                        "polymorphism": True, "test_adequacy": True, "engineering_compliant": True,
+                        "evidence": dict.fromkeys([*"SOLID", "polymorphism", "tests", *ENGINEERING_RULES],
+                                                  "fixture evidence")}
         raise AssertionError("Unexpected role")
 
 
@@ -341,3 +343,19 @@ def test_developer_cannot_expand_architectural_scope(repository: Path, tmp_path:
         job(repository, output)) == "blocked"
     assert not (output / "candidate/src/unapproved.py").exists()
     assert "outside approved architectural scope" in (output / "escalation.json").read_text()
+
+
+class EngineeringVetoAgent(ScriptedAgent):
+    def execute(self, assignment: Assignment) -> dict[str, object]:
+        report = super().execute(assignment)
+        if assignment.phase == "final_review":
+            report["engineering_compliant"] = False
+        return report
+
+
+def test_engineering_rules_cannot_be_overridden_by_green_suite(
+        repository: Path, tmp_path: Path) -> None:
+    output = tmp_path / "engineering-veto"
+    assert build_workflow(EngineeringVetoAgent(), FakeVerifier()).run(
+        job(repository, output)) == "blocked"
+    assert not list(output.glob("*-accepted-manifest.json"))

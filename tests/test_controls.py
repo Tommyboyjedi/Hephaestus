@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from hephaestus.collaboration import RoleReports
+from hephaestus.collaboration import ENGINEERING_RULES, RoleReports
 from hephaestus.domain import EngineeringError, Role
 from hephaestus.policy import Policy
 from hephaestus.standards import Standards, parse_contracts
@@ -95,12 +95,14 @@ def test_contract_checks_consumer(tmp_path: Path) -> None:
 
 def test_review_fails_closed() -> None:
     report = {"verdict": "approve", "findings": [], "solid": dict.fromkeys("SOLID", True),
-              "polymorphism": True, "test_adequacy": True,
-              "evidence": dict.fromkeys([*"SOLID", "polymorphism", "tests"], "fixture evidence")}
+              "polymorphism": True, "test_adequacy": True, "engineering_compliant": True,
+              "evidence": dict.fromkeys([*"SOLID", "polymorphism", "tests", *ENGINEERING_RULES], "fixture evidence")}
     assert RoleReports().review_approved(report)
     assert not RoleReports().review_approved({**report, "findings": ["race"]})
     assert not RoleReports().review_approved({**report, "polymorphism": False})
     assert not RoleReports().review_approved({**report, "solid": {"S": True}})
+    assert not RoleReports().review_approved({**report, "engineering_compliant": False})
+    assert not RoleReports().review_approved({**report, "evidence": {"S": "only one rule"}})
 
 
 @pytest.mark.parametrize("response", [
@@ -207,8 +209,8 @@ def test_existing_modified_class_needs_own_contract_or_exception(tmp_path: Path)
     ("def work(a: int, b: int, c: int) -> None: pass\n", "ENG-004"),
     ("def work(a: Any) -> None: pass\n", "ENG-005"),
     ("def work(*args: int) -> None: pass\n", "ENG-004"),
-    ("def work() -> None:\n    match 1:\n        case 1: pass\n"
-     "        case 2: pass\n        case 3: pass\n        case _: pass\n", "ENG-006"),
+    (("def work() -> None:\n    match 1:\n        case 1: pass\n"
+      "        case 2: pass\n        case 3: pass\n        case _: pass\n"), "ENG-006"),
 ])
 def test_target_rules_include_standalone_functions(
         tmp_path: Path, code: str, reason: str) -> None:

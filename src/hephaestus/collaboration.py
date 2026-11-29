@@ -5,6 +5,8 @@ from types import MappingProxyType
 from .domain import EngineeringError, Role
 from .policy import Policy, matches, protected, safe_path
 
+ENGINEERING_RULES = tuple(f"ENG-{number:03d}" for number in range(1, 17))
+
 ROUTES = MappingProxyType({
     Role.ARCHITECT: frozenset({"operator"}),
     Role.TESTER: frozenset({"architect", "operator"}),
@@ -62,18 +64,19 @@ class RoleReports:
     def _reviewer(self, response: dict[str, object]) -> bool:
         solid = response.get("solid")
         return (set(response) == {"verdict", "findings", "solid", "polymorphism",
-                                  "test_adequacy", "evidence"}
+                                  "test_adequacy", "engineering_compliant", "evidence"}
                 and response["verdict"] in ("approve", "reject")
                 and text_list(response["findings"]) and self._review_evidence(response)
                 and isinstance(solid, dict) and set(solid) == set("SOLID")
                 and all(type(value) is bool for value in solid.values())
                 and type(response["polymorphism"]) is bool
                 and type(response["test_adequacy"]) is bool
+                and type(response["engineering_compliant"]) is bool
                 and (response["verdict"] != "reject" or bool(response["findings"])))
 
     def _review_evidence(self, response: dict[str, object]) -> bool:
         evidence = response.get("evidence")
-        return (isinstance(evidence, dict) and set(evidence) == {*"SOLID", "polymorphism", "tests"}
+        return (isinstance(evidence, dict) and set(evidence) == {*"SOLID", "polymorphism", "tests", *ENGINEERING_RULES}
                 and all(nonempty(item) for item in evidence.values()))
 
     def validate_advice(self, response: dict[str, object]) -> None:
@@ -91,6 +94,7 @@ class RoleReports:
                 and isinstance(solid, dict) and set(solid) == set("SOLID")
                 and all(value is True for value in solid.values())
                 and review.get("polymorphism") is True and review.get("test_adequacy") is True
+                and review.get("engineering_compliant") is True
                 and self._review_evidence(review))
 
 
