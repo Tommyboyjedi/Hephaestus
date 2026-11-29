@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
-from .domain import Contract, Role
+from .domain import Contract, Role, Verifier
 from .policy import Policy
 
 
@@ -42,6 +42,26 @@ class StandardsPort(Protocol):
         roots: tuple[Path, Path],
         specification: tuple[tuple[str, ...], tuple[Contract, ...], tuple[str, ...]],
     ) -> None: ...
+
+
+class RoleReportsPort(Protocol):
+    def validate_report(self, role_phase: tuple[Role, str], response: dict[str, object]) -> None: ...
+    def validate_advice(self, response: dict[str, object]) -> None: ...
+    def test_approved(self, response: dict[str, object]) -> bool: ...
+    def review_approved(self, review: dict[str, object]) -> bool: ...
+
+
+class RoleAuthorityPort(Protocol):
+    def escalation(self, role: Role, response: dict[str, object]) -> tuple[str, str] | None: ...
+    def approved_scope(self, raw: object, policy: Policy) -> tuple[str, ...]: ...
+    def validate_source_proposal(self, response: dict[str, object], scope: tuple[str, ...]) -> None: ...
+
+
+@dataclass(frozen=True)
+class TeamServices:
+    verifier: Verifier
+    reports: RoleReportsPort
+    authority: RoleAuthorityPort
 
 
 class TeamPort(Protocol):
@@ -89,6 +109,8 @@ class DeliveryPort(Protocol):
 class DeliveryServices:
     standards: StandardsPort
     repository: RepositoryPort
+    reports: RoleReportsPort
+    authority: RoleAuthorityPort
 
 
 @dataclass(frozen=True)
@@ -97,3 +119,5 @@ class WorkflowServices:
     workspace: Callable[[Path, Policy], WorkspacePort]
     repository: RepositoryPort
     delivery: DeliveryPort
+    reports: RoleReportsPort
+    authority: RoleAuthorityPort

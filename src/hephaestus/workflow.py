@@ -4,22 +4,14 @@ import shutil
 from pathlib import Path
 from typing import Never
 
-from .collaboration import (
-    approved_scope,
-    escalation,
-    review_evidence,
-    test_approved,
-    validate_advice,
-    validate_report,
-    validate_source_proposal,
-)
-from .domain import Agent, Assignment, EngineeringError, Role, Verifier
+from .domain import Agent, Assignment, EngineeringError, Role
 from .ports import (
     DeliveryRequest,
     DeliveryServices,
     Job,
     JournalPort,
     TeamPort,
+    TeamServices,
     WorkflowServices,
     WorkspacePort,
 )
@@ -28,6 +20,9 @@ from .standards import parse_contracts
 from .workspace import manifest
 
 logger = logging.getLogger(__name__)
+
+MAX_CONSULTATIONS = 2
+MAX_REVIEW_EVIDENCE_CHARS = 400_000
 
 
 class Journal:
@@ -44,7 +39,7 @@ class Journal:
     def verification_logs(self, count: int) -> list[str]:
         paths = sorted(self.root.glob("*-verification.json"))[-count:]
         logs = [path.read_text() for path in paths]
-        if len(paths) != count or sum(len(log) for log in logs) > 400_000:
+        if len(paths) != count or sum(len(log) for log in logs) > MAX_REVIEW_EVIDENCE_CHARS:
             raise EngineeringError("Verification evidence missing or exceeds review budget")
         return logs
 
@@ -58,9 +53,9 @@ class Journal:
 
 
 class EngineeringTeam:
-    def __init__(self, agent: Agent, verifier: Verifier) -> None:
+    def __init__(self, agent: Agent, services: TeamServices) -> None:
         self.agent = agent
-        self.verifier = verifier
+        self.services = services
 
     def role(self, assignment: tuple[Role, Path], context: tuple[JournalPort, dict[str, object]]
              ) -> dict[str, object]:
@@ -68,22 +63,23 @@ class EngineeringTeam:
         journal, evidence = context
         handover = dict(evidence)
         history: list[dict[str, object]] = []
-        for attempt in range(3):
+        for attempt in range(MAX_CONSULTATIONS + 1):
             response = self._invoke(assignment, (journal, handover))
-            route = escalation(role, response)
+            route = self.services.authority.escalation(role, response)
             if route is None:
-                validate_report(role, response, str(evidence.get("phase", "assignment")))
+                self.services.reports.validate_report(
+                    (role, str(evidence.get("phase", "assignment"))), response)
                 return response
             target, reason = route
             journal.record("handover", {"source": role.value, "target": target, "reason": reason})
             if target == "operator":
                 block(journal, {"source": role.value, "reason": reason})
-            if attempt == 2:
+            if attempt == MAX_CONSULTATIONS:
                 block(journal, {"source": role.value, "reason": "Consultation budget exhausted"})
             advice = self._invoke((Role(target), root), (journal, {
                 **evidence, "phase": "consultation", "requester": role.value, "question": reason,
             }))
-            validate_advice(advice)
+            self.services.reports.validate_advice(advice)
             if advice["requires_operator"] is True:
                 block(journal, {"source": target, "reason": str(advice["advice"])})
             history.append({"role": target, "question": reason, "advice": advice["advice"]})
@@ -121,7 +117,7 @@ class EngineeringTeam:
             shutil.rmtree(target)
         shutil.copytree(root, target)
         try:
-            result = self.verifier.execute(command, target)
+            result = self.services.verifier.execute(command, target)
             journal.record("verification", {"command": command, "code": result.code,
                                             "output": result.output})
             after = manifest(target)
@@ -175,7 +171,7 @@ class Workflow:
         if not isinstance(plan.get("design"), str) or not plan["design"]:
             raise EngineeringError("Architect did not produce design")
         contracts = parse_contracts(plan.get("contracts"))
-        scope = approved_scope(plan["source_paths"], job.policy)
+        scope = self.services.authority.approved_scope(plan["source_paths"], job.policy)
         context["architecture"] = plan
         context["approved_source_paths"] = scope
         tests = self.team.role((Role.TESTER, root), (journal, {**context, "phase": "test_design"}))
@@ -192,7 +188,7 @@ class Workflow:
             **context, "phase": "preflight",
             "candidate_diff": self.services.repository.diff(baseline, root),
         }))
-        if not approved(preflight):
+        if not self.services.reports.review_approved(preflight):
             block(journal, {"source": "reviewer", "reason": "Preflight rejected",
                             "review": preflight})
         context["preflight"] = preflight
@@ -217,7 +213,7 @@ class Delivery:
             response = self.team.role((Role.DEVELOPER, root), (journal, {
                 **context, "phase": "implementation"}))
             try:
-                validate_source_proposal(response, request.scope)
+                self.services.authority.validate_source_proposal(response, request.scope)
                 workspace.apply(Role.DEVELOPER, response)
                 changed = tuple(name for name, digest in workspace.current_manifest().items()
                                 if workspace.baseline.get(name) != digest
@@ -244,7 +240,8 @@ class Delivery:
                 "developer_summary": response["summary"],
             }))
             workspace.assert_frozen(request.frozen)
-            if all(code == 0 for code in codes) and test_approved(assessment) and approved(review):
+            if (all(code == 0 for code in codes) and self.services.reports.test_approved(assessment)
+                    and self.services.reports.review_approved(review)):
                 journal.record("accepted-manifest", workspace.current_manifest())
                 return "accepted"
             context["feedback"] = {"verification_codes": codes, "test_assessment": assessment,
@@ -256,13 +253,3 @@ class Delivery:
 def block(journal: JournalPort, details: dict[str, object]) -> Never:
     journal.record_escalation(details)
     raise EngineeringError(str(details["reason"]))
-
-
-def approved(review: dict[str, object]) -> bool:
-    solid = review.get("solid")
-    return (review.get("verdict") == "approve" and review.get("findings") == []
-            and isinstance(solid, dict) and set(solid) == set("SOLID")
-            and all(value is True for value in solid.values())
-            and review.get("polymorphism") is True and review.get("test_adequacy") is True
-            and review_evidence(review))
-

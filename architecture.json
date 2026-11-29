@@ -13,11 +13,11 @@
     {
       "implementation": "adapters.LocalVerifier",
       "port": "domain.Verifier",
-      "annotation_module": "workflow",
+      "annotation_module": "ports",
       "consumer_module": "workflow",
-      "receiver": "self.verifier",
+      "receiver": "self.services.verifier",
       "annotation_sites": [
-        "workflow.EngineeringTeam.__init__.verifier"
+        "ports.TeamServices.verifier"
       ]
     },
     {
@@ -104,6 +104,30 @@
       "annotation_sites": [
         "ports.WorkflowServices.delivery"
       ]
+    },
+    {
+      "implementation": "collaboration.RoleReports",
+      "port": "ports.RoleReportsPort",
+      "annotation_module": "ports",
+      "consumer_module": "workflow",
+      "receiver": "self.services.reports",
+      "annotation_sites": [
+        "ports.TeamServices.reports",
+        "ports.WorkflowServices.reports",
+        "ports.DeliveryServices.reports"
+      ]
+    },
+    {
+      "implementation": "collaboration.RoleAuthority",
+      "port": "ports.RoleAuthorityPort",
+      "annotation_module": "ports",
+      "consumer_module": "workflow",
+      "receiver": "self.services.authority",
+      "annotation_sites": [
+        "ports.TeamServices.authority",
+        "ports.WorkflowServices.authority",
+        "ports.DeliveryServices.authority"
+      ]
     }
   ],
   "exceptions": [
@@ -177,6 +201,11 @@
     {
       "name": "ports.DeliveryServices",
       "reason": "Frozen dependency bundle containing abstract ports.",
+      "methods": []
+    },
+    {
+      "name": "ports.TeamServices",
+      "reason": "Frozen dependency bundle for independent role execution.",
       "methods": []
     }
   ]

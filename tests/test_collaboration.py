@@ -1,15 +1,6 @@
 import pytest
 
-from hephaestus.collaboration import (
-    approved_scope,
-    escalation,
-    validate_advice,
-    validate_report,
-    validate_source_proposal,
-)
-from hephaestus.collaboration import (
-    test_approved as assessment_approved,
-)
+from hephaestus.collaboration import RoleAuthority, RoleReports
 from hephaestus.domain import EngineeringError, Role
 from hephaestus.policy import Policy
 
@@ -20,7 +11,7 @@ from hephaestus.policy import Policy
     (Role.REVIEWER, "tester"), (Role.REVIEWER, "architect"),
 ])
 def test_authorized_routes(role: Role, target: str) -> None:
-    assert escalation(role, {"escalation": {"target": target, "reason": "why?"}}) == (
+    assert RoleAuthority().escalation(role, {"escalation": {"target": target, "reason": "why?"}}) == (
         target, "why?")
 
 
@@ -35,19 +26,19 @@ def test_authorized_routes(role: Role, target: str) -> None:
 ])
 def test_unauthorized_routes(role: Role, response: dict[str, object]) -> None:
     with pytest.raises(EngineeringError):
-        escalation(role, response)
+        RoleAuthority().escalation(role, response)
 
 
 @pytest.mark.parametrize("role", list(Role))
 def test_no_cross_role_proposals(role: Role) -> None:
     with pytest.raises(EngineeringError, match="report schema"):
-        validate_report(role, {"files": [], "verdict": "approve"})
+        RoleReports().validate_report((role, "assignment"), {"files": [], "verdict": "approve"})
 
 
 def test_advice_cannot_write() -> None:
-    validate_advice({"advice": "clarify", "requires_operator": False})
+    RoleReports().validate_advice({"advice": "clarify", "requires_operator": False})
     with pytest.raises(EngineeringError):
-        validate_advice({"advice": "clarify", "requires_operator": False, "files": []})
+        RoleReports().validate_advice({"advice": "clarify", "requires_operator": False, "files": []})
 
 
 @pytest.mark.parametrize("scope", [[], ["src/*"], ["tests/test_new.py"],
@@ -57,18 +48,18 @@ def test_architect_cannot_expand_operator_scope(scope: list[str]) -> None:
     policy = Policy(("src/*",), ("tests/*",), ("src/locked.py",), (("true",),),
                     ("false",), (1,), (), 3, 10, ("src/policy.md",))
     with pytest.raises(EngineeringError):
-        approved_scope(scope, policy)
+        RoleAuthority().approved_scope(scope, policy)
 
 
 def test_tester_final_report_cannot_propose_writes() -> None:
     report = {"verdict": "pass", "findings": [], "evidence": "test_x"}
-    validate_report(Role.TESTER, report, "test_review")
-    assert assessment_approved(report)
+    RoleReports().validate_report((Role.TESTER, "test_review"), report)
+    assert RoleReports().test_approved(report)
     with pytest.raises(EngineeringError):
-        validate_report(Role.TESTER, {**report, "files": []}, "test_review")
-    assert not assessment_approved({**report, "findings": ["defect"]})
+        RoleReports().validate_report((Role.TESTER, "test_review"), {**report, "files": []})
+    assert not RoleReports().test_approved({**report, "findings": ["defect"]})
 
 
 def test_proposal_cannot_be_empty() -> None:
     with pytest.raises(EngineeringError, match="Empty"):
-        validate_source_proposal({"files": []}, ("src/value.py",))
+        RoleAuthority().validate_source_proposal({"files": []}, ("src/value.py",))

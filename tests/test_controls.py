@@ -2,10 +2,10 @@ from pathlib import Path
 
 import pytest
 
+from hephaestus.collaboration import RoleReports
 from hephaestus.domain import EngineeringError, Role
 from hephaestus.policy import Policy
 from hephaestus.standards import Standards, parse_contracts
-from hephaestus.workflow import approved
 from hephaestus.workspace import Workspace, manifest
 
 
@@ -97,10 +97,10 @@ def test_review_fails_closed() -> None:
     report = {"verdict": "approve", "findings": [], "solid": dict.fromkeys("SOLID", True),
               "polymorphism": True, "test_adequacy": True,
               "evidence": dict.fromkeys([*"SOLID", "polymorphism", "tests"], "fixture evidence")}
-    assert approved(report)
-    assert not approved({**report, "findings": ["race"]})
-    assert not approved({**report, "polymorphism": False})
-    assert not approved({**report, "solid": {"S": True}})
+    assert RoleReports().review_approved(report)
+    assert not RoleReports().review_approved({**report, "findings": ["race"]})
+    assert not RoleReports().review_approved({**report, "polymorphism": False})
+    assert not RoleReports().review_approved({**report, "solid": {"S": True}})
 
 
 @pytest.mark.parametrize("response", [
