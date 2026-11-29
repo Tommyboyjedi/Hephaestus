@@ -15,15 +15,16 @@ class PackageInspector:
         parts = PurePosixPath(path).parts
         classes = tuple(node for node in tree.body if isinstance(node, ast.ClassDef))
         if parts[-1] == "__init__.py":
-            errors = self._initializer(tree)
+            initializer_errors = self._initializer(tree)
             if any(part in self.rules.forbidden_packages for part in parts[:-1]):
-                return (*errors, "ENG-020 Miscellaneous package: " + path)
-            return errors
+                return (*initializer_errors, "ENG-020 Miscellaneous package: " + path)
+            return initializer_errors
         category = self._category(parts)
         errors: list[str] = []
-        if category not in self.rules.categories or any(
-                part in self.rules.forbidden_packages for part in parts[:-1]):
-            errors.append("ENG-017/020 Unclassified or miscellaneous package: " + path)
+        if category not in self.rules.categories:
+            errors.append("ENG-017 Unclassified package: " + path)
+        if any(part in self.rules.forbidden_packages for part in parts[:-1]):
+            errors.append("ENG-020 Miscellaneous package: " + path)
         aliases = tuple(node for node in tree.body if isinstance(node, ast.TypeAlias))
         if len(classes) != 1 or sum(isinstance(node, ast.ClassDef) for node in ast.walk(tree)) != 1:
             if not (not classes and category == "data_classes" and len(aliases) == 1
