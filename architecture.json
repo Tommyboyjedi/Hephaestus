@@ -1,0 +1,131 @@
+{
+  "bindings": [
+    {
+      "implementation": "adapters.PiAgent",
+      "port": "domain.Agent",
+      "annotation_module": "workflow",
+      "consumer_module": "workflow",
+      "receiver": "self.agent"
+    },
+    {
+      "implementation": "adapters.LocalVerifier",
+      "port": "domain.Verifier",
+      "annotation_module": "workflow",
+      "consumer_module": "workflow",
+      "receiver": "self.verifier"
+    },
+    {
+      "implementation": "adapters.SubprocessRunner",
+      "port": "domain.ProcessRunner",
+      "annotation_module": "adapters",
+      "consumer_module": "adapters",
+      "receiver": "self.runner"
+    },
+    {
+      "implementation": "workflow.EngineeringTeam",
+      "port": "ports.TeamPort",
+      "annotation_module": "workflow",
+      "consumer_module": "workflow",
+      "receiver": "self.team"
+    },
+    {
+      "implementation": "workflow.Journal",
+      "port": "ports.JournalPort",
+      "annotation_module": "workflow",
+      "consumer_module": "workflow",
+      "receiver": "journal"
+    },
+    {
+      "implementation": "workspace.Workspace",
+      "port": "ports.WorkspacePort",
+      "annotation_module": "workflow",
+      "consumer_module": "workflow",
+      "receiver": "workspace"
+    },
+    {
+      "implementation": "standards.Standards",
+      "port": "ports.StandardsPort",
+      "annotation_module": "ports",
+      "consumer_module": "workflow",
+      "receiver": "self.services.standards"
+    },
+    {
+      "implementation": "repository.GitRepository",
+      "port": "ports.RepositoryPort",
+      "annotation_module": "ports",
+      "consumer_module": "workflow",
+      "receiver": "self.services.repository"
+    },
+    {
+      "implementation": "workflow.Workflow",
+      "port": "ports.WorkflowPort",
+      "annotation_module": "cli",
+      "consumer_module": "cli",
+      "receiver": "workflow"
+    }
+  ],
+  "exceptions": [
+    {
+      "name": "domain.Role",
+      "reason": "Enum: closed set of engineering roles, not a service.",
+      "methods": []
+    },
+    {
+      "name": "domain.Assignment",
+      "reason": "Immutable request value.",
+      "methods": []
+    },
+    {
+      "name": "domain.CommandResult",
+      "reason": "Immutable verification result.",
+      "methods": []
+    },
+    {
+      "name": "domain.Contract",
+      "reason": "Immutable architectural contract value.",
+      "methods": []
+    },
+    {
+      "name": "domain.EngineeringError",
+      "reason": "RuntimeError subtype for controlled failures, not a service.",
+      "methods": []
+    },
+    {
+      "name": "domain.ProcessSpec",
+      "reason": "Immutable process request.",
+      "methods": []
+    },
+    {
+      "name": "domain.ProcessOutput",
+      "reason": "Immutable process result.",
+      "methods": []
+    },
+    {
+      "name": "adapters.PiConfig",
+      "reason": "Immutable PI configuration.",
+      "methods": []
+    },
+    {
+      "name": "policy.Policy",
+      "reason": "Immutable policy value; load is the configuration parsing factory.",
+      "methods": [
+        "load"
+      ]
+    },
+    {
+      "name": "ports.Job",
+      "reason": "Immutable engineering assignment.",
+      "methods": []
+    },
+    {
+      "name": "ports.PreparedRepository",
+      "reason": "Immutable snapshot result.",
+      "methods": []
+    },
+    {
+      "name": "ports.WorkflowServices",
+      "reason": "Immutable dependency bundle of abstract ports and factories.",
+      "methods": []
+    }
+  ]
+}
