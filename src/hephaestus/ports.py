@@ -28,6 +28,7 @@ class WorkspacePort(Protocol):
     @property
     def baseline(self) -> dict[str, str]: ...
     def apply(self, role: Role, response: dict[str, object]) -> tuple[str, ...]: ...
+    def current_manifest(self) -> dict[str, str]: ...
     def freeze_tests(self) -> dict[str, str]: ...
     def assert_frozen(self, frozen: dict[str, str]) -> None: ...
 
@@ -52,7 +53,20 @@ class WorkflowPort(Protocol):
 
 
 @dataclass(frozen=True)
+class PreparedRepository:
+    baseline: Path
+    candidate: Path
+    revision: str
+
+
+class RepositoryPort(Protocol):
+    def prepare(self, job: Job) -> PreparedRepository: ...
+    def diff(self, baseline: Path, candidate: Path) -> str: ...
+
+
+@dataclass(frozen=True)
 class WorkflowServices:
     journal: Callable[[Path], JournalPort]
     workspace: Callable[[Path, Policy], WorkspacePort]
     standards: StandardsPort
+    repository: RepositoryPort

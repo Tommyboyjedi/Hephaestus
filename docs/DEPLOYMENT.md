@@ -2,7 +2,7 @@
 
 ## 1. Local verification
 
-Install with Python 3.14 in a new venv; run pytest and Ruff. Test the actual PI CLI flags with
+Install with Python 3.14 in a new venv; run the full self-compliance checks documented in README.md. Test the actual PI CLI flags with
 pi --help. This version uses print mode, text output, explicit provider/model, a dedicated
 agent directory, explicit role-specific system prompts, no extensions/skills/context
 files/templates and read,grep,find,ls only.

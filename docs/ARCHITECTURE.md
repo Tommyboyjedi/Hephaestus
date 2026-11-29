@@ -34,9 +34,9 @@ of every invariant. The independent verification suite and operator remain ultim
 ## Self-compliance
 
 Hephaestus uses its own explicit ports: Agent, Verifier, ProcessRunner, TeamPort, WorkspacePort,
-JournalPort, StandardsPort and WorkflowPort. Concrete construction is centralized in
+JournalPort, StandardsPort, RepositoryPort and WorkflowPort. Concrete construction is centralized in
 composition.py; Workflow receives a TeamPort and a value object containing abstract factories
-and a StandardsPort. PI and verification share an injected ProcessRunner, not duplicate process
+a StandardsPort and a RepositoryPort. PI and verification share an injected ProcessRunner, not duplicate process
 management. The CLI invokes WorkflowPort and knows only the composition entry point.
 The self-compliance audit covers every production class, structural contract methods, injection,
 class size and method arity; strict mypy checks structural signatures. Semantic SOLID and Liskov

@@ -79,6 +79,9 @@ class Workspace:
         if path.exists() and not path.is_file():
             raise EngineeringError("Not a regular file: " + name)
 
+    def current_manifest(self) -> dict[str, str]:
+        return manifest(self.root)
+
     def freeze_tests(self) -> dict[str, str]:
         return {name: digest for name, digest in manifest(self.root).items()
                 if not matches(name, self.policy.source) or matches(name, self.policy.tests)

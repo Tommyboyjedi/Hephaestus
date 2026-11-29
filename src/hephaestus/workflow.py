@@ -1,4 +1,3 @@
-import difflib
 import json
 import shutil
 from pathlib import Path
@@ -7,7 +6,7 @@ from .domain import Agent, Assignment, EngineeringError, Role, Verifier
 from .ports import Job, JournalPort, TeamPort, WorkflowServices, WorkspacePort
 from .prompts import prompt
 from .standards import parse_contracts
-from .workspace import manifest, snapshot
+from .workspace import manifest
 
 
 class Journal:
@@ -82,9 +81,8 @@ class Workflow:
         return result
 
     def _run(self, job: Job, journal: JournalPort) -> str:
-        baseline, root = job.output / "baseline", job.output / "candidate"
-        sha = snapshot(job.repository, job.revision, baseline)
-        shutil.copytree(baseline, root)
+        prepared = self.services.repository.prepare(job)
+        baseline, root, sha = prepared.baseline, prepared.candidate, prepared.revision
         workspace: WorkspacePort = self.services.workspace(root, job.policy)
         context: dict[str, object] = {"task": job.task, "revision": sha,
                                       "source_scope": job.policy.source,
@@ -103,7 +101,7 @@ class Workflow:
         workspace.apply(Role.TESTER, tests)
         frozen = workspace.freeze_tests()
         # Explicitly freeze tester additions even if source scope overlaps.
-        frozen.update({name: digest for name, digest in manifest(root).items()
+        frozen.update({name: digest for name, digest in workspace.current_manifest().items()
                        if name not in workspace.baseline})
         if self.team.verify(job.policy.red, (root, journal)) not in job.policy.red_codes:
             raise EngineeringError("New tests did not produce expected red result")
@@ -117,7 +115,7 @@ class Workflow:
             try:
                 workspace.apply(Role.DEVELOPER, response)
                 workspace.assert_frozen(frozen)
-                changed = tuple(name for name, digest in manifest(root).items()
+                changed = tuple(name for name, digest in workspace.current_manifest().items()
                                 if workspace.baseline.get(name) != digest
                                 and name not in frozen)
                 self.services.standards.check((baseline, root), (changed, contracts, job.policy.exceptions))
@@ -129,12 +127,12 @@ class Workflow:
                      for command in (*job.policy.verify, job.policy.red)]
             review = self.team.role((Role.REVIEWER, root), (journal, {
                 **context, "verification_codes": codes, "developer_summary": response.get("summary"),
-                "candidate_diff": candidate_diff(baseline, root),
+                "candidate_diff": self.services.repository.diff(baseline, root),
                 "verification_logs": [p.read_text()[-12000:] for p in
                     sorted(journal.root.glob("*-verification.json"))[-len(codes):]]}))
             workspace.assert_frozen(frozen)
             if all(code == 0 for code in codes) and approved(review):
-                journal.record("accepted-manifest", manifest(root))
+                journal.record("accepted-manifest", workspace.current_manifest())
                 return "accepted"
             context["feedback"] = {"verification_codes": codes, "review": review,
                                    "logs": [p.read_text()[-12000:] for p in sorted(
@@ -149,21 +147,3 @@ def approved(review: dict[str, object]) -> bool:
             and all(value is True for value in solid.values())
             and review.get("polymorphism") is True and review.get("test_adequacy") is True)
 
-
-def candidate_diff(baseline: Path, candidate: Path) -> str:
-    """Give the reviewer the actual delta, not the developer's summary."""
-    before, after = manifest(baseline), manifest(candidate)
-    sections: list[str] = []
-    for name in sorted(before.keys() | after.keys()):
-        if before.get(name) == after.get(name):
-            continue
-        old = (baseline / name).read_text(encoding="utf-8") if name in before else ""
-        new = (candidate / name).read_text(encoding="utf-8") if name in after else ""
-        sections.extend(difflib.unified_diff(
-            old.splitlines(keepends=True), new.splitlines(keepends=True),
-            fromfile="baseline/" + name, tofile="candidate/" + name))
-    result = "".join(line if line.endswith("\n") else line + "\n\\ No newline at end of file\n"
-                     for line in sections)
-    if len(result) > 400_000:
-        raise EngineeringError("Candidate exceeds independent review context budget")
-    return result

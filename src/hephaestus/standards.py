@@ -2,6 +2,7 @@ import ast
 from pathlib import Path
 
 from .domain import Contract, EngineeringError
+from .policy import safe_path
 
 
 def classes(root: Path, name: str) -> dict[str, ast.ClassDef]:
@@ -39,7 +40,6 @@ def parse_contracts(raw: object) -> tuple[Contract, ...]:
         if (not isinstance(item, dict) or set(item) != set(Contract.__dataclass_fields__)
                 or not all(isinstance(value, str) and value for value in item.values())):
             raise EngineeringError("Invalid architectural contract")
-        from .policy import safe_path
         for key in ("implementation_file", "protocol_file", "consumer_file"):
             safe_path(item[key])
         result.append(Contract(**item))

@@ -31,9 +31,14 @@ def protected(path: str) -> bool:
 
 
 def strings(value: object) -> tuple[str, ...]:
-    if not isinstance(value, list) or not all(isinstance(item, str) and item for item in value):
+    if not isinstance(value, list):
         raise EngineeringError("Expected an array of nonempty strings")
-    return tuple(value)
+    result: list[str] = []
+    for item in value:
+        if not isinstance(item, str) or not item:
+            raise EngineeringError("Expected an array of nonempty strings")
+        result.append(item)
+    return tuple(result)
 
 
 @dataclass(frozen=True)
