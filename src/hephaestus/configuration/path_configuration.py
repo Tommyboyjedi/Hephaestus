@@ -1,0 +1,16 @@
+from __future__ import annotations
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class PathConfiguration:
+    protected_patterns: tuple[str, ...] = (".git", ".github", ".pi", ".gitignore", "AGENTS.md", "CLAUDE.md",
+                 "architecture.json", "check_architecture.py", "syntax_rules.py", "ENGINEERING_STANDARDS.md",
+                 "ARCHITECTURE.md", "DEPLOYMENT.md", "ruff.toml", ".ruff.toml", "mypy.ini",
+                 ".coveragerc", "tsconfig*.json", ".gitleaks.toml", "sitecustomize.py",
+                 "usercustomize.py", "Pipfile*", "requirements*", "pyrightconfig.json",
+                 "pyproject.toml", "requirements*.txt", "uv.lock", "poetry.lock",
+                 "package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock",
+                 "pytest.ini", "setup.cfg", "setup.py", "tox.ini", "conftest.py",
+                 "Makefile", "Dockerfile", "Dockerfile.*", "compose*.yml",
+                 "compose*.yaml", ".env*", ".gitattributes", ".gitmodules")

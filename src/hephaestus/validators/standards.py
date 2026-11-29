@@ -1,0 +1,52 @@
+import ast
+
+from hephaestus.configuration.policy import Policy
+from hephaestus.data_classes.engineering.standards_request import StandardsRequest
+from hephaestus.exceptions.engineering_error import EngineeringError
+from hephaestus.interfaces.validation.contract_inspection_port import ContractInspectionPort
+from hephaestus.interfaces.validation.syntax_port import SyntaxPort
+
+
+class Standards:
+    def __init__(self, syntax: SyntaxPort, contracts: ContractInspectionPort) -> None:
+        self.syntax = syntax
+        self.contracts = contracts
+
+    def check_tests(self, request: StandardsRequest) -> None:
+        self._syntax(request)
+
+    def check(self, request: StandardsRequest) -> None:
+        self._syntax(request)
+        indexed = {(c.implementation_file, c.implementation) for c in request.contracts}
+        if len(indexed) != len(request.contracts):
+            raise EngineeringError("Duplicate implementation contract")
+        for contract in request.contracts:
+            self.contracts.check(request.candidate, contract)
+        for name in request.changed:
+            if not name.endswith(".py"):
+                continue
+            existing = self.contracts.classes(request.baseline, name)
+            current = self.contracts.classes(request.candidate, name)
+            for previous in existing.entries:
+                node = current.get(previous.name)
+                if self.contracts.protocol(previous) and (
+                        node is None or ast.dump(previous) != ast.dump(node)):
+                    raise EngineeringError("Existing Protocol changed: " + previous.name)
+            for node in current.entries:
+                old = existing.get(node.name)
+                if old is not None and ast.dump(old) == ast.dump(node):
+                    continue
+                if name + ":" + node.name in request.exceptions:
+                    continue
+                if not self.contracts.protocol(node) and (name, node.name) not in indexed:
+                    kind = "new" if old is None else "modified"
+                    raise EngineeringError("Missing " + kind + " behavioural contract: " + node.name)
+
+    def _syntax(self, request: StandardsRequest) -> None:
+        for name in request.changed:
+            if not name.endswith(".py"):
+                continue
+            tree = ast.parse((request.candidate / Policy.safe_path(name)).read_text())
+            issues = self.syntax.inspect(tree)
+            if issues:
+                raise EngineeringError(name + ": " + "; ".join(issues))

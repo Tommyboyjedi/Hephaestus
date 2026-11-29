@@ -1,0 +1,35 @@
+from dataclasses import dataclass
+
+from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
+from hephaestus.data_classes.reports.consultation import Consultation
+from hephaestus.data_classes.reports.feedback import Feedback
+from hephaestus.data_classes.reports.review import Review
+from hephaestus.data_classes.reports.test_assessment import TestAssessment
+from hephaestus.data_classes.repository.authority_documents import AuthorityDocuments
+
+
+@dataclass(frozen=True)
+class EvidenceContext:
+    task: str
+    revision: str
+    source_scope: tuple[str, ...]
+    test_scope: tuple[str, ...]
+    immutable: tuple[str, ...]
+    approved_exceptions: tuple[str, ...]
+    approved_project_policy: AuthorityDocuments
+    phase: str = "assignment"
+    architecture: ArchitectPlan | None = None
+    approved_source_paths: tuple[str, ...] = ()
+    test_rationale: str = ""
+    red_evidence: tuple[str, ...] = ()
+    preflight: Review | None = None
+    feedback: Feedback | None = None
+    attempt: int = 0
+    candidate_diff: str = ""
+    verification_codes: tuple[int, ...] = ()
+    verification_logs: tuple[str, ...] = ()
+    test_assessment: TestAssessment | None = None
+    developer_summary: str = ""
+    requester: str = ""
+    question: str = ""
+    consultations: tuple[Consultation, ...] = ()

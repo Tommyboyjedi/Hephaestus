@@ -1,0 +1,12 @@
+from dataclasses import dataclass
+
+from hephaestus.interfaces.engineering.prompt_port import PromptPort
+from hephaestus.interfaces.verification.process_runner import ProcessRunner
+from hephaestus.interfaces.verification.report_codec_port import ReportCodecPort
+
+
+@dataclass(frozen=True)
+class PiServices:
+    runner: ProcessRunner
+    codec: ReportCodecPort
+    prompts: PromptPort

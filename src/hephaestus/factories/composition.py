@@ -1,0 +1,92 @@
+from pathlib import Path
+
+from hephaestus.adapters.local_verifier import LocalVerifier
+from hephaestus.adapters.payload_parser import PayloadParser
+from hephaestus.adapters.pi_agent import PiAgent
+from hephaestus.adapters.registry_reader import RegistryReader
+from hephaestus.adapters.report_codec import ReportCodec
+from hephaestus.adapters.subprocess_runner import SubprocessRunner
+from hephaestus.configuration.engineering_limits import EngineeringLimits
+from hephaestus.configuration.pi_config import PiConfig
+from hephaestus.configuration.policy import Policy
+from hephaestus.configuration.prompt_text import PromptText
+from hephaestus.configuration.review_criteria import ReviewCriteria
+from hephaestus.controllers.delivery import Delivery
+from hephaestus.controllers.engineering_team import EngineeringTeam
+from hephaestus.controllers.workflow import Workflow
+from hephaestus.data_classes.architecture.audit_services import AuditServices
+from hephaestus.data_classes.engineering.delivery_services import DeliveryServices
+from hephaestus.data_classes.engineering.pi_services import PiServices
+from hephaestus.data_classes.engineering.team_services import TeamServices
+from hephaestus.data_classes.engineering.workflow_services import WorkflowServices
+from hephaestus.data_classes.engineering.workspace_settings import WorkspaceSettings
+from hephaestus.entrypoints.cli import Cli
+from hephaestus.interfaces.engineering.agent import Agent
+from hephaestus.interfaces.engineering.cli_port import CliPort
+from hephaestus.interfaces.engineering.workflow_port import WorkflowPort
+from hephaestus.interfaces.repository.inventory_port import InventoryPort
+from hephaestus.interfaces.repository.journal_port import JournalPort
+from hephaestus.interfaces.repository.workspace_port import WorkspacePort
+from hephaestus.interfaces.validation.architecture_audit_port import ArchitectureAuditPort
+from hephaestus.interfaces.validation.syntax_port import SyntaxPort
+from hephaestus.interfaces.verification.verifier import Verifier
+from hephaestus.repositories.git_repository import GitRepository
+from hephaestus.services.file_inventory import FileInventory
+from hephaestus.services.journal import Journal
+from hephaestus.services.prompt_renderer import PromptRenderer
+from hephaestus.services.role_authority import RoleAuthority
+from hephaestus.services.role_reports import RoleReports
+from hephaestus.services.workspace import Workspace
+from hephaestus.validators.architecture_audit import ArchitectureAudit
+from hephaestus.validators.binding_audit import BindingAudit
+from hephaestus.validators.boundary_inspector import BoundaryInspector
+from hephaestus.validators.contract_inspection import ContractInspection
+from hephaestus.validators.standards import Standards
+from hephaestus.validators.syntax_inspector import SyntaxInspector
+
+
+class Composition:
+    def __init__(self, limits: EngineeringLimits | None = None) -> None:
+        self.limits = limits if limits is not None else EngineeringLimits()
+        self.inventory: InventoryPort = FileInventory()
+
+    def journal_factory(self, root: Path) -> JournalPort:
+        return Journal(root, self.limits)
+
+    def workspace_factory(self, root: Path, policy: Policy) -> WorkspacePort:
+        return Workspace(root, WorkspaceSettings(policy, self.inventory))
+
+    def build_workflow(self, agent: Agent, verifier: Verifier) -> WorkflowPort:
+        reports, authority = RoleReports(ReviewCriteria()), RoleAuthority()
+        codec, prompts = ReportCodec(PayloadParser()), PromptRenderer(PromptText())
+        team = EngineeringTeam(agent, TeamServices(
+            verifier, reports, authority, self.inventory, prompts, codec, self.limits))
+        repository = GitRepository(self.limits, self.inventory)
+        standards = Standards(self.syntax(), ContractInspection())
+        delivery = Delivery(team, DeliveryServices(standards, repository, reports, authority))
+        services = WorkflowServices(self.journal_factory, self.workspace_factory, repository,
+                                    delivery, reports, authority, standards)
+        return Workflow(team, services)
+
+    def compose(self, config: PiConfig, verification: tuple[tuple[str, ...], int]) -> WorkflowPort:
+        runner = SubprocessRunner()
+        return self.build_workflow(PiAgent(config, PiServices(
+            runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()))),
+            LocalVerifier(verification, runner))
+
+    def syntax(self) -> SyntaxPort:
+        return SyntaxInspector(self.limits, BoundaryInspector())
+
+    def audit(self, root: Path) -> tuple[str, ...]:
+        auditor: ArchitectureAuditPort = ArchitectureAudit(AuditServices(
+            RegistryReader(), BindingAudit(), self.syntax()))
+        return auditor.audit(root)
+
+    @staticmethod
+    def main() -> int:
+        cli: CliPort = Cli(Composition())
+        return cli.run()
+
+
+if __name__ == "__main__":
+    raise SystemExit(Composition.main())

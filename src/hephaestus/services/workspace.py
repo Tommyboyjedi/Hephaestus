@@ -1,0 +1,64 @@
+from pathlib import Path
+
+from hephaestus.data_classes.engineering.workspace_settings import WorkspaceSettings
+from hephaestus.data_classes.reports.file_proposal import FileProposal
+from hephaestus.data_classes.repository.manifest import Manifest
+from hephaestus.enums.role import Role
+from hephaestus.exceptions.engineering_error import EngineeringError
+
+
+class Workspace:
+    def __init__(self, root: Path, services: WorkspaceSettings) -> None:
+        self.root = root
+        self.policy = services.policy
+        self.inventory = services.inventory
+        self.baseline = self.inventory.scan(root)
+
+    def apply(self, role: Role, response: FileProposal) -> tuple[str, ...]:
+        if not response.files or len(response.files) > self.policy.limits.proposal_files:
+            raise EngineeringError("Expected bounded nonempty file replacements")
+        changes: dict[str, str] = {}
+        for item in response.files:
+            name, content = item.path, item.content
+            self.policy.safe_path(name)
+            if name in changes or len(content.encode()) > self.policy.limits.file_bytes:
+                raise EngineeringError("Duplicate or oversized replacement")
+            self._authorize(role, name)
+            changes[name] = content
+        for name, content in changes.items():
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8")
+        return tuple(sorted(changes))
+
+    def _authorize(self, role: Role, name: str) -> None:
+        if self.policy.is_protected(name):
+            raise EngineeringError("Protected path: " + name)
+        is_test = self.policy.matches(name, self.policy.tests) or any(
+            part in ("test", "tests") or part.startswith("test_") or part.endswith("_test.py")
+            for part in self.policy.safe_path(name).parts)
+        allowed = (role == Role.TESTER and is_test and not self.baseline.contains(name)
+                   and not (self.root / name).exists() and self.policy.matches(name, self.policy.tests))
+        allowed |= (role == Role.DEVELOPER and not is_test and self.policy.matches(name, self.policy.source))
+        if not allowed:
+            raise EngineeringError("Unauthorized " + role.value + " path: " + name)
+        path = self.root / name
+        if path.is_symlink() or any(parent.is_symlink() for parent in path.parents
+                                    if parent != self.root.parent):
+            raise EngineeringError("Symlink in replacement path")
+        if path.exists() and not path.is_file():
+            raise EngineeringError("Not a regular file: " + name)
+
+    def current_manifest(self) -> Manifest:
+        return self.inventory.scan(self.root)
+
+    def freeze_tests(self) -> Manifest:
+        return Manifest(tuple(item for item in self.current_manifest().entries
+                              if not self.baseline.contains(item.path)
+                              or not self.policy.matches(item.path, self.policy.source)
+                              or self.policy.matches(item.path, self.policy.tests)
+                              or self.policy.is_protected(item.path)))
+
+    def assert_frozen(self, frozen: Manifest) -> None:
+        if not self.current_manifest().includes(frozen):
+            raise EngineeringError("Protected candidate content changed")

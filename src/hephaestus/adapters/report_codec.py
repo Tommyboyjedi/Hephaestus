@@ -1,0 +1,39 @@
+import json
+from dataclasses import asdict
+
+from hephaestus.data_classes.reports.json_record import JsonRecord
+from hephaestus.data_classes.reports.role_response import RoleResponse
+from hephaestus.exceptions.engineering_error import EngineeringError
+from hephaestus.interfaces.verification.payload_parser_port import PayloadParserPort
+
+
+class ReportCodec:
+    def __init__(self, parser: PayloadParserPort) -> None:
+        self.parser = parser
+
+    def decode(self, text: str) -> RoleResponse:
+        try:
+            raw = json.loads(text)
+            if not isinstance(raw, dict):
+                raise EngineeringError("PI returned a nonobject")
+            keys = frozenset(raw)
+            decoders = {
+                frozenset(("design", "contracts", "source_paths", "invariants", "acceptance")):
+                    "plan",
+                frozenset(("summary", "files")): "proposal",
+                frozenset(("rationale", "files")): "proposal",
+                frozenset(("verdict", "findings", "evidence")): "test",
+                frozenset(("verdict", "findings", "solid", "polymorphism", "test_adequacy",
+                           "engineering_compliant", "evidence")): "review",
+                frozenset(("advice", "requires_operator")): "advice",
+                frozenset(("escalation",)): "escalation",
+                frozenset(("blocked",)): "escalation",
+            }
+            if keys not in decoders:
+                raise EngineeringError("Invalid role report schema")
+            return self.parser.parse(JsonRecord(text), decoders[keys])
+        except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+            raise EngineeringError("PI did not return strict JSON or valid report schema") from error
+
+    def encode(self, response: RoleResponse) -> str:
+        return json.dumps(asdict(response), ensure_ascii=False)

@@ -1,0 +1,12 @@
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class PiConfig:
+    executable: str
+    provider: str
+    model: str
+    timeout: int
+    agent_dir: Path
+    prefix: tuple[str, ...] = ()
