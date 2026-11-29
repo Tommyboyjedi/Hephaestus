@@ -761,6 +761,21 @@
       "name": "data_classes.engineering.intake_services.IntakeServices",
       "reason": "Immutable verification defaults or dependency bundle.",
       "methods": []
+    },
+    {
+      "name": "data_classes.reports.behaviour_step.BehaviourStep",
+      "reason": "Immutable typed recovery or decomposition record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.recovery_diagnosis.RecoveryDiagnosis",
+      "reason": "Immutable typed recovery or decomposition record.",
+      "methods": []
+    },
+    {
+      "name": "configuration.recovery_prompt.RecoveryPrompt",
+      "reason": "Immutable typed recovery or decomposition record.",
+      "methods": []
     }
   ]
 }

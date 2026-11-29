@@ -20,6 +20,10 @@ class Standards:
                     raise EngineeringError(name + ': ' + '; '.join(issues))
         self._structure(request)
 
+    def check_step(self, request: StandardsRequest) -> None:
+        self._syntax(request)
+        self._structure(request)
+
     def check(self, request: StandardsRequest) -> None:
         self._syntax(request)
         indexed = {(c.implementation_file, c.implementation) for c in request.contracts}

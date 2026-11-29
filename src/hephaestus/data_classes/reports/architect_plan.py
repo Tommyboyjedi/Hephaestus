@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from hephaestus.data_classes.architecture.contract import Contract
+from hephaestus.data_classes.reports.behaviour_step import BehaviourStep
 
 
 @dataclass(frozen=True)
@@ -11,3 +12,4 @@ class ArchitectPlan:
     invariants: tuple[str, ...]
     acceptance: tuple[str, ...]
     architecture_manifest: str = ""
+    steps: tuple[BehaviourStep, ...] = ()
