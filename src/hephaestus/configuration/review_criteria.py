@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class ReviewCriteria:
-    engineering_rules: tuple[str, ...] = tuple(f"ENG-{number:03d}" for number in range(1, 17))
+    engineering_rules: tuple[str, ...] = tuple(f"ENG-{number:03d}" for number in range(1, 22))
 
     @property
     def names(self) -> frozenset[str]:

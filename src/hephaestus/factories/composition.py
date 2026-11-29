@@ -7,6 +7,7 @@ from hephaestus.adapters.registry_reader import RegistryReader
 from hephaestus.adapters.report_codec import ReportCodec
 from hephaestus.adapters.subprocess_runner import SubprocessRunner
 from hephaestus.configuration.engineering_limits import EngineeringLimits
+from hephaestus.configuration.package_rules import PackageRules
 from hephaestus.configuration.pi_config import PiConfig
 from hephaestus.configuration.policy import Policy
 from hephaestus.configuration.prompt_text import PromptText
@@ -15,6 +16,7 @@ from hephaestus.controllers.delivery import Delivery
 from hephaestus.controllers.engineering_team import EngineeringTeam
 from hephaestus.controllers.workflow import Workflow
 from hephaestus.data_classes.architecture.audit_services import AuditServices
+from hephaestus.data_classes.architecture.syntax_services import SyntaxServices
 from hephaestus.data_classes.engineering.delivery_services import DeliveryServices
 from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.engineering.team_services import TeamServices
@@ -41,6 +43,8 @@ from hephaestus.validators.architecture_audit import ArchitectureAudit
 from hephaestus.validators.binding_audit import BindingAudit
 from hephaestus.validators.boundary_inspector import BoundaryInspector
 from hephaestus.validators.contract_inspection import ContractInspection
+from hephaestus.validators.package_dependency_inspector import PackageDependencyInspector
+from hephaestus.validators.package_inspector import PackageInspector
 from hephaestus.validators.standards import Standards
 from hephaestus.validators.syntax_inspector import SyntaxInspector
 
@@ -75,7 +79,9 @@ class Composition:
             LocalVerifier(verification, runner))
 
     def syntax(self) -> SyntaxPort:
-        return SyntaxInspector(self.limits, BoundaryInspector())
+        rules = PackageRules()
+        return SyntaxInspector(self.limits, SyntaxServices(BoundaryInspector(),
+            PackageInspector(rules, PackageDependencyInspector(rules))))
 
     def audit(self, root: Path) -> tuple[str, ...]:
         auditor: ArchitectureAuditPort = ArchitectureAudit(AuditServices(

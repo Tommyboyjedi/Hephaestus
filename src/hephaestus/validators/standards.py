@@ -14,6 +14,7 @@ class Standards:
 
     def check_tests(self, request: StandardsRequest) -> None:
         self._syntax(request)
+        self._structure(request)
 
     def check(self, request: StandardsRequest) -> None:
         self._syntax(request)
@@ -41,6 +42,17 @@ class Standards:
                 if not self.contracts.protocol(node) and (name, node.name) not in indexed:
                     kind = "new" if old is None else "modified"
                     raise EngineeringError("Missing " + kind + " behavioural contract: " + node.name)
+
+        self._structure(request)
+
+    def _structure(self, request: StandardsRequest) -> None:
+        for name in request.changed:
+            if not name.endswith('.py'):
+                continue
+            tree = ast.parse((request.candidate / Policy.safe_path(name)).read_text())
+            issues = self.syntax.inspect_package(name, tree)
+            if issues:
+                raise EngineeringError(name + ': ' + '; '.join(issues))
 
     def _syntax(self, request: StandardsRequest) -> None:
         for name in request.changed:

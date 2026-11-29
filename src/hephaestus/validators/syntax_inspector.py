@@ -1,13 +1,13 @@
 import ast
 
 from hephaestus.configuration.engineering_limits import EngineeringLimits
-from hephaestus.interfaces.validation.boundary_port import BoundaryPort
+from hephaestus.data_classes.architecture.syntax_services import SyntaxServices
 
 
 class SyntaxInspector:
-    def __init__(self, limits: EngineeringLimits, boundaries: BoundaryPort) -> None:
+    def __init__(self, limits: EngineeringLimits, services: SyntaxServices) -> None:
         self.limits = limits
-        self.boundaries = boundaries
+        self.services = services
 
     def inspect(self, tree: ast.AST) -> tuple[str, ...]:
         errors = list(self.inspect_layout(tree))
@@ -22,8 +22,11 @@ class SyntaxInspector:
                     errors.append(f"ENG-006 {arms} conditional branches (limit 3)")
         return tuple(errors)
 
+    def inspect_package(self, path: str, tree: ast.Module) -> tuple[str, ...]:
+        return self.services.packages.inspect(path, tree)
+
     def inspect_layout(self, tree: ast.AST) -> tuple[str, ...]:
-        errors = list(self.boundaries.inspect_boundaries(tree))
+        errors = list(self.services.boundaries.inspect_boundaries(tree))
         methods = {id(child) for node in ast.walk(tree) if isinstance(node, ast.ClassDef)
                    for child in node.body if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef))}
         for node in ast.walk(tree):

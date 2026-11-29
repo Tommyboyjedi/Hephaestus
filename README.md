@@ -105,3 +105,8 @@ and candidate evidence before Reviewer final acceptance. Either role can veto a 
 The operator requires class-only implementation, frozen configuration defaults and typed
 records rather than dictionary-based service interfaces. JSON remains the PI wire and run
 artifact format; the application exchanges typed role messages and manifests.
+
+## v0.7 classified packages
+
+Source modules are organised by architectural responsibility with one class per file. See
+[ENG-017–021](docs/ENGINEERING_STANDARDS.md) for the enforced package/dependency rules.

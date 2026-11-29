@@ -66,3 +66,8 @@ DeliveryPort separates implementation correction from workflow preparation. Arch
 are exact, operator-authorized files, immutable within the run. The tester has a separate
 post-implementation test_review phase with an evidence-backed pass/fail report. Acceptance needs
 all deterministic gates, tester pass and independent reviewer approval. Both vetoes are binding.
+
+The production package is classified into interfaces, data_classes, configuration, controllers,
+services, repositories, adapters, validators, factories, enums, exceptions and entrypoints.
+The architecture registry references fully qualified module/class paths. The package gate is shared
+by the self-audit and candidate validation; tests mirror the classification structure.

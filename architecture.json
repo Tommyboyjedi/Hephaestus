@@ -316,9 +316,29 @@
       "implementation": "validators.boundary_inspector.BoundaryInspector",
       "port": "interfaces.validation.boundary_port.BoundaryPort",
       "consumer_module": "validators.syntax_inspector",
-      "receiver": "self.boundaries",
+      "receiver": "self.services.boundaries",
       "annotation_sites": [
-        "validators.syntax_inspector.SyntaxInspector.__init__.boundaries"
+        "data_classes.architecture.syntax_services.SyntaxServices.boundaries"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "validators.package_inspector.PackageInspector",
+      "port": "interfaces.validation.package_port.PackagePort",
+      "consumer_module": "validators.syntax_inspector",
+      "receiver": "self.services.packages",
+      "annotation_sites": [
+        "data_classes.architecture.syntax_services.SyntaxServices.packages"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "validators.package_dependency_inspector.PackageDependencyInspector",
+      "port": "interfaces.validation.package_dependency_port.PackageDependencyPort",
+      "consumer_module": "validators.package_inspector",
+      "receiver": "self.dependencies",
+      "annotation_sites": [
+        "validators.package_inspector.PackageInspector.__init__.dependencies"
       ],
       "additional_consumers": []
     }
@@ -592,6 +612,16 @@
     {
       "name": "data_classes.architecture.consumer_site.ConsumerSite",
       "reason": "Immutable consumer location.",
+      "methods": []
+    },
+    {
+      "name": "configuration.package_rules.PackageRules",
+      "reason": "Immutable configuration or abstract dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.syntax_services.SyntaxServices",
+      "reason": "Immutable configuration or abstract dependency bundle.",
       "methods": []
     }
   ]

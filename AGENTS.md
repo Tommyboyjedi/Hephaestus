@@ -21,3 +21,6 @@
 - Run the architecture checker, strict mypy, Ruff, full tests with at least 90% branch coverage
   and secret scanning before accepting changes. Do not waive failed checks.
 - No agent may unilaterally change the architecture registry or acceptance pipeline.
+
+- ENG-017–021: classify source by responsibility, one class per snake_case module, only factories
+  construct/import concrete services, no catch-all packages, tests mirror source classifications.

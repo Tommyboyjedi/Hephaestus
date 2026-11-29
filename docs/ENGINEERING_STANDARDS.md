@@ -93,3 +93,24 @@ Self-audit also checks test and tooling classes for the object-only prohibitions
 The existing pytest framework's fixture and parametrization signatures are excluded from application
 arity checks; new target tests undergo the full syntax gate. Imported type aliases, common mapping
 constructors, dictionary-returning locals and dictionary fields in DTO dataclasses are checked.
+
+## ENG-017–021: package structure
+
+- ENG-017: Python modules reside in src/<application>/<classification>/ or <application>/<classification>/.
+  Classifications: data_classes, interfaces, services, controllers, repositories, adapters, validators,
+  configuration, factories, enums, exceptions, entrypoints. Protocols belong in interfaces; dataclasses
+  in data_classes or configuration; enums and exceptions in their respective packages.
+- ENG-018: one top-level class per snake_case module, including tests. Empty/docstring package
+  initializers and single named type-alias modules in data_classes are the only nonclass modules.
+- ENG-019: only factories import concrete application services; other source packages depend on
+  interfaces, data_classes, configuration, enums and exceptions. No package initializer re-exports.
+- ENG-020: subpackages may group related responsibilities; no misc, miscellaneous, common, helpers,
+  utils or utilities packages. Cohesion of domain subdivisions requires reviewer judgement.
+- ENG-021: tests mirror the source classifications under tests/<classification>/, optionally with
+  corresponding responsibility subpackages. Test doubles are permitted in test packages.
+
+The shared package checker evaluates all Hephaestus production and test modules and every changed
+or new Python file in commissioned assignments. Untouched legacy files are not automatically
+rewritten; an operator must commission and scope migration when needed. The reviewer must supply
+evidence for ENG-017–021 alongside the existing rules. The checker validates imports statically,
+not all dynamic imports or cross-language dependencies. Project-specific verification remains mandatory.

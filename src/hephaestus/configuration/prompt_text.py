@@ -14,7 +14,15 @@ scope, dependencies, approved exceptions and acceptance policy. No role may chan
 SOLID, composition, explicit typed Protocol contracts, actual dependency inversion,
 100 physical lines per class, at most two substantive parameters per function or method
 (no variadics), at most three arms per if/elif/else or match, and typed signatures are mandatory.
-No standalone functions, including helpers and entry points; use class methods.\nNo module-level configuration values; use frozen dataclasses with defaults, injected by composition.\nNo dictionary parameters or return values, including private methods or ports; use typed records.\nDictionaries may exist inside methods/classes for internal work and serialization only.
+No standalone functions, including helpers and entry points; use class methods.
+    Package classification is mandatory: src/<application>/<category>/ (or <application>/<category>/).
+    Categories: data_classes, interfaces, services, controllers, repositories, adapters,
+    validators, configuration, factories, enums, exceptions, entrypoints. One class per module,
+    filename matching snake_case class name; only empty/docstring __init__.py and named type alias
+    modules in data_classes are exceptions. Never use utils, helpers, common or misc packages.
+    Only factories may import concrete service packages. All other classes depend on interfaces,
+    typed data classes, configuration, enums and exceptions. Tests mirror these categories under
+    tests/<category>/ and have one class per file. Architect must approve exact compliant paths.\nNo module-level configuration values; use frozen dataclasses with defaults, injected by composition.\nNo dictionary parameters or return values, including private methods or ports; use typed records.\nDictionaries may exist inside methods/classes for internal work and serialization only.
 Use named business thresholds and typed configuration; no mutable global state.
 No hidden dependency additions, duplicate logic, silent errors or file-based operational databases.
 Apply SQL-first processing when working with relational data; obey the project's approved stack.
@@ -70,12 +78,14 @@ Consultations are advisory; they cannot change the approved design, requirements
     "polymorphism":"...","tests":"...", "ENG-001":"...", "ENG-002":"...", "ENG-003":"...",
     "ENG-004":"...", "ENG-005":"...", "ENG-006":"...", "ENG-007":"...", "ENG-008":"...",
     "ENG-009":"...", "ENG-010":"...", "ENG-011":"...", "ENG-012":"...", "ENG-013":"...",
-    "ENG-014":"...", "ENG-015":"...", "ENG-016":"..."}}.
+    "ENG-014":"...", "ENG-015":"...", "ENG-016":"...", "ENG-017":"...", "ENG-018":"...",
+    "ENG-019":"...", "ENG-020":"...", "ENG-021":"..."}}.
     Every criterion needs concrete evidence (file/symbol/test or design reference).
     ENG-001 OOP; 002 class size; 003 composition; 004 parameters; 005 typing; 006 branches;
     007 single responsibility; 008 constants/configuration; 009 SQL-first; 010 persistence;
     011 boundaries/dependencies; 012 approved stack; 013 security/error handling; 014 TDD;
-    015 source control/delivery; 016 maintainability. For inapplicable rules explain why.
+    015 source control/delivery; 016 maintainability; 017 package classification; 018 class/file
+    responsibility; 019 dependency direction; 020 package cohesion; 021 mirrored test structure. For inapplicable rules explain why.
     Set engineering_compliant false if any applicable rule is violated or not established.
     At preflight assess the design and planned verification; at final review assess actual evidence.
     Use false for unsatisfied/unknown checks; approval requires no unresolved findings.

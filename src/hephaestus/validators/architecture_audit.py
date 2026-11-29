@@ -20,10 +20,16 @@ class ArchitectureAudit:
                 errors.append(module.name + ": nested classes are not allowed")
             errors.extend(module.name + ": " + issue
                           for issue in self.services.syntax.inspect(module.tree))
+            path = 'src/hephaestus/' + module.name.replace('.', '/') + '.py'
+            errors.extend(self.services.syntax.inspect_package(path, module.tree))
         for directory in (root / 'tests', root / 'scripts'):
             for path in sorted(directory.rglob('*.py')):
+                tree = ast.parse(path.read_text())
                 errors.extend(str(path.relative_to(root)) + ': ' + issue for issue in
-                              self.services.syntax.inspect_layout(ast.parse(path.read_text())))
+                              self.services.syntax.inspect_layout(tree))
+                if directory.name == 'tests':
+                    errors.extend(self.services.syntax.inspect_package(
+                        path.relative_to(root).as_posix(), tree))
         for entry in registry.exceptions:
             if not self.services.bindings.exception_valid(entry, source):
                 errors.append(entry.name + ": exception is stale or now contains additional behaviour")
