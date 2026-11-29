@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from hephaestus.collaboration import RoleReports
-from hephaestus.configuration import EngineeringLimits
+from hephaestus.composition import Composition
 from hephaestus.domain import Contract, EngineeringError, Role
 from hephaestus.inventory import FileInventory
 from hephaestus.policy import Policy
@@ -12,7 +12,6 @@ from hephaestus.ports import StandardsRequest
 from hephaestus.report_codec import PayloadParser, ReportCodec
 from hephaestus.reports import ArchitectPlan, FileChange, FileProposal, ReviewCriteria
 from hephaestus.standards import ContractInspection, Standards
-from hephaestus.syntax_rules import SyntaxInspector
 from hephaestus.workspace import Workspace, WorkspaceSettings
 
 
@@ -90,7 +89,7 @@ class TestControls1:
         candidate.mkdir()
         (candidate / "service.py").write_text("class Service:\n    def run(self) -> None: pass\n")
         with pytest.raises(EngineeringError, match="Missing"):
-            Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+            Standards(Composition().syntax(), ContractInspection()).check(
                 StandardsRequest(base, candidate, ("service.py",), (), ()))
 
     def test_contract_checks_consumer(self, tmp_path: Path) -> None:
@@ -108,16 +107,16 @@ class TestControls1:
         contracts = FixtureReports.contracts(json.dumps([{"implementation_file": "service.py",
             "implementation": "Service", "protocol_file": "service.py", "protocol": "Port",
             "consumer_file": "service.py", "consumer": "Consumer"}]))
-        Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+        Standards(Composition().syntax(), ContractInspection()).check(
                 StandardsRequest(base, candidate, ("service.py",), contracts, ()))
         path = candidate / "service.py"
         path.write_text(path.read_text().replace("return self.port.run()", "return 1"))
         with pytest.raises(EngineeringError, match="does not use injected Protocol"):
-            Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+            Standards(Composition().syntax(), ContractInspection()).check(
                 StandardsRequest(base, candidate, ("service.py",), contracts, ()))
         path.write_text(path.read_text().replace("return 1", "return Service().run()"))
         with pytest.raises(EngineeringError, match="directly constructs concrete"):
-            Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+            Standards(Composition().syntax(), ContractInspection()).check(
                 StandardsRequest(base, candidate, ("service.py",), contracts, ()))
 
     def test_review_fails_closed(self) -> None:
@@ -185,7 +184,7 @@ class TestControls2:
         (candidate / "service.py").write_text(
             "class Service:\n" + "".join(f"    field{i} = {i}\n" for i in range(101)))
         with pytest.raises(EngineeringError, match="Class exceeds 100 lines"):
-            Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+            Standards(Composition().syntax(), ContractInspection()).check(
                 StandardsRequest(base, candidate, ("service.py",), (), ()))
 
     @pytest.mark.parametrize(("code", "reason"), [
@@ -202,7 +201,7 @@ class TestControls2:
         candidate.mkdir()
         (candidate / "service.py").write_text(code)
         with pytest.raises(EngineeringError, match=reason):
-            Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+            Standards(Composition().syntax(), ContractInspection()).check(
                 StandardsRequest(base, candidate, ("service.py",), (), ()))
 
     def test_existing_protocol_cannot_be_redefined(self, tmp_path: Path) -> None:
@@ -213,7 +212,7 @@ class TestControls2:
         (base / "service.py").write_text(original)
         (candidate / "service.py").write_text(original.replace("-> int", "-> str"))
         with pytest.raises(EngineeringError, match="Existing Protocol changed"):
-            Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+            Standards(Composition().syntax(), ContractInspection()).check(
                 StandardsRequest(base, candidate, ("service.py",), (), ()))
 
 
@@ -232,9 +231,9 @@ class TestControls3:
         (base / "service.py").write_text("class Legacy:\n    def run(self) -> int: return 1\n")
         (candidate / "service.py").write_text("class Legacy:\n    def run(self) -> int: return 2\n")
         with pytest.raises(EngineeringError, match="Missing modified behavioural contract"):
-            Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+            Standards(Composition().syntax(), ContractInspection()).check(
                 StandardsRequest(base, candidate, ("service.py",), (), ()))
-        Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+        Standards(Composition().syntax(), ContractInspection()).check(
             StandardsRequest(base, candidate, ("service.py",), (), ("service.py:Legacy",)))
 
     @pytest.mark.parametrize(("code", "reason"), [
@@ -252,5 +251,5 @@ class TestControls3:
         candidate.mkdir()
         (candidate / "service.py").write_text(code)
         with pytest.raises(EngineeringError, match=reason):
-            Standards(SyntaxInspector(EngineeringLimits()), ContractInspection()).check(
+            Standards(Composition().syntax(), ContractInspection()).check(
                 StandardsRequest(base, candidate, ("service.py",), (), ()))

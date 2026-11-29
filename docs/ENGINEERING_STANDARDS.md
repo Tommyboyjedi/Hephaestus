@@ -88,3 +88,8 @@ The shared SyntaxInspector rejects standalone functions, module assignments, dic
 Any annotations and literal dictionary returns, as well as previous limits. These structural
 checks do not prove every dynamically constructed value's type; strict typing and reviewer
 inspection remain mandatory. No agent may introduce exceptions to these three rules.
+
+Self-audit also checks test and tooling classes for the object-only prohibitions and class-size limit.
+The existing pytest framework's fixture and parametrization signatures are excluded from application
+arity checks; new target tests undergo the full syntax gate. Imported type aliases, common mapping
+constructors, dictionary-returning locals and dictionary fields in DTO dataclasses are checked.

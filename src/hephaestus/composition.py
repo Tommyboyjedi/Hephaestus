@@ -6,6 +6,7 @@ from .adapters import LocalVerifier, PiAgent, PiConfig, PiServices, SubprocessRu
 from .audit import ArchitectureAudit, ArchitectureAuditPort, AuditServices
 from .audit_contracts import BindingAudit
 from .audit_records import RegistryReader
+from .boundary_rules import BoundaryInspector
 from .cli import Cli
 from .collaboration import RoleAuthority, RoleReports
 from .configuration import EngineeringLimits
@@ -26,7 +27,7 @@ from .report_codec import PayloadParser, ReportCodec
 from .reports import ReviewCriteria
 from .repository import GitRepository
 from .standards import ContractInspection, Standards
-from .syntax_rules import SyntaxInspector
+from .syntax_rules import SyntaxInspector, SyntaxPort
 from .workflow import Delivery, EngineeringTeam, Journal, Workflow
 from .workspace import Workspace, WorkspaceSettings
 
@@ -48,7 +49,7 @@ class Composition:
         team = EngineeringTeam(agent, TeamServices(
             verifier, reports, authority, self.inventory, prompts, codec, self.limits))
         repository = GitRepository(self.limits, self.inventory)
-        standards = Standards(SyntaxInspector(self.limits), ContractInspection())
+        standards = Standards(self.syntax(), ContractInspection())
         delivery = Delivery(team, DeliveryServices(standards, repository, reports, authority))
         services = WorkflowServices(self.journal_factory, self.workspace_factory, repository,
                                     delivery, reports, authority, standards)
@@ -60,9 +61,12 @@ class Composition:
             runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()))),
             LocalVerifier(verification, runner))
 
+    def syntax(self) -> SyntaxPort:
+        return SyntaxInspector(self.limits, BoundaryInspector())
+
     def audit(self, root: Path) -> tuple[str, ...]:
         auditor: ArchitectureAuditPort = ArchitectureAudit(AuditServices(
-            RegistryReader(), BindingAudit(), SyntaxInspector(self.limits)))
+            RegistryReader(), BindingAudit(), self.syntax()))
         return auditor.audit(root)
 
     @staticmethod

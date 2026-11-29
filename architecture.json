@@ -178,6 +178,12 @@
       "annotation_sites": [
         "standards.Standards.__init__.syntax",
         "audit.AuditServices.syntax"
+      ],
+      "additional_consumers": [
+        {
+          "module": "audit",
+          "receiver": "self.services.syntax"
+        }
       ]
     },
     {
@@ -232,6 +238,15 @@
       "receiver": "self.services.registry",
       "annotation_sites": [
         "audit.AuditServices.registry"
+      ]
+    },
+    {
+      "implementation": "boundary_rules.BoundaryInspector",
+      "port": "boundary_rules.BoundaryPort",
+      "consumer_module": "syntax_rules",
+      "receiver": "self.boundaries",
+      "annotation_sites": [
+        "syntax_rules.SyntaxInspector.__init__.boundaries"
       ]
     }
   ],
