@@ -33,3 +33,4 @@ class EvidenceContext:
     requester: str = ""
     question: str = ""
     consultations: tuple[Consultation, ...] = ()
+    compliance_findings: tuple[str, ...] = ()

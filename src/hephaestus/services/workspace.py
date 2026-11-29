@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from hephaestus.data_classes.engineering.migration_proposal import MigrationProposal
 from hephaestus.data_classes.engineering.workspace_settings import WorkspaceSettings
 from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.repository.manifest import Manifest
@@ -21,6 +22,8 @@ class Workspace:
         for item in response.files:
             name, content = item.path, item.content
             self.policy.safe_path(name)
+            if content is None:
+                raise EngineeringError("Deletion is allowed only during mandatory normalization")
             if name in changes or len(content.encode()) > self.policy.limits.file_bytes:
                 raise EngineeringError("Duplicate or oversized replacement")
             self._authorize(role, name)
@@ -30,6 +33,40 @@ class Workspace:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content, encoding="utf-8")
         return tuple(sorted(changes))
+
+    def migrate(self, request: MigrationProposal) -> None:
+        files = request.proposal.files
+        if len(files) > self.policy.limits.proposal_files:
+            raise EngineeringError("Normalization proposal exceeds batch limit")
+        seen: set[str] = set()
+        for item in files:
+            name = item.path
+            parts = self.policy.safe_path(name).parts
+            is_test = parts[0] == "tests" or any(
+                part.startswith("test_") or part.endswith("_test.py") for part in parts)
+            if (name not in request.scope or name in seen or not name.endswith(".py")
+                    or self.policy.is_protected(name) or request.role not in (Role.TESTER, Role.DEVELOPER)
+                    or is_test != (request.role == Role.TESTER)):
+                raise EngineeringError("Unauthorized normalization path: " + name)
+            path = self.root / name
+            if path.is_symlink() or any(parent.is_symlink() for parent in path.parents):
+                raise EngineeringError("Symlink in normalization path")
+            if item.content is None and not path.is_file():
+                raise EngineeringError("Normalization deletion must name existing file")
+            if item.content is not None and (len(item.content.encode()) > self.policy.limits.file_bytes
+                                            or path.exists() and not path.is_file()):
+                raise EngineeringError("Invalid normalization replacement")
+            seen.add(name)
+        if request.role == Role.TESTER and any(item.content is None for item in files) and not any(
+                item.content is not None for item in files):
+            raise EngineeringError("Test migration must preserve tests in replacement files")
+        for item in files:
+            path = self.root / item.path
+            if item.content is None:
+                path.unlink()
+                continue
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(item.content, encoding="utf-8")
 
     def _authorize(self, role: Role, name: str) -> None:
         if self.policy.is_protected(name):

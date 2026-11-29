@@ -43,6 +43,9 @@ class Delivery:
                               if item.path.startswith('tests/')
                               and workspace.baseline.get(item.path) is None)
                 self.services.standards.check_tests(StandardsRequest(baseline, root, tests, (), ()))
+                issues = self.services.compliance.inspect(root)
+                if issues:
+                    raise EngineeringError("Whole repository noncompliant: " + "; ".join(issues))
             except (EngineeringError, SyntaxError) as error:
                 context = replace(context, feedback=Feedback(str(error)))
                 journal.record("rejected", json.dumps(str(error)))

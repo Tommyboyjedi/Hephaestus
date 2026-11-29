@@ -111,8 +111,18 @@ constructors, dictionary-returning locals and dictionary fields in DTO dataclass
   approved architect plan during test design, and exist in the completed candidate. Test doubles
   are permitted in test packages.
 
-The shared package checker evaluates all Hephaestus production and test modules and every changed
-or new Python file in commissioned assignments. Untouched legacy files are not automatically
-rewritten; an operator must commission and scope migration when needed. The reviewer must supply
+The shared package checker evaluates all Hephaestus production and test modules and the entire candidate repository on intake and before acceptance. Existing legacy code is
+mandatorily normalized before feature work; no legacy standard or grandfathering. The reviewer must supply
 evidence for ENG-017–021 alongside the existing rules. The checker validates imports statically,
 not all dynamic imports or cross-language dependencies. Project-specific verification remains mandatory.
+
+## Mandatory normalization (no legacy exemptions)
+
+Every job starts with whole-repository compliance inspection and independent intake review. Any
+noncompliance commissions a behaviour-preserving normalization phase automatically, before the
+requested feature reaches its architect. Exact migration paths must be approved by the architect;
+only the tester may migrate tests and only the developer may migrate source. Deletions require
+explicit null content and are forbidden in ordinary feature work. Original snapshots, trusted
+verification commands, protected files and independent approvals remain authoritative. Normalization
+must pass the whole-repository scan, trusted verification and tester/reviewer review before a new
+normalized baseline is established. Failure blocks feature work; no partial candidate is accepted.

@@ -85,6 +85,10 @@
         {
           "module": "controllers.delivery",
           "receiver": "workspace"
+        },
+        {
+          "module": "controllers.normalization",
+          "receiver": "request.workspace"
         }
       ]
     },
@@ -249,6 +253,10 @@
         {
           "module": "validators.architecture_audit",
           "receiver": "self.services.syntax"
+        },
+        {
+          "module": "validators.repository_compliance",
+          "receiver": "self.syntax"
         }
       ]
     },
@@ -341,6 +349,32 @@
         "validators.package_inspector.PackageInspector.__init__.dependencies"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.normalization.Normalization",
+      "port": "interfaces.engineering.normalization_port.NormalizationPort",
+      "consumer_module": "controllers.workflow",
+      "receiver": "self.services.normalization",
+      "annotation_sites": [
+        "data_classes.engineering.workflow_services.WorkflowServices.normalization"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "validators.repository_compliance.RepositoryCompliance",
+      "port": "interfaces.validation.repository_compliance_port.RepositoryCompliancePort",
+      "consumer_module": "controllers.normalization",
+      "receiver": "self.services.compliance",
+      "annotation_sites": [
+        "data_classes.engineering.normalization_services.NormalizationServices.compliance",
+        "data_classes.engineering.delivery_services.DeliveryServices.compliance"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.delivery",
+          "receiver": "self.services.compliance"
+        }
+      ]
     }
   ],
   "exceptions": [
@@ -622,6 +656,26 @@
     {
       "name": "data_classes.architecture.syntax_services.SyntaxServices",
       "reason": "Immutable configuration or abstract dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.migration_proposal.MigrationProposal",
+      "reason": "Immutable request or configuration record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.normalization_request.NormalizationRequest",
+      "reason": "Immutable request or configuration record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.normalization_services.NormalizationServices",
+      "reason": "Immutable request or configuration record.",
+      "methods": []
+    },
+    {
+      "name": "configuration.normalization_prompt.NormalizationPrompt",
+      "reason": "Immutable request or configuration record.",
       "methods": []
     }
   ]

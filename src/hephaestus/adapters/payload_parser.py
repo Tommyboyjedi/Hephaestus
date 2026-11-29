@@ -47,8 +47,9 @@ class PayloadParser:
         for item in raw["files"]:
             if not isinstance(item, dict) or set(item) != {"path", "content"}:
                 raise EngineeringError("Invalid file replacement")
-            if not isinstance(item["path"], str) or not isinstance(item["content"], str):
-                raise EngineeringError("Path and content must be strings")
+            if not isinstance(item["path"], str) or (item["content"] is not None
+                    and not isinstance(item["content"], str)):
+                raise EngineeringError("Path must be a string; content must be a string or explicit null")
             files.append(FileChange(item["path"], item["content"]))
         return FileProposal(self._text(raw[key]), tuple(files), key)
 

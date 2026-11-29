@@ -4,6 +4,7 @@ from dataclasses import replace
 
 from hephaestus.data_classes.engineering.delivery_request import DeliveryRequest
 from hephaestus.data_classes.engineering.job import Job
+from hephaestus.data_classes.engineering.normalization_request import NormalizationRequest
 from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.engineering.standards_request import StandardsRequest
 from hephaestus.data_classes.engineering.verification_request import VerificationRequest
@@ -55,6 +56,8 @@ class Workflow:
         for command in (*job.policy.verify, job.policy.red):
             if self.team.verify(VerificationRequest(baseline, journal, command)) != 0:
                 raise EngineeringError("Baseline verification failed")
+        baseline = self.services.normalization.run(NormalizationRequest(job, prepared, journal, workspace, context))
+        workspace = self.services.workspace(root, job.policy)
         plan = self.team.role(RoleRequest(Role.ARCHITECT, root, journal,
                                          replace(context, phase="design")))
         if not isinstance(plan, ArchitectPlan):

@@ -13,11 +13,13 @@ from hephaestus.configuration.policy import Policy
 from hephaestus.configuration.prompt_text import PromptText
 from hephaestus.configuration.review_criteria import ReviewCriteria
 from hephaestus.controllers.delivery import Delivery
+from hephaestus.controllers.normalization import Normalization
 from hephaestus.controllers.engineering_team import EngineeringTeam
 from hephaestus.controllers.workflow import Workflow
 from hephaestus.data_classes.architecture.audit_services import AuditServices
 from hephaestus.data_classes.architecture.syntax_services import SyntaxServices
 from hephaestus.data_classes.engineering.delivery_services import DeliveryServices
+from hephaestus.data_classes.engineering.normalization_services import NormalizationServices
 from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.engineering.team_services import TeamServices
 from hephaestus.data_classes.engineering.workflow_services import WorkflowServices
@@ -45,6 +47,7 @@ from hephaestus.validators.boundary_inspector import BoundaryInspector
 from hephaestus.validators.contract_inspection import ContractInspection
 from hephaestus.validators.package_dependency_inspector import PackageDependencyInspector
 from hephaestus.validators.package_inspector import PackageInspector
+from hephaestus.validators.repository_compliance import RepositoryCompliance
 from hephaestus.validators.standards import Standards
 from hephaestus.validators.syntax_inspector import SyntaxInspector
 
@@ -67,9 +70,11 @@ class Composition:
             verifier, reports, authority, self.inventory, prompts, codec, self.limits))
         repository = GitRepository(self.limits, self.inventory)
         standards = Standards(self.syntax(), ContractInspection())
-        delivery = Delivery(team, DeliveryServices(standards, repository, reports, authority))
+        compliance = RepositoryCompliance(self.syntax())
+        normalization = Normalization(team, NormalizationServices(compliance, repository, reports, standards))
+        delivery = Delivery(team, DeliveryServices(standards, compliance, repository, reports, authority))
         services = WorkflowServices(self.journal_factory, self.workspace_factory, repository,
-                                    delivery, reports, authority, standards)
+                                    delivery, reports, authority, standards, normalization)
         return Workflow(team, services)
 
     def compose(self, config: PiConfig, verification: tuple[tuple[str, ...], int]) -> WorkflowPort:

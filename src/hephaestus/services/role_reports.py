@@ -17,7 +17,7 @@ class RoleReports:
         role, phase = role_phase
         valid = {
             Role.ARCHITECT: isinstance(response, ArchitectPlan),
-            Role.TESTER: (isinstance(response, TestAssessment) if phase == "test_review"
+            Role.TESTER: (isinstance(response, TestAssessment) if phase in ("test_review", "normalization_test_review")
                           else isinstance(response, FileProposal) and response.kind == "rationale"),
             Role.DEVELOPER: isinstance(response, FileProposal) and response.kind == "summary",
             Role.REVIEWER: isinstance(response, Review),

@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from hephaestus.configuration.policy import Policy
+from hephaestus.interfaces.engineering.normalization_port import NormalizationPort
 from hephaestus.interfaces.engineering.delivery_port import DeliveryPort
 from hephaestus.interfaces.engineering.role_authority_port import RoleAuthorityPort
 from hephaestus.interfaces.engineering.role_reports_port import RoleReportsPort
@@ -21,3 +22,4 @@ class WorkflowServices:
     reports: RoleReportsPort
     authority: RoleAuthorityPort
     standards: StandardsPort
+    normalization: NormalizationPort
