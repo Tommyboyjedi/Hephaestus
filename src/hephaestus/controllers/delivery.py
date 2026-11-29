@@ -1,5 +1,6 @@
 import json
-from dataclasses import replace
+import shutil
+from dataclasses import asdict, replace
 
 from hephaestus.data_classes.engineering.delivery_request import DeliveryRequest
 from hephaestus.data_classes.engineering.delivery_services import DeliveryServices
@@ -7,8 +8,8 @@ from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.engineering.standards_request import StandardsRequest
 from hephaestus.data_classes.engineering.verification_request import VerificationRequest
 from hephaestus.data_classes.reports.blocker import Blocker
+from hephaestus.data_classes.reports.evidence_context import EvidenceContext
 from hephaestus.data_classes.reports.feedback import Feedback
-from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.test_assessment import TestAssessment
 from hephaestus.enums.role import Role
@@ -22,18 +23,34 @@ class Delivery:
         self.services = services
 
     def run(self, request: DeliveryRequest) -> str:
+        checkpoint = request.journal.root / "implementation-checkpoint"
+        shutil.copytree(request.root, checkpoint)
+        try:
+            for cycle in range(request.job.policy.limits.recovery_rounds + 1):
+                if cycle:
+                    request = self.services.recovery.prepare(request, checkpoint)
+                    shutil.rmtree(checkpoint)
+                    shutil.copytree(request.root, checkpoint)
+                if request.context.preflight is None:
+                    continue
+                context = self._round(request)
+                if context is None:
+                    return "accepted"
+                request = replace(request, context=context)
+            request.journal.record_escalation(Blocker("controller", "Correction budget exhausted",
+                feedback=request.context.feedback, diagnosis=request.context.recovery_diagnosis))
+            raise EngineeringError("Correction budget exhausted")
+        finally:
+            shutil.rmtree(checkpoint)
+
+    def _round(self, request: DeliveryRequest) -> EvidenceContext | None:
         job, journal, workspace = request.job, request.journal, request.workspace
         baseline, root = request.baseline, request.root
         context = request.context
         for attempt in range(job.policy.max_attempts):
             context = replace(context, attempt=attempt + 1)
-            response = self.team.role(RoleRequest(Role.DEVELOPER, root, journal,
-                                                 replace(context, phase="implementation")))
             try:
-                self.services.authority.validate_source_proposal(response, request.scope)
-                if not isinstance(response, FileProposal):
-                    raise EngineeringError("Developer did not propose source")
-                workspace.apply(Role.DEVELOPER, response)
+                summary = self.services.steps.apply(request, context)
                 changed = tuple(item.path for item in workspace.current_manifest().entries
                                 if workspace.baseline.get(item.path) != item.digest
                                 and not request.frozen.contains(item.path))
@@ -47,7 +64,9 @@ class Delivery:
                 if issues:
                     raise EngineeringError("Whole repository noncompliant: " + "; ".join(issues))
             except (EngineeringError, SyntaxError) as error:
-                context = replace(context, feedback=Feedback(str(error)))
+                if journal.has_escalation():
+                    raise
+                context = self._failure(context, Feedback(str(error)))
                 journal.record("rejected", json.dumps(str(error)))
                 workspace.assert_frozen(request.frozen)
                 continue
@@ -64,7 +83,7 @@ class Delivery:
                 raise EngineeringError("Tester did not assess candidate")
             review = self.team.role(RoleRequest(Role.REVIEWER, root, journal, replace(
                 evidence, phase="final_review", test_assessment=assessment,
-                developer_summary=response.description)))
+                developer_summary=summary)))
             if not isinstance(review, Review):
                 raise EngineeringError("Reviewer did not assess candidate")
             workspace.assert_frozen(request.frozen)
@@ -72,9 +91,11 @@ class Delivery:
                     and self.services.reports.review_approved(review)):
                 journal.record("accepted-manifest", json.dumps({
                     item.path: item.digest for item in workspace.current_manifest().entries}))
-                return "accepted"
-            context = replace(context, feedback=Feedback("Correction required", codes,
-                                                         assessment, review, evidence.verification_logs))
-        journal.record_escalation(Blocker("controller", "Correction budget exhausted",
-                                          feedback=context.feedback))
-        raise EngineeringError("Correction budget exhausted")
+                return None
+            context = self._failure(context, Feedback("Correction required", codes,
+                                     assessment, review, evidence.verification_logs))
+            journal.record("attempt-feedback", json.dumps(asdict(context.feedback)))
+        return context
+
+    def _failure(self, context: EvidenceContext, feedback: Feedback) -> EvidenceContext:
+        return replace(context, feedback=feedback, failures=(*context.failures, replace(feedback, logs=())))

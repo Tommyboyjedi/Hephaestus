@@ -90,11 +90,11 @@ class Workflow:
                           red_evidence=journal.verification_logs(1))
         preflight = self.team.role(RoleRequest(Role.REVIEWER, root, journal, replace(
             context, phase="preflight", candidate_diff=self.services.repository.diff(baseline, root))))
-        if not isinstance(preflight, Review) or not self.services.reports.review_approved(preflight):
-            journal.record_escalation(Blocker("reviewer", "Preflight rejected",
-                                              preflight if isinstance(preflight, Review) else None))
-            raise EngineeringError("Preflight rejected")
-        context = replace(context, preflight=preflight, feedback=Feedback(
-            "New tests frozen; baseline green, new tests red; preflight approved."))
+        if isinstance(preflight, Review) and self.services.reports.review_approved(preflight):
+            context = replace(context, preflight=preflight, feedback=Feedback(
+                "New tests frozen; baseline green, new tests red; preflight approved."))
+        else:
+            context = replace(context, feedback=Feedback("Preflight rejected",
+                              review=preflight if isinstance(preflight, Review) else None))
         return self.services.delivery.run(DeliveryRequest(
             job, journal, workspace, baseline, root, plan.contracts, frozen, scope, context))

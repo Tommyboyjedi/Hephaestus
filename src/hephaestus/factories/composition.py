@@ -16,7 +16,9 @@ from hephaestus.configuration.verification_requirements import VerificationRequi
 from hephaestus.controllers.delivery import Delivery
 from hephaestus.controllers.engineering_team import EngineeringTeam
 from hephaestus.controllers.normalization import Normalization
+from hephaestus.controllers.recovery import Recovery
 from hephaestus.controllers.repository_intake import RepositoryIntake
+from hephaestus.controllers.step_delivery import StepDelivery
 from hephaestus.controllers.workflow import Workflow
 from hephaestus.data_classes.architecture.audit_services import AuditServices
 from hephaestus.data_classes.architecture.syntax_services import SyntaxServices
@@ -24,6 +26,8 @@ from hephaestus.data_classes.engineering.delivery_services import DeliveryServic
 from hephaestus.data_classes.engineering.intake_services import IntakeServices
 from hephaestus.data_classes.engineering.normalization_services import NormalizationServices
 from hephaestus.data_classes.engineering.pi_services import PiServices
+from hephaestus.data_classes.engineering.recovery_services import RecoveryServices
+from hephaestus.data_classes.engineering.step_services import StepServices
 from hephaestus.data_classes.engineering.team_services import TeamServices
 from hephaestus.data_classes.engineering.workflow_services import WorkflowServices
 from hephaestus.data_classes.engineering.workspace_settings import WorkspaceSettings
@@ -84,7 +88,10 @@ class Composition:
         intake = RepositoryIntake(team, IntakeServices(compliance, quality))
         normalization = Normalization(team, NormalizationServices(compliance, repository, reports,
             standards, registry, quality, intake))
-        delivery = Delivery(team, DeliveryServices(standards, compliance, repository, reports, authority, quality))
+        recovery = Recovery(team, RecoveryServices(authority, reports, repository, registry, standards))
+        steps = StepDelivery(team, StepServices(authority, standards))
+        delivery = Delivery(team, DeliveryServices(standards, compliance, repository, reports,
+                                                  authority, quality, recovery, steps))
         services = WorkflowServices(self.journal_factory, self.workspace_factory, repository,
                                     delivery, reports, authority, standards, normalization, registry)
         return Workflow(team, services)

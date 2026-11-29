@@ -4,6 +4,7 @@ from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
 from hephaestus.data_classes.reports.evidence_item import EvidenceItem
 from hephaestus.data_classes.reports.file_change import FileChange
 from hephaestus.data_classes.reports.file_proposal import FileProposal
+from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.data_classes.reports.solid_assessment import SolidAssessment
@@ -19,6 +20,9 @@ class ScriptedAgent:
 
     def execute(self, assignment: Assignment) -> RoleResponse:
         self.calls.append(assignment.role)
+        if assignment.phase == "recovery_diagnosis":
+            return RecoveryDiagnosis("requester", "Correction budget exhausted", (assignment.prompt,),
+                                     "Review original failure evidence")
         if assignment.role == Role.ARCHITECT:
             return ArchitectPlan("return 2", (), ("src/demo/data_classes/value.py",),
                                  ("old tests intact",), ("value is 2",))

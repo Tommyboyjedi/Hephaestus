@@ -45,15 +45,11 @@ class PayloadParser:
 
     def _steps(self, record: JsonRecord) -> tuple[BehaviourStep, ...]:
         items = json.loads(record.text).get("steps", [])
-        if not isinstance(items, list):
-            raise EngineeringError("Expected ordered behaviour steps")
-        result = []
-        for item in items:
-            if not isinstance(item, dict) or set(item) != {"description", "source_paths", "acceptance"}:
-                raise EngineeringError("Invalid behaviour step")
-            result.append(BehaviourStep(self._text(item["description"]),
-                                        self._texts(item["source_paths"]), self._texts(item["acceptance"])))
-        return tuple(result)
+        if not isinstance(items, list) or any(not isinstance(item, dict)
+                or set(item) != {"description", "source_paths", "acceptance"} for item in items):
+            raise EngineeringError("Invalid ordered behaviour steps")
+        return tuple(BehaviourStep(self._text(item["description"]),
+                     self._texts(item["source_paths"]), self._texts(item["acceptance"])) for item in items)
 
     def diagnosis(self, record: JsonRecord) -> RecoveryDiagnosis:
         raw = json.loads(record.text)
