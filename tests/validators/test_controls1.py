@@ -12,7 +12,6 @@ from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.factories.composition import Composition
 from hephaestus.services.file_inventory import FileInventory
 from hephaestus.services.workspace import Workspace
-from hephaestus.validators.contract_inspection import ContractInspection
 from hephaestus.validators.standards import Standards
 from tests.validators.control_fixtures import ControlFixtures
 from tests.validators.fixture_reports import FixtureReports
@@ -60,7 +59,7 @@ class TestControls1:
         candidate.mkdir()
         (candidate / "service.py").write_text("class Service:\n    def run(self) -> None: pass\n")
         with pytest.raises(EngineeringError, match="Missing"):
-            Standards(Composition().syntax(), ContractInspection()).check(
+            Standards(Composition().syntax(), Composition().contracts()).check(
                 StandardsRequest(base, candidate, ("service.py",), (), ()))
 
     def test_contract_checks_consumer(self, tmp_path: Path) -> None:
@@ -83,15 +82,19 @@ class TestControls1:
         contracts = FixtureReports.contracts(json.dumps([{"implementation_file": service,
             "implementation": "Service", "protocol_file": port, "protocol": "Port",
             "consumer_file": consumer, "consumer": "Consumer"}]))
+        (candidate / "architecture.json").write_text(json.dumps({"exceptions": [], "bindings": [{
+            "implementation": "services.service.Service", "port": "interfaces.port.Port",
+            "consumer_module": "controllers.consumer", "receiver": "self.port",
+            "annotation_sites": ["controllers.consumer.Consumer.__init__.port"]}]}))
         request = StandardsRequest(base, candidate, (service, port, consumer), contracts, ())
-        Standards(Composition().syntax(), ContractInspection()).check(request)
+        Standards(Composition().syntax(), Composition().contracts()).check(request)
         path = candidate / consumer
         path.write_text(path.read_text().replace("return self.port.run()", "return 1"))
-        with pytest.raises(EngineeringError, match="does not use injected Protocol"):
-            Standards(Composition().syntax(), ContractInspection()).check(request)
+        with pytest.raises(EngineeringError, match="unused contract method"):
+            Standards(Composition().syntax(), Composition().contracts()).check(request)
         path.write_text(path.read_text().replace("return 1", "return Service().run()"))
-        with pytest.raises(EngineeringError, match="directly constructs concrete"):
-            Standards(Composition().syntax(), ContractInspection()).check(request)
+        with pytest.raises(EngineeringError, match="unused contract method"):
+            Standards(Composition().syntax(), Composition().contracts()).check(request)
 
     def test_review_fails_closed(self) -> None:
         report = {"verdict": "approve", "findings": [], "solid": dict.fromkeys("SOLID", True),
@@ -103,3 +106,5 @@ class TestControls1:
         assert not FixtureReports.approved(json.dumps({**report, "solid": {"S": True}}))
         assert not FixtureReports.approved(json.dumps({**report, "engineering_compliant": False}))
         assert not FixtureReports.approved(json.dumps({**report, "evidence": {"S": "only one rule"}}))
+        del report["evidence"]["ENG-022"]
+        assert not FixtureReports.approved(json.dumps(report))

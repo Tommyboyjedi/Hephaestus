@@ -20,8 +20,8 @@ class TestNormalization:
         (root / "src/demo/data_classes/value.py").rename(root / "src/demo/legacy.py")
         (root / "tests/data_classes/test_old.py").unlink()
         (root / "tests/test_old.py").write_text(
-            "from pathlib import Path\n\ndef test_existing():\n"
-            "    assert 'class Value:' in Path('src/demo/legacy.py').read_text()\n")
+            "from src.demo.legacy import Value\n\ndef test_existing():\n"
+            "    assert isinstance(Value().value, int)\n")
         subprocess.run(["git", "add", "-A"], cwd=root, check=True)
         subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
                         "commit", "-m", "legacy fixture"], cwd=root, check=True)
@@ -34,7 +34,7 @@ class TestNormalization:
         job = replace(job, normalization_approved=True, policy=replace(job.policy, source=("src/demo/data_classes/value.py",),
                                          verify=(command,), red=command, timeout=60))
         agent = NormalizationAgent()
-        assert Composition().build_workflow(agent, LocalVerifier(((), 60), SubprocessRunner())).run(job) == "accepted"
+        assert Composition().build_workflow(agent, LocalVerifier(((), 60), SubprocessRunner())).run(job) == "accepted", "\n".join(p.read_text() for p in sorted(output.glob("*-verification.json")))
         assert agent.phases[:6] == ["normalization_design", "normalization_tests", "normalization_preflight",
             "normalization_implementation", "normalization_test_review", "normalization_final_review"]
         assert agent.phases[6] == "design"
@@ -69,7 +69,7 @@ class TestNormalization:
         job = replace(job, normalization_approved=True, policy=replace(job.policy, verify=(command,), red=command, timeout=60))
         agent = NormalizationAgent("intake_veto")
         assert Composition().build_workflow(agent, LocalVerifier(((), 60), SubprocessRunner())).run(job) == "blocked"
-        assert agent.phases[0] == "intake_review"
+        assert agent.phases[0] == "intake_review", "\n".join(p.read_text() for p in sorted(output.glob("*-verification.json")))
         assert "normalization_design" in agent.phases
         assert "design" not in agent.phases
 
@@ -83,7 +83,7 @@ class TestNormalization:
         job = replace(job, policy=replace(job.policy, verify=(command,), red=command, timeout=60))
         agent = NormalizationAgent("success" if legacy else "intake_veto")
         assert Composition().build_workflow(agent, LocalVerifier(((), 60), SubprocessRunner())).run(job) == "approval_required"
-        assert agent.phases == ([] if legacy else ["intake_review"])
+        assert agent.phases == ([] if legacy else ["intake_review"]), "\n".join(p.read_text() for p in sorted(output.glob("*-verification.json")))
         assert json.loads((output / "status.json").read_text()) == {"status": "approval_required"}
         approval = json.loads((output / "approval-required.json").read_text())
         assert approval["revision"] == subprocess.check_output(

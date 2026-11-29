@@ -13,6 +13,10 @@ class Standards:
         self.contracts = contracts
 
     def check_tests(self, request: StandardsRequest) -> None:
+        self._syntax(request, "test")
+        self._structure(request)
+
+    def check_step(self, request: StandardsRequest) -> None:
         self._syntax(request)
         self._structure(request)
 
@@ -37,7 +41,8 @@ class Standards:
                 old = existing.get(node.name)
                 if old is not None and ast.dump(old) == ast.dump(node):
                     continue
-                if name + ":" + node.name in request.exceptions:
+                if (name + ":" + node.name in request.exceptions or
+                        self.contracts.exempt(request.candidate, (name, node.name))):
                     continue
                 if not self.contracts.protocol(node) and (name, node.name) not in indexed:
                     kind = "new" if old is None else "modified"
@@ -57,11 +62,11 @@ class Standards:
             if issues:
                 raise EngineeringError(name + ': ' + '; '.join(issues))
 
-    def _syntax(self, request: StandardsRequest) -> None:
+    def _syntax(self, request: StandardsRequest, mode: str = "application") -> None:
         for name in request.changed:
             if not name.endswith(".py"):
                 continue
             tree = ast.parse((request.candidate / Policy.safe_path(name)).read_text())
-            issues = self.syntax.inspect(tree)
+            issues = self.syntax.inspect(tree, mode)
             if issues:
                 raise EngineeringError(name + ": " + "; ".join(issues))

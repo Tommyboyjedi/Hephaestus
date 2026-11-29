@@ -2,6 +2,7 @@ from hephaestus.configuration.review_criteria import ReviewCriteria
 from hephaestus.data_classes.reports.advice import Advice
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
 from hephaestus.data_classes.reports.file_proposal import FileProposal
+from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.data_classes.reports.test_assessment import TestAssessment
@@ -15,6 +16,13 @@ class RoleReports:
 
     def validate_report(self, role_phase: tuple[Role, str], response: RoleResponse) -> None:
         role, phase = role_phase
+        if role == Role.REVIEWER and phase == "recovery_diagnosis":
+            if (not isinstance(response, RecoveryDiagnosis) or response.owner not in
+                    ("developer", "architect", "tester", "technical", "requester")
+                    or not response.reason.strip() or not response.evidence
+                    or not response.recommendation.strip()):
+                raise EngineeringError("Invalid recovery diagnosis")
+            return
         valid = {
             Role.ARCHITECT: isinstance(response, ArchitectPlan),
             Role.TESTER: (isinstance(response, TestAssessment) if phase in ("test_review", "normalization_test_review")

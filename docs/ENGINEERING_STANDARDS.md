@@ -61,7 +61,7 @@ they do not waive signature, branch or class-size checks. Test fixtures and tool
 are separate from application source; semantic SOLID, test adequacy, technology and persistence
 review remain mandatory. No claim is made that Python AST alone validates TypeScript or SQL.
 
-The Reviewer must supply evidence for each ENG-001–016 rule (with justified non-applicability)
+The Reviewer must supply evidence for each ENG-001–022 rule (with justified non-applicability)
 and an affirmative engineering_compliant verdict, independently of SOLID and test adequacy.
 A green suite cannot override a negative or missing engineering verdict.
 
@@ -86,8 +86,8 @@ checks do not prove every dynamically constructed value's type; strict typing an
 inspection remain mandatory. No agent may introduce exceptions to these three rules.
 
 Self-audit also checks test and tooling classes for the object-only prohibitions and class-size limit.
-The existing pytest framework's fixture and parametrization signatures are excluded from application
-arity checks; new target tests undergo the full syntax gate. Imported type aliases, common mapping
+Pytest fixture and parametrization signatures are treated consistently in self and target checks;
+production arity limits remain mandatory. Imported type aliases, common mapping
 constructors, dictionary-returning locals and dictionary fields in DTO dataclasses are checked.
 
 ## ENG-017–021: package structure
@@ -130,3 +130,73 @@ requesting agent's normalization approval provides that authority. Explicit prot
 requirements and trusted verification settings remain binding. If those conflict with required
 normalization, the run escalates and blocks, rather than accepting a legacy exception. A fresh
 attempt starts from the original baseline. The final feature reviewer reviews the whole repository.
+
+
+## Shared acceptance — no separate self and target standards
+
+Both self CI and target intake/acceptance invoke the same repository-wide ArchitectureAudit.
+Every production class must appear in architecture.json as a binding, Protocol or immutable
+value/enum/exception entry. Names are relative to the application package for a single package
+and package-qualified for multiple packages. An empty registry cannot exempt legacy services.
+The architect may propose a complete registry replacement via the typed plan's
+architecture_manifest (serialized JSON text). Only the controller applies it to the disposable
+candidate; the preflight reviewer sees the actual change. Developer/tester edits remain forbidden.
+New method-bearing exceptions require explicit requester approval; existing registered exceptions
+must remain exact and valid. Explicit immutable/authority registry paths cannot be changed.
+
+Registry bindings name implementation, port, consumer_module, receiver, annotation_sites and
+optional additional_consumers (each with module and receiver). Dependency bundles, typed local
+bindings and constructor injection use the same binding checker. Full registration and checks
+are mandatory at intake and on both normalized and feature candidates. Self and target check the
+same test/tooling layout. Each Python example must belong to a separately registered example
+project, recursively audited by the same architecture gate. Example execution checks are separate
+from the main application's coverage.
+
+The mandatory quality command plan is also shared: Ruff (Python 3.14, 100-character line length),
+strict mypy, pytest with 90% branch-inclusive application-source coverage (including namespace-package directories), and Gitleaks. Requester
+verify/red commands supplement these gates, never replace them. They run in disposable verification
+views at intake (when structure passes), normalization acceptance and feature acceptance.
+Missing tools, failed commands and missing evidence cannot yield acceptance.
+
+Only pytest-collected test methods and fixture methods in Test classes receive the framework arity
+exception. Typing, branch, class size, dictionary and standalone-function checks still apply to tests.
+The identical syntax path is used for both self and target test code; scripts use application rules.
+
+## Bounded recovery and behavioural decomposition
+
+A feature receives a bounded developer correction budget. When exhausted (or when preflight
+rejects), the independent reviewer must diagnose the failure and name the responsible role with
+concrete evidence and a recommended action. The requester remains the authority for business
+requirements, expanded scope, changes to frozen tests, dependencies and model/tool selection.
+One recovery round by default returns to a clean implementation checkpoint. Architect recovery
+may revise the design/registry and split behaviour into ordered scoped steps, but must preserve
+original scope, invariants and acceptance. Tester recovery may add tests, never weaken or replace
+frozen tests. A new red check and independent preflight are mandatory before renewed implementation.
+Each step is commissioned separately with an explicit allowed file list and local acceptance;
+structural checks run on the changed files. Intermediate work is not independently accepted:
+all original tests, full architecture audit, mandatory quality gates and final tester/reviewer vetoes
+still apply to the combined result. Steps are bounded (six by default), as are correction rounds.
+PI process/invalid wire-response failures receive a bounded retry with per-attempt evidence.
+The requester receives an explicit diagnosis when recovery fails. No automatic model switching,
+policy rewriting, task scheduling or persistent learning is authorized.
+
+## ENG-022 — duplication and reuse
+
+One authoritative implementation per business behaviour. Architect searches existing code across the
+repository before designing new behaviour and names reusable interfaces/implementations. Developer
+reuses or consolidates within approved scope. Reviewer explicitly compares equivalent responsibilities,
+including differently named methods, SQL queries, state transitions, validation and error handling,
+at intake, preflight and final acceptance. Unresolved duplication is a rejection, not a suggestion.
+The shared repository audit rejects repeated substantial Python statement blocks (four statements,
+at least 60 AST nodes by default), ignoring formatting and consistent local-name renaming while
+preserving attributes, external names and literals. This is a conservative clone detector, not
+semantic equivalence analysis. Trivial forwarding methods, test fixtures and independent example
+projects are not compared as production clones. Each example is audited within its own project.
+Similar code with genuinely different business semantics must not be coupled artificially. Do not
+introduce general-purpose utility dumping grounds or merge unrelated responsibilities. Prefer reuse
+through the established interfaces and composition. Any consolidation outside approved authority
+requires requester approval; existing noncompliance follows mandatory normalization. All tests and
+original acceptance remain binding. No agent can waive the duplicate-block gate.
+
+The shared syntax validation path for both application and test methods is consolidated, rather
+than separately implementing the same parse/inspect/reject sequence in Standards.

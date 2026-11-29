@@ -6,21 +6,29 @@ from hephaestus.adapters.pi_agent import PiAgent
 from hephaestus.adapters.registry_reader import RegistryReader
 from hephaestus.adapters.report_codec import ReportCodec
 from hephaestus.adapters.subprocess_runner import SubprocessRunner
+from hephaestus.configuration.duplication_rules import DuplicationRules
 from hephaestus.configuration.engineering_limits import EngineeringLimits
 from hephaestus.configuration.package_rules import PackageRules
 from hephaestus.configuration.pi_config import PiConfig
 from hephaestus.configuration.policy import Policy
 from hephaestus.configuration.prompt_text import PromptText
 from hephaestus.configuration.review_criteria import ReviewCriteria
+from hephaestus.configuration.verification_requirements import VerificationRequirements
 from hephaestus.controllers.delivery import Delivery
 from hephaestus.controllers.engineering_team import EngineeringTeam
 from hephaestus.controllers.normalization import Normalization
+from hephaestus.controllers.recovery import Recovery
+from hephaestus.controllers.repository_intake import RepositoryIntake
+from hephaestus.controllers.step_delivery import StepDelivery
 from hephaestus.controllers.workflow import Workflow
 from hephaestus.data_classes.architecture.audit_services import AuditServices
 from hephaestus.data_classes.architecture.syntax_services import SyntaxServices
 from hephaestus.data_classes.engineering.delivery_services import DeliveryServices
+from hephaestus.data_classes.engineering.intake_services import IntakeServices
 from hephaestus.data_classes.engineering.normalization_services import NormalizationServices
 from hephaestus.data_classes.engineering.pi_services import PiServices
+from hephaestus.data_classes.engineering.recovery_services import RecoveryServices
+from hephaestus.data_classes.engineering.step_services import StepServices
 from hephaestus.data_classes.engineering.team_services import TeamServices
 from hephaestus.data_classes.engineering.workflow_services import WorkflowServices
 from hephaestus.data_classes.engineering.workspace_settings import WorkspaceSettings
@@ -32,12 +40,17 @@ from hephaestus.interfaces.repository.inventory_port import InventoryPort
 from hephaestus.interfaces.repository.journal_port import JournalPort
 from hephaestus.interfaces.repository.workspace_port import WorkspacePort
 from hephaestus.interfaces.validation.architecture_audit_port import ArchitectureAuditPort
+from hephaestus.interfaces.validation.contract_inspection_port import ContractInspectionPort
+from hephaestus.interfaces.validation.quality_plan_port import QualityPlanPort
+from hephaestus.interfaces.validation.repository_compliance_port import RepositoryCompliancePort
 from hephaestus.interfaces.validation.syntax_port import SyntaxPort
 from hephaestus.interfaces.verification.verifier import Verifier
 from hephaestus.repositories.git_repository import GitRepository
 from hephaestus.services.file_inventory import FileInventory
 from hephaestus.services.journal import Journal
 from hephaestus.services.prompt_renderer import PromptRenderer
+from hephaestus.services.quality_plan import QualityPlan
+from hephaestus.services.registry_update import RegistryUpdate
 from hephaestus.services.role_authority import RoleAuthority
 from hephaestus.services.role_reports import RoleReports
 from hephaestus.services.workspace import Workspace
@@ -45,6 +58,7 @@ from hephaestus.validators.architecture_audit import ArchitectureAudit
 from hephaestus.validators.binding_audit import BindingAudit
 from hephaestus.validators.boundary_inspector import BoundaryInspector
 from hephaestus.validators.contract_inspection import ContractInspection
+from hephaestus.validators.duplication_inspector import DuplicationInspector
 from hephaestus.validators.package_dependency_inspector import PackageDependencyInspector
 from hephaestus.validators.package_inspector import PackageInspector
 from hephaestus.validators.repository_compliance import RepositoryCompliance
@@ -69,12 +83,19 @@ class Composition:
         team = EngineeringTeam(agent, TeamServices(
             verifier, reports, authority, self.inventory, prompts, codec, self.limits))
         repository = GitRepository(self.limits, self.inventory)
-        standards = Standards(self.syntax(), ContractInspection())
-        compliance = RepositoryCompliance(self.syntax())
-        normalization = Normalization(team, NormalizationServices(compliance, repository, reports, standards))
-        delivery = Delivery(team, DeliveryServices(standards, compliance, repository, reports, authority))
+        standards = Standards(self.syntax(), self.contracts())
+        compliance = self.compliance()
+        registry = RegistryUpdate(RegistryReader())
+        quality: QualityPlanPort = QualityPlan(VerificationRequirements())
+        intake = RepositoryIntake(team, IntakeServices(compliance, quality))
+        normalization = Normalization(team, NormalizationServices(compliance, repository, reports,
+            standards, registry, quality, intake))
+        recovery = Recovery(team, RecoveryServices(authority, reports, repository, registry, standards))
+        steps = StepDelivery(team, StepServices(authority, standards))
+        delivery = Delivery(team, DeliveryServices(standards, compliance, repository, reports,
+                                                  quality, recovery, steps))
         services = WorkflowServices(self.journal_factory, self.workspace_factory, repository,
-                                    delivery, reports, authority, standards, normalization)
+                                    delivery, reports, authority, standards, normalization, registry)
         return Workflow(team, services)
 
     def compose(self, config: PiConfig, verification: tuple[tuple[str, ...], int]) -> WorkflowPort:
@@ -83,15 +104,25 @@ class Composition:
             runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()))),
             LocalVerifier(verification, runner))
 
+    def quality_commands(self, root: Path) -> tuple[tuple[str, ...], ...]:
+        plan: QualityPlanPort = QualityPlan(VerificationRequirements())
+        return plan.commands(root)
+
+    def contracts(self) -> ContractInspectionPort:
+        return ContractInspection(RegistryReader(), BindingAudit())
+
     def syntax(self) -> SyntaxPort:
         rules = PackageRules()
         return SyntaxInspector(self.limits, SyntaxServices(BoundaryInspector(),
             PackageInspector(rules, PackageDependencyInspector(rules))))
 
-    def audit(self, root: Path) -> tuple[str, ...]:
+    def compliance(self) -> RepositoryCompliancePort:
         auditor: ArchitectureAuditPort = ArchitectureAudit(AuditServices(
-            RegistryReader(), BindingAudit(), self.syntax()))
-        return auditor.audit(root)
+            RegistryReader(), BindingAudit(), self.syntax(), DuplicationInspector(DuplicationRules())))
+        return RepositoryCompliance(auditor)
+
+    def audit(self, root: Path) -> tuple[str, ...]:
+        return self.compliance().inspect(root)
 
     @staticmethod
     def main() -> int:

@@ -7,6 +7,7 @@ from hephaestus.configuration.policy import Policy
 from hephaestus.data_classes.engineering.migration_proposal import MigrationProposal
 from hephaestus.data_classes.engineering.normalization_request import NormalizationRequest
 from hephaestus.data_classes.engineering.normalization_services import NormalizationServices
+from hephaestus.data_classes.engineering.registry_update_request import RegistryUpdateRequest
 from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.engineering.standards_request import StandardsRequest
 from hephaestus.data_classes.engineering.verification_request import VerificationRequest
@@ -29,11 +30,8 @@ class Normalization:
 
     def run(self, request: NormalizationRequest) -> Path | None:
         root, baseline, journal = request.prepared.candidate, request.prepared.baseline, request.journal
-        issues = self.services.compliance.inspect(root)
-        context = replace(request.context, task="Normalize entire repository; preserve behaviour. No feature work.",
-                          source_scope=("*.py",), test_scope=("*.py",), compliance_findings=issues,
-                          verification_logs=journal.verification_logs(len(request.job.policy.verify) + 1))
-        journal.record("intake-compliance", json.dumps(issues))
+        context = self.services.intake.inspect(request)
+        issues = context.compliance_findings
         if not issues:
             review = self._role(request, (Role.REVIEWER, replace(context, phase="intake_review")))
             if self.services.reports.review_approved(review):
@@ -53,6 +51,7 @@ class Normalization:
             scope = self._scope(plan, request.job.policy)
             context = replace(context, architecture=plan, approved_source_paths=scope)
             try:
+                self.services.registry.apply(root, RegistryUpdateRequest(baseline, plan, request.job.policy))
                 result = self._attempt(request, context)
             except (EngineeringError, SyntaxError) as error:
                 if journal.has_escalation():
@@ -67,7 +66,6 @@ class Normalization:
                     item.path: item.digest for item in request.workspace.current_manifest().entries}))
                 return normalized
             context = replace(context, feedback=result)
-        journal.record("normalization-blocked", json.dumps(context.feedback.message if context.feedback else "No compliant candidate"))
         raise EngineeringError("Mandatory repository normalization failed; feature work prohibited")
     def _scope(self, plan: ArchitectPlan, policy: Policy) -> tuple[str, ...]:
         scope = plan.source_paths
@@ -109,7 +107,8 @@ class Normalization:
             and request.workspace.baseline.get(item.path) != item.digest),
             context.architecture.contracts, request.job.policy.exceptions))
         codes = tuple(self.team.verify(VerificationRequest(root, journal, command))
-                      for command in (*request.job.policy.verify, request.job.policy.red))
+                      for command in (*request.job.policy.verify, request.job.policy.red,
+                                      *self.services.quality.commands(root)))
         evidence = replace(context, candidate_diff=self.services.repository.diff(baseline, root),
                            verification_codes=codes, verification_logs=journal.verification_logs(len(codes)))
         assessment = self._role(request, (Role.TESTER, replace(evidence, phase="normalization_test_review")))

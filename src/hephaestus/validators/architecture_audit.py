@@ -20,18 +20,15 @@ class ArchitectureAudit:
                 errors.append(module.name + ": nested classes are not allowed")
             errors.extend(module.name + ": " + issue
                           for issue in self.services.syntax.inspect(module.tree))
-            module_path = 'src/hephaestus/' + module.name.replace('.', '/') + '.py'
-            errors.extend(self.services.syntax.inspect_package(module_path, module.tree))
-        source_paths = tuple('src/hephaestus/' + module.name.replace('.', '/') + '.py'
-                             for module in source.modules)
+            errors.extend(self.services.syntax.inspect_package(module.path, module.tree))
+        source_paths = tuple(module.path for module in source.modules)
         for directory in (root / 'tests', root / 'scripts'):
             for path in sorted(directory.rglob('*.py')):
                 tree = ast.parse(path.read_text())
                 errors.extend(str(path.relative_to(root)) + ': ' + issue for issue in
-                              self.services.syntax.inspect_layout(tree))
+                              self.services.syntax.inspect(tree, "test" if directory.name == "tests" else "application"))
+                errors.extend(self.services.syntax.inspect_package(path.relative_to(root).as_posix(), tree))
                 if directory.name == 'tests':
-                    errors.extend(self.services.syntax.inspect_package(
-                        path.relative_to(root).as_posix(), tree))
                     errors.extend(self.services.syntax.inspect_mirror(
                         path.relative_to(root).as_posix(), source_paths))
         for entry in registry.exceptions:
@@ -40,6 +37,20 @@ class ArchitectureAudit:
         for binding in registry.bindings:
             errors.extend(self.services.bindings.check(binding, source))
         errors.extend(self._dependencies(source, registry))
+        errors.extend(self.services.duplication.inspect(source))
+        errors.extend(self._examples(root))
+        return tuple(errors)
+
+    def _examples(self, root: Path) -> tuple[str, ...]:
+        examples = root / "examples"
+        projects = tuple(sorted(path.parent for path in examples.rglob("architecture.json")))
+        errors: list[str] = []
+        for path in examples.rglob("*.py"):
+            if not any(path.is_relative_to(project) for project in projects):
+                errors.append("Unregistered example project: " + path.relative_to(root).as_posix())
+        for project in projects:
+            errors.extend(project.relative_to(root).as_posix() + ": " + issue
+                          for issue in self.audit(project))
         return tuple(errors)
 
     def _registration(self, registry: Registry, source: SourceIndex) -> tuple[str, ...]:
@@ -48,8 +59,8 @@ class ArchitectureAudit:
         exceptions = [item.name for item in registry.exceptions]
         ports = {item.port for item in registry.bindings}
         errors = []
-        if not names:
-            errors.append("No production classes found")
+        if len({item.name for item in source.modules}) != len(source.modules):
+            errors.append("Duplicate source module identity")
         if (len(set(implementations + exceptions)) != len(implementations + exceptions)
                 or ports & (set(implementations) | set(exceptions))):
             errors.append("Duplicate or overlapping architecture registry entry")
@@ -62,7 +73,7 @@ class ArchitectureAudit:
         concrete = {item.implementation.split(".")[-1] for item in registry.bindings}
         errors = []
         for module in source.modules:
-            if module.name.startswith("factories."):
+            if "factories" in Path(module.path).parts[:-1]:
                 continue
             for node in ast.walk(module.tree):
                 if isinstance(node, ast.ImportFrom):

@@ -4,11 +4,13 @@ from collections.abc import Callable
 from hephaestus.data_classes.architecture.contract import Contract
 from hephaestus.data_classes.reports.advice import Advice
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
+from hephaestus.data_classes.reports.behaviour_step import BehaviourStep
 from hephaestus.data_classes.reports.escalation import Escalation
 from hephaestus.data_classes.reports.evidence_item import EvidenceItem
 from hephaestus.data_classes.reports.file_change import FileChange
 from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.json_record import JsonRecord
+from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.data_classes.reports.solid_assessment import SolidAssessment
@@ -19,7 +21,8 @@ from hephaestus.exceptions.engineering_error import EngineeringError
 class PayloadParser:
     def parse(self, record: JsonRecord, kind: str) -> RoleResponse:
         parsers: dict[str, Callable[[JsonRecord], RoleResponse]] = {"plan": self.plan, "proposal": self.proposal, "test": self.test,
-                   "review": self.review, "advice": self.advice, "escalation": self.escalation}
+                   "review": self.review, "advice": self.advice, "escalation": self.escalation,
+                   "diagnosis": self.diagnosis}
         return parsers[kind](record)
 
     def plan(self, record: JsonRecord) -> ArchitectPlan:
@@ -36,7 +39,22 @@ class PayloadParser:
             raise EngineeringError("Duplicate implementation contract")
         return ArchitectPlan(self._text(raw["design"]), tuple(contracts),
                              self._texts(raw["source_paths"]), self._texts(raw["invariants"]),
-                             self._texts(raw["acceptance"]))
+                             self._texts(raw["acceptance"]),
+                             self._text(raw["architecture_manifest"]) if "architecture_manifest" in raw else "",
+                             self._steps(record))
+
+    def _steps(self, record: JsonRecord) -> tuple[BehaviourStep, ...]:
+        items = json.loads(record.text).get("steps", [])
+        if not isinstance(items, list) or any(not isinstance(item, dict)
+                or set(item) != {"description", "source_paths", "acceptance"} for item in items):
+            raise EngineeringError("Invalid ordered behaviour steps")
+        return tuple(BehaviourStep(self._text(item["description"]),
+                     self._texts(item["source_paths"]), self._texts(item["acceptance"])) for item in items)
+
+    def diagnosis(self, record: JsonRecord) -> RecoveryDiagnosis:
+        raw = json.loads(record.text)
+        return RecoveryDiagnosis(self._text(raw["owner"]), self._text(raw["reason"]),
+                                 self._texts(raw["evidence"]), self._text(raw["recommendation"]))
 
     def proposal(self, record: JsonRecord) -> FileProposal:
         raw = json.loads(record.text)

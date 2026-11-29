@@ -39,8 +39,8 @@ class TestWorkflow1:
         output = tmp_path / "output"
         assert Composition().build_workflow(agent, FakeVerifier()).run(WorkflowFixtures.job(repository, output)) == "blocked"
         assert agent.calls.count(Role.DEVELOPER) == 2
-        assert agent.calls.count(Role.REVIEWER) == 2
-        assert (output / "candidate/tests/data_classes/test_old.py").read_text() == "class TestOld:\n    def test_existing(self) -> None:\n        assert True\n"
+        assert agent.calls.count(Role.REVIEWER) == 3
+        assert (output / "candidate/tests/data_classes/test_old.py").read_text() == "from src.demo.data_classes.value import Value\n\n\nclass TestOld:\n    def test_existing(self) -> None:\n        assert isinstance(Value().value, int)\n"
 
     def test_real_pytest_red_to_green(self, repository: Path, tmp_path: Path) -> None:
         command = (sys.executable, "-m", "pytest", "-q")
@@ -48,8 +48,8 @@ class TestWorkflow1:
         output = tmp_path / "real-run"
         outcome = Composition().build_workflow(ScriptedAgent(), LocalVerifier(((), 60), SubprocessRunner())).run(
             Job(repository, "HEAD", "new value", output, policy))
-        assert outcome == "accepted"
         logs = [p.read_text() for p in sorted(output.glob("*-verification.json"))]
+        assert outcome == "accepted", "\n".join(logs)
         assert any("1 failed" in log for log in logs)
         assert any("2 passed" in log for log in logs)
 
@@ -57,12 +57,12 @@ class TestWorkflow1:
         agent = RejectingAgent()
         output = tmp_path / "rejected"
         assert Composition().build_workflow(agent, FakeVerifier()).run(WorkflowFixtures.job(repository, output)) == "blocked"
-        assert agent.calls.count(Role.REVIEWER) == 4
+        assert agent.calls.count(Role.REVIEWER) == 5
         assert not list(output.glob("*-accepted-manifest.json"))
 
     @pytest.mark.parametrize(("code", "roles", "message"), [
         (1, [], "Baseline verification failed"),
-        (0, [Role.REVIEWER, Role.ARCHITECT, Role.TESTER], "New tests did not produce expected red result"),
+        (0, [Role.REVIEWER, Role.ARCHITECT, Role.TESTER, Role.REVIEWER], "New tests did not produce expected red result"),
     ])
     def test_verification_gates_stop_before_development(self,
             repository: Path, tmp_path: Path, code: int, roles: list[Role], message: str) -> None:

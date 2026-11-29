@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ast
 import json
+import subprocess
 from pathlib import Path
 
 from hephaestus.data_classes.architecture.binding import Binding
@@ -14,7 +15,13 @@ from hephaestus.data_classes.architecture.value_exception import ValueException
 
 class RegistryReader:
     def load(self, root: Path) -> Registry:
-        raw = json.loads((root / "architecture.json").read_text())
+        path = root / "architecture.json"
+        return self.decode(path.read_text()) if path.is_file() else Registry((), ())
+
+    def decode(self, text: str) -> Registry:
+        raw = json.loads(text)
+        if not isinstance(raw, dict) or set(raw) - {"bindings", "exceptions", "function_exceptions"}:
+            raise ValueError("Invalid architecture registry schema")
         if raw.get("function_exceptions"):
             raise ValueError("Standalone-function exceptions are no longer permitted")
         return Registry(
@@ -28,7 +35,30 @@ class RegistryReader:
         )
 
     def index(self, root: Path) -> SourceIndex:
-        source = root / "src/hephaestus"
-        return SourceIndex(tuple(ModuleSource(
-            ".".join(path.relative_to(source).with_suffix("").parts), ast.parse(path.read_text()))
-            for path in sorted(source.rglob("*.py"))))
+        paths = tuple(path for path in self._paths(root)
+                      if path.relative_to(root).parts[0] not in ("tests", "scripts", "examples"))
+        roots = {self._package(path.relative_to(root)) for path in paths
+                 if path.relative_to(root).as_posix() not in ("src/__init__.py", "__init__.py")}
+        multiple = len(roots) > 1
+        modules = []
+        for path in paths:
+            relative = path.relative_to(root)
+            package = self._package(relative)
+            name = ".".join(relative.relative_to(package).with_suffix("").parts)
+            if multiple or relative.as_posix() == "src/__init__.py":
+                name = package.name + "." + name
+            modules.append(ModuleSource(name, ast.parse(path.read_text()), relative.as_posix()))
+        return SourceIndex(tuple(modules))
+
+    def _paths(self, root: Path) -> tuple[Path, ...]:
+        if (root / ".git").exists():
+            tracked = subprocess.check_output(
+                ["git", "-C", str(root), "ls-files", "-z", "--", "*.py"], text=True)
+            return tuple(root / name for name in sorted(tracked.split("\x00")) if name)
+        return tuple(sorted(root.rglob("*.py")))
+
+    def _package(self, path: Path) -> Path:
+        parts = path.parts
+        if parts[0] == "src" and len(parts) > 2:
+            return Path(*parts[:2])
+        return Path(parts[0]) if len(parts) > 1 else Path(".")

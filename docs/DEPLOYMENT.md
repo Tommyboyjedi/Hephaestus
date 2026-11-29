@@ -75,3 +75,8 @@ and status.json status approval_required hand the decision back, with approval-r
 containing the exact snapshot revision and evidence filenames. To approve, submit the same job
 at that pinned revision with a new output directory and --approve-normalization. No separate
 approval database, waiting process or project-manager role exists inside Hephaestus.
+
+Verification environments must provide Python 3.14, Ruff, mypy, pytest, pytest-cov and Gitleaks
+(v8.24.3 used by CI). The approved isolation wrapper must expose these trusted executables and
+project dependencies without allowing candidate code to replace them. The requester-owned verify
+commands are additional. Missing tools or inadequate baseline quality block acceptance.

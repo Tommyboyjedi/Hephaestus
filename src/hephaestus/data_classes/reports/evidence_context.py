@@ -1,8 +1,10 @@
 from dataclasses import dataclass
 
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
+from hephaestus.data_classes.reports.behaviour_step import BehaviourStep
 from hephaestus.data_classes.reports.consultation import Consultation
 from hephaestus.data_classes.reports.feedback import Feedback
+from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.test_assessment import TestAssessment
 from hephaestus.data_classes.repository.authority_documents import AuthorityDocuments
@@ -34,3 +36,7 @@ class EvidenceContext:
     question: str = ""
     consultations: tuple[Consultation, ...] = ()
     compliance_findings: tuple[str, ...] = ()
+    failures: tuple[Feedback, ...] = ()
+    recovery_diagnosis: RecoveryDiagnosis | None = None
+    behaviour_step: BehaviourStep | None = None
+    completed_steps: tuple[str, ...] = ()

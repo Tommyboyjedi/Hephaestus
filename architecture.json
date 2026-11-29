@@ -43,11 +43,21 @@
       "receiver": "self.team",
       "annotation_sites": [
         "controllers.workflow.Workflow.__init__.team",
-        "controllers.delivery.Delivery.__init__.team"
+        "controllers.delivery.Delivery.__init__.team",
+        "controllers.step_delivery.StepDelivery.__init__.team",
+        "controllers.recovery.Recovery.__init__.team"
       ],
       "additional_consumers": [
         {
           "module": "controllers.delivery",
+          "receiver": "self.team"
+        },
+        {
+          "module": "controllers.step_delivery",
+          "receiver": "self.team"
+        },
+        {
+          "module": "controllers.recovery",
           "receiver": "self.team"
         }
       ]
@@ -89,6 +99,14 @@
         {
           "module": "controllers.normalization",
           "receiver": "request.workspace"
+        },
+        {
+          "module": "controllers.step_delivery",
+          "receiver": "workspace"
+        },
+        {
+          "module": "controllers.recovery",
+          "receiver": "request.workspace"
         }
       ]
     },
@@ -99,11 +117,21 @@
       "receiver": "self.services.standards",
       "annotation_sites": [
         "data_classes.engineering.delivery_services.DeliveryServices.standards",
-        "data_classes.engineering.workflow_services.WorkflowServices.standards"
+        "data_classes.engineering.workflow_services.WorkflowServices.standards",
+        "data_classes.engineering.step_services.StepServices.standards",
+        "data_classes.engineering.recovery_services.RecoveryServices.standards"
       ],
       "additional_consumers": [
         {
           "module": "controllers.workflow",
+          "receiver": "self.services.standards"
+        },
+        {
+          "module": "controllers.step_delivery",
+          "receiver": "self.services.standards"
+        },
+        {
+          "module": "controllers.recovery",
           "receiver": "self.services.standards"
         }
       ]
@@ -115,11 +143,16 @@
       "receiver": "self.services.repository",
       "annotation_sites": [
         "data_classes.engineering.workflow_services.WorkflowServices.repository",
-        "data_classes.engineering.delivery_services.DeliveryServices.repository"
+        "data_classes.engineering.delivery_services.DeliveryServices.repository",
+        "data_classes.engineering.recovery_services.RecoveryServices.repository"
       ],
       "additional_consumers": [
         {
           "module": "controllers.delivery",
+          "receiver": "self.services.repository"
+        },
+        {
+          "module": "controllers.recovery",
           "receiver": "self.services.repository"
         }
       ]
@@ -152,7 +185,8 @@
       "annotation_sites": [
         "data_classes.engineering.team_services.TeamServices.reports",
         "data_classes.engineering.workflow_services.WorkflowServices.reports",
-        "data_classes.engineering.delivery_services.DeliveryServices.reports"
+        "data_classes.engineering.delivery_services.DeliveryServices.reports",
+        "data_classes.engineering.recovery_services.RecoveryServices.reports"
       ],
       "additional_consumers": [
         {
@@ -161,6 +195,10 @@
         },
         {
           "module": "controllers.delivery",
+          "receiver": "self.services.reports"
+        },
+        {
+          "module": "controllers.recovery",
           "receiver": "self.services.reports"
         }
       ]
@@ -173,7 +211,8 @@
       "annotation_sites": [
         "data_classes.engineering.team_services.TeamServices.authority",
         "data_classes.engineering.workflow_services.WorkflowServices.authority",
-        "data_classes.engineering.delivery_services.DeliveryServices.authority"
+        "data_classes.engineering.step_services.StepServices.authority",
+        "data_classes.engineering.recovery_services.RecoveryServices.authority"
       ],
       "additional_consumers": [
         {
@@ -181,7 +220,11 @@
           "receiver": "self.services.authority"
         },
         {
-          "module": "controllers.delivery",
+          "module": "controllers.step_delivery",
+          "receiver": "self.services.authority"
+        },
+        {
+          "module": "controllers.recovery",
           "receiver": "self.services.authority"
         }
       ]
@@ -253,10 +296,6 @@
         {
           "module": "validators.architecture_audit",
           "receiver": "self.services.syntax"
-        },
-        {
-          "module": "validators.repository_compliance",
-          "receiver": "self.syntax"
         }
       ]
     },
@@ -293,10 +332,10 @@
     {
       "implementation": "validators.architecture_audit.ArchitectureAudit",
       "port": "interfaces.validation.architecture_audit_port.ArchitectureAuditPort",
-      "consumer_module": "factories.composition",
-      "receiver": "auditor",
+      "consumer_module": "validators.repository_compliance",
+      "receiver": "self.auditor",
       "annotation_sites": [
-        "factories.composition.Composition.audit.auditor"
+        "validators.repository_compliance.RepositoryCompliance.__init__.auditor"
       ],
       "additional_consumers": []
     },
@@ -306,9 +345,15 @@
       "consumer_module": "validators.architecture_audit",
       "receiver": "self.services.bindings",
       "annotation_sites": [
-        "data_classes.architecture.audit_services.AuditServices.bindings"
+        "data_classes.architecture.audit_services.AuditServices.bindings",
+        "validators.contract_inspection.ContractInspection.__init__.bindings"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "validators.contract_inspection",
+          "receiver": "self.bindings"
+        }
+      ]
     },
     {
       "implementation": "adapters.registry_reader.RegistryReader",
@@ -316,9 +361,20 @@
       "consumer_module": "validators.architecture_audit",
       "receiver": "self.services.registry",
       "annotation_sites": [
-        "data_classes.architecture.audit_services.AuditServices.registry"
+        "data_classes.architecture.audit_services.AuditServices.registry",
+        "services.registry_update.RegistryUpdate.__init__.registry",
+        "validators.contract_inspection.ContractInspection.__init__.registry"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "services.registry_update",
+          "receiver": "self.registry"
+        },
+        {
+          "module": "validators.contract_inspection",
+          "receiver": "self.registry"
+        }
+      ]
     },
     {
       "implementation": "validators.boundary_inspector.BoundaryInspector",
@@ -367,14 +423,105 @@
       "receiver": "self.services.compliance",
       "annotation_sites": [
         "data_classes.engineering.normalization_services.NormalizationServices.compliance",
-        "data_classes.engineering.delivery_services.DeliveryServices.compliance"
+        "data_classes.engineering.delivery_services.DeliveryServices.compliance",
+        "data_classes.engineering.intake_services.IntakeServices.compliance"
       ],
       "additional_consumers": [
         {
           "module": "controllers.delivery",
           "receiver": "self.services.compliance"
+        },
+        {
+          "module": "controllers.repository_intake",
+          "receiver": "self.services.compliance"
         }
       ]
+    },
+    {
+      "implementation": "services.registry_update.RegistryUpdate",
+      "port": "interfaces.validation.registry_update_port.RegistryUpdatePort",
+      "consumer_module": "controllers.workflow",
+      "receiver": "self.services.registry",
+      "annotation_sites": [
+        "data_classes.engineering.workflow_services.WorkflowServices.registry",
+        "data_classes.engineering.normalization_services.NormalizationServices.registry",
+        "data_classes.engineering.recovery_services.RecoveryServices.registry"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.normalization",
+          "receiver": "self.services.registry"
+        },
+        {
+          "module": "controllers.recovery",
+          "receiver": "self.services.registry"
+        }
+      ]
+    },
+    {
+      "implementation": "services.quality_plan.QualityPlan",
+      "port": "interfaces.validation.quality_plan_port.QualityPlanPort",
+      "consumer_module": "controllers.delivery",
+      "receiver": "self.services.quality",
+      "annotation_sites": [
+        "data_classes.engineering.delivery_services.DeliveryServices.quality",
+        "data_classes.engineering.normalization_services.NormalizationServices.quality",
+        "data_classes.engineering.intake_services.IntakeServices.quality"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.normalization",
+          "receiver": "self.services.quality"
+        },
+        {
+          "module": "controllers.repository_intake",
+          "receiver": "self.services.quality"
+        },
+        {
+          "module": "factories.composition",
+          "receiver": "plan"
+        }
+      ]
+    },
+    {
+      "implementation": "controllers.repository_intake.RepositoryIntake",
+      "port": "interfaces.engineering.repository_intake_port.RepositoryIntakePort",
+      "consumer_module": "controllers.normalization",
+      "receiver": "self.services.intake",
+      "annotation_sites": [
+        "data_classes.engineering.normalization_services.NormalizationServices.intake"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.recovery.Recovery",
+      "port": "interfaces.engineering.recovery_port.RecoveryPort",
+      "consumer_module": "controllers.delivery",
+      "receiver": "self.services.recovery",
+      "annotation_sites": [
+        "data_classes.engineering.delivery_services.DeliveryServices.recovery"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.step_delivery.StepDelivery",
+      "port": "interfaces.engineering.step_delivery_port.StepDeliveryPort",
+      "consumer_module": "controllers.delivery",
+      "receiver": "self.services.steps",
+      "annotation_sites": [
+        "data_classes.engineering.delivery_services.DeliveryServices.steps"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "validators.duplication_inspector.DuplicationInspector",
+      "port": "interfaces.validation.duplication_port.DuplicationPort",
+      "consumer_module": "validators.architecture_audit",
+      "receiver": "self.services.duplication",
+      "annotation_sites": [
+        "data_classes.architecture.audit_services.AuditServices.duplication"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -676,6 +823,56 @@
     {
       "name": "configuration.normalization_prompt.NormalizationPrompt",
       "reason": "Immutable request or configuration record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.registry_update_request.RegistryUpdateRequest",
+      "reason": "Immutable controller-owned registry request.",
+      "methods": []
+    },
+    {
+      "name": "configuration.verification_requirements.VerificationRequirements",
+      "reason": "Immutable verification defaults or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.intake_services.IntakeServices",
+      "reason": "Immutable verification defaults or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.behaviour_step.BehaviourStep",
+      "reason": "Immutable typed recovery or decomposition record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.recovery_diagnosis.RecoveryDiagnosis",
+      "reason": "Immutable typed recovery or decomposition record.",
+      "methods": []
+    },
+    {
+      "name": "configuration.recovery_prompt.RecoveryPrompt",
+      "reason": "Immutable typed recovery or decomposition record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.step_services.StepServices",
+      "reason": "Immutable abstract dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.recovery_services.RecoveryServices",
+      "reason": "Immutable abstract dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "configuration.duplication_rules.DuplicationRules",
+      "reason": "Immutable duplication configuration or diagnostic value.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.duplicate_block.DuplicateBlock",
+      "reason": "Immutable duplication configuration or diagnostic value.",
       "methods": []
     }
   ]

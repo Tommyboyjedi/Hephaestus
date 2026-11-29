@@ -5,6 +5,7 @@ from dataclasses import replace
 from hephaestus.data_classes.engineering.delivery_request import DeliveryRequest
 from hephaestus.data_classes.engineering.job import Job
 from hephaestus.data_classes.engineering.normalization_request import NormalizationRequest
+from hephaestus.data_classes.engineering.registry_update_request import RegistryUpdateRequest
 from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.engineering.standards_request import StandardsRequest
 from hephaestus.data_classes.engineering.verification_request import VerificationRequest
@@ -74,6 +75,7 @@ class Workflow:
         if not isinstance(plan, ArchitectPlan):
             raise EngineeringError("Architect did not produce design")
         scope = self.services.authority.approved_scope(plan, job.policy)
+        self.services.registry.apply(root, RegistryUpdateRequest(baseline, plan, job.policy))
         context = replace(context, architecture=plan, approved_source_paths=scope)
         tests = self.team.role(RoleRequest(Role.TESTER, root, journal,
                                           replace(context, phase="test_design")))
@@ -82,17 +84,20 @@ class Workflow:
         added = workspace.apply(Role.TESTER, tests)
         self.services.standards.check_tests(StandardsRequest(baseline, root, added, (), (), scope))
         frozen = workspace.freeze_tests()
-        if self.team.verify(VerificationRequest(root, journal, job.policy.red)) not in job.policy.red_codes:
-            raise EngineeringError("New tests did not produce expected red result")
+        red = self.team.verify(VerificationRequest(root, journal, job.policy.red))
         context = replace(context, test_rationale=tests.description,
                           red_evidence=journal.verification_logs(1))
+        if red not in job.policy.red_codes:
+            context = replace(context, feedback=Feedback("New tests did not produce expected red result"))
+            return self.services.delivery.run(DeliveryRequest(
+                job, journal, workspace, baseline, root, plan.contracts, frozen, scope, context))
         preflight = self.team.role(RoleRequest(Role.REVIEWER, root, journal, replace(
             context, phase="preflight", candidate_diff=self.services.repository.diff(baseline, root))))
-        if not isinstance(preflight, Review) or not self.services.reports.review_approved(preflight):
-            journal.record_escalation(Blocker("reviewer", "Preflight rejected",
-                                              preflight if isinstance(preflight, Review) else None))
-            raise EngineeringError("Preflight rejected")
-        context = replace(context, preflight=preflight, feedback=Feedback(
-            "New tests frozen; baseline green, new tests red; preflight approved."))
+        if isinstance(preflight, Review) and self.services.reports.review_approved(preflight):
+            context = replace(context, preflight=preflight, feedback=Feedback(
+                "New tests frozen; baseline green, new tests red; preflight approved."))
+        else:
+            context = replace(context, feedback=Feedback("Preflight rejected",
+                              review=preflight if isinstance(preflight, Review) else None))
         return self.services.delivery.run(DeliveryRequest(
             job, journal, workspace, baseline, root, plan.contracts, frozen, scope, context))

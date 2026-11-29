@@ -8,3 +8,4 @@ from dataclasses import dataclass
 class ModuleSource:
     name: str
     tree: ast.Module
+    path: str = ""

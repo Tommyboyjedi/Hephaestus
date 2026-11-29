@@ -20,6 +20,12 @@ class ReportCodec:
             decoders = {
                 frozenset(("design", "contracts", "source_paths", "invariants", "acceptance")):
                     "plan",
+                frozenset(("design", "contracts", "source_paths", "invariants", "acceptance",
+                           "architecture_manifest")): "plan",
+                frozenset(("design", "contracts", "source_paths", "invariants", "acceptance", "steps")): "plan",
+                frozenset(("design", "contracts", "source_paths", "invariants", "acceptance",
+                           "architecture_manifest", "steps")): "plan",
+                frozenset(("owner", "reason", "evidence", "recommendation")): "diagnosis",
                 frozenset(("summary", "files")): "proposal",
                 frozenset(("rationale", "files")): "proposal",
                 frozenset(("verdict", "findings", "evidence")): "test",

@@ -37,6 +37,7 @@ class RoleAuthority:
                     or policy.is_protected(name)):
                 raise EngineeringError("Architect source path outside operator authority: " + name)
             scope.append(name)
+        self._validate_steps(plan, policy)
         return tuple(scope)
 
     def validate_source_proposal(self, response: RoleResponse, scope: tuple[str, ...]) -> None:
@@ -44,3 +45,21 @@ class RoleAuthority:
             raise EngineeringError("Empty developer proposal")
         if any(item.path not in scope for item in response.files):
             raise EngineeringError("Developer proposal outside approved architectural scope")
+
+    def _validate_steps(self, plan: ArchitectPlan, policy: Policy) -> None:
+        if not plan.steps:
+            return
+        if len(plan.steps) > policy.limits.behaviour_steps:
+            raise EngineeringError("Behaviour decomposition exceeds step budget")
+        descriptions: set[str] = set()
+        covered: set[str] = set()
+        for step in plan.steps:
+            if (not step.description.strip() or step.description in descriptions
+                    or not step.acceptance or not all(item.strip() for item in step.acceptance)
+                    or not step.source_paths or len(set(step.source_paths)) != len(step.source_paths)
+                    or not set(step.source_paths) <= set(plan.source_paths)):
+                raise EngineeringError("Invalid behavioural decomposition scope or acceptance")
+            descriptions.add(step.description)
+            covered.update(step.source_paths)
+        if covered != set(plan.source_paths):
+            raise EngineeringError("Behaviour decomposition does not cover approved source scope")

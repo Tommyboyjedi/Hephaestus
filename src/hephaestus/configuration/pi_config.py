@@ -10,3 +10,4 @@ class PiConfig:
     timeout: int
     agent_dir: Path
     prefix: tuple[str, ...] = ()
+    invocation_attempts: int = 2

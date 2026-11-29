@@ -9,3 +9,8 @@ Add tests/services/test_lower_formatter.py containing class TestLowerFormatter w
 methods. To obtain an assertion failure on the baseline, use importlib.util.find_spec on
 "src.demo.services.lower_formatter", assert it exists, then import the class inside the test.
 Do not cause a collection/import failure. Test substitution through Report with both formatters.
+
+The architect must include a complete architecture_manifest extending the existing architecture.json
+with LowerFormatter registered against interfaces.formatter.Formatter and its existing consumer
+services.report.Report. The original bindings and tests must be retained. Do not list architecture.json
+in source_paths: the controller applies the architect's proposed manifest after commissioning.

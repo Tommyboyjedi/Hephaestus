@@ -10,6 +10,7 @@ from hephaestus.interfaces.engineering.role_reports_port import RoleReportsPort
 from hephaestus.interfaces.repository.journal_port import JournalPort
 from hephaestus.interfaces.repository.repository_port import RepositoryPort
 from hephaestus.interfaces.repository.workspace_port import WorkspacePort
+from hephaestus.interfaces.validation.registry_update_port import RegistryUpdatePort
 from hephaestus.interfaces.validation.standards_port import StandardsPort
 
 
@@ -23,3 +24,4 @@ class WorkflowServices:
     authority: RoleAuthorityPort
     standards: StandardsPort
     normalization: NormalizationPort
+    registry: RegistryUpdatePort

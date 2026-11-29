@@ -16,3 +16,5 @@ class EngineeringLimits:
     class_lines: int = 100
     parameters: int = 2
     branches: int = 3
+    recovery_rounds: int = 1
+    behaviour_steps: int = 6

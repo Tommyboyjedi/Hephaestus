@@ -19,7 +19,7 @@ class PackageInspector:
             if any(part in self.rules.forbidden_packages for part in parts[:-1]):
                 return (*initializer_errors, "ENG-020 Miscellaneous package: " + path)
             return initializer_errors
-        category = self._category(parts)
+        category = "entrypoints" if parts[0] == "scripts" else self._category(parts)
         errors: list[str] = []
         if category not in self.rules.categories:
             errors.append("ENG-017 Unclassified package: " + path)
