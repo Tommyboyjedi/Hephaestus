@@ -5,6 +5,7 @@ from dataclasses import replace
 from hephaestus.data_classes.engineering.delivery_request import DeliveryRequest
 from hephaestus.data_classes.engineering.job import Job
 from hephaestus.data_classes.engineering.normalization_request import NormalizationRequest
+from hephaestus.data_classes.engineering.registry_update_request import RegistryUpdateRequest
 from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.engineering.standards_request import StandardsRequest
 from hephaestus.data_classes.engineering.verification_request import VerificationRequest
@@ -74,6 +75,7 @@ class Workflow:
         if not isinstance(plan, ArchitectPlan):
             raise EngineeringError("Architect did not produce design")
         scope = self.services.authority.approved_scope(plan, job.policy)
+        self.services.registry.apply(root, RegistryUpdateRequest(baseline, plan, job.policy))
         context = replace(context, architecture=plan, approved_source_paths=scope)
         tests = self.team.role(RoleRequest(Role.TESTER, root, journal,
                                           replace(context, phase="test_design")))

@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from hephaestus.interfaces.engineering.role_reports_port import RoleReportsPort
 from hephaestus.interfaces.repository.repository_port import RepositoryPort
 from hephaestus.interfaces.validation.repository_compliance_port import RepositoryCompliancePort
+from hephaestus.interfaces.validation.registry_update_port import RegistryUpdatePort
 from hephaestus.interfaces.validation.standards_port import StandardsPort
 
 
@@ -12,3 +13,4 @@ class NormalizationServices:
     repository: RepositoryPort
     reports: RoleReportsPort
     standards: StandardsPort
+    registry: RegistryUpdatePort

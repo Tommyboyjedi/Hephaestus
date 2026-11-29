@@ -10,3 +10,4 @@ class ArchitectPlan:
     source_paths: tuple[str, ...]
     invariants: tuple[str, ...]
     acceptance: tuple[str, ...]
+    architecture_manifest: str = ""

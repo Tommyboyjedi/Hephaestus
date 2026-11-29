@@ -253,10 +253,6 @@
         {
           "module": "validators.architecture_audit",
           "receiver": "self.services.syntax"
-        },
-        {
-          "module": "validators.repository_compliance",
-          "receiver": "self.syntax"
         }
       ]
     },
@@ -296,9 +292,15 @@
       "consumer_module": "factories.composition",
       "receiver": "auditor",
       "annotation_sites": [
-        "factories.composition.Composition.audit.auditor"
+        "factories.composition.Composition.audit.auditor",
+        "validators.repository_compliance.RepositoryCompliance.__init__.auditor"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "validators.repository_compliance",
+          "receiver": "self.auditor"
+        }
+      ]
     },
     {
       "implementation": "validators.binding_audit.BindingAudit",
@@ -316,9 +318,15 @@
       "consumer_module": "validators.architecture_audit",
       "receiver": "self.services.registry",
       "annotation_sites": [
-        "data_classes.architecture.audit_services.AuditServices.registry"
+        "data_classes.architecture.audit_services.AuditServices.registry",
+        "services.registry_update.RegistryUpdate.__init__.registry"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "services.registry_update",
+          "receiver": "self.registry"
+        }
+      ]
     },
     {
       "implementation": "validators.boundary_inspector.BoundaryInspector",
@@ -373,6 +381,22 @@
         {
           "module": "controllers.delivery",
           "receiver": "self.services.compliance"
+        }
+      ]
+    },
+    {
+      "implementation": "services.registry_update.RegistryUpdate",
+      "port": "interfaces.validation.registry_update_port.RegistryUpdatePort",
+      "consumer_module": "controllers.workflow",
+      "receiver": "self.services.registry",
+      "annotation_sites": [
+        "data_classes.engineering.workflow_services.WorkflowServices.registry",
+        "data_classes.engineering.normalization_services.NormalizationServices.registry"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.normalization",
+          "receiver": "self.services.registry"
         }
       ]
     }
@@ -676,6 +700,11 @@
     {
       "name": "configuration.normalization_prompt.NormalizationPrompt",
       "reason": "Immutable request or configuration record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.registry_update_request.RegistryUpdateRequest",
+      "reason": "Immutable controller-owned registry request.",
       "methods": []
     }
   ]

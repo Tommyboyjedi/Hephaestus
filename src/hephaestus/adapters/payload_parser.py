@@ -36,7 +36,8 @@ class PayloadParser:
             raise EngineeringError("Duplicate implementation contract")
         return ArchitectPlan(self._text(raw["design"]), tuple(contracts),
                              self._texts(raw["source_paths"]), self._texts(raw["invariants"]),
-                             self._texts(raw["acceptance"]))
+                             self._texts(raw["acceptance"]),
+                             self._text(raw["architecture_manifest"]) if "architecture_manifest" in raw else "")
 
     def proposal(self, record: JsonRecord) -> FileProposal:
         raw = json.loads(record.text)

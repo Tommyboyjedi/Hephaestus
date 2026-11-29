@@ -38,6 +38,7 @@ from hephaestus.repositories.git_repository import GitRepository
 from hephaestus.services.file_inventory import FileInventory
 from hephaestus.services.journal import Journal
 from hephaestus.services.prompt_renderer import PromptRenderer
+from hephaestus.services.registry_update import RegistryUpdate
 from hephaestus.services.role_authority import RoleAuthority
 from hephaestus.services.role_reports import RoleReports
 from hephaestus.services.workspace import Workspace
@@ -70,11 +71,13 @@ class Composition:
             verifier, reports, authority, self.inventory, prompts, codec, self.limits))
         repository = GitRepository(self.limits, self.inventory)
         standards = Standards(self.syntax(), ContractInspection())
-        compliance = RepositoryCompliance(self.syntax())
-        normalization = Normalization(team, NormalizationServices(compliance, repository, reports, standards))
+        auditor: ArchitectureAuditPort = ArchitectureAudit(AuditServices(RegistryReader(), BindingAudit(), self.syntax()))
+        compliance = RepositoryCompliance(auditor)
+        registry = RegistryUpdate(RegistryReader())
+        normalization = Normalization(team, NormalizationServices(compliance, repository, reports, standards, registry))
         delivery = Delivery(team, DeliveryServices(standards, compliance, repository, reports, authority))
         services = WorkflowServices(self.journal_factory, self.workspace_factory, repository,
-                                    delivery, reports, authority, standards, normalization)
+                                    delivery, reports, authority, standards, normalization, registry)
         return Workflow(team, services)
 
     def compose(self, config: PiConfig, verification: tuple[tuple[str, ...], int]) -> WorkflowPort:

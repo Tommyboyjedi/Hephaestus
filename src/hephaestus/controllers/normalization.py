@@ -7,6 +7,7 @@ from hephaestus.configuration.policy import Policy
 from hephaestus.data_classes.engineering.migration_proposal import MigrationProposal
 from hephaestus.data_classes.engineering.normalization_request import NormalizationRequest
 from hephaestus.data_classes.engineering.normalization_services import NormalizationServices
+from hephaestus.data_classes.engineering.registry_update_request import RegistryUpdateRequest
 from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.engineering.standards_request import StandardsRequest
 from hephaestus.data_classes.engineering.verification_request import VerificationRequest
@@ -53,6 +54,7 @@ class Normalization:
             scope = self._scope(plan, request.job.policy)
             context = replace(context, architecture=plan, approved_source_paths=scope)
             try:
+                self.services.registry.apply(root, RegistryUpdateRequest(baseline, plan, request.job.policy))
                 result = self._attempt(request, context)
             except (EngineeringError, SyntaxError) as error:
                 if journal.has_escalation():
@@ -67,7 +69,6 @@ class Normalization:
                     item.path: item.digest for item in request.workspace.current_manifest().entries}))
                 return normalized
             context = replace(context, feedback=result)
-        journal.record("normalization-blocked", json.dumps(context.feedback.message if context.feedback else "No compliant candidate"))
         raise EngineeringError("Mandatory repository normalization failed; feature work prohibited")
     def _scope(self, plan: ArchitectPlan, policy: Policy) -> tuple[str, ...]:
         scope = plan.source_paths
