@@ -1,20 +1,9 @@
-"""Protect the self-governance gate against known architectural mutations."""
-
 import json
-import shutil
 from pathlib import Path
-
 import pytest
 
-from hephaestus.composition import Composition
-
-
-class ArchitectureFixtures:
-    @staticmethod
-    def isolated(tmp_path: Path) -> Path:
-        shutil.copytree(Path(__file__).resolve().parents[1] / "src", tmp_path / "src")
-        shutil.copy(Path(__file__).resolve().parents[1] / "architecture.json", tmp_path / "architecture.json")
-        return tmp_path
+from hephaestus.factories.composition import Composition
+from tests.validators.architecture_fixtures import ArchitectureFixtures
 
 
 class TestArchitecture:
@@ -23,7 +12,7 @@ class TestArchitecture:
         return ArchitectureFixtures.isolated(tmp_path)
 
     def test_production_architecture(self) -> None:
-        assert Composition().audit(Path(__file__).resolve().parents[1]) == ()
+        assert Composition().audit(Path(__file__).resolve().parents[2]) == ()
 
     def test_unregistered_behaviour_fails(self, isolated: Path) -> None:
         path = isolated / "src/hephaestus/new.py"
@@ -31,17 +20,17 @@ class TestArchitecture:
         assert any("Unregistered class" in error for error in Composition().audit(isolated))
 
     def test_concrete_dependencies_fail(self, isolated: Path) -> None:
-        path = isolated / "src/hephaestus/workflow.py"
+        path = isolated / "src/hephaestus/controllers/workflow.py"
         path.write_text(path.read_text().replace("team: TeamPort", "team: EngineeringTeam"))
         assert any("concrete dependency EngineeringTeam" in error for error in Composition().audit(isolated))
 
     def test_contract_must_actually_be_used(self, isolated: Path) -> None:
-        path = isolated / "src/hephaestus/workflow.py"
+        path = isolated / "src/hephaestus/controllers/delivery.py"
         path.write_text(path.read_text().replace("self.services.standards.check(", "print("))
         assert any("unused contract method check" in error for error in Composition().audit(isolated))
 
     def test_method_size_and_arity_are_enforced(self, isolated: Path) -> None:
-        path = isolated / "src/hephaestus/adapters.py"
+        path = isolated / "src/hephaestus/adapters/pi_agent.py"
         path.write_text(path.read_text().replace(
             "class PiAgent:\n", "class PiAgent:\n" + "    # padding\n" * 101).replace(
             "config: PiConfig, services: PiServices", "config: PiConfig, services: PiServices, x: int"))
@@ -57,12 +46,12 @@ class TestArchitecture:
         assert any("Stale registry entry" in error for error in Composition().audit(isolated))
 
     def test_value_exception_cannot_become_mutable(self, isolated: Path) -> None:
-        path = isolated / "src/hephaestus/domain.py"
+        path = isolated / "src/hephaestus/data_classes/engineering/assignment.py"
         path.write_text(path.read_text().replace("@dataclass(frozen=True)", "@dataclass", 1))
-        assert any("domain.Assignment: exception is stale" in error for error in Composition().audit(isolated))
+        assert any("data_classes.engineering.assignment.Assignment: exception is stale" in error for error in Composition().audit(isolated))
 
     def test_unrelated_protocol_annotation_cannot_hide_untyped_consumer(self, isolated: Path) -> None:
-        path = isolated / "src/hephaestus/workflow.py"
+        path = isolated / "src/hephaestus/controllers/workflow.py"
         source = path.read_text().replace("team: TeamPort", "team: object", 1)
         path.write_text(source)
         assert any("registered consumer boundary lacks exact Protocol type"

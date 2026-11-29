@@ -2,10 +2,10 @@
 
 from pathlib import Path
 
-from hephaestus.composition import Composition
+from hephaestus.factories.composition import Composition
 
 
-class ArchitectureCommand:
+class CheckArchitecture:
     @staticmethod
     def main() -> int:
         errors = Composition().audit(Path(__file__).resolve().parents[1])
@@ -17,4 +17,4 @@ class ArchitectureCommand:
 
 
 if __name__ == "__main__":
-    raise SystemExit(ArchitectureCommand.main())
+    raise SystemExit(CheckArchitecture.main())

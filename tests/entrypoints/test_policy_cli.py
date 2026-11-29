@@ -1,49 +1,14 @@
 import json
 import sys
-from dataclasses import dataclass
 from pathlib import Path
-
 import pytest
 
-from hephaestus.composition import Composition
-from hephaestus.domain import EngineeringError
-from hephaestus.policy import Policy
-from hephaestus.ports import Job
-
-
-@dataclass(frozen=True)
-class PolicyDefaults:
-    text: str = """source = ["src/*"]
-tests = ["tests/*"]
-verify = [["true"]]
-red = ["false"]
-"""
-
-
-class StubWorkflow:
-    def __init__(self, result: str) -> None:
-        self.result = result
-        self.job: Job | None = None
-
-    def run(self, job: Job) -> str:
-        self.job = job
-        return self.result
-
-
-class PolicyFixtures:
-    @staticmethod
-    def invocation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-        policy = tmp_path / "policy.toml"
-        policy.write_text(PolicyDefaults().text)
-        task = tmp_path / "task.md"
-        task.write_text("test")
-        runtime = tmp_path / "runtime.toml"
-        runtime.write_text('provider = "bridge"\nmodel = "maxi"\nconfirmed_shared_bridge = true\n'
-                           f'agent_dir = "{tmp_path}"\n')
-        monkeypatch.setattr(sys, "argv", ["hephaestus", "run", "--repository", str(tmp_path),
-            "--revision", "HEAD", "--task", str(task), "--policy", str(policy),
-            "--runtime", str(runtime), "--output", str(tmp_path / "out"), "--allow-unsandboxed"])
-        return runtime
+from hephaestus.configuration.policy import Policy
+from hephaestus.exceptions.engineering_error import EngineeringError
+from hephaestus.factories.composition import Composition
+from tests.entrypoints.policy_defaults import PolicyDefaults
+from tests.entrypoints.policy_fixtures import PolicyFixtures
+from tests.entrypoints.stub_workflow import StubWorkflow
 
 
 class TestPolicyCli:

@@ -1,29 +1,17 @@
 import json
-
 import pytest
 
-from hephaestus.collaboration import RoleAuthority, RoleReports
-from hephaestus.domain import EngineeringError, Role
-from hephaestus.policy import Policy
-from hephaestus.report_codec import PayloadParser, ReportCodec
-from hephaestus.reports import ArchitectPlan, Escalation, ReviewCriteria
-
-
-class FixtureCodec:
-    @staticmethod
-    def advice(serialized: str) -> None:
-        RoleReports(ReviewCriteria()).validate_advice(
-            ReportCodec(PayloadParser()).decode(serialized))
-
-    @staticmethod
-    def approved(serialized: str) -> bool:
-        return RoleReports(ReviewCriteria()).test_approved(
-            ReportCodec(PayloadParser()).decode(serialized))
-
-    @staticmethod
-    def validate(serialized: str) -> None:
-        RoleReports(ReviewCriteria()).validate_report((Role.TESTER, "test_review"),
-            ReportCodec(PayloadParser()).decode(serialized))
+from hephaestus.adapters.payload_parser import PayloadParser
+from hephaestus.adapters.report_codec import ReportCodec
+from hephaestus.configuration.policy import Policy
+from hephaestus.configuration.review_criteria import ReviewCriteria
+from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
+from hephaestus.data_classes.reports.escalation import Escalation
+from hephaestus.enums.role import Role
+from hephaestus.exceptions.engineering_error import EngineeringError
+from hephaestus.services.role_authority import RoleAuthority
+from hephaestus.services.role_reports import RoleReports
+from tests.services.fixture_codec import FixtureCodec
 
 
 class TestCollaboration:

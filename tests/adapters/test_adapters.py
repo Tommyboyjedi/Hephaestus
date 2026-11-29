@@ -2,24 +2,24 @@ import json
 import subprocess
 import sys
 from pathlib import Path
-
 import pytest
 
-from hephaestus.adapters import LocalVerifier, PiAgent, PiConfig, PiServices, SubprocessRunner
-from hephaestus.domain import Assignment, EngineeringError, ProcessOutput, ProcessSpec, Role
-from hephaestus.prompts import PromptRenderer, PromptText
-from hephaestus.report_codec import PayloadParser, ReportCodec
-from hephaestus.reports import Escalation
-
-
-class StubRunner:
-    def __init__(self, output: ProcessOutput) -> None:
-        self.output = output
-        self.request: ProcessSpec | None = None
-
-    def execute(self, spec: ProcessSpec) -> ProcessOutput:
-        self.request = spec
-        return self.output
+from hephaestus.adapters.local_verifier import LocalVerifier
+from hephaestus.adapters.payload_parser import PayloadParser
+from hephaestus.adapters.pi_agent import PiAgent
+from hephaestus.adapters.report_codec import ReportCodec
+from hephaestus.adapters.subprocess_runner import SubprocessRunner
+from hephaestus.configuration.pi_config import PiConfig
+from hephaestus.configuration.prompt_text import PromptText
+from hephaestus.data_classes.engineering.assignment import Assignment
+from hephaestus.data_classes.engineering.pi_services import PiServices
+from hephaestus.data_classes.reports.escalation import Escalation
+from hephaestus.data_classes.verification.process_output import ProcessOutput
+from hephaestus.data_classes.verification.process_spec import ProcessSpec
+from hephaestus.enums.role import Role
+from hephaestus.exceptions.engineering_error import EngineeringError
+from hephaestus.services.prompt_renderer import PromptRenderer
+from tests.adapters.stub_runner import StubRunner
 
 
 class TestAdapters:
