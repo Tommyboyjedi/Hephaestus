@@ -3,6 +3,9 @@
 from pathlib import Path
 
 from .adapters import LocalVerifier, PiAgent, PiConfig, PiServices, SubprocessRunner
+from .audit import ArchitectureAudit, ArchitectureAuditPort, AuditServices
+from .audit_contracts import BindingAudit
+from .audit_records import RegistryReader
 from .cli import Cli
 from .collaboration import RoleAuthority, RoleReports
 from .configuration import EngineeringLimits
@@ -50,6 +53,11 @@ class Composition:
         return self.build_workflow(PiAgent(config, PiServices(
             runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()))),
             LocalVerifier(verification, runner))
+
+    def audit(self, root: Path) -> tuple[str, ...]:
+        auditor: ArchitectureAuditPort = ArchitectureAudit(AuditServices(
+            RegistryReader(), BindingAudit(), SyntaxInspector(self.limits)))
+        return auditor.audit(root)
 
     @staticmethod
     def main() -> int:

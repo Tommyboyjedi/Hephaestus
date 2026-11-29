@@ -19,15 +19,15 @@ class JsonRecord:
 
 
 class PayloadParserPort(Protocol):
-    def plan(self, record: JsonRecord) -> ArchitectPlan: ...
-    def proposal(self, record: JsonRecord) -> FileProposal: ...
-    def test(self, record: JsonRecord) -> TestAssessment: ...
-    def review(self, record: JsonRecord) -> Review: ...
-    def advice(self, record: JsonRecord) -> Advice: ...
-    def escalation(self, record: JsonRecord) -> Escalation: ...
+    def parse(self, record: JsonRecord, kind: str) -> RoleResponse: ...
 
 
 class PayloadParser:
+    def parse(self, record: JsonRecord, kind: str) -> RoleResponse:
+        parsers = {"plan": self.plan, "proposal": self.proposal, "test": self.test,
+                   "review": self.review, "advice": self.advice, "escalation": self.escalation}
+        return parsers[kind](record)
+
     def plan(self, record: JsonRecord) -> ArchitectPlan:
         raw = json.loads(record.text)
         if not isinstance(raw["contracts"], list):
@@ -118,19 +118,19 @@ class ReportCodec:
             keys = frozenset(raw)
             decoders = {
                 frozenset(("design", "contracts", "source_paths", "invariants", "acceptance")):
-                    self.parser.plan,
-                frozenset(("summary", "files")): self.parser.proposal,
-                frozenset(("rationale", "files")): self.parser.proposal,
-                frozenset(("verdict", "findings", "evidence")): self.parser.test,
+                    "plan",
+                frozenset(("summary", "files")): "proposal",
+                frozenset(("rationale", "files")): "proposal",
+                frozenset(("verdict", "findings", "evidence")): "test",
                 frozenset(("verdict", "findings", "solid", "polymorphism", "test_adequacy",
-                           "engineering_compliant", "evidence")): self.parser.review,
-                frozenset(("advice", "requires_operator")): self.parser.advice,
-                frozenset(("escalation",)): self.parser.escalation,
-                frozenset(("blocked",)): self.parser.escalation,
+                           "engineering_compliant", "evidence")): "review",
+                frozenset(("advice", "requires_operator")): "advice",
+                frozenset(("escalation",)): "escalation",
+                frozenset(("blocked",)): "escalation",
             }
             if keys not in decoders:
                 raise EngineeringError("Invalid role report schema")
-            return decoders[keys](JsonRecord(text))
+            return self.parser.parse(JsonRecord(text), decoders[keys])
         except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
             raise EngineeringError("PI did not return strict JSON or valid report schema") from error
 
