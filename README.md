@@ -71,7 +71,7 @@ exit or missing status as failure. Never treat a candidate directory alone as an
 - PI extensions are disabled initially to avoid context injection and extra tools. Integrations
   must be reintroduced deliberately after the basic four-role benchmark succeeds.
 
-## Limits (v0.1)
+## Limits (v0.3)
 
 This is the initial implementation, not a production security boundary or a live verified
 Sidecar deployment. See docs/DEPLOYMENT.md. PI flags and Shared Bridge configuration need
@@ -80,6 +80,9 @@ code, so isolation is required for untrusted jobs. The wrapper contract is provi
 sandbox wrappers and egress enforcement are not shipped. The operator must explicitly acknowledge
 unsandboxed mode for trusted disposable development only. No secrets in task/evidence files.
 Static Protocol checks are structural and incomplete; they cannot prove SOLID or Liskov semantics.
+Existing Protocol definitions are frozen; new classes need contracts or explicit policy exemptions.
+Changed/new class methods must be typed, with at most two substantive parameters. The target
+project still needs its own trusted typing, coverage, lint and semantic verification suite.
 A red exit code alone is not proof of a meaningful test failure; independent review remains required.
 Full-file proposals support additions and replacement, not deletion or renaming.
 No cross-job memory, distributed swarm, automatic restart or remote API in this initial version.

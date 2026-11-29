@@ -54,3 +54,8 @@ third request exhausts its budget. The consulted agent receives a fresh read-onl
 returns advisory clarification only. An advice requiring changes to scope, approved design,
 frozen tests or dependencies stops the assignment. No role can rewrite its own acceptance policy.
 Every started blocked run emits escalation.json and status.json for external project management.
+
+JournalPort owns the evidence and escalation persistence contract; consumers do not rely on the
+journal's filename convention. Verification output is complete within a 400,000-character
+review budget, otherwise the assignment is blocked. Verification commands may create scratch
+files, but changing tracked inputs in their disposable execution view is a blocking failure.

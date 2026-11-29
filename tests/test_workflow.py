@@ -230,3 +230,46 @@ def test_preflight_has_veto(repository: Path, tmp_path: Path) -> None:
     assert report["source"] == "reviewer"
     assert report["target"] == "operator"
     assert "incorrect red test" in str(report)
+
+
+class MutatingVerifier:
+    def execute(self, command: tuple[str, ...], workspace: Path) -> CommandResult:
+        (workspace / "tests/test_old.py").write_text("assert False")
+        return CommandResult(0, "claimed green")
+
+
+def test_verification_cannot_mutate_tracked_inputs(repository: Path, tmp_path: Path) -> None:
+    agent = ScriptedAgent()
+    output = tmp_path / "mutation"
+    result = build_workflow(agent, MutatingVerifier()).run(job(repository, output))
+    assert result == "blocked"
+    assert not agent.calls
+    assert "Verifier modified tracked inputs" in (output / "escalation.json").read_text()
+    assert (repository / "tests/test_old.py").read_text() == "assert True"
+
+
+class LongEvidenceVerifier:
+    def __init__(self, excessive: bool) -> None:
+        self.excessive = excessive
+
+    def execute(self, command: tuple[str, ...], workspace: Path) -> CommandResult:
+        result = FakeVerifier().execute(command, workspace)
+        if result.code:
+            return CommandResult(1, "actual failure at start\n" + "x" * (
+                410_000 if self.excessive else 20_000))
+        return result
+
+
+@pytest.mark.parametrize("excessive", [False, True])
+def test_review_evidence_is_not_silently_truncated(
+        repository: Path, tmp_path: Path, excessive: bool) -> None:
+    agent = ScriptedAgent()
+    output = tmp_path / "evidence"
+    status = build_workflow(agent, LongEvidenceVerifier(excessive)).run(job(repository, output))
+    if excessive:
+        assert status == "blocked"
+        assert Role.DEVELOPER not in agent.calls
+        assert "exceeds review budget" in (output / "escalation.json").read_text()
+    else:
+        assert status == "accepted"
+        assert "actual failure at start" in agent.review_prompt

@@ -25,6 +25,21 @@ class Journal:
         path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
         return path
 
+    def verification_logs(self, count: int) -> list[str]:
+        paths = sorted(self.root.glob("*-verification.json"))[-count:]
+        logs = [path.read_text() for path in paths]
+        if len(paths) != count or sum(len(log) for log in logs) > 400_000:
+            raise EngineeringError("Verification evidence missing or exceeds review budget")
+        return logs
+
+    def record_escalation(self, details: dict[str, object]) -> None:
+        report = {**details, "target": "operator", "action": "resolve and commission a new run"}
+        self.record("escalation", report)
+        (self.root / "escalation.json").write_text(json.dumps(report, indent=2))
+
+    def has_escalation(self) -> bool:
+        return (self.root / "escalation.json").exists()
+
 
 class EngineeringTeam:
     def __init__(self, agent: Agent, verifier: Verifier) -> None:
@@ -93,6 +108,9 @@ class EngineeringTeam:
             result = self.verifier.execute(command, target)
             journal.record("verification", {"command": command, "code": result.code,
                                             "output": result.output})
+            after = manifest(target)
+            if any(after.get(name) != digest for name, digest in before.items()):
+                raise EngineeringError("Verifier modified tracked inputs in its execution view")
         finally:
             shutil.rmtree(target)
         if manifest(root) != before:
@@ -117,8 +135,8 @@ class Workflow:
             logger.exception("Engineering workflow failed")
             result = "blocked"
             journal.record("failure", {"type": type(error).__name__, "message": str(error)})
-            if not (job.output / "escalation.json").exists():
-                record_escalation(journal, {"source": "controller", "reason": str(error)})
+            if not journal.has_escalation():
+                journal.record_escalation({"source": "controller", "reason": str(error)})
         journal.record("final", {"status": result})
         (job.output / "status.json").write_text(json.dumps({"status": result}))
         return result
@@ -149,7 +167,7 @@ class Workflow:
         if self.team.verify(job.policy.red, (root, journal)) not in job.policy.red_codes:
             raise EngineeringError("New tests did not produce expected red result")
         context["test_rationale"] = tests["rationale"]
-        context["red_evidence"] = verification_logs(journal, 1)
+        context["red_evidence"] = journal.verification_logs(1)
         preflight = self.team.role((Role.REVIEWER, root), (journal, {
             **context, "phase": "preflight",
             "candidate_diff": self.services.repository.diff(baseline, root),
@@ -181,30 +199,19 @@ class Workflow:
                 **context, "phase": "final_review", "verification_codes": codes,
                 "developer_summary": response["summary"],
                 "candidate_diff": self.services.repository.diff(baseline, root),
-                "verification_logs": verification_logs(journal, len(codes))}))
+                "verification_logs": journal.verification_logs(len(codes))}))
             workspace.assert_frozen(frozen)
             if all(code == 0 for code in codes) and approved(review):
                 journal.record("accepted-manifest", workspace.current_manifest())
                 return "accepted"
             context["feedback"] = {"verification_codes": codes, "review": review,
-                                   "logs": verification_logs(journal, len(codes))}
+                                   "logs": journal.verification_logs(len(codes))}
         block(journal, {"source": "controller", "reason": "Correction budget exhausted",
                         "feedback": context["feedback"]})
 
 
-def verification_logs(journal: JournalPort, count: int) -> list[str]:
-    return [path.read_text()[-12000:] for path in
-            sorted(journal.root.glob("*-verification.json"))[-count:]]
-
-
-def record_escalation(journal: JournalPort, details: dict[str, object]) -> None:
-    report = {**details, "target": "operator", "action": "resolve and commission a new run"}
-    journal.record("escalation", report)
-    (journal.root / "escalation.json").write_text(json.dumps(report, indent=2))
-
-
 def block(journal: JournalPort, details: dict[str, object]) -> Never:
-    record_escalation(journal, details)
+    journal.record_escalation(details)
     raise EngineeringError(str(details["reason"]))
 
 

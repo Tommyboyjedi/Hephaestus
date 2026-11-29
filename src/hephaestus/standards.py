@@ -60,9 +60,9 @@ class Standards:
                 continue
             existing = classes(baseline, name)
             current = classes(candidate, name)
-            for class_name, old in existing.items():
-                if protocol(old) and (class_name not in current or
-                        ast.dump(old) != ast.dump(current[class_name])):
+            for class_name, previous in existing.items():
+                if protocol(previous) and (class_name not in current or
+                        ast.dump(previous) != ast.dump(current[class_name])):
                     raise EngineeringError("Existing Protocol changed: " + class_name)
             for class_name, node in current.items():
                 if node.end_lineno is None or node.end_lineno - node.lineno + 1 > 100:
@@ -86,6 +86,10 @@ class Standards:
         if (impl is None or iface is None or consumer is None or not protocol(iface)
                 or not methods(iface) or not methods(iface) <= methods(impl)):
             raise EngineeringError("Unfulfilled Protocol: " + contract.protocol)
+        if any(isinstance(node, ast.Call) and base_name(node.func) == contract.implementation
+               for node in ast.walk(consumer)):
+            raise EngineeringError("Consumer directly constructs concrete implementation: "
+                                   + contract.consumer)
         constructors = [node for node in consumer.body if isinstance(node, ast.FunctionDef)
                         and node.name == "__init__"]
         if not any(injected_and_used(consumer, node, (contract.protocol, methods(iface)))

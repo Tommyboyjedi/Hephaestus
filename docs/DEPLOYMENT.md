@@ -43,7 +43,9 @@ Use a tiny disposable Python project before HappieChappie. Confirm each role get
 context, the approved model handles JSON, logs correlate with Shared Bridge, the original
 checkout remains unchanged, and the tester's new tests fail on baseline then pass after changes.
 Exercise rejected edits to old tests, dependency changes, reviewer rejection and retry exhaustion.
-Review the actual red failure output to distinguish an assertion from fixture/import errors.
+The reviewer preflight inspects the actual red failure output before any development. A red
+exit code is still not mechanical proof of a meaningful assertion; independently inspect the evidence.
+Commands must not modify tracked source or tests even inside their disposable execution view.
 
 Then benchmark HappieChappie from 946b07893e02a9588eaa32edba812fc800014680 in an isolated
 environment. Protect existing rollback, memory isolation and recovery tests. Configure approved

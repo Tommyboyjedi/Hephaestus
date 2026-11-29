@@ -86,6 +86,9 @@ def test_contract_checks_consumer(tmp_path: Path) -> None:
     path.write_text(path.read_text().replace("return self.port.run()", "return 1"))
     with pytest.raises(EngineeringError, match="does not use injected Protocol"):
         Standards().check((base, candidate), (("service.py",), contracts, ()))
+    path.write_text(path.read_text().replace("return 1", "return Service().run()"))
+    with pytest.raises(EngineeringError, match="directly constructs concrete"):
+        Standards().check((base, candidate), (("service.py",), contracts, ()))
 
 
 def test_review_fails_closed() -> None:

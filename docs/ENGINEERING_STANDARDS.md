@@ -17,3 +17,9 @@ interface segregation and whether the abstraction is genuinely appropriate.
 Changes to the registry, standards, protected tests and verification are operator-controlled.
 The first implementation of the audit and its exception register is a proposed baseline until
 independently verified. A failed gate must be corrected rather than weakened.
+
+Target-project checks protect existing Protocol definitions and enforce class-size, typed methods,
+method arity and explicit contracts on new classes. The consumer must actually dispatch through
+an injected interface, and must not directly construct the named implementation. Exceptions are
+operator-owned. This is intentionally a conservative Python subset; framework-specific patterns
+require explicit approval rather than silent bypasses.
