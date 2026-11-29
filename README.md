@@ -10,6 +10,9 @@ Bridge routes inference to Maxi-Brain.
 ## Workflow
 
 1. Snapshot an explicit Git commit without touching the original checkout; verify baseline.
+   Audit the entire repository and obtain independent intake approval. If any noncompliance exists,
+   automatically run mandatory normalization with all four roles before commissioning the feature.
+   Establish a separate, verified normalized baseline; failure blocks feature work.
 2. Architect reads the snapshot and returns design and explicit interface contracts.
 3. Tester independently proposes new tests; controller validates scope and freezes them.
 4. Require the configured test command to fail with an expected exit code before implementation.
@@ -82,7 +85,7 @@ sandbox wrappers and egress enforcement are not shipped. The operator must expli
 unsandboxed mode for trusted disposable development only. No secrets in task/evidence files.
 Static Protocol checks are structural and incomplete; they cannot prove SOLID or Liskov semantics.
 Existing Protocol definitions are frozen; new classes need contracts or explicit policy exemptions.
-Changed/new class methods must be typed, with at most two substantive parameters. The target
+All application class methods must be typed, with at most two substantive parameters. The target
 project still needs its own trusted typing, coverage, lint and semantic verification suite.
 A red exit code alone is not proof of a meaningful test failure; independent review remains required.
 Full-file proposals support additions and replacement, not deletion or renaming.

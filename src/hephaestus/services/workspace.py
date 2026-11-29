@@ -42,8 +42,9 @@ class Workspace:
         for item in files:
             name = item.path
             parts = self.policy.safe_path(name).parts
-            is_test = parts[0] == "tests" or any(
-                part.startswith("test_") or part.endswith("_test.py") for part in parts)
+            is_test = self.policy.matches(name, self.policy.tests) or any(
+                part in ("test", "tests") or part.startswith("test_") or part.endswith("_test.py")
+                for part in parts)
             if (name not in request.scope or name in seen or not name.endswith(".py")
                     or self.policy.is_protected(name) or request.role not in (Role.TESTER, Role.DEVELOPER)
                     or is_test != (request.role == Role.TESTER)):

@@ -28,7 +28,7 @@ class TestWorkflow1:
         agent = ScriptedAgent()
         output = tmp_path / "output"
         assert Composition().build_workflow(agent, FakeVerifier()).run(WorkflowFixtures.job(repository, output)) == "accepted"
-        assert agent.calls == [Role.ARCHITECT, Role.TESTER, Role.REVIEWER,
+        assert agent.calls == [Role.REVIEWER, Role.ARCHITECT, Role.TESTER, Role.REVIEWER,
                                Role.DEVELOPER, Role.TESTER, Role.REVIEWER]
         assert "-    value: int = 1" in agent.review_prompt
         assert "+    value: int = 2" in agent.review_prompt
@@ -40,15 +40,15 @@ class TestWorkflow1:
         output = tmp_path / "output"
         assert Composition().build_workflow(agent, FakeVerifier()).run(WorkflowFixtures.job(repository, output)) == "blocked"
         assert agent.calls.count(Role.DEVELOPER) == 2
-        assert agent.calls.count(Role.REVIEWER) == 1
-        assert (output / "candidate/tests/data_classes/test_old.py").read_text() == "assert True"
+        assert agent.calls.count(Role.REVIEWER) == 2
+        assert (output / "candidate/tests/data_classes/test_old.py").read_text() == "class TestOld:\\n    def test_existing(self) -> None:\\n        assert True\\n"
 
     def test_real_pytest_red_to_green(self, repository: Path, tmp_path: Path) -> None:
         command = (sys.executable, "-m", "pytest", "-q")
         policy = Policy(("src/*",), ("tests/*",), (), (command,), command, (1,), ("src/demo/data_classes/value.py:Value",), 2, 60)
         # Give the baseline an actual collected test, not just a module-level assertion.
         old = repository / "tests/data_classes/test_old.py"
-        old.write_text("class TestExisting:\n    def test_existing(self) -> None:\n        assert True\n")
+        old.write_text("class TestOld:\n    def test_existing(self) -> None:\n        assert True\n")
         subprocess.run(["git", "add", "."], cwd=repository, check=True)
         subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
                         "commit", "-m", "baseline test"], cwd=repository, check=True)
@@ -64,12 +64,12 @@ class TestWorkflow1:
         agent = RejectingAgent()
         output = tmp_path / "rejected"
         assert Composition().build_workflow(agent, FakeVerifier()).run(WorkflowFixtures.job(repository, output)) == "blocked"
-        assert agent.calls.count(Role.REVIEWER) == 3
+        assert agent.calls.count(Role.REVIEWER) == 4
         assert not list(output.glob("*-accepted-manifest.json"))
 
     @pytest.mark.parametrize(("code", "roles", "message"), [
         (1, [], "Baseline verification failed"),
-        (0, [Role.ARCHITECT, Role.TESTER], "New tests did not produce expected red result"),
+        (0, [Role.REVIEWER, Role.ARCHITECT, Role.TESTER], "New tests did not produce expected red result"),
     ])
     def test_verification_gates_stop_before_development(self,
             repository: Path, tmp_path: Path, code: int, roles: list[Role], message: str) -> None:

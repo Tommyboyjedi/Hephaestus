@@ -71,3 +71,13 @@ The production package is classified into interfaces, data_classes, configuratio
 services, repositories, adapters, validators, factories, enums, exceptions and entrypoints.
 The architecture registry references fully qualified module/class paths. The package gate is shared
 by the self-audit and candidate validation; tests mirror the classification structure.
+
+## Intake governance — one standard
+
+The operator's use of Hephaestus commissions mandatory repository normalization if needed.
+The original revision is retained. The intake review and whole-repository structural scan precede
+feature design. An architect scopes behavior-preserving migration, the tester owns test relocation
+and preservation, the developer owns source migration, and the reviewer independently approves
+only after the whole repository and trusted verification pass. Feature work starts against the
+normalized baseline; the final full-repository scan cannot be bypassed by narrow feature scope.
+Protected files remain protected; a conflict escalates and blocks, never permits legacy rules.

@@ -24,3 +24,7 @@
 
 - ENG-017–021: classify source by responsibility, one class per snake_case module, only factories
   construct/import concrete services, no catch-all packages, tests mirror source classifications.
+
+- Mandatory whole-repository compliance at intake and before acceptance; legacy code must be
+  normalized before feature work. Never grandfather old source or tests. Only the controlled
+  normalization phase may relocate/refactor existing tests while preserving behavior and coverage.

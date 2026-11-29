@@ -41,6 +41,9 @@ class Normalization:
             context = replace(context, feedback=Feedback("Intake review rejected",
                               review=review if isinstance(review, Review) else None))
         for attempt in range(request.job.policy.max_attempts):
+            if attempt:
+                shutil.rmtree(root)
+                shutil.copytree(baseline, root)
             context = replace(context, attempt=attempt + 1)
             plan = self._role(request, (Role.ARCHITECT, replace(context, phase="normalization_design")))
             if not isinstance(plan, ArchitectPlan):
@@ -60,6 +63,7 @@ class Normalization:
                     item.path: item.digest for item in request.workspace.current_manifest().entries}))
                 return normalized
             context = replace(context, feedback=result)
+        journal.record("normalization-blocked", json.dumps(context.feedback.message if context.feedback else "No compliant candidate"))
         raise EngineeringError("Mandatory repository normalization failed; feature work prohibited")
 
     def _scope(self, plan: ArchitectPlan, policy: Policy) -> tuple[str, ...]:
@@ -80,13 +84,14 @@ class Normalization:
 
     def _attempt(self, request: NormalizationRequest, context: EvidenceContext) -> Feedback | None:
         root, baseline, journal = request.prepared.candidate, request.prepared.baseline, request.journal
-        preflight = self._role(request, (Role.REVIEWER, replace(context, phase="normalization_preflight")))
-        if not self.services.reports.review_approved(preflight):
-            raise EngineeringError("Normalization design rejected")
         tests = self._role(request, (Role.TESTER, replace(context, phase="normalization_tests")))
         if not isinstance(tests, FileProposal):
             raise EngineeringError("Normalization tester must propose test migration")
         request.workspace.migrate(MigrationProposal(Role.TESTER, tests, context.approved_source_paths))
+        preflight = self._role(request, (Role.REVIEWER, replace(context, phase="normalization_preflight",
+            candidate_diff=self.services.repository.diff(baseline, root), test_rationale=tests.description)))
+        if not self.services.reports.review_approved(preflight):
+            raise EngineeringError("Normalization design rejected")
         source = self._role(request, (Role.DEVELOPER, replace(context, phase="normalization_implementation")))
         if not isinstance(source, FileProposal):
             raise EngineeringError("Normalization developer must propose source migration")

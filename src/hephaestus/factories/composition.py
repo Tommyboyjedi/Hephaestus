@@ -13,8 +13,8 @@ from hephaestus.configuration.policy import Policy
 from hephaestus.configuration.prompt_text import PromptText
 from hephaestus.configuration.review_criteria import ReviewCriteria
 from hephaestus.controllers.delivery import Delivery
-from hephaestus.controllers.normalization import Normalization
 from hephaestus.controllers.engineering_team import EngineeringTeam
+from hephaestus.controllers.normalization import Normalization
 from hephaestus.controllers.workflow import Workflow
 from hephaestus.data_classes.architecture.audit_services import AuditServices
 from hephaestus.data_classes.architecture.syntax_services import SyntaxServices
