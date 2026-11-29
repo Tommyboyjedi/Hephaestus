@@ -91,7 +91,7 @@ class Composition:
         recovery = Recovery(team, RecoveryServices(authority, reports, repository, registry, standards))
         steps = StepDelivery(team, StepServices(authority, standards))
         delivery = Delivery(team, DeliveryServices(standards, compliance, repository, reports,
-                                                  authority, quality, recovery, steps))
+                                                  quality, recovery, steps))
         services = WorkflowServices(self.journal_factory, self.workspace_factory, repository,
                                     delivery, reports, authority, standards, normalization, registry)
         return Workflow(team, services)

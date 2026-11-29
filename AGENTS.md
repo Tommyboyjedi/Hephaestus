@@ -35,3 +35,7 @@
 - Self and target use the same whole-repository architecture registry and mandatory quality plan.
   The architect proposes a complete architecture_manifest when registration changes; only the
   controller applies it. Ruff, strict mypy, 90% branch coverage and Gitleaks cannot be waived.
+
+- Prefer small ordered behavioural steps for complex work. Recovery must preserve original scope,
+  acceptance criteria, frozen tests and mandatory quality checks. Diagnose, then route responsibility;
+  never repeatedly retry without an explicit bound. No partial candidate is an accepted delivery.

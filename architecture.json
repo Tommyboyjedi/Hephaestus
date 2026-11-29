@@ -211,17 +211,12 @@
       "annotation_sites": [
         "data_classes.engineering.team_services.TeamServices.authority",
         "data_classes.engineering.workflow_services.WorkflowServices.authority",
-        "data_classes.engineering.delivery_services.DeliveryServices.authority",
         "data_classes.engineering.step_services.StepServices.authority",
         "data_classes.engineering.recovery_services.RecoveryServices.authority"
       ],
       "additional_consumers": [
         {
           "module": "controllers.workflow",
-          "receiver": "self.services.authority"
-        },
-        {
-          "module": "controllers.delivery",
           "receiver": "self.services.authority"
         },
         {

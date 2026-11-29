@@ -123,3 +123,9 @@ Source modules are organised by architectural responsibility with one class per 
 The same repository-wide architecture.json audit and mandatory quality command plan are used for
 Hephaestus CI, incoming projects, normalized baselines and final candidates. A requester cannot
 replace lint, strict typing, 90% branch coverage or secret scanning with a weaker verify command.
+
+## v0.9 bounded recovery
+
+Persistent implementation failure triggers independent diagnosis and one bounded recovery round.
+Architects may specify ordered behavioural steps in initial or recovery plans; the controller
+commissions each separately and accepts only the full, independently verified candidate.

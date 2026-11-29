@@ -161,3 +161,21 @@ Missing tools, failed commands and missing evidence cannot yield acceptance.
 Only pytest-collected test methods and fixture methods in Test classes receive the framework arity
 exception. Typing, branch, class size, dictionary and standalone-function checks still apply to tests.
 The identical syntax path is used for both self and target test code; scripts use application rules.
+
+## Bounded recovery and behavioural decomposition
+
+A feature receives a bounded developer correction budget. When exhausted (or when preflight
+rejects), the independent reviewer must diagnose the failure and name the responsible role with
+concrete evidence and a recommended action. The requester remains the authority for business
+requirements, expanded scope, changes to frozen tests, dependencies and model/tool selection.
+One recovery round by default returns to a clean implementation checkpoint. Architect recovery
+may revise the design/registry and split behaviour into ordered scoped steps, but must preserve
+original scope, invariants and acceptance. Tester recovery may add tests, never weaken or replace
+frozen tests. A new red check and independent preflight are mandatory before renewed implementation.
+Each step is commissioned separately with an explicit allowed file list and local acceptance;
+structural checks run on the changed files. Intermediate work is not independently accepted:
+all original tests, full architecture audit, mandatory quality gates and final tester/reviewer vetoes
+still apply to the combined result. Steps are bounded (six by default), as are correction rounds.
+PI process/invalid wire-response failures receive a bounded retry with per-attempt evidence.
+The requester receives an explicit diagnosis when recovery fails. No automatic model switching,
+policy rewriting, task scheduling or persistent learning is authorized.

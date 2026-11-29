@@ -84,3 +84,12 @@ and preservation, the developer owns source migration, and the reviewer independ
 only after the whole repository and trusted verification pass. Feature work starts against the
 normalized baseline; the final full-repository scan cannot be bypassed by narrow feature scope.
 Protected files remain protected; a conflict escalates and blocks, never permits legacy rules.
+
+## Reviewer-led recovery
+
+Delivery records correction evidence and invokes Recovery after exhaustion or a rejected preflight.
+Recovery requests an independent diagnosis, restores a clean checkpoint, routes to the responsible
+role, then obtains new red evidence and reviewer approval. StepDelivery separately commissions each
+architect-defined BehaviourStep, restricts writes to that step, and records completion; only the
+combined candidate can be accepted by Delivery. The default is one additional recovery round,
+with at most six steps and a bounded PI invocation retry. Invalid or unauthorized recovery blocks.
