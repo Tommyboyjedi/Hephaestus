@@ -1,13 +1,22 @@
 """JSON adapter. Mapping construction and inspection stay inside this class."""
 
 import json
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from typing import Protocol
 
 from .domain import Contract, EngineeringError
 from .reports import (
-    Advice, ArchitectPlan, Escalation, EvidenceItem, FileChange, FileProposal,
-    Review, RoleResponse, SolidAssessment, TestAssessment,
+    Advice,
+    ArchitectPlan,
+    Escalation,
+    EvidenceItem,
+    FileChange,
+    FileProposal,
+    Review,
+    RoleResponse,
+    SolidAssessment,
+    TestAssessment,
 )
 
 
@@ -24,7 +33,7 @@ class PayloadParserPort(Protocol):
 
 class PayloadParser:
     def parse(self, record: JsonRecord, kind: str) -> RoleResponse:
-        parsers = {"plan": self.plan, "proposal": self.proposal, "test": self.test,
+        parsers: dict[str, Callable[[JsonRecord], RoleResponse]] = {"plan": self.plan, "proposal": self.proposal, "test": self.test,
                    "review": self.review, "advice": self.advice, "escalation": self.escalation}
         return parsers[kind](record)
 

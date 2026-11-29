@@ -7,7 +7,7 @@ from pathlib import Path
 from .adapters import PiConfig
 from .domain import EngineeringError
 from .policy import Policy
-from .ports import Job, WorkflowPort, WorkflowFactoryPort
+from .ports import Job, WorkflowFactoryPort, WorkflowPort
 
 
 class Cli:

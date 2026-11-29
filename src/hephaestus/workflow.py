@@ -8,8 +8,17 @@ from .configuration import EngineeringLimits
 from .context import Blocker, Consultation, EvidenceContext, Feedback
 from .domain import Agent, Assignment, EngineeringError, Role
 from .ports import (
-    DeliveryRequest, DeliveryServices, Job, JournalPort, RoleRequest, StandardsRequest,
-    TeamPort, TeamServices, VerificationRequest, WorkflowServices, WorkspacePort,
+    DeliveryRequest,
+    DeliveryServices,
+    Job,
+    JournalPort,
+    RoleRequest,
+    StandardsRequest,
+    TeamPort,
+    TeamServices,
+    VerificationRequest,
+    WorkflowServices,
+    WorkspacePort,
 )
 from .reports import ArchitectPlan, FileProposal, Review, RoleResponse, TestAssessment
 

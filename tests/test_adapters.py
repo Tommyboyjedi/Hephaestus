@@ -6,10 +6,10 @@ from pathlib import Path
 import pytest
 
 from hephaestus.adapters import LocalVerifier, PiAgent, PiConfig, PiServices, SubprocessRunner
+from hephaestus.domain import Assignment, EngineeringError, ProcessOutput, ProcessSpec, Role
 from hephaestus.prompts import PromptRenderer, PromptText
 from hephaestus.report_codec import PayloadParser, ReportCodec
 from hephaestus.reports import Escalation
-from hephaestus.domain import Assignment, EngineeringError, ProcessOutput, ProcessSpec, Role
 
 
 class StubRunner:

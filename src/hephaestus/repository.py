@@ -7,8 +7,8 @@ import subprocess
 import tarfile
 from pathlib import Path
 
-from .domain import EngineeringError
 from .configuration import EngineeringLimits
+from .domain import EngineeringError
 from .inventory import AuthorityDocument, AuthorityDocuments, InventoryPort
 from .policy import Policy
 from .ports import Job, PreparedRepository

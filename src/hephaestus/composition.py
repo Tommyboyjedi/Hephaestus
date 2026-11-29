@@ -13,7 +13,13 @@ from .domain import Agent, Verifier
 from .inventory import FileInventory, InventoryPort
 from .policy import Policy
 from .ports import (
-    CliPort, DeliveryServices, JournalPort, TeamServices, WorkflowPort, WorkflowServices, WorkspacePort,
+    CliPort,
+    DeliveryServices,
+    JournalPort,
+    TeamServices,
+    WorkflowPort,
+    WorkflowServices,
+    WorkspacePort,
 )
 from .prompts import PromptRenderer, PromptText
 from .report_codec import PayloadParser, ReportCodec
@@ -26,8 +32,8 @@ from .workspace import Workspace, WorkspaceSettings
 
 
 class Composition:
-    def __init__(self, limits: EngineeringLimits = EngineeringLimits()) -> None:
-        self.limits = limits
+    def __init__(self, limits: EngineeringLimits | None = None) -> None:
+        self.limits = limits if limits is not None else EngineeringLimits()
         self.inventory: InventoryPort = FileInventory()
 
     def journal_factory(self, root: Path) -> JournalPort:

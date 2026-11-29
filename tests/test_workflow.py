@@ -1,7 +1,7 @@
 import json
-from dataclasses import replace
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -12,8 +12,17 @@ from hephaestus.domain import Assignment, CommandResult, Role
 from hephaestus.policy import Policy
 from hephaestus.ports import Job
 from hephaestus.reports import (
-    Advice, ArchitectPlan, Escalation, EvidenceItem, FileChange, FileProposal, Review,
-    ReviewCriteria, RoleResponse, SolidAssessment, TestAssessment,
+    Advice,
+    ArchitectPlan,
+    Escalation,
+    EvidenceItem,
+    FileChange,
+    FileProposal,
+    Review,
+    ReviewCriteria,
+    RoleResponse,
+    SolidAssessment,
+    TestAssessment,
 )
 
 

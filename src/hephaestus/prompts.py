@@ -3,8 +3,8 @@ from dataclasses import asdict, dataclass
 from typing import ClassVar, Protocol
 
 from .context import EvidenceContext
-
 from .domain import Role
+
 
 @dataclass(frozen=True)
 class PromptText:

@@ -3,8 +3,14 @@
 from .domain import EngineeringError, Role
 from .policy import Policy
 from .reports import (
-    Advice, ArchitectPlan, Escalation, FileProposal, Review, ReviewCriteria,
-    RoleResponse, TestAssessment,
+    Advice,
+    ArchitectPlan,
+    Escalation,
+    FileProposal,
+    Review,
+    ReviewCriteria,
+    RoleResponse,
+    TestAssessment,
 )
 
 
@@ -23,18 +29,16 @@ class RoleReports:
         }
         if not valid[role]:
             raise EngineeringError("Invalid " + role.value + " report schema")
-        if isinstance(response, ArchitectPlan):
-            if not response.source_paths or not response.invariants or not response.acceptance:
-                raise EngineeringError("Invalid architect report schema")
-        if isinstance(response, TestAssessment):
-            if response.verdict not in ("pass", "fail") or (
-                    response.verdict == "fail" and not response.findings):
-                raise EngineeringError("Invalid tester report schema")
-        if isinstance(response, Review):
-            if (response.verdict not in ("approve", "reject")
-                    or response.verdict == "reject" and not response.findings
-                    or not self._evidence(response)):
-                raise EngineeringError("Invalid reviewer report schema")
+        if isinstance(response, ArchitectPlan) and (
+                not response.source_paths or not response.invariants or not response.acceptance):
+            raise EngineeringError("Invalid architect report schema")
+        if isinstance(response, TestAssessment) and (response.verdict not in ("pass", "fail")
+                or response.verdict == "fail" and not response.findings):
+            raise EngineeringError("Invalid tester report schema")
+        if isinstance(response, Review) and (response.verdict not in ("approve", "reject")
+                or response.verdict == "reject" and not response.findings
+                or not self._evidence(response)):
+            raise EngineeringError("Invalid reviewer report schema")
 
     def validate_advice(self, response: RoleResponse) -> Advice:
         if not isinstance(response, Advice) or not response.advice.strip():

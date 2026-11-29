@@ -6,13 +6,13 @@ import pytest
 from hephaestus.collaboration import RoleReports
 from hephaestus.configuration import EngineeringLimits
 from hephaestus.domain import EngineeringError, Role
+from hephaestus.inventory import FileInventory
 from hephaestus.policy import Policy
-from hephaestus.standards import ContractInspection, Standards
-from hephaestus.syntax_rules import SyntaxInspector
 from hephaestus.ports import StandardsRequest
 from hephaestus.report_codec import PayloadParser, ReportCodec
 from hephaestus.reports import ArchitectPlan, FileChange, FileProposal, ReviewCriteria
-from hephaestus.inventory import FileInventory
+from hephaestus.standards import ContractInspection, Standards
+from hephaestus.syntax_rules import SyntaxInspector
 from hephaestus.workspace import Workspace, WorkspaceSettings
 
 

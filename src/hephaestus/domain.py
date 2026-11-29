@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -40,7 +42,7 @@ class Contract:
 
 
 class Agent(Protocol):
-    def execute(self, assignment: Assignment) -> 'RoleResponse': ...
+    def execute(self, assignment: Assignment) -> RoleResponse: ...
 
 
 class Verifier(Protocol):

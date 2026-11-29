@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
 
 from .configuration import EngineeringLimits
 from .domain import EngineeringError
+
 
 @dataclass(frozen=True)
 class PathConfiguration:
@@ -34,8 +35,8 @@ class Policy:
     max_attempts: int
     timeout: int
     authority: tuple[str, ...] = ()
-    paths: PathConfiguration = PathConfiguration()
-    limits: EngineeringLimits = EngineeringLimits()
+    paths: PathConfiguration = field(default_factory=PathConfiguration)
+    limits: EngineeringLimits = field(default_factory=EngineeringLimits)
 
     @staticmethod
     def safe_path(value: str) -> PurePosixPath:
@@ -66,7 +67,8 @@ class Policy:
         return tuple(result)
 
     @classmethod
-    def load(cls, path: Path, limits: EngineeringLimits = EngineeringLimits()) -> Policy:
+    def load(cls, path: Path, limits: EngineeringLimits | None = None) -> Policy:
+        limits = limits if limits is not None else EngineeringLimits()
         data = tomllib.loads(path.read_text())
         commands = data["verify"]
         if not isinstance(commands, list) or not commands:
