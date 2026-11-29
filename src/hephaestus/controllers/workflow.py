@@ -56,7 +56,18 @@ class Workflow:
         for command in (*job.policy.verify, job.policy.red):
             if self.team.verify(VerificationRequest(baseline, journal, command)) != 0:
                 raise EngineeringError("Baseline verification failed")
-        baseline = self.services.normalization.run(NormalizationRequest(job, prepared, journal, workspace, context))
+        normalized = self.services.normalization.run(NormalizationRequest(job, prepared, journal, workspace, context))
+        if normalized is None:
+            approval = json.dumps({
+                "revision": sha, "reason": "Repository normalization is required before feature work",
+                "action": "Resubmit the same job at this revision with --approve-normalization and a new output directory",
+                "evidence": [path.name for path in sorted(job.output.glob("*-intake-compliance.json"))]
+                + [path.name for path in sorted(job.output.glob("*-reviewer-output.json"))],
+            })
+            journal.record("approval-required", approval)
+            (job.output / "approval-required.json").write_text(approval)
+            return "approval_required"
+        baseline = normalized
         workspace = self.services.workspace(root, job.policy)
         plan = self.team.role(RoleRequest(Role.ARCHITECT, root, journal,
                                          replace(context, phase="design")))

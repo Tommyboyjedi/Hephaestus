@@ -11,3 +11,4 @@ class Job:
     task: str
     output: Path
     policy: Policy
+    normalization_approved: bool = False

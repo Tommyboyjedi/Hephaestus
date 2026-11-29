@@ -115,8 +115,10 @@ not all dynamic imports or cross-language dependencies. Project-specific verific
 ## Mandatory normalization (no legacy exemptions)
 
 Every job starts with whole-repository compliance inspection and, if structurally clean, independent intake review. A failed structural scan directly triggers remediation. Any
-noncompliance commissions a behaviour-preserving normalization phase automatically, before the
-requested feature reaches its architect. Exact migration paths must be approved by the architect;
+noncompliance makes behaviour-preserving normalization mandatory, but requires a single
+explicit approval from the requesting agent before any refactoring begins. A request may include
+preapproval. Without it, return approval_required and the pinned revision/evidence; no migration
+or feature work is permitted. Once approved, normalize before the requested feature reaches its architect. Exact migration paths must be approved by the architect;
 only the tester may migrate tests and only the developer may migrate source. Deletions require
 explicit null content and are forbidden in ordinary feature work. Original snapshots, trusted
 verification commands, protected files and independent approvals remain authoritative. Normalization
@@ -124,7 +126,7 @@ must pass the whole-repository scan, trusted verification and tester/reviewer re
 normalized baseline is established. Failure blocks feature work; no partial candidate is accepted.
 
 Feature scope does not limit mandatory normalization of tracked Python source and tests; the
-normalization mandate provides that authority. Explicit protected/immutable paths, project
+requesting agent's normalization approval provides that authority. Explicit protected/immutable paths, project
 requirements and trusted verification settings remain binding. If those conflict with required
 normalization, the run escalates and blocks, rather than accepting a legacy exception. A fresh
 attempt starts from the original baseline. The final feature reviewer reviews the whole repository.

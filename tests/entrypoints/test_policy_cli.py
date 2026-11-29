@@ -57,7 +57,7 @@ class TestPolicyCli:
         with pytest.raises(EngineeringError):
             Policy.safe_path(value)
 
-    @pytest.mark.parametrize(("status", "code"), [("accepted", 0), ("blocked", 1)])
+    @pytest.mark.parametrize(("status", "code"), [("accepted", 0), ("blocked", 1), ("approval_required", 3)])
     def test_cli_workflow_port(self, invocation: Path, monkeypatch: pytest.MonkeyPatch,
                                capsys: pytest.CaptureFixture[str], status: str, code: int) -> None:
         stub = StubWorkflow(status)
@@ -65,6 +65,7 @@ class TestPolicyCli:
         assert Composition.main() == code
         assert stub.job is not None
         assert stub.job.task == "test"
+        assert stub.job.normalization_approved is False
         assert json.loads(capsys.readouterr().out)["status"] == status
 
     def test_cli_requires_isolation(self, invocation: Path, monkeypatch: pytest.MonkeyPatch) -> None:

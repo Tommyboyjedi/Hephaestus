@@ -27,7 +27,7 @@ class Normalization:
         self.team = team
         self.services = services
 
-    def run(self, request: NormalizationRequest) -> Path:
+    def run(self, request: NormalizationRequest) -> Path | None:
         root, baseline, journal = request.prepared.candidate, request.prepared.baseline, request.journal
         issues = self.services.compliance.inspect(root)
         context = replace(request.context, task="Normalize entire repository; preserve behaviour. No feature work.",
@@ -40,6 +40,8 @@ class Normalization:
                 return baseline
             context = replace(context, feedback=Feedback("Intake review rejected",
                               review=review if isinstance(review, Review) else None))
+        if request.job.normalization_approved is not True:
+            return None
         for attempt in range(request.job.policy.max_attempts):
             if attempt:
                 shutil.rmtree(root)
@@ -67,7 +69,6 @@ class Normalization:
             context = replace(context, feedback=result)
         journal.record("normalization-blocked", json.dumps(context.feedback.message if context.feedback else "No compliant candidate"))
         raise EngineeringError("Mandatory repository normalization failed; feature work prohibited")
-
     def _scope(self, plan: ArchitectPlan, policy: Policy) -> tuple[str, ...]:
         scope = plan.source_paths
         for name in scope:
@@ -78,7 +79,6 @@ class Normalization:
         if len(set(scope)) != len(scope):
             raise EngineeringError("Duplicate normalization scope")
         return scope
-
     def _role(self, request: NormalizationRequest,
               assignment: tuple[Role, EvidenceContext]) -> RoleResponse:
         role, context = assignment

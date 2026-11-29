@@ -74,7 +74,10 @@ by the self-audit and candidate validation; tests mirror the classification stru
 
 ## Intake governance — one standard
 
-The operator's use of Hephaestus commissions mandatory repository normalization if needed.
+Use of Hephaestus makes normalization mandatory if needed. The requesting agent must approve
+it once per job, either upfront or after receiving approval_required. No approval means no
+refactoring or feature work; no legacy-standard bypass. Hephaestus does not manage approval
+queues or project scheduling.
 The original revision is retained. The intake review and whole-repository structural scan precede
 feature design. An architect scopes behavior-preserving migration, the tester owns test relocation
 and preservation, the developer owns source migration, and the reviewer independently approves

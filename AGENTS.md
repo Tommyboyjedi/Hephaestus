@@ -28,3 +28,6 @@
 - Mandatory whole-repository compliance at intake and before acceptance; legacy code must be
   normalized before feature work. Never grandfather old source or tests. Only the controlled
   normalization phase may relocate/refactor existing tests while preserving behavior and coverage.
+
+- Mandatory normalization requires explicit requesting-agent approval (preapproval permitted).
+  If approval is absent, return approval_required before migration or feature development.

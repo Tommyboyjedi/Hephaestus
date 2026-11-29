@@ -23,6 +23,8 @@ class Cli:
         run = sub.add_parser("run")
         for option in ("repository", "revision", "task", "policy", "runtime", "output"):
             run.add_argument("--" + option, required=True)
+        run.add_argument("--approve-normalization", action="store_true",
+                         help="Requesting agent authorizes mandatory repository refactoring")
         run.add_argument("--allow-unsandboxed", action="store_true",
                          help="Development only: acknowledge local code execution risk")
         return root
@@ -49,9 +51,11 @@ class Cli:
                               policy.timeout, directory, pi_prefix)
             workflow = self.factory.compose(config, (verify_prefix, policy.timeout))
             job = Job(Path(args.repository).resolve(), args.revision, Path(args.task).read_text(),
-                      Path(args.output).resolve(), policy)
+                      Path(args.output).resolve(), policy, normalization_approved=args.approve_normalization)
             outcome = self.execute_job(workflow, job)
             print(json.dumps({"status": outcome, "output": str(job.output)}))
+            if outcome == "approval_required":
+                return 3
             return 0 if outcome == "accepted" else 1
         except (OSError, ValueError, KeyError, EngineeringError) as error:
             print(json.dumps({"status": "blocked", "error": str(error)}), file=sys.stderr)

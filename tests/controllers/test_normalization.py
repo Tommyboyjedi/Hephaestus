@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 from dataclasses import replace
@@ -30,7 +31,7 @@ class TestNormalization:
         output = tmp_path / "run"
         job = WorkflowFixtures.job(repository, output)
         command = (sys.executable, "-m", "pytest", "-q")
-        job = replace(job, policy=replace(job.policy, source=("src/demo/data_classes/value.py",),
+        job = replace(job, normalization_approved=True, policy=replace(job.policy, source=("src/demo/data_classes/value.py",),
                                          verify=(command,), red=command, timeout=60))
         agent = NormalizationAgent()
         assert Composition().build_workflow(agent, LocalVerifier(((), 60), SubprocessRunner())).run(job) == "accepted"
@@ -52,7 +53,7 @@ class TestNormalization:
         output = tmp_path / "blocked"
         job = WorkflowFixtures.job(repository, output)
         command = (sys.executable, "-m", "pytest", "-q")
-        job = replace(job, policy=replace(job.policy, verify=(command,), red=command, timeout=60))
+        job = replace(job, normalization_approved=True, policy=replace(job.policy, verify=(command,), red=command, timeout=60))
         agent = NormalizationAgent(mode)
         assert Composition().build_workflow(agent, LocalVerifier(((), 60), SubprocessRunner())).run(job) == "blocked"
         assert "design" not in agent.phases
@@ -65,9 +66,36 @@ class TestNormalization:
         output = tmp_path / "blocked"
         job = WorkflowFixtures.job(root, output)
         command = (sys.executable, "-m", "pytest", "-q")
-        job = replace(job, policy=replace(job.policy, verify=(command,), red=command, timeout=60))
+        job = replace(job, normalization_approved=True, policy=replace(job.policy, verify=(command,), red=command, timeout=60))
         agent = NormalizationAgent("intake_veto")
         assert Composition().build_workflow(agent, LocalVerifier(((), 60), SubprocessRunner())).run(job) == "blocked"
         assert agent.phases[0] == "intake_review"
         assert "normalization_design" in agent.phases
         assert "design" not in agent.phases
+
+    @pytest.mark.parametrize("legacy", [True, False])
+    def test_normalization_waits_for_requester(self, repository: Path, tmp_path: Path, legacy: bool) -> None:
+        (tmp_path / "clean").mkdir()
+        root = repository if legacy else WorkflowFixtures.repository(tmp_path / "clean")
+        output = tmp_path / "approval"
+        job = WorkflowFixtures.job(root, output)
+        command = (sys.executable, "-m", "pytest", "-q")
+        job = replace(job, policy=replace(job.policy, verify=(command,), red=command, timeout=60))
+        agent = NormalizationAgent("success" if legacy else "intake_veto")
+        assert Composition().build_workflow(agent, LocalVerifier(((), 60), SubprocessRunner())).run(job) == "approval_required"
+        assert agent.phases == ([] if legacy else ["intake_review"])
+        assert json.loads((output / "status.json").read_text()) == {"status": "approval_required"}
+        approval = json.loads((output / "approval-required.json").read_text())
+        assert approval["revision"] == subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+        assert "--approve-normalization" in approval["action"]
+        assert approval["evidence"]
+        assert not (output / "escalation.json").exists()
+        assert not list(output.glob("*-normalized-manifest.json"))
+        assert not list(output.glob("*-accepted-manifest.json"))
+        baseline = output / "baseline"
+        candidate = output / "candidate"
+        assert tuple(sorted(p.relative_to(baseline) for p in baseline.rglob("*.py"))) == tuple(
+            sorted(p.relative_to(candidate) for p in candidate.rglob("*.py")))
+        assert all(p.read_bytes() == (candidate / p.relative_to(baseline)).read_bytes()
+                   for p in baseline.rglob("*.py"))
