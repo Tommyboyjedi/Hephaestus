@@ -37,7 +37,8 @@ class Standards:
                 old = existing.get(node.name)
                 if old is not None and ast.dump(old) == ast.dump(node):
                     continue
-                if name + ":" + node.name in request.exceptions:
+                if (name + ":" + node.name in request.exceptions or
+                        self.contracts.exempt(request.candidate, (name, node.name))):
                     continue
                 if not self.contracts.protocol(node) and (name, node.name) not in indexed:
                     kind = "new" if old is None else "modified"

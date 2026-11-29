@@ -31,6 +31,7 @@ from hephaestus.interfaces.engineering.workflow_port import WorkflowPort
 from hephaestus.interfaces.repository.inventory_port import InventoryPort
 from hephaestus.interfaces.repository.journal_port import JournalPort
 from hephaestus.interfaces.repository.workspace_port import WorkspacePort
+from hephaestus.interfaces.validation.contract_inspection_port import ContractInspectionPort
 from hephaestus.interfaces.validation.architecture_audit_port import ArchitectureAuditPort
 from hephaestus.interfaces.validation.syntax_port import SyntaxPort
 from hephaestus.interfaces.verification.verifier import Verifier
@@ -70,7 +71,7 @@ class Composition:
         team = EngineeringTeam(agent, TeamServices(
             verifier, reports, authority, self.inventory, prompts, codec, self.limits))
         repository = GitRepository(self.limits, self.inventory)
-        standards = Standards(self.syntax(), ContractInspection())
+        standards = Standards(self.syntax(), self.contracts())
         auditor: ArchitectureAuditPort = ArchitectureAudit(AuditServices(RegistryReader(), BindingAudit(), self.syntax()))
         compliance = RepositoryCompliance(auditor)
         registry = RegistryUpdate(RegistryReader())
@@ -85,6 +86,9 @@ class Composition:
         return self.build_workflow(PiAgent(config, PiServices(
             runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()))),
             LocalVerifier(verification, runner))
+
+    def contracts(self) -> ContractInspectionPort:
+        return ContractInspection(RegistryReader(), BindingAudit())
 
     def syntax(self) -> SyntaxPort:
         rules = PackageRules()

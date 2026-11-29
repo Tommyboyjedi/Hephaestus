@@ -6,7 +6,6 @@ import pytest
 from hephaestus.data_classes.engineering.standards_request import StandardsRequest
 from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.factories.composition import Composition
-from hephaestus.validators.contract_inspection import ContractInspection
 from hephaestus.validators.standards import Standards
 
 
@@ -56,7 +55,7 @@ class TestPackageInspector:
         request = StandardsRequest(tmp_path / "baseline", tmp_path, ("src/demo/value.py",),
                                    (), ("src/demo/value.py:Value",))
         with pytest.raises(EngineeringError, match="ENG-017"):
-            Standards(Composition().syntax(), ContractInspection()).check(request)
+            Standards(Composition().syntax(), Composition().contracts()).check(request)
 
     def test_new_tests_cannot_use_flat_module(self, tmp_path: Path) -> None:
         path = tmp_path / "tests/test_service.py"
@@ -65,7 +64,7 @@ class TestPackageInspector:
         request = StandardsRequest(tmp_path / "baseline", tmp_path,
                                    ("tests/test_service.py",), (), ())
         with pytest.raises(EngineeringError, match="ENG-021"):
-            Standards(Composition().syntax(), ContractInspection()).check_tests(request)
+            Standards(Composition().syntax(), Composition().contracts()).check_tests(request)
 
     def test_test_subdirectory_mirrors_source(self) -> None:
         syntax = Composition().syntax()
@@ -79,7 +78,7 @@ class TestPackageInspector:
         path = tmp_path / name
         path.parent.mkdir(parents=True)
         path.write_text("class TestLower:\n    def test_value(self) -> None: pass\n")
-        standards = Standards(Composition().syntax(), ContractInspection())
+        standards = Standards(Composition().syntax(), Composition().contracts())
         request = StandardsRequest(tmp_path / "baseline", tmp_path, (name,), (), (),
                                    ("src/demo/services/formatting/lower.py",))
         standards.check_tests(request)

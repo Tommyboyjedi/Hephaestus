@@ -308,9 +308,15 @@
       "consumer_module": "validators.architecture_audit",
       "receiver": "self.services.bindings",
       "annotation_sites": [
-        "data_classes.architecture.audit_services.AuditServices.bindings"
+        "data_classes.architecture.audit_services.AuditServices.bindings",
+        "validators.contract_inspection.ContractInspection.__init__.bindings"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "validators.contract_inspection",
+          "receiver": "self.bindings"
+        }
+      ]
     },
     {
       "implementation": "adapters.registry_reader.RegistryReader",
@@ -319,11 +325,16 @@
       "receiver": "self.services.registry",
       "annotation_sites": [
         "data_classes.architecture.audit_services.AuditServices.registry",
-        "services.registry_update.RegistryUpdate.__init__.registry"
+        "services.registry_update.RegistryUpdate.__init__.registry",
+        "validators.contract_inspection.ContractInspection.__init__.registry"
       ],
       "additional_consumers": [
         {
           "module": "services.registry_update",
+          "receiver": "self.registry"
+        },
+        {
+          "module": "validators.contract_inspection",
           "receiver": "self.registry"
         }
       ]

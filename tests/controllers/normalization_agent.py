@@ -1,3 +1,4 @@
+import json
 from dataclasses import replace
 
 from hephaestus.data_classes.engineering.assignment import Assignment
@@ -28,7 +29,10 @@ class NormalizationAgent:
             if self.mode == "protected":
                 scope = (*scope, "conftest.py")
             return ArchitectPlan("Preserve Value and move existing test", (), scope,
-                                 ("same Value", "same assertion"), ("all rules", "green tests"))
+                                 ("same Value", "same assertion"), ("all rules", "green tests"),
+                                 json.dumps({"bindings": [], "exceptions": [{
+                                     "name": "data_classes.value.Value", "reason": "Immutable test value",
+                                     "methods": []}]}))
         if phase == "normalization_tests":
             text = ("from pathlib import Path\n\nclass TestOld:\n"
                     "    def test_existing(self) -> None:\n"

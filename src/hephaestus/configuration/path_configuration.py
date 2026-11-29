@@ -9,7 +9,7 @@ class PathConfiguration:
                  "architecture.json", "check_architecture.py", "syntax_rules.py", "syntax_inspector.py", "package_inspector.py",
                  "package_dependency_inspector.py", "package_rules.py", "boundary_inspector.py",
                  "architecture_audit.py", "binding_audit.py", "registry_reader.py",
-                 "repository_compliance.py", "normalization_prompt.py", "ENGINEERING_STANDARDS.md",
+                 "repository_compliance.py", "registry_update.py", "normalization_prompt.py", "ENGINEERING_STANDARDS.md",
                  "ARCHITECTURE.md", "DEPLOYMENT.md", "ruff.toml", ".ruff.toml", "mypy.ini",
                  ".coveragerc", "tsconfig*.json", ".gitleaks.toml", "sitecustomize.py",
                  "usercustomize.py", "Pipfile*", "requirements*", "pyrightconfig.json",

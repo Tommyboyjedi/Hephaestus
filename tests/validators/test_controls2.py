@@ -14,7 +14,6 @@ from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.factories.composition import Composition
 from hephaestus.services.file_inventory import FileInventory
 from hephaestus.services.workspace import Workspace
-from hephaestus.validators.contract_inspection import ContractInspection
 from hephaestus.validators.standards import Standards
 from tests.validators.control_fixtures import ControlFixtures
 from tests.validators.fixture_reports import FixtureReports
@@ -73,7 +72,7 @@ class TestControls2:
         (candidate / "service.py").write_text(
             "class Service:\n" + "".join(f"    field{i} = {i}\n" for i in range(101)))
         with pytest.raises(EngineeringError, match="Class exceeds 100 lines"):
-            Standards(Composition().syntax(), ContractInspection()).check(
+            Standards(Composition().syntax(), Composition().contracts()).check(
                 StandardsRequest(base, candidate, ("service.py",), (), ()))
 
     @pytest.mark.parametrize(("code", "reason"), [
@@ -90,7 +89,7 @@ class TestControls2:
         candidate.mkdir()
         (candidate / "service.py").write_text(code)
         with pytest.raises(EngineeringError, match=reason):
-            Standards(Composition().syntax(), ContractInspection()).check(
+            Standards(Composition().syntax(), Composition().contracts()).check(
                 StandardsRequest(base, candidate, ("service.py",), (), ()))
 
     def test_existing_protocol_cannot_be_redefined(self, tmp_path: Path) -> None:
@@ -101,5 +100,5 @@ class TestControls2:
         (base / "service.py").write_text(original)
         (candidate / "service.py").write_text(original.replace("-> int", "-> str"))
         with pytest.raises(EngineeringError, match="Existing Protocol changed"):
-            Standards(Composition().syntax(), ContractInspection()).check(
+            Standards(Composition().syntax(), Composition().contracts()).check(
                 StandardsRequest(base, candidate, ("service.py",), (), ()))

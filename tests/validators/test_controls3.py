@@ -6,7 +6,6 @@ import pytest
 from hephaestus.data_classes.engineering.standards_request import StandardsRequest
 from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.factories.composition import Composition
-from hephaestus.validators.contract_inspection import ContractInspection
 from hephaestus.validators.standards import Standards
 from tests.validators.fixture_reports import FixtureReports
 
@@ -26,9 +25,9 @@ class TestControls3:
         (base / "src/demo/services/legacy.py").write_text("class Legacy:\n    def run(self) -> int: return 1\n")
         (candidate / "src/demo/services/legacy.py").write_text("class Legacy:\n    def run(self) -> int: return 2\n")
         with pytest.raises(EngineeringError, match="Missing modified behavioural contract"):
-            Standards(Composition().syntax(), ContractInspection()).check(
+            Standards(Composition().syntax(), Composition().contracts()).check(
                 StandardsRequest(base, candidate, ("src/demo/services/legacy.py",), (), ()))
-        Standards(Composition().syntax(), ContractInspection()).check(
+        Standards(Composition().syntax(), Composition().contracts()).check(
             StandardsRequest(base, candidate, ("src/demo/services/legacy.py",), (), ("src/demo/services/legacy.py:Legacy",)))
 
     @pytest.mark.parametrize(("code", "reason"), [
@@ -46,5 +45,5 @@ class TestControls3:
         candidate.mkdir()
         (candidate / "service.py").write_text(code)
         with pytest.raises(EngineeringError, match=reason):
-            Standards(Composition().syntax(), ContractInspection()).check(
+            Standards(Composition().syntax(), Composition().contracts()).check(
                 StandardsRequest(base, candidate, ("service.py",), (), ()))
