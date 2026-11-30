@@ -9,6 +9,7 @@ from hephaestus.configuration.prompt_text import PromptText
 from hephaestus.data_classes.engineering.assignment import Assignment
 from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.reports.escalation import Escalation
+from hephaestus.data_classes.repository.context_settings import ContextSettings
 from hephaestus.enums.role import Role
 from hephaestus.services.file_inventory import FileInventory
 from hephaestus.services.prompt_renderer import PromptRenderer
