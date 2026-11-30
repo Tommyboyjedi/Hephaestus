@@ -42,7 +42,12 @@ class TestFocusedWireRecovery:
         assert result.failure.correction == 1
         assert len(runner.requests) == 3
         assert "strict JSON" in runner.requests[1].stdin
-        assert "SUBDIVISION ONLY" in runner.requests[2].stdin
+        subdivision = runner.requests[2]
+        system = subdivision.argv[subdivision.argv.index("--system-prompt") + 1]
+        assert "SUBDIVISION ONLY" in system
+        assert "SUBDIVISION ONLY" not in subdivision.stdin
+        assert '"active_behaviour"' in subdivision.stdin
+        assert '"parent_request_spans"' in subdivision.stdin
         assert request.workspace.current_manifest() == before
         failures = [json.loads(p.read_text()) for p in sorted(request.journal.root.glob("*-role-failure.json"))]
         assert [f["kind"] for f in failures] == ["invalid_report", "invalid_report"]
