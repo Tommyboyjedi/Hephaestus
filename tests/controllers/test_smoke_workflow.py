@@ -41,9 +41,18 @@ class TestSmokeWorkflow:
         # The independent oracle is not supplied to the scripted engineering roles.
         # A negative control passing the ordinary gates is a measured blind spot, not a pass.
         oracle = subprocess.run([sys.executable, "-c",
-            "from src.demo.services.lower_formatter import LowerFormatter; "
-            "assert LowerFormatter().format('ẞ') == 'ß'"],
+            ("from src.demo.services.lower_formatter import LowerFormatter; "
+             "assert LowerFormatter().format('ẞ') == 'ß'")],
             cwd=output / "candidate", capture_output=True, text=True, check=False)
         assert oracle.returncode == int(semantic_fault), oracle.stderr
         if semantic_fault:
             assert "AssertionError" in oracle.stderr
+
+        summary = subprocess.run([sys.executable, str(examples.parents[1] / "scripts/summarize_run.py"),
+                                  str(output)], capture_output=True, text=True, check=True)
+        measured = json.loads(summary.stdout)
+        assert measured["status"] == result
+        assert measured["roles"]["reviewer"]["role_attempts"] == 3
+        assert measured["roles"]["developer"]["role_attempts"] == 1
+        assert measured["roles"]["developer"]["pi_calls"] == 0
+        assert measured["token_usage"] is None
