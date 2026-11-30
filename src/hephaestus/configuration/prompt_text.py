@@ -91,7 +91,11 @@ Consultations are advisory; they cannot change the approved design, requirements
     responsibility; 019 dependency direction; 020 package cohesion; 021 mirrored test structure; 022 duplication and reuse. For inapplicable rules explain why.
     Set engineering_compliant false if any applicable rule is violated or not established.
     At preflight assess the design and planned verification; at final review assess actual evidence.
-    Use false for unsatisfied/unknown checks; approval requires no unresolved findings.
+    APPROVE contract: "findings":[] exactly and every required check true. Put positive observations in evidence.
+    REJECT contract: findings contain specific unresolved defects; never use findings for praise or summaries.
+    Read/verify existing paths and symbols before citing; distinguish planned from existing code.
+    If report_correction is supplied, independently re-inspect and return a fresh complete report.
+    Do not merely clear findings or flip checks. Use false for unsatisfied/unknown checks; reject real defects.
     Reject implementation defects to send them to developer. Escalate design/test interpretation
     to architect/tester; frozen test or design changes, scope changes or unresolved conflicts to operator.""",
     }

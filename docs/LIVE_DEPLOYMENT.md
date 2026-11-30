@@ -1,8 +1,9 @@
 # Initial Sidecar deployment and live validation
 
-Status: Stage A installed and verified on Sidecar; Stage B initially blocked at provider registration.
-See LIVE_TEST_REPORT.md for original evidence. Resume Stage B using the reviewed explicit extension
-configuration in DEPLOYMENT.md after CI passes; do not repeat already valid host discovery.
+Status: Stage A and Stage B passed on Sidecar at 963ce15bcd1042e5cce74a847ced7210d3747e4f.
+First live smoke reached independent intake, which returned a contradictory approval; no migration or feature work ran.
+See PR #5 comment 7265274620. After the report-contract correction passes CI, resume Stage C in a fresh run directory.
+Repeat on-host code gates and confirm existing runtime/isolation remains valid; do not repeat unrelated host setup.
 
 Approved starting application revision: ea8dcbe9d787fc228c04ade262739be3bd49d4d7 (v0.9).
 Baseline CI: 236 tests, 94.60% branch-inclusive coverage; 22 engineering rules.

@@ -200,3 +200,13 @@ original acceptance remain binding. No agent can waive the duplicate-block gate.
 
 The shared syntax validation path for both application and test methods is consolidated, rather
 than separately implementing the same parse/inspect/reject sequence in Standards.
+
+### Independent review report integrity
+
+An approval must contain an exactly empty findings list, all affirmative checks and complete evidence.
+Positive observations belong in evidence, not findings. A rejection must identify actual unresolved
+deficiencies. Cite only inspected files and symbols (distinguish planned paths from existing files).
+A contradictory or invalid typed reviewer report is not an engineering rejection: journal it and allow
+one fresh independent report with a diagnostic and unchanged assignment evidence. Never sanitize or
+flip the original verdict. Exhaustion blocks and escalates without authorizing normalization or
+feature work. Genuine valid rejections retain all existing authority and acceptance consequences.

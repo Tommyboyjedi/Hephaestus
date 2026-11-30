@@ -38,10 +38,14 @@ class RoleReports:
         if isinstance(response, TestAssessment) and (response.verdict not in ("pass", "fail")
                 or response.verdict == "fail" and not response.findings):
             raise EngineeringError("Invalid tester report schema")
-        if isinstance(response, Review) and (response.verdict not in ("approve", "reject")
-                or response.verdict == "reject" and not response.findings
-                or not self._evidence(response)):
-            raise EngineeringError("Invalid reviewer report schema")
+        if isinstance(response, Review):
+            if response.verdict == "approve" and response.findings:
+                raise EngineeringError("Contradictory reviewer approval: findings must be empty")
+            if response.verdict not in ("approve", "reject") or (response.verdict == "reject"
+                    and not any(item.strip() for item in response.findings)) or not self._evidence(response):
+                raise EngineeringError("Invalid reviewer report schema: verdict, findings or evidence")
+            if response.verdict == "approve" and not self.review_approved(response):
+                raise EngineeringError("Contradictory reviewer approval: all required checks must be true")
 
     def validate_advice(self, response: RoleResponse) -> Advice:
         if not isinstance(response, Advice) or not response.advice.strip():

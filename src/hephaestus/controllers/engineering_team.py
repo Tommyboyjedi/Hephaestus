@@ -9,6 +9,8 @@ from hephaestus.data_classes.engineering.team_services import TeamServices
 from hephaestus.data_classes.engineering.verification_request import VerificationRequest
 from hephaestus.data_classes.reports.blocker import Blocker
 from hephaestus.data_classes.reports.consultation import Consultation
+from hephaestus.data_classes.reports.escalation import Escalation
+from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.enums.role import Role
 from hephaestus.exceptions.engineering_error import EngineeringError
@@ -24,10 +26,9 @@ class EngineeringTeam:
         role, journal, evidence = request.role, request.journal, request.evidence
         handover = evidence
         for attempt in range(self.services.limits.consultations + 1):
-            response = self._invoke(replace(request, evidence=handover))
+            response = self._validated_invoke(replace(request, evidence=handover))
             route = self.services.authority.escalation(role, response)
             if route is None:
-                self.services.reports.validate_report((role, evidence.phase), response)
                 return response
             journal.record("handover", json.dumps({
                 "source": role.value, "target": route.target, "reason": route.reason}))
@@ -50,6 +51,24 @@ class EngineeringTeam:
             handover = replace(handover, consultations=(*handover.consultations,
                 Consultation(route.target, route.reason, clarification.advice)))
         raise AssertionError("Unreachable consultation state")
+
+    def _validated_invoke(self, request: RoleRequest) -> RoleResponse:
+        for attempt in range(self.services.limits.report_corrections + 1):
+            response = self._invoke(request)
+            if isinstance(response, Escalation):
+                return response
+            try:
+                self.services.reports.validate_report((request.role, request.evidence.phase), response)
+                return response
+            except EngineeringError as error:
+                if request.role != Role.REVIEWER or not isinstance(response, Review):
+                    raise
+                request.journal.record("review-report-rejected", json.dumps(str(error)))
+                if attempt == self.services.limits.report_corrections:
+                    request.journal.record_escalation(Blocker("reviewer", "Review report correction exhausted: " + str(error)))
+                    raise
+                request = replace(request, evidence=replace(request.evidence, report_correction=str(error)))
+        raise AssertionError("Unreachable report correction state")
 
     def _invoke(self, request: RoleRequest) -> RoleResponse:
         role, root, journal, evidence = (

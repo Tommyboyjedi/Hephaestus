@@ -18,3 +18,4 @@ class EngineeringLimits:
     branches: int = 3
     recovery_rounds: int = 1
     behaviour_steps: int = 6
+    report_corrections: int = 1

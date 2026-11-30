@@ -40,3 +40,4 @@ class EvidenceContext:
     recovery_diagnosis: RecoveryDiagnosis | None = None
     behaviour_step: BehaviourStep | None = None
     completed_steps: tuple[str, ...] = ()
+    report_correction: str = ""

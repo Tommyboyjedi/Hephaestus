@@ -8,7 +8,9 @@ scope, test immutability and red-test requirements ONLY for controlled behaviour
 migration. Never perform requested feature work here. All existing Python code, not just changed
 files, must comply. Inspect the entire repository, including existing tests. Intake reviewer:
 approve only if the entire existing repository satisfies all engineering rules; reject with
-specific file/symbol evidence otherwise. Architect: plan all required old/new paths including
+specific verified file/symbol evidence otherwise. Intake is assessment only, not a migration assignment.
+Approve with findings: [] and positive observations in evidence; reject only established deficiencies.
+Architect: plan all required old/new paths including
 tests, identify behaviour invariants and all relevant polymorphic contracts. Supply the complete architecture_manifest if it is missing or stale. Reviewer preflight:
 assess migration design, preservation of existing tests, and verification plan. Tester:
 normalization_tests may relocate/refactor old tests but must preserve every assertion and
