@@ -2,6 +2,7 @@ from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
 from hephaestus.data_classes.reports.behaviour_specification import BehaviourSpecification
 from hephaestus.data_classes.reports.file_proposal import FileProposal
+from hephaestus.data_classes.reports.request_span import RequestSpan
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.data_classes.reports.test_assessment import TestAssessment
@@ -9,9 +10,13 @@ from hephaestus.exceptions.engineering_error import EngineeringError
 
 
 class BehaviourTraceability:
+    def index(self, task: str) -> tuple[RequestSpan, ...]:
+        return tuple(RequestSpan(f"REQ-{number:03d}", line)
+                     for number, line in enumerate(task.splitlines(keepends=True), 1) if line.strip())
+
     def validate(self, request: RoleRequest, response: RoleResponse) -> None:
         if isinstance(response, BehaviourSpecification):
-            self._specification(request.evidence.task, response)
+            self._specification(request, response)
             return
         if not isinstance(response, (ArchitectPlan, FileProposal, Review, TestAssessment)):
             return
@@ -39,20 +44,41 @@ class BehaviourTraceability:
         if actual != required:
             raise EngineeringError("Missing behaviour evidence: " + ", ".join(sorted(required - actual)))
 
-    def _specification(self, task: str, specification: BehaviourSpecification) -> None:
+    def _specification(self, request: RoleRequest, specification: BehaviourSpecification) -> None:
+        index = request.evidence.request_index
+        if not index or index != self.index(request.evidence.task):
+            raise EngineeringError("Request index is absent or does not match the original task")
+        known = {span.id for span in index}
+        errors: list[str] = []
         if not specification.behaviours:
-            raise EngineeringError("Specification must contain at least one observable behaviour")
+            errors.append("Specification must contain at least one observable behaviour")
         identifiers = tuple(item.id for item in specification.behaviours)
         expected = tuple(f"BH-{i:03d}" for i in range(1, len(identifiers) + 1))
         if identifiers != expected:
-            raise EngineeringError("Behaviour IDs must be unique and sequential starting at BH-001")
+            errors.append("Behaviour IDs must be unique and sequential starting at BH-001")
         seen: set[tuple[str, str, str]] = set()
+        covered: set[str] = set()
         for item in specification.behaviours:
             scenario = (item.given, item.when, item.then)
-            if (not all(value.strip() for value in scenario) or scenario in seen
-                    or not item.request_excerpt.strip() or item.request_excerpt not in task):
-                raise EngineeringError("Invalid, duplicated or ungrounded behaviour: " + item.id)
+            if not all(value.strip() for value in scenario) or scenario in seen:
+                errors.append("Invalid or duplicated behaviour: " + item.id)
             seen.add(scenario)
-        if (len(set(specification.constraints)) != len(specification.constraints)
-                or any(not item.strip() or item not in task for item in specification.constraints)):
-            raise EngineeringError("Specification constraints must be exact original request excerpts")
+            if not item.request_refs:
+                errors.append(item.id + ": missing request references")
+            errors.extend(self._reference_errors(item.request_refs, (known, item.id)))
+            covered.update(item.request_refs)
+        errors.extend(self._reference_errors(specification.constraint_refs, (known, "constraint_refs")))
+        covered.update(specification.constraint_refs)
+        if known - covered:
+            errors.append("Unaccounted request spans: " + ", ".join(sorted(known - covered)))
+        if errors:
+            raise EngineeringError("; ".join(errors))
+
+    def _reference_errors(self, refs: tuple[str, ...], scope: tuple[set[str], str]) -> list[str]:
+        known, label = scope
+        errors = []
+        if len(set(refs)) != len(refs):
+            errors.append(label + ": duplicate request references")
+        if set(refs) - known:
+            errors.append(label + ": unknown request references: " + ", ".join(sorted(set(refs) - known)))
+        return errors

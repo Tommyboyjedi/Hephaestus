@@ -7,4 +7,4 @@ class Behaviour:
     given: str
     when: str
     then: str
-    request_excerpt: str
+    request_refs: tuple[str, ...]

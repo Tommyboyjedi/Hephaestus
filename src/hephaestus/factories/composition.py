@@ -91,9 +91,10 @@ class Composition:
         reports, authority = RoleReports(ReviewCriteria()), RoleAuthority()
         codec, prompts = ReportCodec(PayloadParser()), PromptRenderer(PromptText())
         invocation = RoleInvocation(agent, InvocationServices(self.inventory, prompts, codec, self.limits))
+        traceability = BehaviourTraceability()
         team = EngineeringTeam(invocation, TeamServices(
             verifier, reports, authority, self.inventory, self.limits, ReviewFacts(RegistryReader()),
-            VetoLedger(self.inventory), BehaviourTraceability()))
+            VetoLedger(self.inventory), traceability))
         repository = GitRepository(self.limits, self.inventory)
         standards = Standards(self.syntax(), self.contracts())
         compliance = self.compliance()
@@ -108,7 +109,7 @@ class Composition:
         delivery = Delivery(team, DeliveryServices(standards, compliance, repository, reports,
                                                   quality, recovery, steps, checkpoints))
         services = WorkflowServices(self.journal_factory, self.workspace_factory, repository,
-                                    delivery, reports, authority, standards, normalization, registry)
+                                    delivery, reports, authority, standards, normalization, registry, traceability)
         return Workflow(team, services)
 
     def compose(self, config: PiConfig, verification: tuple[tuple[str, ...], int]) -> WorkflowPort:

@@ -71,6 +71,9 @@ class Workflow:
             return "approval_required"
         baseline = normalized
         workspace = self.services.workspace(root, job.policy)
+        context = replace(context, request_index=self.services.traceability.index(context.task))
+        journal.record("request-index", json.dumps({
+            "task": context.task, "spans": [asdict(span) for span in context.request_index]}))
         specification = self.team.role(RoleRequest(Role.SPECIFICATOR, root, journal,
             replace(context, phase="specification"), job.policy, workspace))
         if not isinstance(specification, BehaviourSpecification):

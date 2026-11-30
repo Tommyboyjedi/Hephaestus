@@ -7,6 +7,7 @@ from hephaestus.data_classes.reports.behaviour_trace import BehaviourTrace
 from hephaestus.data_classes.reports.consultation import Consultation
 from hephaestus.data_classes.reports.feedback import Feedback
 from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
+from hephaestus.data_classes.reports.request_span import RequestSpan
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.test_assessment import TestAssessment
 from hephaestus.data_classes.repository.authority_documents import AuthorityDocuments
@@ -48,3 +49,4 @@ class EvidenceContext:
     specification: BehaviourSpecification | None = None
     test_trace: tuple[BehaviourTrace, ...] = ()
     developer_trace: tuple[BehaviourTrace, ...] = ()
+    request_index: tuple[RequestSpan, ...] = ()

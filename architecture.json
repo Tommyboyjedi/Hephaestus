@@ -652,9 +652,15 @@
       "consumer_module": "controllers.engineering_team",
       "receiver": "self.services.traceability",
       "annotation_sites": [
-        "data_classes.engineering.team_services.TeamServices.traceability"
+        "data_classes.engineering.team_services.TeamServices.traceability",
+        "data_classes.engineering.workflow_services.WorkflowServices.traceability"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "controllers.workflow",
+          "receiver": "self.services.traceability"
+        }
+      ]
     }
   ],
   "exceptions": [
@@ -1107,6 +1113,11 @@
     {
       "name": "data_classes.reports.implementation_result.ImplementationResult",
       "reason": "Immutable delivery evidence record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.request_span.RequestSpan",
+      "reason": "Immutable controller-indexed verbatim request evidence.",
       "methods": []
     }
   ]

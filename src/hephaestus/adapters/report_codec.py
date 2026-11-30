@@ -29,7 +29,7 @@ class ReportCodec:
             keys = frozenset(raw)
             if keys == {"context_request"}:
                 return self._context_request(text)
-            if keys == {"behaviours", "constraints"}:
+            if keys == {"behaviours", "constraint_refs"}:
                 return self._specification(text)
             keys = keys - {"trace"}
             decoders = {
@@ -90,11 +90,23 @@ class ReportCodec:
 
     def _specification(self, text: str) -> BehaviourSpecification:
         raw = json.loads(text)
-        constraints = raw["constraints"]
-        if not isinstance(constraints, list) or not all(isinstance(c, str) and c.strip() for c in constraints):
-            raise EngineeringError("Invalid specification constraints")
-        items = self._records(raw["behaviours"], ("id", "given", "when", "then", "request_excerpt"))
-        return BehaviourSpecification(tuple(Behaviour(*item) for item in items), tuple(constraints))
+        fields = ("id", "given", "when", "then")
+        items = raw["behaviours"]
+        if not isinstance(items, list):
+            raise EngineeringError("Invalid specification behaviours")
+        behaviours = []
+        for item in items:
+            if (not isinstance(item, dict) or set(item) != {*fields, "request_refs"}
+                    or not all(isinstance(item[key], str) and item[key].strip() for key in fields)):
+                raise EngineeringError("Invalid structured behaviour record")
+            behaviours.append(Behaviour(item["id"], item["given"], item["when"], item["then"],
+                                        self._refs(item["request_refs"])))
+        return BehaviourSpecification(tuple(behaviours), self._refs(raw["constraint_refs"]))
+
+    def _refs(self, items: object) -> tuple[str, ...]:
+        if not isinstance(items, list) or not all(isinstance(item, str) and item.strip() for item in items):
+            raise EngineeringError("Invalid request reference array")
+        return tuple(items)
 
     def _records(self, items: object, fields: tuple[str, ...]) -> tuple[tuple[str, ...], ...]:
         if not isinstance(items, list) or any(
