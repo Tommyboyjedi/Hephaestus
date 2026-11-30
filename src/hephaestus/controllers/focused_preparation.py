@@ -6,16 +6,16 @@ from hephaestus.data_classes.engineering.focused_preparation_services import (
     FocusedPreparationServices,
 )
 from hephaestus.data_classes.engineering.registry_update_request import RegistryUpdateRequest
+from hephaestus.data_classes.engineering.refactor_request import RefactorRequest
 from hephaestus.data_classes.engineering.role_request import RoleRequest
-from hephaestus.data_classes.engineering.standards_request import StandardsRequest
-from hephaestus.data_classes.engineering.verification_request import VerificationRequest
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
+from hephaestus.data_classes.reports.behaviour_check import BehaviourCheck
 from hephaestus.data_classes.reports.behaviour_subdivision import BehaviourSubdivision
 from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.role_failure import RoleFailure
+from hephaestus.data_classes.reports.test_assessment import TestAssessment
 from hephaestus.data_classes.repository.checkpoint import Checkpoint
 from hephaestus.data_classes.repository.manifest import Manifest
-from hephaestus.data_classes.verification.red_gate_evidence import RedGateEvidence
 from hephaestus.enums.failure_kind import FailureKind
 from hephaestus.enums.role import Role
 from hephaestus.exceptions.engineering_error import EngineeringError
@@ -64,50 +64,46 @@ class FocusedPreparation:
             return replace(request, context=context, scope=scope, contracts=contracts)
 
     def _tests(self, request: DeliveryRequest, checkpoint: Checkpoint) -> DeliveryRequest | BehaviourSubdivision:
-        role = self._role(request, (Role.TESTER, "test_design"))
+        role = self._role(request, (Role.TESTER, "test_functional"))
         while True:
             result = self.team.commission(role)
             tests = result.response
             if isinstance(tests, BehaviourSubdivision):
                 return tests
             if not isinstance(tests, FileProposal):
-                raise EngineeringError("Focused test design must return a FileProposal")
+                raise EngineeringError("Focused Tester must return a FileProposal")
             selectors = self.services.focused_tests.apply(role, tests)
             paths = tuple(item.path for item in tests.files)
             request.workspace.assert_frozen(Manifest(tuple(
                 item for item in checkpoint.manifest.entries if item.path not in paths)))
-            logs: tuple[str, ...] = ()
-            lint = self.team.verify(VerificationRequest(request.root, request.journal, self.services.quality.lint_command()))
-            lint_evidence = request.journal.verification_logs(1)
-            if lint not in (0, 1):
-                raise EngineeringError("Mandatory lint execution failed: " + lint_evidence[0])
-            try:
-                if lint:
-                    raise EngineeringError("Provisional Tester lint failed: " + lint_evidence[0])
-                self.services.standards.check_tests(StandardsRequest(request.baseline, request.root, paths, (), (), request.scope))
-            except (EngineeringError, SyntaxError) as error:
-                diagnostic = str(error)
-            else:
-                assessment = self.team.verify_red(VerificationRequest(
-                    request.root, request.journal, request.job.policy.red, selectors, allow_satisfied=True))
-                logs = request.journal.verification_logs(1)
-                expected = (0,) if assessment.code == 0 else request.job.policy.red_codes
-                if assessment.structured and not assessment.defects and assessment.code in expected:
-                    gate = RedGateEvidence(assessment, expected, True)
-                    context = replace(request.context, test_selectors=selectors, test_rationale=tests.description,
-                        test_trace=tests.trace, red_evidence=logs, red_gate=gate, already_satisfied=assessment.code == 0,
-                        test_lint_evidence=lint_evidence)
-                    policy = request.job.policy
-                    frozen = Manifest(tuple(item for item in request.workspace.current_manifest().entries
-                        if not policy.matches(item.path, policy.source) or policy.matches(item.path, policy.tests)
-                        or policy.is_protected(item.path)))
-                    return replace(request, context=context, frozen=frozen)
-                diagnostic = "Invalid focused red evidence: " + "; ".join(assessment.defects) + f"; code={assessment.code}"
-            correction = self._reject(replace(role, evidence=replace(role.evidence, rejected_tests=tests, red_evidence=logs)),
-                (RoleFailure(FailureKind.TEST_ARTIFACT, Role.TESTER, "test_design", diagnostic, result.rejections), checkpoint))
+            candidate = replace(request, context=replace(request.context, test_selectors=selectors))
+            check = self.services.functional.red(candidate, tests)
+            if not check.diagnostic:
+                check = self._oracle(replace(candidate, context=check.evidence))
+            if not check.diagnostic:
+                revised = self.services.refactor.run(RefactorRequest(
+                    replace(candidate, context=check.evidence), Role.TESTER, checkpoint, tests))
+                policy = request.job.policy
+                frozen = Manifest(tuple(item for item in request.workspace.current_manifest().entries
+                    if not policy.matches(item.path, policy.source) or policy.matches(item.path, policy.tests)
+                    or policy.is_protected(item.path)))
+                return replace(revised, frozen=frozen)
+            correction = self._reject(replace(role, evidence=replace(role.evidence, rejected_tests=tests,
+                red_evidence=check.evidence.red_evidence)),
+                (RoleFailure(FailureKind.TEST_ARTIFACT, Role.TESTER, "test_functional",
+                             check.diagnostic, result.rejections), checkpoint))
             if isinstance(correction, BehaviourSubdivision):
                 return correction
             role = correction
+
+    def _oracle(self, request: DeliveryRequest) -> BehaviourCheck:
+        assessment = self.team.role(self._role(request, (Role.REVIEWER, "oracle_review")))
+        if not isinstance(assessment, TestAssessment):
+            raise EngineeringError("Oracle review requires an independent test assessment")
+        if assessment.verdict != "pass":
+            return BehaviourCheck(request.context, "Independent test oracle rejected: " + "; ".join(assessment.findings))
+        return BehaviourCheck(replace(request.context, oracle_assessment=assessment))
+
     def _role(self, request: DeliveryRequest, phase: tuple[Role, str]) -> RoleRequest:
         return RoleRequest(phase[0], request.root, request.journal, replace(request.context, phase=phase[1]),
                            request.job.policy, request.workspace)

@@ -3,6 +3,7 @@ from dataclasses import asdict, replace
 
 from hephaestus.data_classes.engineering.delivery_request import DeliveryRequest
 from hephaestus.data_classes.engineering.focused_delivery_services import FocusedDeliveryServices
+from hephaestus.data_classes.engineering.refactor_request import RefactorRequest
 from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.reports.behaviour_check import BehaviourCheck
 from hephaestus.data_classes.reports.behaviour_completion import BehaviourCompletion
@@ -45,7 +46,7 @@ class FocusedDelivery:
         focus = request.context.active_behaviour
         assert focus is not None
         checkpoint = self.services.checkpoints.capture(request.root, request.journal.root / (focus.id + "-preimplementation"))
-        role = RoleRequest(Role.DEVELOPER, request.root, request.journal, replace(request.context, phase="implementation"),
+        role = RoleRequest(Role.DEVELOPER, request.root, request.journal, replace(request.context, phase="source_functional"),
                            request.job.policy, request.workspace)
         rejected: set[str] = set()
         while True:
@@ -59,18 +60,22 @@ class FocusedDelivery:
             request.workspace.apply(Role.DEVELOPER, proposal)
             request.workspace.assert_frozen(request.frozen)
             digest = request.workspace.current_manifest().fingerprint
-            result: BehaviourCheck | BehaviourSubdivision
             if digest in rejected:
                 result = BehaviourCheck(role.evidence, "Previously rejected implementation repeated")
             else:
-                result = self.services.verification.assess(replace(request, context=replace(
+                result = self.services.functional.green(replace(request, context=replace(
                     request.context, developer_summary=proposal.description, developer_trace=proposal.trace)))
-            if isinstance(result, BehaviourSubdivision):
-                return result
             if not result.diagnostic:
-                return self._completion(request, result)
+                revised = self.services.refactor.run(RefactorRequest(
+                    replace(request, context=result.evidence), Role.DEVELOPER, checkpoint, proposal))
+                final = self.services.verification.assess(revised)
+                if isinstance(final, BehaviourSubdivision):
+                    return final
+                if final.diagnostic:
+                    raise EngineeringError("Independent acceptance after refactoring failed: " + final.diagnostic)
+                return self._completion(revised, final)
             rejected.add(digest)
-            failure = RoleFailure(FailureKind.IMPLEMENTATION, Role.DEVELOPER, "implementation",
+            failure = RoleFailure(FailureKind.IMPLEMENTATION, Role.DEVELOPER, "source_functional",
                                   result.diagnostic, commission.rejections)
             request.journal.record("role-failure", json.dumps(asdict(failure)))
             self.services.checkpoints.restore(request.root, checkpoint)
@@ -78,7 +83,7 @@ class FocusedDelivery:
                 raise EngineeringError("Implementation checkpoint was not restored")
             if commission.rejections >= request.job.policy.limits.report_corrections:
                 return self.team.subdivide(replace(role, evidence=replace(role.evidence, feedback=result.evidence.feedback)), failure)
-            role = replace(role, evidence=replace(request.context, phase="implementation",
+            role = replace(role, evidence=replace(request.context, phase="source_functional",
                 prior_rejections=commission.rejections + 1, report_correction=failure.diagnostic,
                 feedback=result.evidence.feedback, rejected_report=proposal))
 

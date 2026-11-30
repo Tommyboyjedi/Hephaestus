@@ -14,56 +14,29 @@ from hephaestus.configuration.policy import Policy
 from hephaestus.configuration.prompt_text import PromptText
 from hephaestus.configuration.review_criteria import ReviewCriteria
 from hephaestus.configuration.verification_requirements import VerificationRequirements
-from hephaestus.controllers.assignment_campaign import AssignmentCampaign
-from hephaestus.controllers.behaviour_campaign import BehaviourCampaign
-from hephaestus.controllers.behaviour_verification import BehaviourVerification
-from hephaestus.controllers.candidate_checks import CandidateChecks
-from hephaestus.controllers.delivery import Delivery
 from hephaestus.controllers.engineering_team import EngineeringTeam
-from hephaestus.controllers.focused_delivery import FocusedDelivery
-from hephaestus.controllers.focused_preparation import FocusedPreparation
-from hephaestus.controllers.functional_tests import FunctionalTests
 from hephaestus.controllers.normalization import Normalization
-from hephaestus.controllers.recovery import Recovery
 from hephaestus.controllers.repository_intake import RepositoryIntake
 from hephaestus.controllers.role_invocation import RoleInvocation
-from hephaestus.controllers.step_delivery import StepDelivery
-from hephaestus.controllers.test_preparation import TestPreparation
 from hephaestus.controllers.verification_runner import VerificationRunner
 from hephaestus.controllers.workflow import Workflow
 from hephaestus.data_classes.architecture.audit_services import AuditServices
 from hephaestus.data_classes.architecture.syntax_services import SyntaxServices
-from hephaestus.data_classes.engineering.assignment_campaign_services import (
-    AssignmentCampaignServices,
-)
-from hephaestus.data_classes.engineering.behaviour_campaign_services import (
-    BehaviourCampaignServices,
-)
-from hephaestus.data_classes.engineering.behaviour_verification_services import (
-    BehaviourVerificationServices,
-)
-from hephaestus.data_classes.engineering.candidate_check_services import CandidateCheckServices
-from hephaestus.data_classes.engineering.delivery_services import DeliveryServices
-from hephaestus.data_classes.engineering.focused_delivery_services import FocusedDeliveryServices
-from hephaestus.data_classes.engineering.focused_preparation_services import (
-    FocusedPreparationServices,
-)
+from hephaestus.data_classes.engineering.campaign_factory_services import CampaignFactoryServices
 from hephaestus.data_classes.engineering.intake_services import IntakeServices
 from hephaestus.data_classes.engineering.invocation_services import InvocationServices
 from hephaestus.data_classes.engineering.normalization_services import NormalizationServices
 from hephaestus.data_classes.engineering.pi_services import PiServices
-from hephaestus.data_classes.engineering.recovery_services import RecoveryServices
-from hephaestus.data_classes.engineering.step_services import StepServices
 from hephaestus.data_classes.engineering.submission_services import SubmissionServices
 from hephaestus.data_classes.engineering.team_services import TeamServices
-from hephaestus.data_classes.engineering.test_preparation_services import TestPreparationServices
 from hephaestus.data_classes.engineering.verification_services import VerificationServices
 from hephaestus.data_classes.engineering.workflow_services import WorkflowServices
 from hephaestus.data_classes.engineering.workspace_settings import WorkspaceSettings
 from hephaestus.data_classes.repository.context_settings import ContextSettings
 from hephaestus.entrypoints.cli import Cli
+from hephaestus.factories.campaign_factory import CampaignFactory
 from hephaestus.interfaces.engineering.agent import Agent
-from hephaestus.interfaces.engineering.campaign_port import CampaignPort
+from hephaestus.interfaces.engineering.campaign_factory_port import CampaignFactoryPort
 from hephaestus.interfaces.engineering.cli_port import CliPort
 from hephaestus.interfaces.engineering.workflow_port import WorkflowPort
 from hephaestus.interfaces.repository.inventory_port import InventoryPort
@@ -150,26 +123,9 @@ class Composition:
         checkpoints = CheckpointStore(self.inventory)
         normalization = Normalization(team, NormalizationServices(compliance, repository, reports,
             standards, registry, quality, intake, authority, checkpoints))
-        campaign: CampaignPort
-        if regression:
-            recovery = Recovery(team, RecoveryServices(authority, reports, repository, registry, standards, checkpoints))
-            steps = StepDelivery(team, StepServices(authority, standards))
-            delivery = Delivery(team, DeliveryServices(standards, compliance, repository, reports,
-                                                       quality, recovery, steps, checkpoints))
-            test_preparation = TestPreparation(team, TestPreparationServices(checkpoints, standards))
-            campaign = AssignmentCampaign(team, AssignmentCampaignServices(
-                delivery, reports, authority, repository, registry, test_preparation))
-        else:
-            checks = CandidateChecks(team, CandidateCheckServices(standards, compliance, quality))
-            functional = FunctionalTests(team)
-            assessment = BehaviourVerification(team, BehaviourVerificationServices(
-                checks, functional, repository, reports))
-            preparation = FocusedPreparation(team, FocusedPreparationServices(
-                authority, registry, focused_tests, standards, checkpoints, quality))
-            focused_delivery = FocusedDelivery(team, FocusedDeliveryServices(
-                assessment, reports, checkpoints, repository))
-            campaign = BehaviourCampaign(BehaviourCampaignServices(
-                preparation, focused_delivery, assessment, checkpoints))
+        factory: CampaignFactoryPort = CampaignFactory(team, CampaignFactoryServices(
+            standards, compliance, repository, reports, quality, authority, registry, focused_tests, checkpoints))
+        campaign = factory.build(regression)
         services = WorkflowServices(self.journal_factory, self.workspace_factory, repository,
                                     campaign, normalization, traceability, hierarchy)
         return Workflow(team, services)

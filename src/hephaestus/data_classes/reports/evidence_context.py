@@ -74,3 +74,4 @@ class EvidenceContext:
     test_lint_evidence: tuple[str, ...] = ()
     refactor_target: str = ""
     provisional_tests: FileProposal | None = None
+    oracle_assessment: TestAssessment | None = None

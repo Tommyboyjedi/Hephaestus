@@ -647,7 +647,6 @@
         "data_classes.engineering.delivery_services.DeliveryServices.quality",
         "data_classes.engineering.normalization_services.NormalizationServices.quality",
         "data_classes.engineering.intake_services.IntakeServices.quality",
-        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.quality",
         "data_classes.engineering.candidate_check_services.CandidateCheckServices.quality"
       ],
       "additional_consumers": [
@@ -662,10 +661,6 @@
         {
           "module": "factories.composition",
           "receiver": "plan"
-        },
-        {
-          "module": "controllers.focused_preparation",
-          "receiver": "self.services.quality"
         },
         {
           "module": "controllers.candidate_checks",
@@ -1022,11 +1017,21 @@
       "receiver": "self.services.functional",
       "annotation_sites": [
         "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.functional",
-        "data_classes.engineering.refactor_candidate_services.RefactorCandidateServices.functional"
+        "data_classes.engineering.refactor_candidate_services.RefactorCandidateServices.functional",
+        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.functional",
+        "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices.functional"
       ],
       "additional_consumers": [
         {
           "module": "controllers.refactor_candidate",
+          "receiver": "self.services.functional"
+        },
+        {
+          "module": "controllers.focused_preparation",
+          "receiver": "self.services.functional"
+        },
+        {
+          "module": "controllers.focused_delivery",
           "receiver": "self.services.functional"
         }
       ]
@@ -1066,6 +1071,16 @@
           "receiver": "self.services.refactor"
         }
       ]
+    },
+    {
+      "implementation": "factories.campaign_factory.CampaignFactory",
+      "port": "interfaces.engineering.campaign_factory_port.CampaignFactoryPort",
+      "consumer_module": "factories.composition",
+      "receiver": "factory",
+      "annotation_sites": [
+        "factories.composition.Composition._build.factory"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -1663,6 +1678,11 @@
     {
       "name": "data_classes.engineering.refactor_services.RefactorServices",
       "reason": "Immutable controller-owned refactoring request, state or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.campaign_factory_services.CampaignFactoryServices",
+      "reason": "Immutable factory dependency bundle for campaign composition.",
       "methods": []
     }
   ]
