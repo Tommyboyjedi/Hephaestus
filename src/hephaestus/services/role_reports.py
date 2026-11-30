@@ -36,7 +36,8 @@ class RoleReports:
                 not response.source_paths or not response.invariants or not response.acceptance):
             raise EngineeringError("Invalid architect report schema")
         if isinstance(response, TestAssessment) and (response.verdict not in ("pass", "fail")
-                or response.verdict == "fail" and not response.findings):
+                or response.verdict == "fail" and not response.findings
+                or response.verdict == "pass" and response.findings or not response.evidence.strip()):
             raise EngineeringError("Invalid tester report schema")
         if isinstance(response, Review):
             if response.verdict == "approve" and response.findings:

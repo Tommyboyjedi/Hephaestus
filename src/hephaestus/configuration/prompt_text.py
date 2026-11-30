@@ -31,7 +31,7 @@ All concrete behavioural classes require registered structural contracts and act
 Never weaken established contracts or tests.
 Ruff, strict mypy, full pytest with 90% branch coverage, shared registry audit and secret scan
 are mandatory acceptance gates. Requester verification is additional, never a substitute.
-Do not declare success without evidence. Return exactly one JSON object, no markdown.
+Do not declare success without evidence. Return exactly one JSON object, no markdown. If report_correction is supplied, independently correct the verified defect within the same role and authority; never treat it as a new task.
 Repository access is via controller-supplied evidence and typed context requests, not PI tools. Proposed writes are applied only by the controller.
 If you cannot proceed within your authority, return ONLY
 {"escalation":{"target":"operator","reason":"specific decision or blocker"}}.

@@ -18,6 +18,7 @@ from hephaestus.controllers.delivery import Delivery
 from hephaestus.controllers.engineering_team import EngineeringTeam
 from hephaestus.controllers.normalization import Normalization
 from hephaestus.controllers.recovery import Recovery
+from hephaestus.controllers.role_invocation import RoleInvocation
 from hephaestus.controllers.repository_intake import RepositoryIntake
 from hephaestus.controllers.step_delivery import StepDelivery
 from hephaestus.controllers.workflow import Workflow
@@ -25,6 +26,7 @@ from hephaestus.data_classes.architecture.audit_services import AuditServices
 from hephaestus.data_classes.architecture.syntax_services import SyntaxServices
 from hephaestus.data_classes.engineering.delivery_services import DeliveryServices
 from hephaestus.data_classes.engineering.intake_services import IntakeServices
+from hephaestus.data_classes.engineering.invocation_services import InvocationServices
 from hephaestus.data_classes.engineering.normalization_services import NormalizationServices
 from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.engineering.recovery_services import RecoveryServices
@@ -84,8 +86,9 @@ class Composition:
     def build_workflow(self, agent: Agent, verifier: Verifier) -> WorkflowPort:
         reports, authority = RoleReports(ReviewCriteria()), RoleAuthority()
         codec, prompts = ReportCodec(PayloadParser()), PromptRenderer(PromptText())
-        team = EngineeringTeam(agent, TeamServices(
-            verifier, reports, authority, self.inventory, prompts, codec, self.limits))
+        invocation = RoleInvocation(agent, InvocationServices(self.inventory, prompts, codec, self.limits))
+        team = EngineeringTeam(invocation, TeamServices(
+            verifier, reports, authority, self.inventory, self.limits))
         repository = GitRepository(self.limits, self.inventory)
         standards = Standards(self.syntax(), self.contracts())
         compliance = self.compliance()
