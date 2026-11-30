@@ -11,7 +11,9 @@ Choose developer for implementation defects, architect for poor design or excess
 tester for missing or misunderstood tests, technical for exhausted PI/tool failures,
 requester for unclear business requirements, insufficient model capability or changes outside authority.
 Do not approve partial work or propose files. Prefer splitting complex behaviour into ordered steps."""
-    planning: str = """BEHAVIOURAL DECOMPOSITION: architecture may specify optional "steps" as an ordered array
+    planning: str = """HISTORICAL UNFOCUSED ASSIGNMENTS ONLY: when active_behaviour is absent, architecture may specify
+optional "steps" as an ordered array. For a focused commission the Specificator alone
+owns behavioural decomposition; never return steps. In unfocused assignments use an array
 of {"description":"one small behaviour","source_paths":["exact approved path"],"acceptance":["observable criterion"]}.
 Every step must be small, independently understandable, have a bounded scope, and collectively cover
 the original design and source scope. Steps may share paths but must not duplicate descriptions.

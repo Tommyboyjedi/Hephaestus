@@ -20,7 +20,9 @@ class RegistryUpdate:
         proposed = self.registry.decode(text)
         try:
             previous = self.registry.load(request.baseline)
-        except (OSError, ValueError, TypeError, KeyError):
+        except (OSError, ValueError, TypeError, KeyError) as error:
+            if request.preserve_existing:
+                raise EngineeringError("Cannot establish existing registry integrity") from error
             previous = Registry((), ())
         if request.preserve_existing:
             if not set(previous.bindings) <= set(proposed.bindings) or not set(previous.exceptions) <= set(proposed.exceptions):
