@@ -1,6 +1,6 @@
 # Initial Sidecar deployment and live validation
 
-Status: Stage A and B passed; live intake approved at 186b7f6. Architect exhausted its first invocation and returned invalid multi-object stdout on retry (PR #5 comment 7271395425). After CI passes, qualify the bounded snapshot/no-tools invocation against the existing sandbox/provider and rerun the same smoke revision. No prior infrastructure rebuild or scope/timeout expansion.
+Status: Stage A and B passed; live intake approved at 186b7f6. Architect exhausted its first invocation and returned invalid multi-object stdout on retry (PR #5 comment 7271395425). After CI passes, qualify the unified indexed context retrieval/no-tools invocation against the existing sandbox/provider and rerun the same smoke revision. No size-based mode or raw tool fallback; validate context requests and actual role metrics. No prior infrastructure rebuild or scope/timeout expansion.
 
 Approved starting application revision: ea8dcbe9d787fc228c04ade262739be3bd49d4d7 (v0.9).
 Baseline CI: 236 tests, 94.60% branch-inclusive coverage; 22 engineering rules.

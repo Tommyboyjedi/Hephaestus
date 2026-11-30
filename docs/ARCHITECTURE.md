@@ -96,3 +96,9 @@ with at most six steps and a bounded PI invocation retry. Invalid or unauthorize
 
 The shared ArchitectureAudit invokes DuplicationInspector through DuplicationPort for production
 Python clone detection. Reviewer ENG-022 covers semantic duplication beyond the mechanical gate.
+
+## Unified repository context
+
+RepositoryIndex and RepositoryContextBuilder own evidence discovery, ranking, paging and retrieval
+state for every role. PI receives the same typed context protocol regardless of repository size;
+requests cannot escape the pinned view, repeat a delivered page or reset the budget on retry.

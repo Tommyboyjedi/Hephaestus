@@ -1,0 +1,70 @@
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from hephaestus.adapters.payload_parser import PayloadParser
+from hephaestus.adapters.pi_agent import PiAgent
+from hephaestus.adapters.report_codec import ReportCodec
+from hephaestus.configuration.engineering_limits import EngineeringLimits
+from hephaestus.configuration.pi_config import PiConfig
+from hephaestus.configuration.prompt_text import PromptText
+from hephaestus.data_classes.engineering.assignment import Assignment
+from hephaestus.data_classes.engineering.pi_services import PiServices
+from hephaestus.data_classes.reports.escalation import Escalation
+from hephaestus.data_classes.repository.context_settings import ContextSettings
+from hephaestus.enums.role import Role
+from hephaestus.exceptions.engineering_error import EngineeringError
+from hephaestus.services.file_inventory import FileInventory
+from hephaestus.services.prompt_renderer import PromptRenderer
+from hephaestus.services.repository_context_builder import RepositoryContextBuilder
+from hephaestus.services.repository_index import RepositoryIndex
+from hephaestus.validators.provider_extension import ProviderExtension
+from tests.adapters.context_runner import ContextRunner
+
+
+class TestContextRetrieval:
+    def _agent(self, root: Path, runner: ContextRunner) -> PiAgent:
+        limits = replace(EngineeringLimits(), context_initial_pages=0, context_requests=1)
+        return PiAgent(PiConfig("pi", "bridge", "maxi", 30, root), PiServices(
+            runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension(),
+            RepositoryContextBuilder(ContextSettings(limits, FileInventory(), RepositoryIndex()))))
+
+    def test_retrieval_is_controller_owned_and_evidence_accumulates(self, tmp_path: Path) -> None:
+        root = tmp_path / "view"
+        root.mkdir()
+        (root / "report.py").write_text("unique evidence")
+        runner = ContextRunner(('{"context_request":{"path":"report.py","offset":0}}',
+                                '{"blocked":"fixture"}'))
+        result = self._agent(root, runner).execute(
+            Assignment(Role.ARCHITECT, root, "task", tmp_path / "result.raw"))
+        assert result == Escalation("operator", "fixture", True)
+        assert len(runner.requests) == 2
+        assert "unique evidence" not in runner.requests[0].stdin
+        assert "unique evidence" in runner.requests[1].stdin
+        assert all("--no-tools" in spec.argv and "--tools" not in spec.argv for spec in runner.requests)
+        assert runner.requests[1].timeout <= runner.requests[0].timeout
+        assert (tmp_path / "result.context-1-1.raw").exists()
+
+    def test_retry_cannot_reset_retrieval_budget(self, tmp_path: Path) -> None:
+        root = tmp_path / "view"
+        root.mkdir()
+        (root / "report.py").write_text("evidence")
+        runner = ContextRunner(('{"context_request":{"path":"report.py","offset":0}}',))
+        with pytest.raises(EngineeringError, match="budget exhausted"):
+            self._agent(root, runner).execute(
+                Assignment(Role.ARCHITECT, root, "task", tmp_path / "result.raw"))
+        assert len(runner.requests) == 3
+        assert "evidence" in runner.requests[-1].stdin
+        assert "Failure diagnostic" in runner.requests[-1].stdin
+
+    @pytest.mark.parametrize("raw", [
+        '{"context_request":{"path":"x","offset":true}}',
+        '{"context_request":{"search":"x","path":"y"}}',
+        '{"context_request":{"path":"x","offset":-1}}',
+        '{"context_request":{"search":""}}',
+        '{"context_request":[]}',
+    ])
+    def test_context_wire_contract_is_strict(self, raw: str) -> None:
+        with pytest.raises(EngineeringError, match="Invalid context request"):
+            ReportCodec(PayloadParser()).decode(raw)

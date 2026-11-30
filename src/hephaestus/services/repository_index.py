@@ -17,7 +17,7 @@ class RepositoryIndex:
         terms = self._terms(query)
         scores = {entry.path: 3 * len(self._terms(entry.path) & terms) +
                   len(entry.terms & terms) for entry in entries}
-        return tuple(sorted(entries, key=lambda entry: (
+        return tuple(sorted((entry for entry in entries if not terms or scores[entry.path]), key=lambda entry: (
             -scores[entry.path], entry.path.endswith("/__init__.py"), entry.path)))
 
     def _entry(self, root: Path, entry: FileDigest) -> IndexedFile:

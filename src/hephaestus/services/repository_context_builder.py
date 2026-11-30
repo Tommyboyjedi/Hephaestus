@@ -18,6 +18,8 @@ class RepositoryContextBuilder:
         manifest = self.settings.inventory.scan(root)
         entries = self.settings.index.build(root, manifest)
         ranked = self.settings.index.rank(entries, hint)
+        matched = {item.path for item in ranked}
+        ranked = (*ranked, *(item for item in entries if item.path not in matched))
         ranked = tuple(sorted(ranked, key=lambda item: (
             item.path != "architecture.json", item.path.endswith("/__init__.py"))))
         context = RepositoryContext(root, manifest, entries)
@@ -41,7 +43,7 @@ class RepositoryContextBuilder:
             query = " ".join(request.search.lower().split())
             if not query or len(query) > 256 or query in context.searches:
                 raise EngineeringError("Repeated or invalid repository search")
-            ranked = self.settings.index.rank(context.entries, query)
+            ranked = self.settings.index.rank(context.entries, request.search)
             unseen = tuple(item for item in ranked if item.path not in context.catalogued)
             context = self._catalogue(context, unseen[:self.settings.limits.context_search_results])
             return replace(context, searches=(*context.searches, query), requests=context.requests + 1)
@@ -52,6 +54,8 @@ class RepositoryContextBuilder:
         text = json.dumps({"catalogue": [{"path": item.path, "symbols": item.symbols[:32],
                             "characters": item.characters, "textual": item.textual} for item in entries],
                            "repository_file_count": len(context.entries),
+                           "page_characters": self.settings.limits.context_page_chars,
+                           "maximum_retrieval_requests": self.settings.limits.context_requests,
                            "unlisted_files": len(context.entries) - len(context.catalogued) - len(entries)},
                           ensure_ascii=False)
         return replace(context, text=self._append(context, text),

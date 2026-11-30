@@ -95,12 +95,19 @@ the role sandbox. The digest pins the entrypoint only; dependency integrity and 
 remain host responsibilities. Audit extension behavior (including any registered tools/hooks).
 Do not set the Shared Bridge confirmation flag until a real sandboxed probe is correlated with RackAI.
 
-### Bounded complete-repository context
+### Unified repository context retrieval
 
-The PI adapter collects the complete disposable file view when all files are UTF-8 text, there are
-at most 100 files and the serialized snapshot is at most 64,000 bytes. It supplies this evidence
-in stdin and uses `--no-tools` (documented PI CLI option; verify installed support and provider
-registration on Sidecar). Larger/binary repositories retain the existing read-only tool allowlist
-and explicit exploration guidance, not a hard tool-call cap. Never mark a partial snapshot complete.
-The same strict one-object wire decoder, role scope checks, approved provider and sandbox apply.
-Each retry retains its actual prompt/system/raw output artifacts when available. No timeout increase.
+All roles and repository sizes use one indexed, bounded context protocol. The controller builds a
+manifest-pinned lexical index of paths and text, with Python class/function/import names. It ranks
+initial catalogue entries and source pages using the task and authorized scopes. PI always receives
+`--no-tools`; additional evidence is requested with exactly one typed `context_request` JSON object
+(search or exact path and character offset). The controller validates membership, page alignment,
+digest, request count, cumulative serialized context bytes and duplicate requests. Every successful
+retrieval adds evidence to the same assignment; no reset on invocation retry. No automatic raw tool
+fallback, no repository-size branch. Defaults: 12 initial 4,000-character pages, 32 catalogue entries
+per search, 8 further requests, 128,000 serialized context bytes. The PI deadline applies across
+retrieval turns within each invocation attempt. Insufficient evidence must escalate, not imply full
+inspection. The index is lexical, not a complete semantic dependency graph. Indexing reads files
+one at a time; resource usage and retrieval adequacy need real large-repository benchmarking.
+The host must qualify `--no-tools` and verify no extension-registered tools are enabled. All existing
+wire, authority, sandbox, review and acceptance gates remain in force.

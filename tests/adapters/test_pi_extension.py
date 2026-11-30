@@ -9,11 +9,13 @@ from hephaestus.configuration.pi_config import PiConfig
 from hephaestus.configuration.prompt_text import PromptText
 from hephaestus.data_classes.engineering.assignment import Assignment
 from hephaestus.data_classes.engineering.pi_services import PiServices
+from hephaestus.data_classes.repository.context_settings import ContextSettings
 from hephaestus.data_classes.verification.process_output import ProcessOutput
 from hephaestus.enums.role import Role
 from hephaestus.services.file_inventory import FileInventory
 from hephaestus.services.prompt_renderer import PromptRenderer
 from hephaestus.services.repository_context_builder import RepositoryContextBuilder
+from hephaestus.services.repository_index import RepositoryIndex
 from hephaestus.validators.provider_extension import ProviderExtension
 from tests.adapters.stub_runner import StubRunner
 
@@ -28,7 +30,7 @@ class TestPiExtension:
         runner = StubRunner(ProcessOutput(0, '{"blocked":"fixture"}', ""))
         agent = PiAgent(config, PiServices(runner, ReportCodec(PayloadParser()),
                         PromptRenderer(PromptText()), ProviderExtension(),
-                        RepositoryContextBuilder(EngineeringLimits(), FileInventory())))
+                        RepositoryContextBuilder(ContextSettings(EngineeringLimits(), FileInventory(), RepositoryIndex()))))
         agent.execute(Assignment(Role.ARCHITECT, tmp_path, "task", tmp_path / "result.raw"))
         assert runner.request is not None
         argv = runner.request.argv

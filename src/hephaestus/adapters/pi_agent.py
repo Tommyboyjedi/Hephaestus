@@ -33,7 +33,7 @@ class PiAgent:
                     response = self._execute(assignment, InvocationFrame(context, remaining))
                     if not isinstance(response, ContextRequest):
                         return response
-                    self._preserve(assignment.artifact, f"context-{context.requests + 1}")
+                    self._preserve(assignment.artifact, f"context-{attempt + 1}-{context.requests + 1}")
                     context = self.services.context.expand(context, response)
             except (EngineeringError, TimeoutExpired) as error:
                 failed = assignment.artifact.with_suffix(f".attempt-{attempt + 1}.failure")

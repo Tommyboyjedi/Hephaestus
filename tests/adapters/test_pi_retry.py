@@ -13,6 +13,7 @@ from hephaestus.enums.role import Role
 from hephaestus.services.file_inventory import FileInventory
 from hephaestus.services.prompt_renderer import PromptRenderer
 from hephaestus.services.repository_context_builder import RepositoryContextBuilder
+from hephaestus.services.repository_index import RepositoryIndex
 from hephaestus.validators.provider_extension import ProviderExtension
 from tests.adapters.retrying_runner import RetryingRunner
 
@@ -22,7 +23,7 @@ class TestPiRetry:
         runner = RetryingRunner()
         agent = PiAgent(PiConfig("pi", "bridge", "maxi", 30, tmp_path),
                         PiServices(runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension(),
-                        RepositoryContextBuilder(EngineeringLimits(), FileInventory())))
+                        RepositoryContextBuilder(ContextSettings(EngineeringLimits(), FileInventory(), RepositoryIndex()))))
         artifact = tmp_path / "result.raw"
         assert agent.execute(Assignment(Role.DEVELOPER, tmp_path, "task", artifact)) == (
             Escalation("operator", "requires decision", True))
