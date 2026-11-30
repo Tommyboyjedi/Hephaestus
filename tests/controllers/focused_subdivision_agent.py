@@ -26,7 +26,12 @@ class FocusedSubdivisionAgent:
             failure = raw["subdivision_failure"]
             assert failure["correction"] == 1
             assert failure["kind"] == ("authority" if self.mode == "authority" else "invalid_report")
-            assert not raw["missing_trace_ids"]
+            assert "specification" not in raw and "behaviour_tree" not in raw and "task" not in raw
+            assert [span["id"] for span in raw["parent_request_spans"]] == ["REQ-001"]
+            assert [span["id"] for span in raw["inherited_constraints"]] == ["REQ-003"]
+            assert "existing behaviour preserved" not in assignment.prompt
+            if self.mode == "foreign_split" and self.splits == 2:
+                assert "allowed: REQ-001; foreign: REQ-002; missing: " in raw["report_correction"]
             parent = Behaviour(focus["id"], focus["given"], focus["when"], focus["then"],
                                tuple(focus["request_refs"]))
             return self._split(parent)
@@ -48,4 +53,6 @@ class FocusedSubdivisionAgent:
         second = Behaviour("BH-002", focus.given, focus.when + " part two", focus.then, refs)
         if self.mode == "bad_split" or (self.mode == "corrected_split" and self.splits == 1):
             second = Behaviour("BH-002", first.given, first.when, first.then, refs)
+        if self.mode == "foreign_persistent" or (self.mode == "foreign_split" and self.splits == 1):
+            second = Behaviour("BH-002", second.given, second.when, second.then, (*refs, "REQ-002"))
         return BehaviourSpecification((first, second), ())

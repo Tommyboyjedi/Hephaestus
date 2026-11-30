@@ -10,6 +10,7 @@ from hephaestus.data_classes.repository.authority_documents import AuthorityDocu
 from hephaestus.enums.role import Role
 from hephaestus.factories.composition import Composition
 from hephaestus.services.behaviour_hierarchy import BehaviourHierarchy
+from hephaestus.services.behaviour_traceability import BehaviourTraceability
 from tests.controllers.workflow_fixtures import WorkflowFixtures
 
 
@@ -22,11 +23,13 @@ class FocusedRequestFixture:
         policy = replace(WorkflowFixtures.job(root, output).policy, limits=limits)
         spec = BehaviourSpecification((
             Behaviour("BH-001", "existing Value", "read value", "value is 2", ("REQ-001",)),
-            Behaviour("BH-002", "existing tests", "run tests", "existing behaviour preserved", ("REQ-001",)),
-        ), ())
+            Behaviour("BH-002", "existing tests", "run tests", "existing behaviour preserved", ("REQ-002",)),
+        ), ("REQ-003",))
         tree = BehaviourHierarchy().roots(spec, limits)
-        evidence = EvidenceContext("new value", "fixture", policy.source, policy.tests, (), (),
+        task = "new value\nexisting tests\npreserve original test files\n"
+        evidence = EvidenceContext(task, "fixture", policy.source, policy.tests, (), (),
             AuthorityDocuments(), phase="test_design", specification=spec,
-            behaviour_tree=tree, active_behaviour=spec.behaviours[0])
+            behaviour_tree=tree, active_behaviour=spec.behaviours[0],
+            request_index=BehaviourTraceability().index(task))
         return RoleRequest(Role.TESTER, root, composition.journal_factory(output), evidence,
                            policy, composition.workspace_factory(root, policy))

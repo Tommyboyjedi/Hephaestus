@@ -8,7 +8,9 @@ from hephaestus.configuration.recovery_prompt import RecoveryPrompt
 from hephaestus.configuration.review_claim_prompt import ReviewClaimPrompt
 from hephaestus.configuration.specification_prompt import SpecificationPrompt
 from hephaestus.data_classes.reports.evidence_context import EvidenceContext
+from hephaestus.data_classes.reports.subdivision_commission import SubdivisionCommission
 from hephaestus.enums.role import Role
+from hephaestus.exceptions.engineering_error import EngineeringError
 
 
 class PromptRenderer:
@@ -41,6 +43,8 @@ class PromptRenderer:
         return "\n\n".join((self.text.COMMON, self.text.ROLES[role], mode, claims, trace))
 
     def render(self, role: Role, evidence: EvidenceContext) -> str:
+        if role == Role.SPECIFICATOR and evidence.phase == "behaviour_split":
+            return self._subdivision(evidence)
         instruction = ""
         if role == Role.ARCHITECT and evidence.commissioned_source_paths:
             instruction = ("\n\nFIXED IMPLEMENTATION SCOPE (controller-owned): "
@@ -75,3 +79,17 @@ class PromptRenderer:
                 evidence.missing_trace_ids)
         return self.system_prompt(role, evidence.phase) + (
             "\n\nAssignment evidence:\n" + json.dumps(asdict(evidence), indent=2, ensure_ascii=False)) + instruction
+
+    def _subdivision(self, evidence: EvidenceContext) -> str:
+        parent, specification, failure = evidence.active_behaviour, evidence.specification, evidence.subdivision_failure
+        if parent is None or specification is None or failure is None:
+            raise EngineeringError("Missing controller-owned subdivision evidence")
+        spans = tuple(span for span in evidence.request_index if span.id in parent.request_refs)
+        constraints = tuple(span for span in evidence.request_index if span.id in specification.constraint_refs)
+        if ({span.id for span in spans} != set(parent.request_refs)
+                or {span.id for span in constraints} != set(specification.constraint_refs)):
+            raise EngineeringError("Subdivision request spans are not grounded in the frozen request")
+        commission = SubdivisionCommission(parent, spans, constraints, evidence.approved_project_policy,
+                                           failure, evidence.feedback, evidence.report_correction)
+        return self.system_prompt(Role.SPECIFICATOR, "behaviour_split") + (
+            "\n\nAssignment evidence:\n" + json.dumps(asdict(commission), indent=2, ensure_ascii=False))

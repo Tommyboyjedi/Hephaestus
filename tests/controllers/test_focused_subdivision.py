@@ -61,6 +61,7 @@ class TestFocusedSubdivision:
 
     @pytest.mark.parametrize(("mode", "depth", "specificator_calls", "diagnostic"), [
         ("bad_split", 3, 2, "distinct"),
+        ("foreign_persistent", 3, 2, "foreign: REQ-002"),
         ("split", 0, 0, "subdivision budget exhausted"),
         ("authority", 0, 0, "subdivision budget exhausted"),
     ])
@@ -76,10 +77,11 @@ class TestFocusedSubdivision:
         assert not list(request.journal.root.glob("*-behaviour-subdivided.json"))
         assert request.workspace.current_manifest() == before
 
-    def test_specificator_gets_its_own_informed_correction(self, tmp_path: Path) -> None:
+    @pytest.mark.parametrize("mode", ["corrected_split", "foreign_split"])
+    def test_specificator_gets_its_own_informed_correction(self, tmp_path: Path, mode: str) -> None:
         limits = EngineeringLimits()
         request = FocusedRequestFixture().request(tmp_path, limits)
-        agent = FocusedSubdivisionAgent("corrected_split")
+        agent = FocusedSubdivisionAgent(mode)
         result = self._team(agent, limits).role(request)
         assert isinstance(result, BehaviourSubdivision)
         assert agent.splits == 2

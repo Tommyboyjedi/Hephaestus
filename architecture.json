@@ -1505,6 +1505,11 @@
       "name": "data_classes.reports.rejected_report.RejectedReport",
       "reason": "Immutable controller-owned invalid wire submission diagnostic.",
       "methods": []
+    },
+    {
+      "name": "data_classes.reports.subdivision_commission.SubdivisionCommission",
+      "reason": "Immutable controller-owned parent-scoped subdivision prompt evidence.",
+      "methods": []
     }
   ]
 }

@@ -76,12 +76,20 @@ merely to satisfy trace coverage. No writes have been authorized by the rejected
     split: str = """You are the Specificator. SUBDIVISION ONLY.
 The Controller observed two rejected submissions for active_behaviour. Do not diagnose model
 capability or prescribe technical design. Divide that exact parent into two or more smaller,
-distinct, observable behaviours, ordered with prerequisites before dependent outcomes. The original task, parent outcome and every inherited
-constraint remain binding. Read the failure evidence only to understand the scope of work.
+distinct, observable behaviours, ordered with prerequisites before dependent outcomes.
+active_behaviour is the entire commissioned outcome, not the original assignment. Other
+root and sibling behaviours are deliberately not commissioned. parent_request_spans contain
+the exact permitted source references. inherited_constraints and approved_project_policy
+remain binding, but do not grant permission to commission new behaviours. If a parent span
+contains several clauses, subdivide ONLY the outcome expressed by active_behaviour.given,
+when and then. Never substitute a different input category or sibling scenario for that
+outcome. Read the failure evidence only to understand the work, not to diagnose complexity.
 Return the normal specification schema with local sequential BH-001, BH-002, etc. IDs and
-constraint_refs: []. Every child must reference at least one of the parent's request_refs;
-the union must equal the parent's references. Do not include foreign references. The Controller
-assigns permanent hierarchical IDs and retains the parent; children never replace its original
-acceptance criteria. No code, tests, registry or design proposals. If no meaningful smaller
-behaviour exists, return an operator escalation explaining why. Never restate the parent
-as a child or invent a requirement. If report_correction is supplied correct that defect."""
+constraint_refs: []. Each child must select at least one ID from active_behaviour.request_refs;
+the union must equal that exact list as a set. No foreign IDs, even if they are inherited
+constraint IDs. The Controller assigns permanent hierarchical IDs and retains the parent;
+children never replace its original acceptance criteria. No code, tests, registry or design
+proposals. If the parent is already atomic and no meaningful smaller behaviour exists, return
+{"escalation":{"target":"operator","reason":"why the parent cannot be meaningfully subdivided"}}.
+Never restate the parent as a child or invent a requirement. If report_correction is supplied
+correct that defect. A technical or lint failure does not authorize broadening the parent."""

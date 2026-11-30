@@ -68,7 +68,11 @@ class BehaviourHierarchy:
         covered = {ref for child in children for ref in child.request_refs}
         if covered != parent_refs or any(not child.request_refs or len(set(child.request_refs)) != len(child.request_refs)
                                          for child in children):
-            raise EngineeringError("Children must preserve exactly the parent request references")
+            raise EngineeringError("Children must preserve exactly the parent request references; allowed: "
+                                   + ", ".join(sorted(parent_refs)) + "; foreign: "
+                                   + ", ".join(sorted(covered - parent_refs)) + "; missing: "
+                                   + ", ".join(sorted(parent_refs - covered))
+                                   + "; each child needs nonempty unique references")
         scenarios = [self._scenario(child) for child in children]
         if (any(not all(scenario) for scenario in scenarios) or len(set(scenarios)) != len(scenarios)
                 or self._scenario(parent.behaviour) in scenarios):
