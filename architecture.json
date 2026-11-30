@@ -49,7 +49,8 @@
         "controllers.test_preparation.TestPreparation.__init__.team",
         "controllers.focused_preparation.FocusedPreparation.__init__.team",
         "controllers.focused_delivery.FocusedDelivery.__init__.team",
-        "controllers.behaviour_verification.BehaviourVerification.__init__.team"
+        "controllers.behaviour_verification.BehaviourVerification.__init__.team",
+        "controllers.assignment_campaign.AssignmentCampaign.__init__.team"
       ],
       "additional_consumers": [
         {
@@ -78,6 +79,10 @@
         },
         {
           "module": "controllers.behaviour_verification",
+          "receiver": "self.team"
+        },
+        {
+          "module": "controllers.assignment_campaign",
           "receiver": "self.team"
         }
       ]
@@ -152,6 +157,14 @@
         {
           "module": "controllers.behaviour_verification",
           "receiver": "request.workspace"
+        },
+        {
+          "module": "controllers.assignment_campaign",
+          "receiver": "workspace"
+        },
+        {
+          "module": "controllers.behaviour_campaign",
+          "receiver": "request.workspace"
         }
       ]
     },
@@ -201,7 +214,8 @@
         "data_classes.engineering.delivery_services.DeliveryServices.repository",
         "data_classes.engineering.recovery_services.RecoveryServices.repository",
         "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.repository",
-        "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices.repository"
+        "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices.repository",
+        "data_classes.engineering.assignment_campaign_services.AssignmentCampaignServices.repository"
       ],
       "additional_consumers": [
         {
@@ -219,6 +233,10 @@
         {
           "module": "controllers.focused_delivery",
           "receiver": "self.services.repository"
+        },
+        {
+          "module": "controllers.assignment_campaign",
+          "receiver": "self.services.repository"
         }
       ]
     },
@@ -235,10 +253,10 @@
     {
       "implementation": "controllers.delivery.Delivery",
       "port": "interfaces.engineering.delivery_port.DeliveryPort",
-      "consumer_module": "controllers.workflow",
+      "consumer_module": "controllers.assignment_campaign",
       "receiver": "self.services.delivery",
       "annotation_sites": [
-        "data_classes.engineering.workflow_services.WorkflowServices.delivery"
+        "data_classes.engineering.assignment_campaign_services.AssignmentCampaignServices.delivery"
       ],
       "additional_consumers": []
     },
@@ -249,7 +267,7 @@
       "receiver": "self.services.reports",
       "annotation_sites": [
         "data_classes.engineering.team_services.TeamServices.reports",
-        "data_classes.engineering.workflow_services.WorkflowServices.reports",
+        "data_classes.engineering.assignment_campaign_services.AssignmentCampaignServices.reports",
         "data_classes.engineering.delivery_services.DeliveryServices.reports",
         "data_classes.engineering.recovery_services.RecoveryServices.reports",
         "data_classes.engineering.submission_services.SubmissionServices.reports",
@@ -258,7 +276,7 @@
       ],
       "additional_consumers": [
         {
-          "module": "controllers.workflow",
+          "module": "controllers.assignment_campaign",
           "receiver": "self.services.reports"
         },
         {
@@ -290,7 +308,7 @@
       "receiver": "self.services.authority",
       "annotation_sites": [
         "data_classes.engineering.team_services.TeamServices.authority",
-        "data_classes.engineering.workflow_services.WorkflowServices.authority",
+        "data_classes.engineering.assignment_campaign_services.AssignmentCampaignServices.authority",
         "data_classes.engineering.step_services.StepServices.authority",
         "data_classes.engineering.recovery_services.RecoveryServices.authority",
         "data_classes.engineering.normalization_services.NormalizationServices.authority",
@@ -299,7 +317,7 @@
       ],
       "additional_consumers": [
         {
-          "module": "controllers.workflow",
+          "module": "controllers.assignment_campaign",
           "receiver": "self.services.authority"
         },
         {
@@ -566,10 +584,10 @@
     {
       "implementation": "services.registry_update.RegistryUpdate",
       "port": "interfaces.validation.registry_update_port.RegistryUpdatePort",
-      "consumer_module": "controllers.workflow",
+      "consumer_module": "controllers.assignment_campaign",
       "receiver": "self.services.registry",
       "annotation_sites": [
-        "data_classes.engineering.workflow_services.WorkflowServices.registry",
+        "data_classes.engineering.assignment_campaign_services.AssignmentCampaignServices.registry",
         "data_classes.engineering.normalization_services.NormalizationServices.registry",
         "data_classes.engineering.recovery_services.RecoveryServices.registry",
         "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.registry"
@@ -726,7 +744,8 @@
         "data_classes.engineering.normalization_services.NormalizationServices.checkpoints",
         "data_classes.engineering.test_preparation_services.TestPreparationServices.checkpoints",
         "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.checkpoints",
-        "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices.checkpoints"
+        "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices.checkpoints",
+        "data_classes.engineering.behaviour_campaign_services.BehaviourCampaignServices.checkpoints"
       ],
       "additional_consumers": [
         {
@@ -747,6 +766,10 @@
         },
         {
           "module": "controllers.focused_delivery",
+          "receiver": "self.services.checkpoints"
+        },
+        {
+          "module": "controllers.behaviour_campaign",
           "receiver": "self.services.checkpoints"
         }
       ]
@@ -800,10 +823,10 @@
     {
       "implementation": "controllers.test_preparation.TestPreparation",
       "port": "interfaces.engineering.test_preparation_port.TestPreparationPort",
-      "consumer_module": "controllers.workflow",
+      "consumer_module": "controllers.assignment_campaign",
       "receiver": "self.services.test_preparation",
       "annotation_sites": [
-        "data_classes.engineering.workflow_services.WorkflowServices.test_preparation"
+        "data_classes.engineering.assignment_campaign_services.AssignmentCampaignServices.test_preparation"
       ],
       "additional_consumers": []
     },
@@ -909,6 +932,26 @@
           "receiver": "self.services.verification"
         }
       ]
+    },
+    {
+      "implementation": "controllers.assignment_campaign.AssignmentCampaign",
+      "port": "interfaces.engineering.campaign_port.CampaignPort",
+      "consumer_module": "controllers.workflow",
+      "receiver": "self.services.campaign",
+      "annotation_sites": [
+        "data_classes.engineering.workflow_services.WorkflowServices.campaign"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.behaviour_campaign.BehaviourCampaign",
+      "port": "interfaces.engineering.campaign_port.CampaignPort",
+      "consumer_module": "controllers.workflow",
+      "receiver": "self.services.campaign",
+      "annotation_sites": [
+        "data_classes.engineering.workflow_services.WorkflowServices.campaign"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -1441,6 +1484,16 @@
     {
       "name": "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices",
       "reason": "Immutable focused delivery dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.assignment_campaign_services.AssignmentCampaignServices",
+      "reason": "Immutable campaign dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.behaviour_campaign_services.BehaviourCampaignServices",
+      "reason": "Immutable campaign dependency bundle.",
       "methods": []
     }
   ]
