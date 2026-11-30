@@ -11,6 +11,7 @@ from hephaestus.data_classes.engineering.assignment import Assignment
 from hephaestus.data_classes.engineering.invocation_frame import InvocationFrame
 from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.reports.context_request import ContextRequest
+from hephaestus.data_classes.reports.rejected_report import RejectedReport
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.data_classes.verification.process_spec import ProcessSpec
@@ -34,6 +35,10 @@ class PiAgent:
                     if remaining <= 0:
                         raise EngineeringError("PI assignment deadline exhausted")
                     response = self._execute(assignment, InvocationFrame(context, remaining))
+                    if isinstance(response, RejectedReport):
+                        if assignment.controller_correction:
+                            return response
+                        raise EngineeringError(response.diagnostic)
                     if not isinstance(response, ContextRequest):
                         return response
                     self._preserve(assignment.artifact, f"context-{attempt + 1}-{context.requests + 1}")
@@ -98,10 +103,13 @@ class PiAgent:
         assignment.artifact.with_suffix(".stderr").write_text(result.stderr, encoding="utf-8")
         if result.code:
             raise EngineeringError("PI failed for " + assignment.role.value)
-        response = self.services.codec.decode(result.stdout)
+        try:
+            response = self.services.codec.decode(result.stdout)
+        except EngineeringError as error:
+            return RejectedReport(str(error))
         if isinstance(response, Review) and any(
                 not claim.path.startswith("@") and
                 (claim.path, claim.locator) not in {(path, str(offset)) for path, offset in frame.context.delivered}
                 for claim in response.claims):
-            raise EngineeringError("Review citation references a repository page not supplied to this invocation")
+            return RejectedReport("Review citation references a repository page not supplied to this invocation")
         return response

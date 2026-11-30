@@ -1495,6 +1495,11 @@
       "name": "data_classes.engineering.behaviour_campaign_services.BehaviourCampaignServices",
       "reason": "Immutable campaign dependency bundle.",
       "methods": []
+    },
+    {
+      "name": "data_classes.reports.rejected_report.RejectedReport",
+      "reason": "Immutable controller-owned invalid wire submission diagnostic.",
+      "methods": []
     }
   ]
 }

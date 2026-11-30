@@ -13,6 +13,7 @@ from hephaestus.configuration.prompt_text import PromptText
 from hephaestus.data_classes.engineering.assignment import Assignment
 from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.reports.escalation import Escalation
+from hephaestus.data_classes.reports.rejected_report import RejectedReport
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.repository.context_settings import ContextSettings
 from hephaestus.enums.role import Role
@@ -94,3 +95,15 @@ class TestContextRetrieval:
         else:
             with pytest.raises(EngineeringError, match="page not supplied"):
                 self._agent(root, runner).execute(assignment)
+
+    def test_controller_owned_correction_returns_invalid_wire_submission_once(self, tmp_path: Path) -> None:
+        root = tmp_path / "view"
+        root.mkdir()
+        runner = ContextRunner(("not JSON", '{"blocked":"unexpected retry"}'))
+        assignment = Assignment(Role.TESTER, root, "task", tmp_path / "result.raw",
+                                "test_design", controller_correction=True)
+        result = self._agent(root, runner).execute(assignment)
+        assert isinstance(result, RejectedReport)
+        assert "strict JSON" in result.diagnostic
+        assert len(runner.requests) == 1
+        assert assignment.artifact.read_text() == "not JSON"

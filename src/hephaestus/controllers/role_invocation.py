@@ -44,7 +44,7 @@ class RoleInvocation:
             try:
                 response = self.agent.execute(Assignment(role, view, instruction, path, evidence.phase,
                     " ".join((evidence.task, *evidence.source_scope, *evidence.test_scope,
-                              *evidence.approved_source_paths))))
+                              *evidence.approved_source_paths)), evidence.active_behaviour is not None))
             except (EngineeringError, TimeoutExpired, OSError) as error:
                 self._block(request, (FailureKind.EXECUTION, "Agent invocation failed: " + str(error)))
                 raise

@@ -14,3 +14,4 @@ class Assignment:
     artifact: Path
     phase: str = "assignment"
     context_hint: str = ""
+    controller_correction: bool = False
