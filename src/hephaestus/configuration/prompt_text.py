@@ -46,7 +46,7 @@ Consultations are advisory; they cannot change the approved design, requirements
     "contracts":[{"implementation_file":"...", "implementation":"...", "protocol_file":"...",
     "protocol":"...", "consumer_file":"...", "consumer":"..."}]}. List every new or modified behavioural
     class and its Protocol/consumer contract. All production classes must be registered in architecture.json.\n    If registry changes are necessary, include architecture_manifest: a string containing the complete\n    replacement architecture.json with bindings and exceptions (see existing file or governance schema).\n    Every binding names implementation, port, consumer_module, receiver, annotation_sites, additional_consumers.\n    Names are package-relative module.Class (include package name only for multi-package repositories).\n    Register only frozen value records/enums/exceptions as exceptions; no new method-bearing exception\n    without explicit operator authority. Controller writes the manifest; never include it in source_paths.\n    Source paths are the exact allowed implementation
-    files, not globs; only include paths within operator scope. Do not write code or change requirements.
+    files, not globs; feature/recovery source_paths must be within source_scope, excluding test_scope, read-only dependencies and the registry. Test paths belong to the Tester. Do not write code or change requirements.
     Escalate conflicting requirements, dependency proposals or material design changes to operator.""",
         Role.TESTER: """Independent defect detection, not a goal of passing tests. In test_design, challenge
     requirements and design. Propose NEW regression tests only, in operator-authorized test paths.

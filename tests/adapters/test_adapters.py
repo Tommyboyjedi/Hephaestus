@@ -10,6 +10,7 @@ from hephaestus.adapters.payload_parser import PayloadParser
 from hephaestus.adapters.pi_agent import PiAgent
 from hephaestus.adapters.report_codec import ReportCodec
 from hephaestus.adapters.subprocess_runner import SubprocessRunner
+from hephaestus.configuration.engineering_limits import EngineeringLimits
 from hephaestus.configuration.pi_config import PiConfig
 from hephaestus.configuration.prompt_text import PromptText
 from hephaestus.data_classes.engineering.assignment import Assignment
@@ -19,7 +20,9 @@ from hephaestus.data_classes.verification.process_output import ProcessOutput
 from hephaestus.data_classes.verification.process_spec import ProcessSpec
 from hephaestus.enums.role import Role
 from hephaestus.exceptions.engineering_error import EngineeringError
+from hephaestus.services.file_inventory import FileInventory
 from hephaestus.services.prompt_renderer import PromptRenderer
+from hephaestus.services.repository_context_builder import RepositoryContextBuilder
 from hephaestus.validators.provider_extension import ProviderExtension
 from tests.adapters.stub_runner import StubRunner
 
@@ -28,7 +31,8 @@ class TestAdapters:
     @pytest.mark.parametrize("role", list(Role))
     def test_role_adapter_is_independent(self, tmp_path: Path, role: Role) -> None:
         runner = StubRunner(ProcessOutput(0, '{"blocked":"ok"}', "diagnostic"))
-        agent = PiAgent(PiConfig("pi", "bridge", "maxi", 30, tmp_path, ("isolate",)), PiServices(runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension()))
+        agent = PiAgent(PiConfig("pi", "bridge", "maxi", 30, tmp_path, ("isolate",)), PiServices(runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension(),
+                        RepositoryContextBuilder(EngineeringLimits(), FileInventory())))
         artifact = tmp_path / "result.raw"
         assert agent.execute(Assignment(role, tmp_path, "task", artifact)) == Escalation("operator", "ok", True)
         request = runner.request
@@ -37,9 +41,10 @@ class TestAdapters:
         assert "--no-session" in request.argv
         assert "--no-extensions" in request.argv
         assert "--no-mcp" in request.argv
-        assert request.argv[request.argv.index("--tools") + 1] == "read,grep,find,ls"
+        assert "--no-tools" in request.argv and "--tools" not in request.argv
         assert request.argv[request.argv.index("--provider") + 1] == "bridge"
-        assert request.stdin == "task"
+        assert request.stdin.startswith("task\n\n")
+        assert "Complete repository snapshot" in request.stdin
         assert artifact.with_suffix(".system").read_text() in request.argv
         assert artifact.with_suffix(".stderr").read_text() == "diagnostic"
         assert json.loads(artifact.read_text()) == {"blocked": "ok"}
@@ -51,7 +56,8 @@ class TestAdapters:
     ])
     def test_bad_pi_output_fails_closed(self, tmp_path: Path, output: ProcessOutput, message: str) -> None:
         agent = PiAgent(PiConfig("pi", "bridge", "maxi", 30, tmp_path), PiServices(
-            StubRunner(output), ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension()))
+            StubRunner(output), ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension(),
+                        RepositoryContextBuilder(EngineeringLimits(), FileInventory())))
         with pytest.raises(EngineeringError, match=message):
             agent.execute(Assignment(Role.DEVELOPER, tmp_path, "task", tmp_path / "result.raw"))
 

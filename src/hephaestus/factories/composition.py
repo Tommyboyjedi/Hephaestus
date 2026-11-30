@@ -51,6 +51,7 @@ from hephaestus.services.journal import Journal
 from hephaestus.services.prompt_renderer import PromptRenderer
 from hephaestus.services.quality_plan import QualityPlan
 from hephaestus.services.registry_update import RegistryUpdate
+from hephaestus.services.repository_context_builder import RepositoryContextBuilder
 from hephaestus.services.role_authority import RoleAuthority
 from hephaestus.services.role_reports import RoleReports
 from hephaestus.services.workspace import Workspace
@@ -102,7 +103,8 @@ class Composition:
     def compose(self, config: PiConfig, verification: tuple[tuple[str, ...], int]) -> WorkflowPort:
         runner = SubprocessRunner()
         return self.build_workflow(PiAgent(config, PiServices(
-            runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension())),
+            runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension(),
+            RepositoryContextBuilder(self.limits, self.inventory))),
             LocalVerifier(verification, runner))
 
     def quality_commands(self, root: Path) -> tuple[tuple[str, ...], ...]:

@@ -94,3 +94,13 @@ The host must mount the entrypoint and its audited dependencies read-only at the
 the role sandbox. The digest pins the entrypoint only; dependency integrity and restricted egress
 remain host responsibilities. Audit extension behavior (including any registered tools/hooks).
 Do not set the Shared Bridge confirmation flag until a real sandboxed probe is correlated with RackAI.
+
+### Bounded complete-repository context
+
+The PI adapter collects the complete disposable file view when all files are UTF-8 text, there are
+at most 100 files and the serialized snapshot is at most 64,000 bytes. It supplies this evidence
+in stdin and uses `--no-tools` (documented PI CLI option; verify installed support and provider
+registration on Sidecar). Larger/binary repositories retain the existing read-only tool allowlist
+and explicit exploration guidance, not a hard tool-call cap. Never mark a partial snapshot complete.
+The same strict one-object wire decoder, role scope checks, approved provider and sandbox apply.
+Each retry retains its actual prompt/system/raw output artifacts when available. No timeout increase.

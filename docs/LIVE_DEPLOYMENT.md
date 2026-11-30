@@ -1,9 +1,6 @@
 # Initial Sidecar deployment and live validation
 
-Status: Stage A and Stage B passed on Sidecar at 963ce15bcd1042e5cce74a847ced7210d3747e4f.
-First live smoke reached independent intake, which returned a contradictory approval; no migration or feature work ran.
-See PR #5 comment 7265274620. After the report-contract correction passes CI, resume Stage C in a fresh run directory.
-Repeat on-host code gates and confirm existing runtime/isolation remains valid; do not repeat unrelated host setup.
+Status: Stage A and B passed; live intake approved at 186b7f6. Architect exhausted its first invocation and returned invalid multi-object stdout on retry (PR #5 comment 7271395425). After CI passes, qualify the bounded snapshot/no-tools invocation against the existing sandbox/provider and rerun the same smoke revision. No prior infrastructure rebuild or scope/timeout expansion.
 
 Approved starting application revision: ea8dcbe9d787fc228c04ade262739be3bd49d4d7 (v0.9).
 Baseline CI: 236 tests, 94.60% branch-inclusive coverage; 22 engineering rules.

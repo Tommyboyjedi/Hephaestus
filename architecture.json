@@ -237,9 +237,15 @@
       "annotation_sites": [
         "data_classes.engineering.team_services.TeamServices.inventory",
         "data_classes.engineering.workspace_settings.WorkspaceSettings.inventory",
-        "repositories.git_repository.GitRepository.__init__.inventory"
+        "repositories.git_repository.GitRepository.__init__.inventory",
+        "services.repository_context_builder.RepositoryContextBuilder.__init__.inventory"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "services.repository_context_builder",
+          "receiver": "self.inventory"
+        }
+      ]
     },
     {
       "implementation": "services.prompt_renderer.PromptRenderer",
@@ -538,6 +544,16 @@
           "receiver": "self.extension"
         }
       ]
+    },
+    {
+      "implementation": "services.repository_context_builder.RepositoryContextBuilder",
+      "port": "interfaces.repository.repository_context_port.RepositoryContextPort",
+      "consumer_module": "adapters.pi_agent",
+      "receiver": "self.services.context",
+      "annotation_sites": [
+        "data_classes.engineering.pi_services.PiServices.context"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -889,6 +905,16 @@
     {
       "name": "data_classes.architecture.duplicate_block.DuplicateBlock",
       "reason": "Immutable duplication configuration or diagnostic value.",
+      "methods": []
+    },
+    {
+      "name": "configuration.invocation_prompt.InvocationPrompt",
+      "reason": "Immutable invocation configuration or repository context record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.repository.repository_context.RepositoryContext",
+      "reason": "Immutable invocation configuration or repository context record.",
       "methods": []
     }
   ]
