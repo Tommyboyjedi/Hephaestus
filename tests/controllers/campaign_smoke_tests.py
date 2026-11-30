@@ -1,0 +1,39 @@
+from hephaestus.data_classes.engineering.assignment import Assignment
+from hephaestus.data_classes.reports.behaviour import Behaviour
+from hephaestus.data_classes.reports.file_change import FileChange
+from hephaestus.data_classes.reports.file_proposal import FileProposal
+
+
+class CampaignSmokeTests:
+    def propose(self, assignment: Assignment, behaviour: Behaviour) -> FileProposal:
+        name = "tests/services/test_lower_formatter.py"
+        path = assignment.workspace / name
+        before = path.read_text() if path.exists() else "class TestLowerFormatter:\n"
+        identifier = behaviour.id.lower().replace("-", "_").replace(".", "_")
+        body = self._body(behaviour.id)
+        method = f"    def test_{identifier}(self) -> None:\n" + body
+        code = before + ("\n" if path.exists() else "") + method
+        return FileProposal("Independent focused behaviour", (FileChange(name, code),), "rationale")
+
+    def _body(self, identifier: str) -> str:
+        root = identifier.split(".")[0]
+        if root == "BH-004":
+            return ("        from src.demo.services.upper_formatter import UpperFormatter\n\n"
+                    "        assert UpperFormatter().format('hello') == 'HELLO'\n")
+        imports = (
+            "        import importlib.util\n\n"
+            "        assert importlib.util.find_spec('src.demo.services.lower_formatter') is not None\n"
+            "        from src.demo.services.lower_formatter import LowerFormatter\n\n")
+        cases = {
+            "BH-001": ("HELLO", "hello"), "BH-002": ("", ""),
+            "BH-003": ("ẞ", "ß"), "BH-005": ("MiXeD", "mixed"),
+        }
+        value, expected = cases[root]
+        if identifier.endswith(".2") or root == "BH-005":
+            imports += "        from src.demo.services.report import Report\n\n"
+            result = f"        assert Report(LowerFormatter()).render({value!r}) == {expected!r}\n"
+            if root == "BH-005":
+                result += ("        from src.demo.services.upper_formatter import UpperFormatter\n\n"
+                           "        assert Report(UpperFormatter()).render('hello') == 'HELLO'\n")
+            return imports + result
+        return imports + f"        assert LowerFormatter().format({value!r}) == {expected!r}\n"

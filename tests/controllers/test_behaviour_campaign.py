@@ -1,0 +1,66 @@
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from hephaestus.adapters.local_verifier import LocalVerifier
+from hephaestus.adapters.subprocess_runner import SubprocessRunner
+from hephaestus.configuration.policy import Policy
+from hephaestus.data_classes.engineering.job import Job
+from hephaestus.factories.composition import Composition
+from tests.controllers.campaign_smoke_agent import CampaignSmokeAgent
+
+
+class TestBehaviourCampaign:
+    @pytest.mark.parametrize(("mode", "status"), [
+        ("recovery", "accepted"),
+        ("implementation", "accepted"),
+        ("parent_veto", "blocked"),
+        ("integrated_veto", "blocked"),
+    ])
+    def test_default_campaign_with_real_pytest_and_quality(self, tmp_path: Path, mode: str, status: str) -> None:
+        examples = Path(__file__).resolve().parents[2] / "examples/smoke"
+        root = tmp_path / "smoke"
+        shutil.copytree(examples / "project", root)
+        for command in (["init"], ["add", "."], ["-c", "user.name=Test", "-c",
+                         "user.email=test@example.invalid", "commit", "-m", "baseline"]):
+            subprocess.run(["git", *command], cwd=root, check=True, capture_output=True)
+        output = tmp_path / "run"
+        job = Job(root, "HEAD", (examples / "task.md").read_text(), output,
+                  Policy.load(examples / "policy.toml"))
+        agent = CampaignSmokeAgent(mode)
+        result = Composition().build_workflow(agent, LocalVerifier(((), 60), SubprocessRunner())).run(job)
+        failure = "\n".join(p.read_text() for p in output.glob("*-failure.json"))
+        assert result == status, failure
+        assert bool(list(output.glob("*-accepted-manifest.json"))) == (status == "accepted")
+        assert (output / "candidate/tests/services/test_report.py").read_bytes() == (
+            root / "tests/services/test_report.py").read_bytes()
+        assert not (root / "src/demo/services/lower_formatter.py").exists()
+        records = [json.loads(p.read_text()) for p in sorted(output.glob("*-behaviour-completed.json"))]
+        identifiers = [item["behaviour_id"] for item in records]
+        if mode in ("recovery", "parent_veto"):
+            assert agent.calls.count(("developer", "implementation", "BH-001")) == 2
+            assert ("specificator", "behaviour_split", "BH-001") in agent.calls
+            assert "BH-001.1" in identifiers and "BH-001" in identifiers
+            assert agent.calls.count(("tester", "test_design", "BH-002")) == 2
+            assert ("specificator", "behaviour_split", "BH-002") in agent.calls
+            assert len(list(output.glob("*-behaviour-rollback.json"))) == 2
+            assert "BH-002.1" in identifiers and "BH-002.2" in identifiers
+            assert (output / "candidate/tests/services/test_lower_formatter.py").read_bytes().startswith(
+                (output / "BH-002-baseline/tests/services/test_lower_formatter.py").read_bytes())
+        if mode == "implementation":
+            assert agent.calls.count(("developer", "implementation", "BH-001")) == 2
+            assert not list(output.glob("*-behaviour-subdivided.json"))
+        if status == "accepted":
+            assert set(f"BH-{i:03d}" for i in range(1, 6)) <= set(identifiers)
+            assert Composition().compliance().inspect(output / "candidate") == ()
+            assert agent.calls[-2:] == [("tester", "test_review", ""), ("reviewer", "final_review", "")]
+            assert any(item["red_gate"] and item["red_gate"]["assessment"]["code"] == 0 for item in records)
+            assert any(item["red_gate"] and item["red_gate"]["assessment"]["code"] == 1 for item in records)
+        elif mode == "parent_veto":
+            assert "BH-002" not in identifiers
+            assert ("tester", "test_review", "") not in agent.calls
+        else:
+            assert len(identifiers) == 5
