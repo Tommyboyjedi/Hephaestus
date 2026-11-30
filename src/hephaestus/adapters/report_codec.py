@@ -1,6 +1,7 @@
 import json
 from dataclasses import asdict
 
+from hephaestus.data_classes.reports.context_request import ContextRequest
 from hephaestus.data_classes.reports.json_record import JsonRecord
 from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.exceptions.engineering_error import EngineeringError
@@ -17,6 +18,8 @@ class ReportCodec:
             if not isinstance(raw, dict):
                 raise EngineeringError("PI returned a nonobject")
             keys = frozenset(raw)
+            if keys == {"context_request"}:
+                return self._context_request(text)
             decoders = {
                 frozenset(("design", "contracts", "source_paths", "invariants", "acceptance")):
                     "plan",
@@ -43,3 +46,14 @@ class ReportCodec:
 
     def encode(self, response: RoleResponse) -> str:
         return json.dumps(asdict(response), ensure_ascii=False)
+
+    def _context_request(self, text: str) -> ContextRequest:
+        raw = json.loads(text)["context_request"]
+        if not isinstance(raw, dict):
+            raise EngineeringError("Invalid context request")
+        if set(raw) == {"search"} and isinstance(raw["search"], str) and raw["search"].strip():
+            return ContextRequest(search=raw["search"])
+        if (set(raw) == {"path", "offset"} and isinstance(raw["path"], str)
+                and raw["path"] and type(raw["offset"]) is int and raw["offset"] >= 0):
+            return ContextRequest(path=raw["path"], offset=raw["offset"])
+        raise EngineeringError("Invalid context request: use search or exact path and integer offset")

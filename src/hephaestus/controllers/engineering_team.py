@@ -83,7 +83,8 @@ class EngineeringTeam:
         path.with_suffix(".prompt").write_text(instruction, encoding="utf-8")
         try:
             try:
-                response = self.agent.execute(Assignment(role, view, instruction, path, evidence.phase))
+                response = self.agent.execute(Assignment(role, view, instruction, path, evidence.phase,
+                    " ".join((evidence.task, *evidence.source_scope, *evidence.test_scope, *evidence.approved_source_paths))))
             except (EngineeringError, TimeoutExpired, OSError) as error:
                 journal.record_escalation(Blocker(role.value, "Agent invocation failed: " + str(error)))
                 raise

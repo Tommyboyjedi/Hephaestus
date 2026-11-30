@@ -19,5 +19,8 @@ class EngineeringLimits:
     recovery_rounds: int = 1
     behaviour_steps: int = 6
     report_corrections: int = 1
-    repository_context_bytes: int = 64_000
-    repository_context_files: int = 100
+    repository_context_bytes: int = 128_000
+    context_page_chars: int = 4_000
+    context_initial_pages: int = 12
+    context_search_results: int = 32
+    context_requests: int = 8

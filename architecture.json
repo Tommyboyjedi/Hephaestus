@@ -238,12 +238,12 @@
         "data_classes.engineering.team_services.TeamServices.inventory",
         "data_classes.engineering.workspace_settings.WorkspaceSettings.inventory",
         "repositories.git_repository.GitRepository.__init__.inventory",
-        "services.repository_context_builder.RepositoryContextBuilder.__init__.inventory"
+        "data_classes.repository.context_settings.ContextSettings.inventory"
       ],
       "additional_consumers": [
         {
           "module": "services.repository_context_builder",
-          "receiver": "self.inventory"
+          "receiver": "self.settings.inventory"
         }
       ]
     },
@@ -552,6 +552,16 @@
       "receiver": "self.services.context",
       "annotation_sites": [
         "data_classes.engineering.pi_services.PiServices.context"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.repository_index.RepositoryIndex",
+      "port": "interfaces.repository.repository_index_port.RepositoryIndexPort",
+      "consumer_module": "services.repository_context_builder",
+      "receiver": "self.settings.index",
+      "annotation_sites": [
+        "data_classes.repository.context_settings.ContextSettings.index"
       ],
       "additional_consumers": []
     }
@@ -915,6 +925,26 @@
     {
       "name": "data_classes.repository.repository_context.RepositoryContext",
       "reason": "Immutable invocation configuration or repository context record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.context_request.ContextRequest",
+      "reason": "Immutable typed retrieval request, index record or dependency/frame record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.repository.indexed_file.IndexedFile",
+      "reason": "Immutable typed retrieval request, index record or dependency/frame record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.repository.context_settings.ContextSettings",
+      "reason": "Immutable typed retrieval request, index record or dependency/frame record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.invocation_frame.InvocationFrame",
+      "reason": "Immutable typed retrieval request, index record or dependency/frame record.",
       "methods": []
     }
   ]

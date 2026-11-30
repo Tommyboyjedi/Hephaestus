@@ -1,0 +1,56 @@
+import ast
+import hashlib
+import re
+from pathlib import Path
+
+from hephaestus.data_classes.repository.file_digest import FileDigest
+from hephaestus.data_classes.repository.indexed_file import IndexedFile
+from hephaestus.data_classes.repository.manifest import Manifest
+from hephaestus.exceptions.engineering_error import EngineeringError
+
+
+class RepositoryIndex:
+    def build(self, root: Path, manifest: Manifest) -> tuple[IndexedFile, ...]:
+        return tuple(self._entry(root, entry) for entry in manifest.entries)
+
+    def rank(self, entries: tuple[IndexedFile, ...], query: str) -> tuple[IndexedFile, ...]:
+        terms = self._terms(query)
+        scores = {entry.path: 3 * len(self._terms(entry.path) & terms) +
+                  len(entry.terms & terms) for entry in entries}
+        return tuple(sorted(entries, key=lambda entry: (
+            -scores[entry.path], entry.path.endswith("/__init__.py"), entry.path)))
+
+    def _entry(self, root: Path, entry: FileDigest) -> IndexedFile:
+        path = root / entry.path
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != entry.digest:
+            raise EngineeringError("Repository changed while indexing: " + entry.path)
+        try:
+            content = raw.decode("utf-8")
+        except UnicodeError:
+            return IndexedFile(entry.path, self._terms(entry.path), (), 0, False)
+        if "\x00" in content:
+            return IndexedFile(entry.path, self._terms(entry.path), (), 0, False)
+        return IndexedFile(entry.path, self._terms(entry.path + " " + content),
+                           self._symbols(entry.path, content), len(content), True)
+
+    def _symbols(self, path: str, content: str) -> tuple[str, ...]:
+        if not path.endswith(".py"):
+            return ()
+        try:
+            tree = ast.parse(content)
+        except SyntaxError:
+            return ()
+        names = []
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                names.append(node.name)
+            elif isinstance(node, ast.ImportFrom):
+                names.append((node.module or "") + ":" + ",".join(item.name for item in node.names))
+            elif isinstance(node, ast.Import):
+                names.extend(item.name for item in node.names)
+        return tuple(dict.fromkeys(names))
+
+    def _terms(self, text: str) -> frozenset[str]:
+        separated = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", text)
+        return frozenset(re.findall(r"[a-z0-9]{2,}", separated.lower()))

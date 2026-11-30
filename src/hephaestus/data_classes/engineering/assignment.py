@@ -13,3 +13,4 @@ class Assignment:
     prompt: str
     artifact: Path
     phase: str = "assignment"
+    context_hint: str = ""
