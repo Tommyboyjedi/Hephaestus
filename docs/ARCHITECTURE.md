@@ -140,3 +140,33 @@ All detected specification defects are reported together for the existing bounde
 The full index is preserved through feature development and recovery. This proves provenance
 and line-level accounting, not that every clause was correctly understood. The Tester and
 Reviewer independently assess completeness, including constraints within mixed-content lines.
+
+## Provisional test validation and addressed review evidence
+
+A direct pytest red command receives controller-owned JUnit XML reporting arguments
+(`-o junit_family=xunit1 --junitxml=.hephaestus-red.xml`) inside its disposable verification view.
+The original operator command is otherwise retained. A structured red assessment rejects
+missing or malformed reports, mismatched counts, collection/setup/teardown errors,
+non-assertion failures, skipped proposed tests and failures outside the proposed test paths.
+It requires at least one new assertion failure and the configured expected exit code.
+The XML failure message classifier conservatively recognizes pytest's ordinary assertion
+messages, not arbitrary exceptions. The original XML and command result are journaled.
+Non-pytest commands retain their existing exit-code and independent-review contract; no
+framework-independent failure classifier is implied.
+
+TestPreparation captures a manifest-pinned checkpoint after architecture and before new tests.
+Invalid provisional proposals are discarded by restoring the verified checkpoint. The same
+Tester gets the exact previous proposal, all red diagnostics and original requirements, with
+one artifact-correction attempt by default, separate from malformed-report corrections.
+Only an admissible red result proceeds to preflight with tests frozen. Recovery preflight
+also enforces structured pytest red validity. Existing tests and frozen tests remain protected.
+A valid Reviewer veto is never waived; a semantically wrong assertion that survives red
+validation still requires independent preflight judgement and existing recovery/escalation.
+
+Review findings cite a repository-relative page path and its existing controller offset,
+or a top-level assignment field, or an indexed red/final verification record.
+The PI adapter rejects source pages not delivered in that invocation; the controller
+resolves the address against the pinned candidate or recorded assignment and journals its
+content digest. No LLM-generated exact quotation is required. A reference proves provenance
+rather than the truth or relevance of a claim. The absence of approved, not-yet-implemented
+source is expected at preflight, not itself a defect.

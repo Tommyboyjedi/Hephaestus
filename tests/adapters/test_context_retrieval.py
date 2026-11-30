@@ -13,6 +13,7 @@ from hephaestus.configuration.prompt_text import PromptText
 from hephaestus.data_classes.engineering.assignment import Assignment
 from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.reports.escalation import Escalation
+from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.repository.context_settings import ContextSettings
 from hephaestus.enums.role import Role
 from hephaestus.exceptions.engineering_error import EngineeringError
@@ -71,3 +72,25 @@ class TestContextRetrieval:
     def test_context_wire_contract_is_strict(self, raw: str) -> None:
         with pytest.raises(EngineeringError, match="Invalid context request"):
             ReportCodec(PayloadParser()).decode(raw)
+
+    @pytest.mark.parametrize("supplied", [False, True])
+    def test_review_citation_requires_delivered_page(self, tmp_path: Path, supplied: bool) -> None:
+        root = tmp_path / "view"
+        root.mkdir()
+        (root / "report.py").write_text("class Report: pass")
+        raw = json.dumps({
+            "verdict": "reject", "findings": ["defect"],
+            "solid": {"S": True, "O": True, "L": True, "I": True, "D": True},
+            "polymorphism": True, "test_adequacy": True, "engineering_compliant": False,
+            "evidence": {"S": "fixture"}, "claims": [
+                {"finding": "defect", "criterion": "S", "kind": "semantic",
+                 "subject": "Report", "path": "report.py", "locator": "0"}]})
+        runner = ContextRunner(('{"context_request":{"path":"report.py","offset":0}}', raw)
+                               if supplied else (raw,))
+        assignment = Assignment(Role.REVIEWER, root, "task", tmp_path / "result.raw", "preflight")
+        if supplied:
+            result = self._agent(root, runner).execute(assignment)
+            assert isinstance(result, Review) and result.claims[0].locator == "0"
+        else:
+            with pytest.raises(EngineeringError, match="page not supplied"):
+                self._agent(root, runner).execute(assignment)

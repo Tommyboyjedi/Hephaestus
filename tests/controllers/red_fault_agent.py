@@ -28,14 +28,16 @@ class RedFaultAgent:
                 return response
         code = response.files[0].content
         assert code is not None
-        if self.mode == "import":
-            code += ("\n    def test_import(self) -> None:\n"
-                     "        from src.demo.data_classes.absent import Missing\n"
-                     "        assert Missing() is not None\n")
-        elif self.mode == "collection":
+        suffixes = {
+            "import": ("\n    def test_import(self) -> None:\n"
+                       "        from src.demo.data_classes.absent import Missing\n"
+                       "        assert Missing() is not None\n"),
+            "exception": "\n    def test_exception(self) -> None:\n        raise ValueError('bad setup')\n",
+        }
+        if self.mode == "collection":
             code = "from src.demo.data_classes.absent import Missing\n" + code
         elif self.mode == "green":
             code = code.replace("== 2", "== 1")
         else:
-            code += "\n    def test_exception(self) -> None:\n        raise ValueError('bad setup')\n"
+            code += suffixes[self.mode]
         return replace(response, files=(FileChange(response.files[0].path, code),))

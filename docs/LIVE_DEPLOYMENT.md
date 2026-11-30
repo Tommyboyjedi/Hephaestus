@@ -138,3 +138,16 @@ the mapping of constraint_refs and request_refs against the original task. Indep
 check every clause, not just every line ID: existing-test protection, verification settings,
 no separate abstraction, typed test methods and other explicit constraints must survive.
 The pinned smoke task and fixture remain unchanged.
+
+### PR #6 red-test and addressed-evidence rerun
+
+Retain `*-red-assessment.json`, `*-red-xml.json`, all original/corrected test proposals,
+checkpoint manifests, Reviewer evidence-address records and delivered context pages.
+The direct pytest red command now has controller-added reporting flags in its disposable
+verification view; verify that the existing isolation wrapper allows that report.
+Confirm that an invalid provisional test set is removed before recommissioning Tester;
+no preflight or Developer is permitted after exhausted invalid-red correction. Independently
+check Unicode expectations against Python str.lower semantics, existing-only tests and
+the typed method/registry constraints. Do not treat a clean assertion-only red run as
+proof that every expected result is correct. Keep task, original fixture, runtime and
+mandatory engineering gates unchanged.

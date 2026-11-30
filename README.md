@@ -19,8 +19,10 @@ Bridge routes inference to Maxi-Brain.
    behavioural specification. Escalate material ambiguity to the requester.
 3. Architect designs the solution and contracts against every behavioural identifier.
 4. Tester independently challenges the specification and proposes new tests; controller validates
-   scope and freezes them.
-5. Require the configured test command to fail with an expected exit code before implementation.
+   scope and validates them provisionally.
+5. Require an expected red exit code before implementation. Direct pytest commands additionally
+   require assertion-only red evidence in new test files and no execution errors; an invalid
+   provisional proposal is restored and may be corrected by Tester before tests are frozen.
 6. Reviewer preflight checks design, actual red evidence and test adequacy before development.
 7. Developer reads candidate and proposes complete file replacements; controller applies only
    authorized source changes. Developer cannot modify accepted tests, dependency manifests,

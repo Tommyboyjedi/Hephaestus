@@ -159,3 +159,17 @@ line accounting, exact index integrity, nonempty behaviour references, and no un
 duplicate references. Report all detectable defects together. No retry budget increase,
 automatic semantic correction, or approval bypass. Material ambiguity and semantic omissions
 remain subject to independent review and requester authority.
+
+### PR #6 red-test and review evidence follow-up
+
+The second live run demonstrated indexed specification recovery but exposed a mixed red
+run (one intended assertion plus five import errors) and two invalid Reviewer quotations.
+Review citations now resolve to controller-owned repository pages, named assignment fields
+or indexed verification records. The PI adapter checks delivery of cited source pages.
+Direct pytest red runs emit structured JUnit XML; a mixed/non-assertion red run cannot
+proceed to preflight. The controller restores the pre-test checkpoint and allows one
+bounded correction of the provisional test artifact by the Tester, preserving the failed
+proposal and actual logs. Existing tests, requirement IDs and design remain immutable.
+A real Reviewer rejection remains binding. A wrong expected value may be hidden behind
+an otherwise valid red assertion, and requires independent semantic judgement; neither
+JUnit nor provenance validation solves that problem automatically.
