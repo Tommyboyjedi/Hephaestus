@@ -59,7 +59,7 @@ class TestAdapters:
     def test_bad_pi_output_fails_closed(self, tmp_path: Path, output: ProcessOutput, message: str) -> None:
         agent = PiAgent(PiConfig("pi", "bridge", "maxi", 30, tmp_path), PiServices(
             StubRunner(output), ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension(),
-                        RepositoryContextBuilder(ContextSettings(EngineeringLimits(), FileInventory(), RepositoryIndex()))))
+                        RepositoryContextBuilder(ContextSettings(EngineeringLimits(), FileInventory(), RepositoryIndex(EngineeringLimits())))))
         with pytest.raises(EngineeringError, match=message):
             agent.execute(Assignment(Role.DEVELOPER, tmp_path, "task", tmp_path / "result.raw"))
 
