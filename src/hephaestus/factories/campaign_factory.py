@@ -57,14 +57,15 @@ class CampaignFactory:
         checks = CandidateChecks(self.team, CandidateCheckServices(
             services.standards, services.compliance, services.quality))
         functional = FunctionalTests(self.team, services.standards)
+        assertions = TestAssertions()
         refactor = IncrementalRefactor(self.team, RefactorServices(
             RefactorCandidate(RefactorCandidateServices(
-                checks, services.focused_tests, functional, TestAssertions())), services.checkpoints))
+                checks, services.focused_tests, functional, assertions)), services.checkpoints))
         assessment = BehaviourVerification(self.team, BehaviourVerificationServices(
             checks, functional, services.repository, services.reports))
         recovery = ArtifactRecovery(self.team, services.checkpoints)
         tests = FunctionalPreparation(self.team, FunctionalPreparationServices(
-            services.focused_tests, functional, refactor, services.checkpoints, recovery))
+            services.focused_tests, functional, refactor, services.checkpoints, recovery, assertions))
         preparation = FocusedPreparation(self.team, FocusedPreparationServices(
             services.authority, services.registry, services.standards, services.checkpoints, tests, recovery))
         delivery = FocusedDelivery(self.team, FocusedDeliveryServices(

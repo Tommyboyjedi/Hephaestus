@@ -22,6 +22,8 @@ class ArtifactRecovery:
         if role.workspace.current_manifest() != checkpoint.manifest:
             raise EngineeringError("Focused preparation checkpoint was not restored")
         if failure.correction >= role.policy.limits.report_corrections:
+            if role.evidence.test_dispute is not None:
+                raise EngineeringError("Disputed test correction exhausted: " + failure.diagnostic)
             return self.team.subdivide(role, failure)
         return replace(role, evidence=replace(role.evidence, prior_rejections=failure.correction + 1,
                                              report_correction=failure.diagnostic))

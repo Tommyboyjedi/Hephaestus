@@ -1072,9 +1072,15 @@
       "consumer_module": "controllers.refactor_candidate",
       "receiver": "self.services.assertions",
       "annotation_sites": [
-        "data_classes.engineering.refactor_candidate_services.RefactorCandidateServices.assertions"
+        "data_classes.engineering.refactor_candidate_services.RefactorCandidateServices.assertions",
+        "data_classes.engineering.functional_preparation_services.FunctionalPreparationServices.assertions"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "controllers.functional_preparation",
+          "receiver": "self.services.assertions"
+        }
+      ]
     },
     {
       "implementation": "controllers.refactor_candidate.RefactorCandidate",

@@ -35,6 +35,7 @@ class FunctionalPreparation:
                 return tests
             if not isinstance(tests, FileProposal):
                 raise EngineeringError("Focused Tester must return a FileProposal")
+            self._check_dispute(request, tests)
             selectors = self.services.focused_tests.apply(role, tests)
             paths = tuple(item.path for item in tests.files)
             request.workspace.assert_frozen(Manifest(tuple(
@@ -87,3 +88,9 @@ class FunctionalPreparation:
             report_correction="Correct the independently established test oracle defect: "
                               + "; ".join(dispute.assessment.findings), prior_rejections=0)
         return self.prepare(replace(request, context=evidence, test_revision=1), checkpoint)
+
+    def _check_dispute(self, request: DeliveryRequest, proposal: FileProposal) -> None:
+        dispute, original = request.context.test_dispute, request.test_proposal
+        if dispute is not None and (original is None or not self.services.assertions.preserve_uncontested(
+                original, (proposal, dispute.failed_selectors))):
+            raise EngineeringError("Test dispute correction changed uncontested test structure")

@@ -5,6 +5,7 @@ from hephaestus.interfaces.engineering.focused_tests_port import FocusedTestsPor
 from hephaestus.interfaces.engineering.functional_tests_port import FunctionalTestsPort
 from hephaestus.interfaces.engineering.refactor_port import RefactorPort
 from hephaestus.interfaces.repository.checkpoint_port import CheckpointPort
+from hephaestus.interfaces.validation.test_assertions_port import TestAssertionsPort
 
 
 @dataclass(frozen=True)
@@ -14,3 +15,4 @@ class FunctionalPreparationServices:
     refactor: RefactorPort
     checkpoints: CheckpointPort
     recovery: ArtifactRecoveryPort
+    assertions: TestAssertionsPort
