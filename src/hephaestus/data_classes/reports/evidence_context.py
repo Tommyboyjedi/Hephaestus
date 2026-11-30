@@ -42,3 +42,4 @@ class EvidenceContext:
     completed_steps: tuple[str, ...] = ()
     report_correction: str = ""
     mechanical_intake_passed: bool = False
+    commissioned_source_paths: tuple[str, ...] = ()

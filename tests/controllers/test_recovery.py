@@ -14,7 +14,7 @@ from tests.controllers.workflow_fixtures import WorkflowFixtures
 
 
 class TestRecovery:
-    @pytest.mark.parametrize("mode", ["architect", "proactive"])
+    @pytest.mark.parametrize("mode", ["architect", "proactive", "bound_recovery"])
     def test_real_decomposition_preserves_original_acceptance(self, tmp_path: Path, mode: str) -> None:
         root = WorkflowFixtures.repository(tmp_path)
         output = tmp_path / "run"
@@ -26,9 +26,10 @@ class TestRecovery:
         logs = "\n".join(path.read_text() for path in sorted(output.glob("*-verification.json")))
         assert result == "accepted", logs
         assert agent.phases.count("implementation_step") == 2
-        assert agent.phases.count("recovery_diagnosis") == int(mode == "architect")
-        assert agent.phases.count("recovery_preflight") == int(mode == "architect")
+        assert agent.phases.count("recovery_diagnosis") == int(mode != "proactive")
+        assert agent.phases.count("recovery_preflight") == int(mode != "proactive")
         assert len(list(output.glob("*-implementation-step.json"))) == 2
+        assert bool(list(output.glob("*-scope-bound.json"))) == (mode == "bound_recovery")
         assert "label: str = 'ready'" in (output / "candidate/src/demo/data_classes/value.py").read_text()
         assert "value: int = 1" in (root / "src/demo/data_classes/value.py").read_text()
         assert "label" not in (root / "src/demo/data_classes/value.py").read_text()

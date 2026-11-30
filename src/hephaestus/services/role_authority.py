@@ -97,3 +97,15 @@ class RoleAuthority:
             if request.role == Role.DEVELOPER:
                 self.validate_source_proposal(response, request.evidence.approved_source_paths)
             request.workspace.validate(request.role, response)
+
+    def commissioned_scope(self, request: RoleRequest) -> tuple[str, ...]:
+        if request.role != Role.ARCHITECT:
+            return ()
+        if request.evidence.phase == "recovery_design" and request.evidence.architecture:
+            return self.approved_scope(request.evidence.architecture, request.policy)
+        policy, scope = request.policy, request.policy.source
+        if (request.evidence.phase != "design" or len(scope) != 1
+                or any(c in scope[0] for c in "*?[]") or policy.matches(scope[0], policy.tests)
+                or policy.is_protected(scope[0])):
+            return ()
+        return scope

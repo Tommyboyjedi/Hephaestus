@@ -13,3 +13,4 @@ class ArchitectPlan:
     acceptance: tuple[str, ...]
     architecture_manifest: str = ""
     steps: tuple[BehaviourStep, ...] = ()
+    source_paths_omitted: bool = False

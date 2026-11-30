@@ -18,7 +18,8 @@ class InvocationPrompt:
     final: str = (
         "Return exactly ONE JSON object: a context request, permitted escalation or final role report. "
         "No narration, Markdown fences, multiple reports, additional fields or trailing objects. "
-        "For normal feature/recovery design, source_paths contains only implementation files "
+        "If commissioned_source_paths is nonempty, omit the top-level source_paths key; the controller binds it. "
+        "Otherwise for normal feature/recovery design, source_paths contains only implementation files "
         "within source_scope, never test_scope, existing read-only dependencies or architecture.json. "
         "Test paths belong to the Tester; describe test expectations in acceptance. "
         "Normalization design retains its separately authorized migration scope."

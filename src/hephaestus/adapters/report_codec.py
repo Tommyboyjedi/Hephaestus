@@ -43,6 +43,9 @@ class ReportCodec:
                 frozenset(("escalation",)): "escalation",
                 frozenset(("blocked",)): "escalation",
             }
+            # Only the controller may resolve an omitted design scope.
+            if "design" in keys and "source_paths" not in keys:
+                keys = keys | {"source_paths"}
             if keys not in decoders:
                 raise EngineeringError("Invalid role report schema")
             response = self.parser.parse(JsonRecord(text), decoders[keys])

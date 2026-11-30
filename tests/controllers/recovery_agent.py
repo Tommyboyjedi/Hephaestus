@@ -28,7 +28,11 @@ class RecoveryAgent:
             owner = self.mode if self.mode in ("developer", "tester", "technical", "requester") else ("tester" if self.mode == "frozen" else "architect")
             return RecoveryDiagnosis(owner, "Repeated failure", ("implementation evidence",), "Split behaviour")
         if phase in ("design", "recovery_design"):
-            return self._plan(phase)
+            plan = self._plan(phase)
+            if phase == "recovery_design" and self.mode == "bound_recovery":
+                assert "FIXED IMPLEMENTATION SCOPE" in assignment.prompt
+                return replace(plan, source_paths=(), source_paths_omitted=True)
+            return plan
         if phase in ("test_design", "recovery_test_design"):
             return self._tests(phase)
         if phase in ("implementation", "implementation_step"):

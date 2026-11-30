@@ -124,3 +124,17 @@ existing test sensitivity; the parenthesized equivalent mutant is excluded from 
 miss count. These controls are not measurements of Maxi-Brain. Keep the labels and oracle
 outside the agent view when doing live calibration and record first and corrected decisions
 separately. Do not calculate model accuracy from production veto counts.
+
+### Controller-bound implementation scope
+
+The smoke at 548f2f9 approved intake but rejected two Architect reports because both
+included the Tester-owned file in source_paths. The controller already knew there was
+exactly one authorized implementation file. For a feature design with one exact,
+nonprotected source path outside test_scope, commission the Architect with that path
+fixed. Recovery design likewise has a fixed previously approved scope. In these
+commissions a design report may omit its top-level source_paths; the controller binds
+the already established scope and journals the origin. Explicitly supplied paths must
+still pass all original checks. An explicitly empty list is invalid, and omission is
+invalid for wildcard or multi-choice feature scope and normalization. No rejected
+report is silently altered, no test authority is transferred, and optional behaviour
+steps, invariants, acceptance, contracts and all verification gates remain binding.

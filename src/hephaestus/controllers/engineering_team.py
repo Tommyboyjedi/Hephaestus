@@ -5,6 +5,7 @@ from dataclasses import asdict, replace
 from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.engineering.team_services import TeamServices
 from hephaestus.data_classes.engineering.verification_request import VerificationRequest
+from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
 from hephaestus.data_classes.reports.blocker import Blocker
 from hephaestus.data_classes.reports.consultation import Consultation
 from hephaestus.data_classes.reports.escalation import Escalation
@@ -25,11 +26,18 @@ class EngineeringTeam:
     def role(self, request: RoleRequest) -> RoleResponse:
         role, journal, evidence = request.role, request.journal, request.evidence
         self.services.vetoes.check(request)
-        handover = evidence
+        handover = replace(evidence, commissioned_source_paths=self.services.authority.commissioned_scope(request))
         corrections, consultations = 0, 0
         while True:
             current = replace(request, evidence=handover)
             response = self.invocation.invoke(current)
+            if (role == Role.ARCHITECT and isinstance(response, ArchitectPlan)
+                    and response.source_paths_omitted and not response.source_paths
+                    and handover.commissioned_source_paths):
+                journal.record("scope-bound", json.dumps({"phase": evidence.phase,
+                               "source_paths": handover.commissioned_source_paths, "origin": "operator_authority"}))
+                response = replace(response, source_paths=handover.commissioned_source_paths,
+                                   source_paths_omitted=False)
             failure = self._validate(current, response)
             if failure is not None:
                 kind, diagnostic = failure

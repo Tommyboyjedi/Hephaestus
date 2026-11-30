@@ -31,5 +31,13 @@ class PromptRenderer:
         return "\n\n".join((self.text.COMMON, self.text.ROLES[role], mode, claims))
 
     def render(self, role: Role, evidence: EvidenceContext) -> str:
+        instruction = ""
+        if role == Role.ARCHITECT and evidence.commissioned_source_paths:
+            instruction = ("\n\nFIXED IMPLEMENTATION SCOPE (controller-owned): "
+                           + json.dumps(evidence.commissioned_source_paths)
+                           + ". Omit the source_paths key from the design report. "
+                           "Do not omit design, contracts, invariants or acceptance. "
+                           "Any optional steps must stay within these paths. "
+                           "Escalate if the fixed scope cannot satisfy the requirements.")
         return self.system_prompt(role, evidence.phase) + (
-            "\n\nAssignment evidence:\n" + json.dumps(asdict(evidence), indent=2, ensure_ascii=False))
+            "\n\nAssignment evidence:\n" + json.dumps(asdict(evidence), indent=2, ensure_ascii=False)) + instruction

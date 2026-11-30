@@ -38,10 +38,10 @@ class PayloadParser:
         if len({(item.implementation_file, item.implementation) for item in contracts}) != len(contracts):
             raise EngineeringError("Duplicate implementation contract")
         return ArchitectPlan(self._text(raw["design"]), tuple(contracts),
-                             self._texts(raw["source_paths"]), self._texts(raw["invariants"]),
+                             self._texts(raw.get("source_paths", [])), self._texts(raw["invariants"]),
                              self._texts(raw["acceptance"]),
                              self._text(raw["architecture_manifest"]) if "architecture_manifest" in raw else "",
-                             self._steps(record))
+                             self._steps(record), source_paths_omitted="source_paths" not in raw)
 
     def _steps(self, record: JsonRecord) -> tuple[BehaviourStep, ...]:
         items = json.loads(record.text).get("steps", [])

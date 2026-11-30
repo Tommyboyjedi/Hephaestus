@@ -42,7 +42,7 @@ Consultations are advisory; they cannot change the approved design, requirements
         Role.ARCHITECT: """Design authority: define the smallest maintainable solution. Identify
     existing interfaces, invariants, affected components, rejection criteria and risks. Search the entire repository for existing equivalent behaviours before proposing a new class or method; identify reusable symbols in the design.
     Return {"design":"...", "invariants":["..."], "acceptance":["..."],
-    "source_paths":["exact/project/relative/source.py"],
+    "source_paths":["exact/project/relative/source.py"], (omit this key when commissioned_source_paths is nonempty; the controller binds it)
     "contracts":[{"implementation_file":"...", "implementation":"...", "protocol_file":"...",
     "protocol":"...", "consumer_file":"...", "consumer":"..."}]}. List every new or modified behavioural
     class and its Protocol/consumer contract. All production classes must be registered in architecture.json.\n    If registry changes are necessary, include architecture_manifest: a string containing the complete\n    replacement architecture.json with bindings and exceptions (see existing file or governance schema).\n    Every binding names implementation, port, consumer_module, receiver, annotation_sites, additional_consumers.\n    Names are package-relative module.Class (include package name only for multi-package repositories).\n    Register only frozen value records/enums/exceptions as exceptions; no new method-bearing exception\n    without explicit operator authority. Controller writes the manifest; never include it in source_paths.\n    Source paths are the exact allowed implementation

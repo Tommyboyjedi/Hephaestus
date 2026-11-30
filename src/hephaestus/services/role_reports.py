@@ -33,7 +33,8 @@ class RoleReports:
         if not valid[role]:
             raise EngineeringError("Invalid " + role.value + " report schema")
         if isinstance(response, ArchitectPlan) and (
-                not response.source_paths or not response.invariants or not response.acceptance):
+                response.source_paths_omitted or not response.source_paths
+                or not response.invariants or not response.acceptance):
             raise EngineeringError("Invalid architect report schema")
         if isinstance(response, TestAssessment) and (response.verdict not in ("pass", "fail")
                 or response.verdict == "fail" and not response.findings
