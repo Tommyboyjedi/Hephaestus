@@ -26,7 +26,7 @@ class TestArchitecture:
         assert any("concrete dependency EngineeringTeam" in error for error in Composition().audit(isolated))
 
     def test_contract_must_actually_be_used(self, isolated: Path) -> None:
-        for name in ("delivery.py", "behaviour_verification.py"):
+        for name in ("delivery.py", "candidate_checks.py"):
             path = isolated / "src/hephaestus/controllers" / name
             path.write_text(path.read_text().replace("self.services.standards.check(", "print("))
         assert any("unused contract method check" in error for error in Composition().audit(isolated))

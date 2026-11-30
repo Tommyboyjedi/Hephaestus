@@ -1,3 +1,6 @@
+import json
+from dataclasses import replace
+
 from hephaestus.data_classes.engineering.assignment import Assignment
 from hephaestus.data_classes.reports.behaviour import Behaviour
 from hephaestus.data_classes.reports.file_change import FileChange
@@ -37,3 +40,22 @@ class CampaignSmokeTests:
                            "        assert Report(UpperFormatter()).render('hello') == 'HELLO'\n")
             return imports + result
         return imports + f"        assert LowerFormatter().format({value!r}) == {expected!r}\n"
+
+    def inject_fault(self, assignment: Assignment, case: tuple[FileProposal, str, int]) -> FileProposal:
+        proposal, mode, count = case
+        file = proposal.files[0]
+        assert file.content is not None
+        raw, _ = json.JSONDecoder().raw_decode(assignment.prompt.split("Assignment evidence:\n", 1)[1])
+        if mode in ("test_lint", "test_lint_exhausted", "test_refactor_regression"):
+            if assignment.phase == "test_functional" or mode == "test_lint_exhausted":
+                return replace(proposal, files=(replace(file, content=file.content + "        import math\n"),))
+            assert "F401" in raw["refactor_target"] and raw["provisional_tests"]
+            if mode == "test_refactor_regression" and count == 1:
+                return replace(proposal, files=(replace(file, content=file.content.replace("== 'hello'", "== 'wrong'")),))
+            if count == 2:
+                assert raw["prior_rejections"] == 1 and raw["report_correction"]
+        if mode == "oracle_repair" and assignment.phase == "test_functional":
+            if count == 1:
+                return replace(proposal, files=(replace(file, content=file.content.replace("== 'hello'", "== 'wrong'")),))
+            assert "Wrong expected result" in raw["report_correction"]
+        return proposal

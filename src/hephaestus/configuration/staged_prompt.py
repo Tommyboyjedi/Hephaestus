@@ -29,7 +29,7 @@ Do not modify tests, registry or verification settings. Return
 Check actual assertion expressions, expected values, input cases, and structured baseline
 evidence. A red result is not proof of a correct oracle. Do not approve guessed expectations
 that contradict the specified reference operation; reject unrelated tests or vacuous assertions.
-Do not assess deferred engineering compliance here. Never edit code. Return exactly
+Do not assess deferred engineering compliance here. Never edit code. Return
 {"verdict":"pass" or "fail","findings":["specific defects"],"evidence":"actual test references"}.
 Pass requires empty findings; fail requires concrete defects.""",
     }

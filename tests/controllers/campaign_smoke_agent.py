@@ -62,18 +62,14 @@ class CampaignSmokeAgent:
                     protocol="interfaces.formatter." + contract.protocol,
                     consumer="services.report." + contract.consumer),))
             return self._trace(response, (identifier,))
-        if assignment.phase == "test_design":
+        if assignment.phase == "oracle_review":
+            if self.mode == "oracle_repair" and identifier == "BH-001" and count == 1:
+                return FunctionalAssessment("fail", ("Wrong expected result",), "actual assertion")
+            return self._trace(FunctionalAssessment("pass", (), "Independent oracle checked"), (identifier,))
+        if assignment.phase in ("test_functional", "test_refactor"):
             proposal = self.tests.propose(assignment, behaviour)
-            if self.mode in ("test_lint", "test_lint_split") and identifier == "BH-001":
-                if count == 2:
-                    assert raw["prior_rejections"] == 1 and "F401" in raw["report_correction"]
-                    assert "Provisional Tester lint failed" in raw["report_correction"]
-                    assert not (assignment.workspace / proposal.files[0].path).exists()
-                if count == 1 or self.mode == "test_lint_split":
-                    file = proposal.files[0]
-                    assert file.content is not None
-                    return self._trace(replace(proposal, files=(replace(file, content=file.content +
-                        "        import math\n"),)), (identifier,))
+            if identifier == "BH-001":
+                proposal = self.tests.inject_fault(assignment, (proposal, self.mode, count))
             if self.mode in ("recovery", "parent_veto") and identifier == "BH-002":
                 if count == 1:
                     file = proposal.files[0]
@@ -91,6 +87,13 @@ class CampaignSmokeAgent:
                     assert raw["report_correction"] and "outside approved" in raw["report_correction"]
                 proposal = replace(proposal, files=(*proposal.files,
                     FileChange("tests/services/test_lower_formatter.py", "forbidden")))
+            if identifier == "BH-001" and self.mode in ("source_lint", "source_regression", "source_exhausted"):
+                file = proposal.files[0]
+                assert file.content is not None
+                if assignment.phase == "source_functional":
+                    proposal = replace(proposal, files=(replace(file, content="import math\n\n" + file.content),))
+                elif self.mode == "source_exhausted" or (self.mode == "source_regression" and count == 1):
+                    proposal = replace(proposal, files=(replace(file, content=file.content.replace(".lower()", ".upper()")),))
             if self.mode == "implementation" and identifier == "BH-001" and count == 1:
                 file = proposal.files[0]
                 assert file.content is not None

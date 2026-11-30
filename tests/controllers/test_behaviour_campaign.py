@@ -10,6 +10,7 @@ from hephaestus.adapters.subprocess_runner import SubprocessRunner
 from hephaestus.configuration.policy import Policy
 from hephaestus.data_classes.engineering.job import Job
 from hephaestus.factories.composition import Composition
+from tests.controllers.campaign_refactor_assertions import CampaignRefactorAssertions
 from tests.controllers.campaign_smoke_agent import CampaignSmokeAgent
 
 
@@ -18,7 +19,12 @@ class TestBehaviourCampaign:
         ("recovery", "accepted"),
         ("implementation", "accepted"),
         ("test_lint", "accepted"),
-        ("test_lint_split", "accepted"),
+        ("test_lint_exhausted", "blocked"),
+        ("test_refactor_regression", "accepted"),
+        ("source_lint", "accepted"),
+        ("source_regression", "accepted"),
+        ("source_exhausted", "blocked"),
+        ("oracle_repair", "accepted"),
         ("qualified_contract", "accepted"),
         ("wrong_contract", "accepted"),
         ("parent_veto", "blocked"),
@@ -47,43 +53,25 @@ class TestBehaviourCampaign:
         records = [json.loads(p.read_text()) for p in sorted(output.glob("*-behaviour-completed.json"))]
         identifiers = [item["behaviour_id"] for item in records]
         if mode in ("recovery", "parent_veto"):
-            assert agent.calls.count(("developer", "implementation", "BH-001")) == 2
+            assert agent.calls.count(("developer", "source_functional", "BH-001")) == 2
             assert ("specificator", "behaviour_split", "BH-001") in agent.calls
             assert "BH-001.1" in identifiers and "BH-001" in identifiers
-            assert agent.calls.count(("tester", "test_design", "BH-002")) == 2
+            assert agent.calls.count(("tester", "test_functional", "BH-002")) == 2
             assert ("specificator", "behaviour_split", "BH-002") in agent.calls
             assert len(list(output.glob("*-behaviour-rollback.json"))) == 2
             assert "BH-002.1" in identifiers and "BH-002.2" in identifiers
             assert (output / "candidate/tests/services/test_lower_formatter.py").read_bytes().startswith(
                 (output / "BH-002-baseline/tests/services/test_lower_formatter.py").read_bytes())
         if mode == "implementation":
-            assert agent.calls.count(("developer", "implementation", "BH-001")) == 2
+            assert agent.calls.count(("developer", "source_functional", "BH-001")) == 2
             assert not list(output.glob("*-behaviour-subdivided.json"))
-        if mode == "test_lint":
-            first = [call for call in agent.calls if call[2] == "BH-001"]
-            assert first == [("architect", "design", "BH-001"), ("tester", "test_design", "BH-001"),
-                             ("tester", "test_design", "BH-001"), ("reviewer", "preflight", "BH-001"),
-                             ("developer", "implementation", "BH-001"), ("tester", "test_review", "BH-001"),
-                             ("reviewer", "final_review", "BH-001")]
-            failures = [json.loads(p.read_text()) for p in output.glob("*-role-failure.json")]
-            assert len(failures) == 1 and failures[0]["kind"] == "invalid_test_artifact"
-            assert "F401" in failures[0]["diagnostic"]
-        if mode == "test_lint_split":
-            first = [call for call in agent.calls if call[2] == "BH-001"]
-            assert first == [("architect", "design", "BH-001"), ("tester", "test_design", "BH-001"),
-                             ("tester", "test_design", "BH-001"), ("specificator", "behaviour_split", "BH-001"),
-                             ("tester", "test_review", "BH-001"), ("reviewer", "final_review", "BH-001")]
-            failures = [json.loads(p.read_text()) for p in output.glob("*-role-failure.json")]
-            assert len(failures) == 2 and all(f["kind"] == "invalid_test_artifact" for f in failures)
-            assert all("F401" in f["diagnostic"] for f in failures)
-            assert "BH-001.1" in identifiers and "BH-001.2" in identifiers
-            assert len(list(output.glob("*-behaviour-rollback.json"))) == 1
+        CampaignRefactorAssertions().check(output, (agent, mode))
         if mode in ("qualified_contract", "wrong_contract"):
             first = [call for call in agent.calls if call[2] == "BH-001"]
             expected = 2 if mode == "wrong_contract" else 1
             assert first[:expected] == [("architect", "design", "BH-001")] * expected
-            assert first[expected] == ("tester", "test_design", "BH-001")
-            assert first.count(("developer", "implementation", "BH-001")) == 1
+            assert first[expected] == ("tester", "test_functional", "BH-001")
+            assert first.count(("developer", "source_functional", "BH-001")) == 1
             assert not list(output.glob("*-behaviour-subdivided.json"))
             failures = [json.loads(p.read_text()) for p in output.glob("*-role-failure.json")]
             assert len(failures) == expected - 1
@@ -103,5 +91,7 @@ class TestBehaviourCampaign:
         elif mode == "parent_veto":
             assert "BH-002" not in identifiers
             assert ("tester", "test_review", "") not in agent.calls
-        else:
+        elif mode == "integrated_veto":
             assert len(identifiers) == 5
+        else:
+            assert not identifiers
