@@ -46,7 +46,8 @@
         "controllers.delivery.Delivery.__init__.team",
         "controllers.step_delivery.StepDelivery.__init__.team",
         "controllers.recovery.Recovery.__init__.team",
-        "controllers.test_preparation.TestPreparation.__init__.team"
+        "controllers.test_preparation.TestPreparation.__init__.team",
+        "controllers.focused_preparation.FocusedPreparation.__init__.team"
       ],
       "additional_consumers": [
         {
@@ -63,6 +64,10 @@
         },
         {
           "module": "controllers.test_preparation",
+          "receiver": "self.team"
+        },
+        {
+          "module": "controllers.focused_preparation",
           "receiver": "self.team"
         }
       ]
@@ -121,6 +126,14 @@
         {
           "module": "controllers.test_preparation",
           "receiver": "workspace"
+        },
+        {
+          "module": "controllers.focused_preparation",
+          "receiver": "request.workspace"
+        },
+        {
+          "module": "controllers.focused_preparation",
+          "receiver": "role.workspace"
         }
       ]
     },
@@ -133,7 +146,8 @@
         "data_classes.engineering.delivery_services.DeliveryServices.standards",
         "data_classes.engineering.step_services.StepServices.standards",
         "data_classes.engineering.recovery_services.RecoveryServices.standards",
-        "data_classes.engineering.test_preparation_services.TestPreparationServices.standards"
+        "data_classes.engineering.test_preparation_services.TestPreparationServices.standards",
+        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.standards"
       ],
       "additional_consumers": [
         {
@@ -146,6 +160,10 @@
         },
         {
           "module": "controllers.test_preparation",
+          "receiver": "self.services.standards"
+        },
+        {
+          "module": "controllers.focused_preparation",
           "receiver": "self.services.standards"
         }
       ]
@@ -233,7 +251,8 @@
         "data_classes.engineering.step_services.StepServices.authority",
         "data_classes.engineering.recovery_services.RecoveryServices.authority",
         "data_classes.engineering.normalization_services.NormalizationServices.authority",
-        "data_classes.engineering.submission_services.SubmissionServices.authority"
+        "data_classes.engineering.submission_services.SubmissionServices.authority",
+        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.authority"
       ],
       "additional_consumers": [
         {
@@ -254,6 +273,10 @@
         },
         {
           "module": "services.role_submission",
+          "receiver": "self.services.authority"
+        },
+        {
+          "module": "controllers.focused_preparation",
           "receiver": "self.services.authority"
         }
       ]
@@ -500,7 +523,8 @@
       "annotation_sites": [
         "data_classes.engineering.workflow_services.WorkflowServices.registry",
         "data_classes.engineering.normalization_services.NormalizationServices.registry",
-        "data_classes.engineering.recovery_services.RecoveryServices.registry"
+        "data_classes.engineering.recovery_services.RecoveryServices.registry",
+        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.registry"
       ],
       "additional_consumers": [
         {
@@ -509,6 +533,10 @@
         },
         {
           "module": "controllers.recovery",
+          "receiver": "self.services.registry"
+        },
+        {
+          "module": "controllers.focused_preparation",
           "receiver": "self.services.registry"
         }
       ]
@@ -643,7 +671,8 @@
         "data_classes.engineering.delivery_services.DeliveryServices.checkpoints",
         "data_classes.engineering.recovery_services.RecoveryServices.checkpoints",
         "data_classes.engineering.normalization_services.NormalizationServices.checkpoints",
-        "data_classes.engineering.test_preparation_services.TestPreparationServices.checkpoints"
+        "data_classes.engineering.test_preparation_services.TestPreparationServices.checkpoints",
+        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.checkpoints"
       ],
       "additional_consumers": [
         {
@@ -656,6 +685,10 @@
         },
         {
           "module": "controllers.test_preparation",
+          "receiver": "self.services.checkpoints"
+        },
+        {
+          "module": "controllers.focused_preparation",
           "receiver": "self.services.checkpoints"
         }
       ]
@@ -763,9 +796,15 @@
       "consumer_module": "services.role_submission",
       "receiver": "self.services.focused_tests",
       "annotation_sites": [
-        "data_classes.engineering.submission_services.SubmissionServices.focused_tests"
+        "data_classes.engineering.submission_services.SubmissionServices.focused_tests",
+        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.focused_tests"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "controllers.focused_preparation",
+          "receiver": "self.services.focused_tests"
+        }
+      ]
     },
     {
       "implementation": "services.role_submission.RoleSubmission",
@@ -774,6 +813,16 @@
       "receiver": "self.services.submission",
       "annotation_sites": [
         "data_classes.engineering.team_services.TeamServices.submission"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.focused_preparation.FocusedPreparation",
+      "port": "interfaces.engineering.focused_preparation_port.FocusedPreparationPort",
+      "consumer_module": "controllers.behaviour_campaign",
+      "receiver": "self.services.preparation",
+      "annotation_sites": [
+        "data_classes.engineering.behaviour_campaign_services.BehaviourCampaignServices.preparation"
       ],
       "additional_consumers": []
     }
@@ -1293,6 +1342,11 @@
     {
       "name": "data_classes.reports.behaviour_check.BehaviourCheck",
       "reason": "Immutable controller-owned campaign state or verification result.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.focused_preparation_services.FocusedPreparationServices",
+      "reason": "Immutable focused preparation dependency bundle.",
       "methods": []
     }
   ]
