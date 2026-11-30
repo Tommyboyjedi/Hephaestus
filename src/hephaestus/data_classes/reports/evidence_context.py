@@ -4,6 +4,7 @@ from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
 from hephaestus.data_classes.reports.behaviour_step import BehaviourStep
 from hephaestus.data_classes.reports.consultation import Consultation
 from hephaestus.data_classes.reports.feedback import Feedback
+from hephaestus.data_classes.reports.intake_challenge import IntakeChallenge
 from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.test_assessment import TestAssessment
@@ -41,3 +42,6 @@ class EvidenceContext:
     behaviour_step: BehaviourStep | None = None
     completed_steps: tuple[str, ...] = ()
     report_correction: str = ""
+    mechanical_intake_passed: bool = False
+    intake_rejection: Review | None = None
+    intake_challenge: IntakeChallenge | None = None

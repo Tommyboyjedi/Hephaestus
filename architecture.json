@@ -186,7 +186,8 @@
         "data_classes.engineering.team_services.TeamServices.reports",
         "data_classes.engineering.workflow_services.WorkflowServices.reports",
         "data_classes.engineering.delivery_services.DeliveryServices.reports",
-        "data_classes.engineering.recovery_services.RecoveryServices.reports"
+        "data_classes.engineering.recovery_services.RecoveryServices.reports",
+        "data_classes.engineering.intake_services.IntakeServices.reports"
       ],
       "additional_consumers": [
         {
@@ -199,6 +200,10 @@
         },
         {
           "module": "controllers.recovery",
+          "receiver": "self.services.reports"
+        },
+        {
+          "module": "controllers.repository_intake",
           "receiver": "self.services.reports"
         }
       ]
@@ -950,6 +955,21 @@
     {
       "name": "data_classes.repository.indexed_page.IndexedPage",
       "reason": "Immutable lexical page index record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.source_citation.SourceCitation",
+      "reason": "Immutable source evidence or intake prompt record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.intake_challenge.IntakeChallenge",
+      "reason": "Immutable source evidence or intake prompt record.",
+      "methods": []
+    },
+    {
+      "name": "configuration.intake_prompt.IntakePrompt",
+      "reason": "Immutable source evidence or intake prompt record.",
       "methods": []
     }
   ]

@@ -33,13 +33,14 @@ class Normalization:
         context = self.services.intake.inspect(request)
         issues = context.compliance_findings
         if not issues:
-            review = self._role(request, (Role.REVIEWER, replace(context, phase="intake_review")))
+            review = self.services.intake.review(request, context)
             if self.services.reports.review_approved(review):
                 return baseline
             context = replace(context, feedback=Feedback("Intake review rejected",
                               review=review if isinstance(review, Review) else None))
         if request.job.normalization_approved is not True:
             return None
+        context = replace(context, task="Normalize entire repository; preserve behaviour. No feature work.")
         for attempt in range(request.job.policy.max_attempts):
             if attempt:
                 shutil.rmtree(root)

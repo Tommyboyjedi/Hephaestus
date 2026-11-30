@@ -2,6 +2,7 @@ from hephaestus.configuration.review_criteria import ReviewCriteria
 from hephaestus.data_classes.reports.advice import Advice
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
 from hephaestus.data_classes.reports.file_proposal import FileProposal
+from hephaestus.data_classes.reports.intake_challenge import IntakeChallenge
 from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_response import RoleResponse
@@ -16,6 +17,13 @@ class RoleReports:
 
     def validate_report(self, role_phase: tuple[Role, str], response: RoleResponse) -> None:
         role, phase = role_phase
+        if role == Role.ARCHITECT and phase == "intake_challenge":
+            if (not isinstance(response, IntakeChallenge)
+                    or response.assessment not in ("corroborated", "disputed", "audit_discrepancy")
+                    or not response.reason.strip() or not response.citations
+                    or any(not item.path.strip() or not item.excerpt.strip() for item in response.citations)):
+                raise EngineeringError("Invalid independent intake challenge")
+            return
         if role == Role.REVIEWER and phase == "recovery_diagnosis":
             if (not isinstance(response, RecoveryDiagnosis) or response.owner not in
                     ("developer", "architect", "tester", "technical", "requester")

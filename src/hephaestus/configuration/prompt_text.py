@@ -27,12 +27,12 @@ Use named business thresholds and typed configuration; no mutable global state.
 No hidden dependency additions, duplicate logic, silent errors or file-based operational databases. ENG-022: one authoritative implementation per business behaviour. Consolidate equivalent logic through existing typed interfaces; never merge distinct policies merely because code looks similar.
 Apply SQL-first processing when working with relational data; obey the project's approved stack.
 Reuse existing interfaces before creating new ones; existing Protocol definitions are frozen.
-All concrete behavioural classes require explicit contracts; exact approved non-behavioural or framework exceptions only.
+All concrete behavioural classes require registered structural contracts and actual typed dispatch, not nominal Protocol inheritance. Composition factories may construct concrete implementations, including registered typed local consumers. Exact approved non-behavioural or framework exceptions only.
 Never weaken established contracts or tests.
 Ruff, strict mypy, full pytest with 90% branch coverage, shared registry audit and secret scan
 are mandatory acceptance gates. Requester verification is additional, never a substitute.
 Do not declare success without evidence. Return exactly one JSON object, no markdown.
-You have read-only tools. Proposed writes are applied only by the controller.
+Repository access is via controller-supplied evidence and typed context requests, not PI tools. Proposed writes are applied only by the controller.
 If you cannot proceed within your authority, return ONLY
 {"escalation":{"target":"operator","reason":"specific decision or blocker"}}.
 A role may request a permitted colleague instead of the operator as specified below.
