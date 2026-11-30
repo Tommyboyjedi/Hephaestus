@@ -19,16 +19,18 @@ class SmokeAgent:
 
     def execute(self, assignment: Assignment) -> RoleResponse:
         if assignment.role == Role.SPECIFICATOR:
-            excerpt = "Return Python str.lower() for empty strings,"
             return BehaviourSpecification((
-                Behaviour("BH-001", "ordinary text", "format", "Python lowercase result", "ordinary input"),
-                Behaviour("BH-002", "empty string", "format", "empty string", excerpt),
-                Behaviour("BH-003", "Unicode text", "format", "Python lowercase result", "Unicode"),
+                Behaviour("BH-001", "ordinary text", "format", "Python lowercase result",
+                          ("REQ-001", "REQ-004", "REQ-005")),
+                Behaviour("BH-002", "empty string", "format", "empty string", ("REQ-004",)),
+                Behaviour("BH-003", "Unicode text", "format", "Python lowercase result",
+                          ("REQ-004", "REQ-005")),
                 Behaviour("BH-004", "existing uppercase formatter", "format", "unchanged result",
-                          "Existing UpperFormatter and Report behaviour must remain unchanged."),
+                          ("REQ-005",)),
                 Behaviour("BH-005", "either formatter", "render report", "substitution works",
-                          "Test substitution through Report with both formatters."),
-            ), ("No new dependencies", "existing test modifications", "verification changes"))
+                          ("REQ-003", "REQ-004", "REQ-006", "REQ-011")),
+            ), ("REQ-003", "REQ-004", "REQ-006", "REQ-007", "REQ-008", "REQ-009", "REQ-010",
+                "REQ-011", "REQ-013", "REQ-014", "REQ-015", "REQ-016"))
         if assignment.role == Role.ARCHITECT:
             manifest = json.loads((assignment.workspace / "architecture.json").read_text())
             manifest["bindings"].append({

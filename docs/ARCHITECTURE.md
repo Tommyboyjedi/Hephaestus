@@ -119,7 +119,7 @@ behaviour-focused prompt without the engineering rulebook. It cannot change code
 architecture, technical constraints or requester authority. Material ambiguity is escalated.
 
 The controller validates a typed specification of sequential BH identifiers, Given/When/Then
-scenarios, exact original-request excerpts and preserved explicit constraints. The specification
+scenarios, controller-owned exact request-span references and preserved explicit constraints. The specification
 is journaled and retained unchanged throughout delivery and recovery. The original task and
 operator policy remain authoritative. Feature design, test proposals, implementation and
 positive assessments require trace entries for every behaviour. Individual implementation steps
@@ -127,3 +127,16 @@ may cover subsets, but their union must cover the whole specification. Actual te
 traces are passed forward with the frozen specification and design. Negative assessments remain
 binding without pretending all behaviour has been established. Trace identity and completeness
 are mechanical checks; the truth and adequacy of the evidence require independent judgement.
+
+### Request provenance index
+
+Before feature specification, the controller indexes each nonblank physical request line under
+its stable REQ identifier (original line number), retaining verbatim text and line endings.
+The original task and index are both journaled. Specificator supplies request_refs for each
+behaviour and constraint_refs for explicit requester constraints; it never retypes quotations.
+All nonblank spans must be accounted for and all references must exist. Duplicate references
+within a record are invalid; a span may legitimately ground multiple behaviours and constraints.
+All detected specification defects are reported together for the existing bounded correction.
+The full index is preserved through feature development and recovery. This proves provenance
+and line-level accounting, not that every clause was correctly understood. The Tester and
+Reviewer independently assess completeness, including constraints within mixed-content lines.

@@ -127,8 +127,14 @@ role and preserve all attempts; do not approve normalization merely to move forw
 
 The first feature-specific role is now Specificator, following intake and any explicitly
 authorized normalization. Capture the typed behaviour specification and each role's trace,
-including exact requester excerpts, unresolved ambiguity, same-role corrections, and all
+including resolved exact request spans, full span accounting, unresolved ambiguity, same-role corrections, and all
 previous on-host and Shared Bridge evidence. Confirm that the specification and original
 request remain unchanged through the run. Do not hand-author a specification or supply
 the scripted control answers to the live model. Review the completeness of the actual
 specification and trace evidence independently; IDs are not proof of semantic correctness.
+
+On PR #6 also retain the request-index journal, both Specificator outputs if corrected, and
+the mapping of constraint_refs and request_refs against the original task. Independently
+check every clause, not just every line ID: existing-test protection, verification settings,
+no separate abstraction, typed test methods and other explicit constraints must survive.
+The pinned smoke task and fixture remain unchanged.

@@ -59,6 +59,15 @@ class TestSmokeWorkflow:
         assert measured["roles"]["specificator"]["role_attempts"] == 1
         specification = json.loads(next(output.glob("*-behaviour-specification.json")).read_text())
         assert len(specification["behaviours"]) == 5
+        indexed = json.loads(next(output.glob("*-request-index.json")).read_text())
+        spans = {item["id"]: item["text"] for item in indexed["spans"]}
+        assert indexed["task"] == job.task
+        assert all(text in job.task for text in spans.values())
+        constraints = "".join(spans[ref] for ref in specification["constraint_refs"])
+        assert "existing test modifications, verification changes or separate abstraction." in constraints
+        assert "typed test\nmethods." in constraints
+        assert set(spans) == set(specification["constraint_refs"]) | {
+            ref for item in specification["behaviours"] for ref in item["request_refs"]}
         assert measured["roles"]["developer"]["role_attempts"] == 1
         assert measured["roles"]["developer"]["pi_calls"] == 0
         assert measured["token_usage"] is None

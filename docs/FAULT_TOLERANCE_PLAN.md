@@ -149,3 +149,13 @@ No role can silently modify the frozen specification during recovery. Missing, d
 unknown behaviour trace IDs on positive engineering reports are report defects, never grounds
 for changing the requirement set. A valid negative assessment remains a veto. Trace entries
 alone do not prove semantic correctness; retain the independent labelled negative control.
+
+### PR #6 grounding correction
+
+The first live five-role qualification failed because the model retyped request quotations
+inaccurately and omitted explicit constraints. The controller now owns exact request spans;
+the Specificator chooses existing IDs rather than reproducing text. Require full nonblank
+line accounting, exact index integrity, nonempty behaviour references, and no unknown or
+duplicate references. Report all detectable defects together. No retry budget increase,
+automatic semantic correction, or approval bypass. Material ambiguity and semantic omissions
+remain subject to independent review and requester authority.

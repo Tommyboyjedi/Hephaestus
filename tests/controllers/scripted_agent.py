@@ -24,7 +24,7 @@ class ScriptedAgent:
         self.calls.append(assignment.role)
         if assignment.role == Role.SPECIFICATOR:
             return BehaviourSpecification((Behaviour("BH-001", "existing Value", "read value",
-                                                     "value is 2", "new value"),), ())
+                                                     "value is 2", ("REQ-001",)),), ())
         if assignment.phase == "recovery_diagnosis":
             reason = ("New tests did not produce expected red result"
                       if "New tests did not produce expected red result" in assignment.prompt

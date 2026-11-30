@@ -142,3 +142,7 @@ Every feature role receives the original requester task and the immutable specif
 BH identifiers. Trace completeness is a mandatory deterministic check, not proof of semantic
 correctness. The Specificator is a separate AI role, not a second model or a technical architect.
 See docs/ARCHITECTURE.md and docs/FAULT_TOLERANCE_PLAN.md.
+
+The controller assigns stable REQ IDs to original request lines and retains their verbatim text.
+The Specificator cites these IDs instead of reproducing quotations; all nonblank lines must
+be accounted for. Independent semantic review is still mandatory.

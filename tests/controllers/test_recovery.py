@@ -31,10 +31,12 @@ class TestRecovery:
         assert agent.phases.count("recovery_preflight") == int(mode != "proactive")
         assert len(list(output.glob("*-implementation-step.json"))) == 2
         frozen = json.loads(next(output.glob("*-behaviour-specification.json")).read_text())
+        indexed = json.loads(next(output.glob("*-request-index.json")).read_text())
         for path in output.glob("*-input.json"):
             item = json.loads(path.read_text())
             if item["phase"] not in ("intake_review", "specification"):
                 assert item["specification"] == frozen
+                assert item["request_index"] == indexed["spans"]
         final = next(json.loads(p.read_text()) for p in output.glob("*-reviewer-input.json")
                      if json.loads(p.read_text())["phase"] == "final_review")
         assert final["test_trace"] and final["developer_trace"]

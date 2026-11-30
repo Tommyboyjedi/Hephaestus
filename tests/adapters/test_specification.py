@@ -18,18 +18,24 @@ class TestSpecification:
     def test_wire_specification_and_trace(self) -> None:
         codec = ReportCodec(PayloadParser())
         raw = {"behaviours": [{"id": "BH-001", "given": "input", "when": "format",
-                               "then": "lowercase", "request_excerpt": "lowercase"}], "constraints": []}
+                               "then": "lowercase", "request_refs": ["REQ-001", "REQ-002"]}], "constraint_refs": []}
         assert codec.decode(json.dumps(raw)) == BehaviourSpecification((
-            Behaviour("BH-001", "input", "format", "lowercase", "lowercase"),), ())
+            Behaviour("BH-001", "input", "format", "lowercase", ("REQ-001", "REQ-002")),), ())
         assert codec.decode(json.dumps({"verdict": "pass", "findings": [], "evidence": "test",
             "trace": [{"id": "BH-001", "evidence": "test_lowercase"}]})) == FunctionalAssessment(
                 "pass", (), "test", (BehaviourTrace("BH-001", "test_lowercase"),))
 
     @pytest.mark.parametrize("raw", [
-        {"behaviours": {}, "constraints": []},
-        {"behaviours": [], "constraints": [3]},
-        {"behaviours": [{"id": "BH-001"}], "constraints": []},
-        {"behaviours": [], "constraints": [], "files": []},
+        {"behaviours": {}, "constraint_refs": []},
+        {"behaviours": [], "constraint_refs": [3]},
+        {"behaviours": [{"id": "BH-001"}], "constraint_refs": []},
+        {"behaviours": [{"id": "BH-001", "given": "input", "when": "format",
+                         "then": "lowercase", "request_refs": "REQ-001"}], "constraint_refs": []},
+        {"behaviours": [{"id": "BH-001", "given": "input", "when": "format",
+                         "then": "lowercase", "request_refs": [1]}], "constraint_refs": []},
+        {"behaviours": [{"id": "BH-001", "given": "input", "when": "format",
+                         "then": "lowercase", "request_excerpt": "lowercase"}], "constraints": []},
+        {"behaviours": [], "constraint_refs": [], "files": []},
         {"blocked": "stop", "trace": []},
         {"verdict": "pass", "findings": [], "evidence": "test", "trace": [{"id": "BH-001"}]},
         {"verdict": "pass", "findings": [], "evidence": "test", "trace": [{"id": "BH-001", "evidence": ""}]},

@@ -47,11 +47,11 @@ class SpecificationFaultAgent:
 
     def _specify(self, assignment: Assignment) -> RoleResponse:
         raw, _ = json.JSONDecoder().raw_decode(assignment.prompt.split("Assignment evidence:\n", 1)[1])
-        assert raw["task"] == "new value"
+        assert raw["task"] in ("new value", "new value\nDo not change existing tests.\n")
         assert raw["specification"] is None
-        first = Behaviour("BH-001", "existing Value", "read value", "value is 2", "new value")
-        second = Behaviour("BH-002", "existing Value", "read value again", "value remains 2", "new value")
-        spec = BehaviourSpecification((first, second), ())
+        first = Behaviour("BH-001", "existing Value", "read value", "value is 2", ("REQ-001",))
+        second = Behaviour("BH-002", "existing Value", "read value again", "value remains 2", ("REQ-001",))
+        spec = BehaviourSpecification((first, second), ("REQ-002",) if len(raw["request_index"]) == 2 else ())
         if self.phase != "specification":
             return spec
         self.attempts += 1
@@ -59,9 +59,24 @@ class SpecificationFaultAgent:
             return Escalation("operator", "Which new value is requested?")
         if self.mode == "corrected":
             if self.attempts > 1:
-                assert "ungrounded behaviour" in assignment.prompt
+                assert "unknown request references" in assignment.prompt
                 return spec
-            return replace(spec, behaviours=(replace(first, request_excerpt="fabricated"), second))
+            return replace(spec, behaviours=(replace(first, request_refs=("REQ-999",)), second))
+        if self.mode == "uncovered":
+            return replace(spec, constraint_refs=())
+        if self.mode == "multi_corrected":
+            if self.attempts > 1:
+                assert all(message in assignment.prompt for message in (
+                    "BH-001: unknown request references", "BH-002: duplicate request references",
+                    "constraint_refs: unknown request references", "Unaccounted request spans: REQ-002"))
+                return spec
+            return replace(spec, behaviours=(replace(first, request_refs=("REQ-999",)),
+                           replace(second, request_refs=("REQ-001", "REQ-001"))),
+                           constraint_refs=("REQ-998",))
+        if self.mode == "missing_refs":
+            return replace(spec, behaviours=(replace(first, request_refs=()), second))
+        if self.mode == "duplicate_constraint":
+            return replace(spec, constraint_refs=("REQ-001", "REQ-001"))
         if self.mode == "empty":
             return replace(spec, behaviours=())
         if self.mode == "duplicate":
@@ -69,9 +84,9 @@ class SpecificationFaultAgent:
         if self.mode == "duplicate_behaviour":
             return replace(spec, behaviours=(first, replace(first, id="BH-002")))
         if self.mode == "fabricated_constraint":
-            return replace(spec, constraints=("invented",))
+            return replace(spec, constraint_refs=("REQ-999",))
         if self.mode == "blank":
             return replace(spec, behaviours=(replace(first, then=" "), second))
         if self.mode == "wrong_role":
             return FileProposal("unauthorized", (), "summary")
-        return replace(spec, behaviours=(replace(first, request_excerpt="fabricated"), second))
+        return replace(spec, behaviours=(replace(first, request_refs=("REQ-999",)), second))
