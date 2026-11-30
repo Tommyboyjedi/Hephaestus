@@ -48,7 +48,7 @@ class TestPreparation:
                     "New tests did not produce expected red result")
                 return replace(request, frozen=workspace.freeze_tests(), context=replace(
                     context, test_rationale=tests.description, test_trace=tests.trace, red_evidence=logs,
-                    report_correction="", feedback=feedback))
+                    report_correction="", feedback=feedback, rejected_tests=None))
             diagnostic = "; ".join((*assessment.defects,
                 f"Red exit code {assessment.code}; expected {request.job.policy.red_codes}"))
             journal.record("role-failure", json.dumps(asdict(RoleFailure(
@@ -59,6 +59,6 @@ class TestPreparation:
                 reason = "Provisional test correction exhausted: " + diagnostic
                 journal.record_escalation(Blocker(Role.TESTER.value, reason))
                 raise EngineeringError(reason)
-            context = replace(context, report_correction=diagnostic, red_evidence=logs,
+            context = replace(context, report_correction=diagnostic, red_evidence=logs, rejected_tests=tests,
                               feedback=Feedback("Rejected provisional tests", (assessment.code,), logs=logs))
         raise EngineeringError("Invalid provisional test correction budget")

@@ -11,6 +11,7 @@ from hephaestus.data_classes.engineering.assignment import Assignment
 from hephaestus.data_classes.engineering.invocation_frame import InvocationFrame
 from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.reports.context_request import ContextRequest
+from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.data_classes.verification.process_spec import ProcessSpec
 from hephaestus.enums.role import Role
@@ -97,4 +98,10 @@ class PiAgent:
         assignment.artifact.with_suffix(".stderr").write_text(result.stderr, encoding="utf-8")
         if result.code:
             raise EngineeringError("PI failed for " + assignment.role.value)
-        return self.services.codec.decode(result.stdout)
+        response = self.services.codec.decode(result.stdout)
+        if isinstance(response, Review) and any(
+                not claim.path.startswith("@") and
+                (claim.path, claim.locator) not in {(path, str(offset)) for path, offset in frame.context.delivered}
+                for claim in response.claims):
+            raise EngineeringError("Review citation references a repository page not supplied to this invocation")
+        return response

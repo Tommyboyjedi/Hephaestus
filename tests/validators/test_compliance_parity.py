@@ -16,7 +16,7 @@ class TestComplianceParity:
         root = Path(__file__).resolve().parents[2]
         contract = Contract("src/hephaestus/adapters/local_verifier.py", "LocalVerifier",
                             "src/hephaestus/interfaces/verification/verifier.py", "Verifier",
-                            "src/hephaestus/controllers/engineering_team.py", "EngineeringTeam")
+                            "src/hephaestus/controllers/verification_runner.py", "VerificationRunner")
         Composition().contracts().check(root, contract)
 
     def test_unchanged_unregistered_service_is_rejected(self, tmp_path: Path) -> None:

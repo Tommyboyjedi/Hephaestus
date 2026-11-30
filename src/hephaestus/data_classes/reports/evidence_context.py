@@ -6,6 +6,7 @@ from hephaestus.data_classes.reports.behaviour_step import BehaviourStep
 from hephaestus.data_classes.reports.behaviour_trace import BehaviourTrace
 from hephaestus.data_classes.reports.consultation import Consultation
 from hephaestus.data_classes.reports.feedback import Feedback
+from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.request_span import RequestSpan
 from hephaestus.data_classes.reports.review import Review
@@ -50,3 +51,4 @@ class EvidenceContext:
     test_trace: tuple[BehaviourTrace, ...] = ()
     developer_trace: tuple[BehaviourTrace, ...] = ()
     request_index: tuple[RequestSpan, ...] = ()
+    rejected_tests: FileProposal | None = None
