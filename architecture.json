@@ -47,7 +47,9 @@
         "controllers.step_delivery.StepDelivery.__init__.team",
         "controllers.recovery.Recovery.__init__.team",
         "controllers.test_preparation.TestPreparation.__init__.team",
-        "controllers.focused_preparation.FocusedPreparation.__init__.team"
+        "controllers.focused_preparation.FocusedPreparation.__init__.team",
+        "controllers.focused_delivery.FocusedDelivery.__init__.team",
+        "controllers.behaviour_verification.BehaviourVerification.__init__.team"
       ],
       "additional_consumers": [
         {
@@ -68,6 +70,14 @@
         },
         {
           "module": "controllers.focused_preparation",
+          "receiver": "self.team"
+        },
+        {
+          "module": "controllers.focused_delivery",
+          "receiver": "self.team"
+        },
+        {
+          "module": "controllers.behaviour_verification",
           "receiver": "self.team"
         }
       ]
@@ -134,6 +144,14 @@
         {
           "module": "controllers.focused_preparation",
           "receiver": "role.workspace"
+        },
+        {
+          "module": "controllers.focused_delivery",
+          "receiver": "request.workspace"
+        },
+        {
+          "module": "controllers.behaviour_verification",
+          "receiver": "request.workspace"
         }
       ]
     },
@@ -147,7 +165,8 @@
         "data_classes.engineering.step_services.StepServices.standards",
         "data_classes.engineering.recovery_services.RecoveryServices.standards",
         "data_classes.engineering.test_preparation_services.TestPreparationServices.standards",
-        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.standards"
+        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.standards",
+        "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.standards"
       ],
       "additional_consumers": [
         {
@@ -165,6 +184,10 @@
         {
           "module": "controllers.focused_preparation",
           "receiver": "self.services.standards"
+        },
+        {
+          "module": "controllers.behaviour_verification",
+          "receiver": "self.services.standards"
         }
       ]
     },
@@ -176,7 +199,9 @@
       "annotation_sites": [
         "data_classes.engineering.workflow_services.WorkflowServices.repository",
         "data_classes.engineering.delivery_services.DeliveryServices.repository",
-        "data_classes.engineering.recovery_services.RecoveryServices.repository"
+        "data_classes.engineering.recovery_services.RecoveryServices.repository",
+        "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.repository",
+        "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices.repository"
       ],
       "additional_consumers": [
         {
@@ -185,6 +210,14 @@
         },
         {
           "module": "controllers.recovery",
+          "receiver": "self.services.repository"
+        },
+        {
+          "module": "controllers.behaviour_verification",
+          "receiver": "self.services.repository"
+        },
+        {
+          "module": "controllers.focused_delivery",
           "receiver": "self.services.repository"
         }
       ]
@@ -219,7 +252,9 @@
         "data_classes.engineering.workflow_services.WorkflowServices.reports",
         "data_classes.engineering.delivery_services.DeliveryServices.reports",
         "data_classes.engineering.recovery_services.RecoveryServices.reports",
-        "data_classes.engineering.submission_services.SubmissionServices.reports"
+        "data_classes.engineering.submission_services.SubmissionServices.reports",
+        "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.reports",
+        "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices.reports"
       ],
       "additional_consumers": [
         {
@@ -236,6 +271,14 @@
         },
         {
           "module": "services.role_submission",
+          "receiver": "self.services.reports"
+        },
+        {
+          "module": "controllers.behaviour_verification",
+          "receiver": "self.services.reports"
+        },
+        {
+          "module": "controllers.focused_delivery",
           "receiver": "self.services.reports"
         }
       ]
@@ -502,7 +545,8 @@
       "annotation_sites": [
         "data_classes.engineering.normalization_services.NormalizationServices.compliance",
         "data_classes.engineering.delivery_services.DeliveryServices.compliance",
-        "data_classes.engineering.intake_services.IntakeServices.compliance"
+        "data_classes.engineering.intake_services.IntakeServices.compliance",
+        "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.compliance"
       ],
       "additional_consumers": [
         {
@@ -511,6 +555,10 @@
         },
         {
           "module": "controllers.repository_intake",
+          "receiver": "self.services.compliance"
+        },
+        {
+          "module": "controllers.behaviour_verification",
           "receiver": "self.services.compliance"
         }
       ]
@@ -549,7 +597,8 @@
       "annotation_sites": [
         "data_classes.engineering.delivery_services.DeliveryServices.quality",
         "data_classes.engineering.normalization_services.NormalizationServices.quality",
-        "data_classes.engineering.intake_services.IntakeServices.quality"
+        "data_classes.engineering.intake_services.IntakeServices.quality",
+        "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.quality"
       ],
       "additional_consumers": [
         {
@@ -563,6 +612,10 @@
         {
           "module": "factories.composition",
           "receiver": "plan"
+        },
+        {
+          "module": "controllers.behaviour_verification",
+          "receiver": "self.services.quality"
         }
       ]
     },
@@ -672,7 +725,8 @@
         "data_classes.engineering.recovery_services.RecoveryServices.checkpoints",
         "data_classes.engineering.normalization_services.NormalizationServices.checkpoints",
         "data_classes.engineering.test_preparation_services.TestPreparationServices.checkpoints",
-        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.checkpoints"
+        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.checkpoints",
+        "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices.checkpoints"
       ],
       "additional_consumers": [
         {
@@ -689,6 +743,10 @@
         },
         {
           "module": "controllers.focused_preparation",
+          "receiver": "self.services.checkpoints"
+        },
+        {
+          "module": "controllers.focused_delivery",
           "receiver": "self.services.checkpoints"
         }
       ]
@@ -825,6 +883,32 @@
         "data_classes.engineering.behaviour_campaign_services.BehaviourCampaignServices.preparation"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.focused_delivery.FocusedDelivery",
+      "port": "interfaces.engineering.focused_delivery_port.FocusedDeliveryPort",
+      "consumer_module": "controllers.behaviour_campaign",
+      "receiver": "self.services.delivery",
+      "annotation_sites": [
+        "data_classes.engineering.behaviour_campaign_services.BehaviourCampaignServices.delivery"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.behaviour_verification.BehaviourVerification",
+      "port": "interfaces.engineering.behaviour_verification_port.BehaviourVerificationPort",
+      "consumer_module": "controllers.focused_delivery",
+      "receiver": "self.services.verification",
+      "annotation_sites": [
+        "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices.verification",
+        "data_classes.engineering.behaviour_campaign_services.BehaviourCampaignServices.verification"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.behaviour_campaign",
+          "receiver": "self.services.verification"
+        }
+      ]
     }
   ],
   "exceptions": [
@@ -1347,6 +1431,16 @@
     {
       "name": "data_classes.engineering.focused_preparation_services.FocusedPreparationServices",
       "reason": "Immutable focused preparation dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices",
+      "reason": "Immutable focused delivery dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices",
+      "reason": "Immutable focused delivery dependency record.",
       "methods": []
     }
   ]

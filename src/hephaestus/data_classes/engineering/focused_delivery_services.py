@@ -1,0 +1,14 @@
+from dataclasses import dataclass
+
+from hephaestus.interfaces.engineering.behaviour_verification_port import BehaviourVerificationPort
+from hephaestus.interfaces.engineering.role_reports_port import RoleReportsPort
+from hephaestus.interfaces.repository.checkpoint_port import CheckpointPort
+from hephaestus.interfaces.repository.repository_port import RepositoryPort
+
+
+@dataclass(frozen=True)
+class FocusedDeliveryServices:
+    verification: BehaviourVerificationPort
+    reports: RoleReportsPort
+    checkpoints: CheckpointPort
+    repository: RepositoryPort
