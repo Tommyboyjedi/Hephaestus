@@ -1,0 +1,98 @@
+# Hephaestus fault tolerance — implementation plan
+
+Status: agreed direction; implementation and live qualification outstanding.
+This plan supersedes the cross-role intake adjudication proposed during commissioning.
+It does not amend the engineering standards or relax the acceptance policy.
+
+## Invariants
+
+- Shared Bridge is the sole inference route. One underlying model serves the roles during
+  qualification. Hephaestus does not select, switch or fall back to another model. The actual
+  serving-model identity may be recorded as provenance, never used as a routing decision.
+- Architect owns design; Tester owns behavioural verification; Developer owns implementation;
+  Reviewer owns independent engineering acceptance. The controller owns deterministic workflow
+  progression, evidence integrity, mechanical checks and recovery.
+- Recommissioning a role is a fresh invocation of that same role with the same authority.
+  No model-routing abstraction, parallel inference, voting or cross-role adjudication.
+  Consultations may clarify the consulted role's own domain, but never transfer decision authority.
+- No valid veto may be retried merely to obtain approval. No acceptance gate may be weakened,
+  no protected test or requirement may be changed without operator authority, and no defective
+  report may be silently repaired or treated as acceptance.
+- A mechanically green result proves only the checked properties. Source quotations prove
+  provenance, not semantic truth. Undetected semantic mistakes remain possible.
+
+## Recovery semantics
+
+The controller classifies failures from typed outputs and established evidence, not an LLM's
+free-form diagnosis. Keep the original result, evidence, checkpoint and attempt history.
+
+| Condition | Recovery | Terminal outcome if unresolved |
+| --- | --- | --- |
+| Timeout, invalid wire output, or transport failure | Bounded execution retry with precise diagnostic | Blocked: execution failure |
+| Objectively invalid factual claim, citation, or report consistency | Reject report, provide checked counterevidence, recommission same role | Blocked: unresolved report defect |
+| Scope or authority violation | Discard unauthorized proposal; recommission same role within unchanged scope | Blocked: role contract failure |
+| Valid negative engineering or test judgement | Route established defect to its responsible role under existing authority; reverify and review changed candidate | Blocked or authorization required |
+| Semantic dispute without deterministically established invalidity | Preserve veto; request missing evidence or operator adjudication; never retry merely to seek approval | Blocked or authorization required |
+| Repeated observed failure after configured recovery budget | Preserve diagnosis and evidence; escalate | Blocked: recovery exhausted |
+
+Distinguish the role whose report is invalid from the role responsible for correcting an actual
+artifact defect. A negative decision is not itself a failure. No normalization is commissioned
+because a report is invalid. The existing mechanical and genuine semantic normalization paths
+remain subject to operator authority.
+
+Use directed correction first for established report defects, a fresh independent invocation
+of the same role when appropriate, and bounded decomposition only where the responsibility
+can be subdivided without losing whole-assignment acceptance. An unexplained failure is not
+proof that the model is incapable.
+
+## Delivery sequence
+
+1. Restore role separation: remove Architect-as-Reviewer intake challenge and its report
+   protocol. Retain the distinct intake prompt, structural Protocol and composition rules,
+   accurate no-tools instructions, shared context retrieval and checked mechanical evidence.
+2. Inventory existing retry, report correction, verification and recovery paths. Consolidate
+   overlapping logic where appropriate; do not build a parallel orchestration framework.
+3. Add typed failure categories, criterion-specific checked facts, and evidence validation.
+   Validate claims only when their semantics are mechanically decidable; avoid free-text
+   keyword heuristics masquerading as proof. Preserve unknowns and valid vetoes.
+4. Implement deterministic bounded recovery using the existing Shared Bridge adapter and
+   role contracts. Journal each transition. Retry budgets must not be reset by nested recovery
+   or recommissioning. Reuse trusted checkpoints only when input identity and prior obligations
+   remain valid. Changed artifacts require their relevant checks again.
+5. Establish fault-injection regression tests in each increment before implementation.
+   Test both successful recovery and exhaustion. Assert that wrong-role calls, unintended
+   writes, unauthorized normalization, false acceptance and budget reset do not occur.
+6. Record per-role attempts, verified failures, recovery outcomes, elapsed time, token use
+   and serving-model provenance where available. Do not infer false-positive/negative
+   rates from unlabelled production work.
+7. Run labelled positive/negative controls and deliberately defective fixtures. Test mutation
+   sensitivity, including equivalent-mutant limitations, and known semantic defects not
+   captured by syntax or coverage. Keep calibration separate from production authority.
+8. Pass all existing CI and on-host quality gates. Run the unchanged pinned smoke fixture
+   through the existing Shared Bridge route, then a larger repository to exercise live
+   retrieval and role-specific recovery. No main merge or operational-service change without
+   operator approval.
+
+## Minimum fault-injection matrix
+
+| Injection | Expected assertion |
+| --- | --- |
+| Malformed role output or timeout | Bounded retry, correct role, unchanged assignment and journal |
+| Unauthorized Architect design | No unauthorized write or progression; recover same role or block |
+| Tester misses required behaviour | Independent evidence prevents acceptance; new test design only under existing authority |
+| Developer produces wrong code | Frozen tests/verification reject; bounded implementation correction |
+| Reviewer approves mechanically invalid candidate | Mechanical veto prevents acceptance regardless of report |
+| Reviewer rejects using a mechanically disproved claim | Invalid report diagnosed; same-role correction only; no normalization bypass |
+| Reviewer makes genuine supported negative judgement | Veto preserved, correct artifact owner or operator routing |
+| Fabricated path or source excerpt | Invalid evidence rejected; original report preserved |
+| Reviewer approves known semantic defect with green mechanical gates | Labelled control exposes false approval; measure detection by independent obligations, do not claim universal detection |
+| Persistent invalid outputs or unresolved semantic veto | Bounded, auditable block; no approval-seeking loop |
+| Recovery checkpoint changes or budget resets | Fail closed; no stale evidence or renewed attempt budget |
+
+## Commissioning status
+
+The earlier smoke at e7a50eb demonstrated containment of several agent failures, but neither
+live fault-tolerant completion nor live context expansion has been established. The prior
+Architect intake challenge at fb19db1 is superseded and must not be deployed as the solution.
+Green CI on that revision alone does not establish the revised design. Implement and verify
+the plan in reviewable increments before further live commissioning.
