@@ -13,10 +13,10 @@
     {
       "implementation": "adapters.local_verifier.LocalVerifier",
       "port": "interfaces.verification.verifier.Verifier",
-      "consumer_module": "controllers.engineering_team",
+      "consumer_module": "controllers.verification_runner",
       "receiver": "self.services.verifier",
       "annotation_sites": [
-        "data_classes.engineering.team_services.TeamServices.verifier"
+        "data_classes.engineering.verification_services.VerificationServices.verifier"
       ],
       "additional_consumers": []
     },
@@ -242,10 +242,10 @@
     {
       "implementation": "services.file_inventory.FileInventory",
       "port": "interfaces.repository.inventory_port.InventoryPort",
-      "consumer_module": "controllers.engineering_team",
+      "consumer_module": "controllers.verification_runner",
       "receiver": "self.services.inventory",
       "annotation_sites": [
-        "data_classes.engineering.team_services.TeamServices.inventory",
+        "data_classes.engineering.verification_services.VerificationServices.inventory",
         "data_classes.engineering.workspace_settings.WorkspaceSettings.inventory",
         "repositories.git_repository.GitRepository.__init__.inventory",
         "data_classes.repository.context_settings.ContextSettings.inventory",
@@ -661,6 +661,26 @@
           "receiver": "self.services.traceability"
         }
       ]
+    },
+    {
+      "implementation": "controllers.verification_runner.VerificationRunner",
+      "port": "interfaces.verification.verification_execution_port.VerificationExecutionPort",
+      "consumer_module": "controllers.engineering_team",
+      "receiver": "self.services.verification",
+      "annotation_sites": [
+        "data_classes.engineering.team_services.TeamServices.verification"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.pytest_red_evidence.PytestRedEvidence",
+      "port": "interfaces.verification.red_evidence_port.RedEvidencePort",
+      "consumer_module": "controllers.verification_runner",
+      "receiver": "self.services.red_evidence",
+      "annotation_sites": [
+        "data_classes.engineering.verification_services.VerificationServices.red_evidence"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -1118,6 +1138,16 @@
     {
       "name": "data_classes.reports.request_span.RequestSpan",
       "reason": "Immutable controller-indexed verbatim request evidence.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.red_assessment.RedAssessment",
+      "reason": "Immutable typed verification result or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.verification_services.VerificationServices",
+      "reason": "Immutable typed verification result or dependency bundle.",
       "methods": []
     }
   ]

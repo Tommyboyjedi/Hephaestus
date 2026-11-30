@@ -1,5 +1,4 @@
 import json
-import shutil
 from dataclasses import asdict, replace
 
 from hephaestus.data_classes.engineering.role_request import RoleRequest
@@ -12,6 +11,7 @@ from hephaestus.data_classes.reports.escalation import Escalation
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_failure import RoleFailure
 from hephaestus.data_classes.reports.role_response import RoleResponse
+from hephaestus.data_classes.verification.red_assessment import RedAssessment
 from hephaestus.enums.failure_kind import FailureKind
 from hephaestus.enums.role import Role
 from hephaestus.exceptions.engineering_error import EngineeringError
@@ -98,20 +98,7 @@ class EngineeringTeam:
         return self.services.facts.check(request, response) if isinstance(response, Review) else None
 
     def verify(self, request: VerificationRequest) -> int:
-        root, journal = request.root, request.journal
-        before = self.services.inventory.scan(root)
-        target = journal.root / "verification-view"
-        if target.exists():
-            shutil.rmtree(target)
-        shutil.copytree(root, target)
-        try:
-            result = self.services.verifier.execute(request.command, target)
-            journal.record("verification", json.dumps({
-                "command": request.command, "code": result.code, "output": result.output}))
-            if not self.services.inventory.scan(target).includes(before):
-                raise EngineeringError("Verifier modified tracked inputs in its execution view")
-        finally:
-            shutil.rmtree(target)
-        if self.services.inventory.scan(root) != before:
-            raise EngineeringError("Verifier modified canonical candidate")
-        return result.code
+        return self.services.verification.verify(request)
+
+    def verify_red(self, request: VerificationRequest) -> RedAssessment:
+        return self.services.verification.verify_red(request)

@@ -21,6 +21,7 @@ from hephaestus.controllers.recovery import Recovery
 from hephaestus.controllers.repository_intake import RepositoryIntake
 from hephaestus.controllers.role_invocation import RoleInvocation
 from hephaestus.controllers.step_delivery import StepDelivery
+from hephaestus.controllers.verification_runner import VerificationRunner
 from hephaestus.controllers.workflow import Workflow
 from hephaestus.data_classes.architecture.audit_services import AuditServices
 from hephaestus.data_classes.architecture.syntax_services import SyntaxServices
@@ -32,6 +33,7 @@ from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.engineering.recovery_services import RecoveryServices
 from hephaestus.data_classes.engineering.step_services import StepServices
 from hephaestus.data_classes.engineering.team_services import TeamServices
+from hephaestus.data_classes.engineering.verification_services import VerificationServices
 from hephaestus.data_classes.engineering.workflow_services import WorkflowServices
 from hephaestus.data_classes.engineering.workspace_settings import WorkspaceSettings
 from hephaestus.data_classes.repository.context_settings import ContextSettings
@@ -54,6 +56,7 @@ from hephaestus.services.checkpoint_store import CheckpointStore
 from hephaestus.services.file_inventory import FileInventory
 from hephaestus.services.journal import Journal
 from hephaestus.services.prompt_renderer import PromptRenderer
+from hephaestus.services.pytest_red_evidence import PytestRedEvidence
 from hephaestus.services.quality_plan import QualityPlan
 from hephaestus.services.registry_update import RegistryUpdate
 from hephaestus.services.repository_context_builder import RepositoryContextBuilder
@@ -92,8 +95,9 @@ class Composition:
         codec, prompts = ReportCodec(PayloadParser()), PromptRenderer(PromptText())
         invocation = RoleInvocation(agent, InvocationServices(self.inventory, prompts, codec, self.limits))
         traceability = BehaviourTraceability()
+        verification = VerificationRunner(VerificationServices(verifier, self.inventory, PytestRedEvidence(self.limits)))
         team = EngineeringTeam(invocation, TeamServices(
-            verifier, reports, authority, self.inventory, self.limits, ReviewFacts(RegistryReader()),
+            verification, reports, authority, self.limits, ReviewFacts(RegistryReader()),
             VetoLedger(self.inventory), traceability))
         repository = GitRepository(self.limits, self.inventory)
         standards = Standards(self.syntax(), self.contracts())

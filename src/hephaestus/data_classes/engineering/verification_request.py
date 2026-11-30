@@ -9,3 +9,4 @@ class VerificationRequest:
     root: Path
     journal: JournalPort
     command: tuple[str, ...]
+    test_paths: tuple[str, ...] = ()
