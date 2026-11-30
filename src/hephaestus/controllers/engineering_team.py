@@ -24,6 +24,7 @@ class EngineeringTeam:
 
     def role(self, request: RoleRequest) -> RoleResponse:
         role, journal, evidence = request.role, request.journal, request.evidence
+        self.services.vetoes.check(request)
         handover = evidence
         corrections, consultations = 0, 0
         while True:
@@ -48,6 +49,7 @@ class EngineeringTeam:
                 continue
             route = self.services.authority.escalation(role, response)
             if route is None:
+                self.services.vetoes.record(request, response)
                 journal.record("role-valid", json.dumps({"role": role.value, "phase": evidence.phase,
                                "corrections": corrections, "consultations": consultations}))
                 return response

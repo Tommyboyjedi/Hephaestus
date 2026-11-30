@@ -1,7 +1,5 @@
 import json
-import shutil
 from dataclasses import asdict, replace
-from pathlib import Path
 
 from hephaestus.data_classes.engineering.delivery_request import DeliveryRequest
 from hephaestus.data_classes.engineering.recovery_services import RecoveryServices
@@ -15,6 +13,7 @@ from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_response import RoleResponse
+from hephaestus.data_classes.repository.checkpoint import Checkpoint
 from hephaestus.data_classes.repository.manifest import Manifest
 from hephaestus.enums.role import Role
 from hephaestus.exceptions.engineering_error import EngineeringError
@@ -26,7 +25,7 @@ class Recovery:
         self.team = team
         self.services = services
 
-    def prepare(self, request: DeliveryRequest, checkpoint: Path) -> DeliveryRequest:
+    def prepare(self, request: DeliveryRequest, checkpoint: Checkpoint) -> DeliveryRequest:
         root, journal, workspace = request.root, request.journal, request.workspace
         workspace.assert_frozen(request.frozen)
         context = replace(request.context, phase="recovery_diagnosis",
@@ -40,8 +39,7 @@ class Recovery:
             journal.record_escalation(Blocker("reviewer", diagnosis.reason,
                                              feedback=context.feedback, diagnosis=diagnosis))
             raise EngineeringError(diagnosis.reason)
-        shutil.rmtree(root)
-        shutil.copytree(checkpoint, root)
+        self.services.checkpoints.restore(root, checkpoint)
         workspace.assert_frozen(request.frozen)
         context = replace(context, recovery_diagnosis=diagnosis, preflight=None, candidate_diff="",
                           verification_codes=(), verification_logs=(), completed_steps=())

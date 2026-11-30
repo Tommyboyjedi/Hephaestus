@@ -57,7 +57,9 @@ class TestWorkflow1:
         agent = RejectingAgent()
         output = tmp_path / "rejected"
         assert Composition().build_workflow(agent, FakeVerifier()).run(WorkflowFixtures.job(repository, output)) == "blocked"
-        assert agent.calls.count(Role.REVIEWER) == 5
+        assert agent.calls.count(Role.REVIEWER) == 4
+        assert list(output.glob("*-candidate-repeat.json"))
+        assert len(list(output.glob("*-role-veto.json"))) == 1
         assert not list(output.glob("*-accepted-manifest.json"))
 
     @pytest.mark.parametrize(("code", "roles", "message"), [

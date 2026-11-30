@@ -249,7 +249,9 @@
         "data_classes.engineering.workspace_settings.WorkspaceSettings.inventory",
         "repositories.git_repository.GitRepository.__init__.inventory",
         "data_classes.repository.context_settings.ContextSettings.inventory",
-        "data_classes.engineering.invocation_services.InvocationServices.inventory"
+        "data_classes.engineering.invocation_services.InvocationServices.inventory",
+        "services.checkpoint_store.CheckpointStore.__init__.inventory",
+        "services.veto_ledger.VetoLedger.__init__.inventory"
       ],
       "additional_consumers": [
         {
@@ -259,6 +261,14 @@
         {
           "module": "controllers.role_invocation",
           "receiver": "self.services.inventory"
+        },
+        {
+          "module": "services.checkpoint_store",
+          "receiver": "self.inventory"
+        },
+        {
+          "module": "services.veto_ledger",
+          "receiver": "self.inventory"
         }
       ]
     },
@@ -604,6 +614,37 @@
         "data_classes.engineering.team_services.TeamServices.facts"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "services.checkpoint_store.CheckpointStore",
+      "port": "interfaces.repository.checkpoint_port.CheckpointPort",
+      "consumer_module": "controllers.delivery",
+      "receiver": "self.services.checkpoints",
+      "annotation_sites": [
+        "data_classes.engineering.delivery_services.DeliveryServices.checkpoints",
+        "data_classes.engineering.recovery_services.RecoveryServices.checkpoints",
+        "data_classes.engineering.normalization_services.NormalizationServices.checkpoints"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.recovery",
+          "receiver": "self.services.checkpoints"
+        },
+        {
+          "module": "controllers.normalization",
+          "receiver": "self.services.checkpoints"
+        }
+      ]
+    },
+    {
+      "implementation": "services.veto_ledger.VetoLedger",
+      "port": "interfaces.engineering.veto_ledger_port.VetoLedgerPort",
+      "consumer_module": "controllers.engineering_team",
+      "receiver": "self.services.vetoes",
+      "annotation_sites": [
+        "data_classes.engineering.team_services.TeamServices.vetoes"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -773,7 +814,8 @@
       "methods": [
         "get",
         "contains",
-        "includes"
+        "includes",
+        "fingerprint"
       ]
     },
     {
@@ -1025,6 +1067,11 @@
     {
       "name": "configuration.review_claim_prompt.ReviewClaimPrompt",
       "reason": "Immutable evidence classification, record or prompt configuration.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.repository.checkpoint.Checkpoint",
+      "reason": "Immutable identity of a manifest-pinned recovery checkpoint.",
       "methods": []
     }
   ]

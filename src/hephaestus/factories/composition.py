@@ -49,6 +49,7 @@ from hephaestus.interfaces.validation.repository_compliance_port import Reposito
 from hephaestus.interfaces.validation.syntax_port import SyntaxPort
 from hephaestus.interfaces.verification.verifier import Verifier
 from hephaestus.repositories.git_repository import GitRepository
+from hephaestus.services.checkpoint_store import CheckpointStore
 from hephaestus.services.file_inventory import FileInventory
 from hephaestus.services.journal import Journal
 from hephaestus.services.prompt_renderer import PromptRenderer
@@ -59,6 +60,7 @@ from hephaestus.services.repository_index import RepositoryIndex
 from hephaestus.services.review_facts import ReviewFacts
 from hephaestus.services.role_authority import RoleAuthority
 from hephaestus.services.role_reports import RoleReports
+from hephaestus.services.veto_ledger import VetoLedger
 from hephaestus.services.workspace import Workspace
 from hephaestus.validators.architecture_audit import ArchitectureAudit
 from hephaestus.validators.binding_audit import BindingAudit
@@ -89,19 +91,21 @@ class Composition:
         codec, prompts = ReportCodec(PayloadParser()), PromptRenderer(PromptText())
         invocation = RoleInvocation(agent, InvocationServices(self.inventory, prompts, codec, self.limits))
         team = EngineeringTeam(invocation, TeamServices(
-            verifier, reports, authority, self.inventory, self.limits, ReviewFacts(RegistryReader())))
+            verifier, reports, authority, self.inventory, self.limits, ReviewFacts(RegistryReader()),
+            VetoLedger(self.inventory)))
         repository = GitRepository(self.limits, self.inventory)
         standards = Standards(self.syntax(), self.contracts())
         compliance = self.compliance()
         registry = RegistryUpdate(RegistryReader())
         quality: QualityPlanPort = QualityPlan(VerificationRequirements())
         intake = RepositoryIntake(team, IntakeServices(compliance, quality))
+        checkpoints = CheckpointStore(self.inventory)
         normalization = Normalization(team, NormalizationServices(compliance, repository, reports,
-            standards, registry, quality, intake, authority))
-        recovery = Recovery(team, RecoveryServices(authority, reports, repository, registry, standards))
+            standards, registry, quality, intake, authority, checkpoints))
+        recovery = Recovery(team, RecoveryServices(authority, reports, repository, registry, standards, checkpoints))
         steps = StepDelivery(team, StepServices(authority, standards))
         delivery = Delivery(team, DeliveryServices(standards, compliance, repository, reports,
-                                                  quality, recovery, steps))
+                                                  quality, recovery, steps, checkpoints))
         services = WorkflowServices(self.journal_factory, self.workspace_factory, repository,
                                     delivery, reports, authority, standards, normalization, registry)
         return Workflow(team, services)

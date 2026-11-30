@@ -1,5 +1,4 @@
 import json
-import shutil
 from dataclasses import replace
 from pathlib import Path
 
@@ -40,10 +39,10 @@ class Normalization:
         if request.job.normalization_approved is not True:
             return None
         context = replace(context, task="Normalize entire repository; preserve behaviour. No feature work.")
+        checkpoint = self.services.checkpoints.capture(root, request.job.output / "normalization-checkpoint")
         for attempt in range(request.job.policy.max_attempts):
             if attempt:
-                shutil.rmtree(root)
-                shutil.copytree(baseline, root)
+                self.services.checkpoints.restore(root, checkpoint)
             context = replace(context, attempt=attempt + 1)
             plan = self._role(request, (Role.ARCHITECT, replace(context, phase="normalization_design")))
             if not isinstance(plan, ArchitectPlan):
@@ -61,11 +60,11 @@ class Normalization:
                 continue
             if result is None:
                 normalized = request.job.output / "normalized-baseline"
-                shutil.copytree(root, normalized)
+                self.services.checkpoints.capture(root, normalized)
                 journal.record("normalized-manifest", json.dumps({
                     item.path: item.digest for item in request.workspace.current_manifest().entries}))
                 return normalized
-            context = replace(context, feedback=result)
+            context = replace(context, feedback=result, failures=(*context.failures, replace(result, logs=())))
         raise EngineeringError("Mandatory repository normalization failed; feature work prohibited")
     def _role(self, request: NormalizationRequest,
               assignment: tuple[Role, EvidenceContext]) -> RoleResponse:
@@ -97,6 +96,11 @@ class Normalization:
             if item.path.endswith(".py") and not item.path.startswith("tests/")
             and request.workspace.baseline.get(item.path) != item.digest),
             context.architecture.contracts, request.job.policy.exceptions))
+        digest = request.workspace.current_manifest().fingerprint
+        prior = next((item for item in context.failures if item.candidate_digest == digest), None)
+        if prior is not None:
+            journal.record("candidate-repeat", json.dumps(digest))
+            return prior
         codes = tuple(self.team.verify(VerificationRequest(root, journal, command))
                       for command in (*request.job.policy.verify, request.job.policy.red,
                                       *self.services.quality.commands(root)))
@@ -110,4 +114,4 @@ class Normalization:
             return None
         return Feedback("Normalization verification or independent review rejected", codes,
                         assessment if isinstance(assessment, TestAssessment) else None,
-                        review if isinstance(review, Review) else None, evidence.verification_logs)
+                        review if isinstance(review, Review) else None, evidence.verification_logs, digest)

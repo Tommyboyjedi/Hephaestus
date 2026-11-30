@@ -99,6 +99,8 @@ class TestWorkflow2:
         agent = FunctionalVetoAgent()
         output = tmp_path / "test-veto"
         assert Composition().build_workflow(agent, FakeVerifier()).run(WorkflowFixtures.job(repository, output)) == "blocked"
-        assert agent.calls.count(Role.TESTER) == 3
+        assert agent.calls.count(Role.TESTER) == 2
+        assert list(output.glob("*-candidate-repeat.json"))
+        assert len(list(output.glob("*-role-veto.json"))) == 1
         assert "unmet edge case" in (output / "escalation.json").read_text()
         assert not list(output.glob("*-accepted-manifest.json"))

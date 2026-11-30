@@ -1,4 +1,3 @@
-import hashlib
 import json
 import shutil
 from dataclasses import asdict
@@ -27,7 +26,7 @@ class RoleInvocation:
             self._block(request, (FailureKind.BUDGET, "Total role invocation budget exhausted"))
             raise EngineeringError("Total role invocation budget exhausted")
         before = self.services.inventory.scan(root)
-        checkpoint = hashlib.sha256(json.dumps(asdict(before), sort_keys=True).encode()).hexdigest()
+        checkpoint = before.fingerprint
         view = journal.root / "agent-view"
         if view.exists():
             shutil.rmtree(view)

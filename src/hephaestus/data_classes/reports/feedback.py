@@ -11,3 +11,4 @@ class Feedback:
     test_assessment: TestAssessment | None = None
     review: Review | None = None
     logs: tuple[str, ...] = ()
+    candidate_digest: str = ""
