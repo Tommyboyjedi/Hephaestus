@@ -18,7 +18,7 @@ class TestBehaviourTraceability:
         agent = SpecificationFaultAgent(mode, phase)
         output = tmp_path / "run"
         repo = WorkflowFixtures.repository(tmp_path)
-        result = Composition().build_workflow(agent, FakeVerifier()).run(WorkflowFixtures.job(repo, output))
+        result = Composition().build_regression_workflow(agent, FakeVerifier()).run(WorkflowFixtures.job(repo, output))
         assert result == ("accepted" if mode != "missing" else "blocked")
         assert agent.attempts == 2
         faults = [json.loads(p.read_text()) for p in output.glob("*-role-failure.json")]
@@ -32,7 +32,7 @@ class TestBehaviourTraceability:
         output = tmp_path / "run"
         agent = SpecificationFaultAgent(mode, "test_design")
         repo = WorkflowFixtures.repository(tmp_path)
-        assert Composition().build_workflow(agent, FakeVerifier()).run(
+        assert Composition().build_regression_workflow(agent, FakeVerifier()).run(
             WorkflowFixtures.job(repo, output)) == "blocked"
         assert agent.attempts == (1 if mode == "challenge" else 2)
         assert not list(output.glob("*-developer-output.json"))
@@ -43,7 +43,7 @@ class TestBehaviourTraceability:
         agent = SpecificationFaultAgent("step_missing", "implementation_step")
         output = tmp_path / "run"
         repo = WorkflowFixtures.repository(tmp_path)
-        assert Composition().build_workflow(agent, FakeVerifier()).run(
+        assert Composition().build_regression_workflow(agent, FakeVerifier()).run(
             WorkflowFixtures.job(repo, output)) == "blocked"
         assert agent.attempts >= 2
         assert any("Implementation steps do not cover" in p.read_text()

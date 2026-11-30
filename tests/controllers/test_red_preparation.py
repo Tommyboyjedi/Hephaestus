@@ -29,7 +29,7 @@ class TestRedPreparation:
         command = (sys.executable, "-m", "pytest", "-q")
         job = replace(job, policy=replace(job.policy, verify=(command,), red=command, timeout=60))
         agent = RedFaultAgent(mode, persistent)
-        result = Composition().build_workflow(TracedFixtureAgent(agent),
+        result = Composition().build_regression_workflow(TracedFixtureAgent(agent),
             LocalVerifier(((), 60), SubprocessRunner())).run(job)
         assert result == ("blocked" if persistent else "accepted"), (output / "status.json").read_text()
         assert agent.attempts == 2

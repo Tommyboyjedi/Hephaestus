@@ -24,7 +24,7 @@ class TestSpecification:
         agent = SpecificationFaultAgent(mode)
         output = tmp_path / "run"
         repo = WorkflowFixtures.repository(tmp_path)
-        result = Composition().build_workflow(agent, FakeVerifier()).run(WorkflowFixtures.job(repo, output))
+        result = Composition().build_regression_workflow(agent, FakeVerifier()).run(WorkflowFixtures.job(repo, output))
         assert result == status
         assert agent.attempts == attempts
         starts = [json.loads(p.read_text()) for p in sorted(output.glob("*-role-start.json"))]
@@ -57,7 +57,7 @@ class TestSpecification:
         output = tmp_path / "run"
         job = replace(WorkflowFixtures.job(repo, output), task="new value\nDo not change existing tests.\n")
         agent = SpecificationFaultAgent(mode)
-        status = Composition().build_workflow(agent, FakeVerifier()).run(job)
+        status = Composition().build_regression_workflow(agent, FakeVerifier()).run(job)
         assert status == ("accepted" if mode == "multi_corrected" else "blocked")
         assert agent.attempts == 2
         indexed = json.loads(next(output.glob("*-request-index.json")).read_text())

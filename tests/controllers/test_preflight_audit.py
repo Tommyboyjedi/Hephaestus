@@ -22,7 +22,7 @@ class TestPreflightAudit:
         root = WorkflowFixtures.repository(tmp_path)
         output = tmp_path / "run"
         agent = PreflightAuditAgent(mode)
-        result = Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(
+        result = Composition().build_regression_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(
             WorkflowFixtures.job(root, output))
         assert result == status
         assert agent.preflights == attempts

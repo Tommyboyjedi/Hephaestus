@@ -43,7 +43,7 @@ class TestFocusedSubdivision:
                            policy, composition.workspace_factory(root, policy))
 
     def _team(self, agent: FocusedSubdivisionAgent, limits: EngineeringLimits) -> TeamPort:
-        return cast(Workflow, Composition(limits).build_workflow(agent, FakeVerifier())).team
+        return cast(Workflow, Composition(limits).build_regression_workflow(agent, FakeVerifier())).team
 
     def test_two_rejections_route_directly_to_specificator_and_recurse(self, tmp_path: Path) -> None:
         limits = EngineeringLimits()

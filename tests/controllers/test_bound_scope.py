@@ -31,7 +31,7 @@ class TestBoundScope:
         repo = WorkflowFixtures.repository(tmp_path)
         job = WorkflowFixtures.job(repo, output)
         job = replace(job, policy=replace(job.policy, source=scope))
-        assert Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(job) == status
+        assert Composition().build_regression_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(job) == status
         assert agent.designs == attempts
         paths = list(output.glob("*-scope-bound.json"))
         assert bool(paths) is bound

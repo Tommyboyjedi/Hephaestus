@@ -19,7 +19,7 @@ class TestProposalFaults:
         output = tmp_path / "run"
         repo = WorkflowFixtures.repository(tmp_path)
         before = (repo / "tests/data_classes/test_old.py").read_bytes()
-        status = Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(WorkflowFixtures.job(repo, output))
+        status = Composition().build_regression_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(WorkflowFixtures.job(repo, output))
         assert status == ("blocked" if persistent else "accepted")
         assert agent.attempts == 2
         assert (output / "candidate/tests/data_classes/test_old.py").read_bytes() == before

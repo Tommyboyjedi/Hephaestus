@@ -27,7 +27,7 @@ class TestSmokeWorkflow:
         output = tmp_path / "run"
         job = Job(root, "HEAD", (examples / "task.md").read_text(), output,
                   Policy.load(examples / "policy.toml"))
-        result = Composition().build_workflow(TracedFixtureAgent(SmokeAgent(semantic_fault)),
+        result = Composition().build_regression_workflow(TracedFixtureAgent(SmokeAgent(semantic_fault)),
             LocalVerifier(((), 60), SubprocessRunner())).run(job)
         logs = "\n".join(path.read_text() for path in sorted(output.glob("*-verification.json")))
         assert result == "accepted", logs

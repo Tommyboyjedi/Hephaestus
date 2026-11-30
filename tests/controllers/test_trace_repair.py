@@ -22,7 +22,7 @@ class TestTraceRepair:
         root = WorkflowFixtures.repository(tmp_path)
         output = tmp_path / "run"
         agent = TraceRepairAgent(mode)
-        result = Composition().build_workflow(agent, FakeVerifier()).run(WorkflowFixtures.job(root, output))
+        result = Composition().build_regression_workflow(agent, FakeVerifier()).run(WorkflowFixtures.job(root, output))
         assert result == status
         assert agent.attempts == 2
         records = list(output.glob("*-trace-assembled.json"))

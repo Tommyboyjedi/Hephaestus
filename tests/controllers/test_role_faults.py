@@ -20,7 +20,7 @@ class TestRoleFaults:
         agent = ReportFaultAgent(role, persistent)
         output = tmp_path / "run"
         job = WorkflowFixtures.job(WorkflowFixtures.repository(tmp_path), output)
-        result = Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(job)
+        result = Composition().build_regression_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(job)
         assert result == ("blocked" if persistent else "accepted")
         failures = [json.loads(p.read_text()) for p in output.glob("*-role-failure.json")]
         assert len(failures) == (2 if persistent else 1)
@@ -36,7 +36,7 @@ class TestRoleFaults:
         agent = ReportFaultAgent(Role.REVIEWER)
         output = tmp_path / "budget"
         job = WorkflowFixtures.job(WorkflowFixtures.repository(tmp_path), output)
-        result = Composition(EngineeringLimits(role_invocations=1)).build_workflow(
+        result = Composition(EngineeringLimits(role_invocations=1)).build_regression_workflow(
             TracedFixtureAgent(agent), FakeVerifier()).run(job)
         assert result == "blocked"
         assert agent.attempts == 1

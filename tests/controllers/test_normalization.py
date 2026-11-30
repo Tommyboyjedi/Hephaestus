@@ -35,7 +35,7 @@ class TestNormalization:
         job = replace(job, normalization_approved=True, policy=replace(job.policy, source=("src/demo/data_classes/value.py",),
                                          verify=(command,), red=command, timeout=60))
         agent = NormalizationAgent()
-        assert Composition().build_workflow(TracedFixtureAgent(agent), LocalVerifier(((), 60), SubprocessRunner())).run(job) == "accepted", "\n".join(p.read_text() for p in sorted(output.glob("*-verification.json")))
+        assert Composition().build_regression_workflow(TracedFixtureAgent(agent), LocalVerifier(((), 60), SubprocessRunner())).run(job) == "accepted", "\n".join(p.read_text() for p in sorted(output.glob("*-verification.json")))
         assert agent.phases[:6] == ["normalization_design", "normalization_tests", "normalization_preflight",
             "normalization_implementation", "normalization_test_review", "normalization_final_review"]
         assert agent.phases[6:8] == ["specification", "design"]
@@ -56,7 +56,7 @@ class TestNormalization:
         command = (sys.executable, "-m", "pytest", "-q")
         job = replace(job, normalization_approved=True, policy=replace(job.policy, verify=(command,), red=command, timeout=60))
         agent = NormalizationAgent(mode)
-        assert Composition().build_workflow(TracedFixtureAgent(agent), LocalVerifier(((), 60), SubprocessRunner())).run(job) == "blocked"
+        assert Composition().build_regression_workflow(TracedFixtureAgent(agent), LocalVerifier(((), 60), SubprocessRunner())).run(job) == "blocked"
         assert "design" not in agent.phases
         assert not list(output.glob("*-normalized-manifest.json"))
         assert not list(output.glob("*-accepted-manifest.json"))
@@ -69,7 +69,7 @@ class TestNormalization:
         command = (sys.executable, "-m", "pytest", "-q")
         job = replace(job, normalization_approved=True, policy=replace(job.policy, verify=(command,), red=command, timeout=60))
         agent = NormalizationAgent("intake_veto")
-        assert Composition().build_workflow(TracedFixtureAgent(agent), LocalVerifier(((), 60), SubprocessRunner())).run(job) == "blocked"
+        assert Composition().build_regression_workflow(TracedFixtureAgent(agent), LocalVerifier(((), 60), SubprocessRunner())).run(job) == "blocked"
         assert agent.phases[0] == "intake_review", "\n".join(p.read_text() for p in sorted(output.glob("*-verification.json")))
         assert "normalization_design" in agent.phases
         assert "design" not in agent.phases
@@ -83,7 +83,7 @@ class TestNormalization:
         command = (sys.executable, "-m", "pytest", "-q")
         job = replace(job, policy=replace(job.policy, verify=(command,), red=command, timeout=60))
         agent = NormalizationAgent("success" if legacy else "intake_veto")
-        assert Composition().build_workflow(TracedFixtureAgent(agent), LocalVerifier(((), 60), SubprocessRunner())).run(job) == "approval_required"
+        assert Composition().build_regression_workflow(TracedFixtureAgent(agent), LocalVerifier(((), 60), SubprocessRunner())).run(job) == "approval_required"
         assert agent.phases == ([] if legacy else ["intake_review"]), "\n".join(p.read_text() for p in sorted(output.glob("*-verification.json")))
         assert json.loads((output / "status.json").read_text()) == {"status": "approval_required"}
         approval = json.loads((output / "approval-required.json").read_text())
