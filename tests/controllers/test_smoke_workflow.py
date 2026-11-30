@@ -74,8 +74,11 @@ class TestSmokeWorkflow:
         assert {item["id"] for item in indexed["spans"] if item["coverage_required"]} == covered
         preflight = next(json.loads(p.read_text()) for p in output.glob("*-reviewer-input.json")
                          if json.loads(p.read_text())["phase"] == "preflight")
-        assert preflight["red_gate"] == {"assessment": {"code": 1, "structured": True, "defects": []},
-                                         "expected_codes": [1], "accepted": True}
+        gate = preflight["red_gate"]
+        assert gate["expected_codes"] == [1] and gate["accepted"] is True
+        assert gate["assessment"]["code"] == 1 and gate["assessment"]["structured"] is True
+        assert gate["assessment"]["defects"] == []
+        assert any(outcome == "failure" for _, outcome in gate["assessment"]["outcomes"])
         assert measured["roles"]["developer"]["role_attempts"] == 1
         assert measured["roles"]["developer"]["pi_calls"] == 0
         assert measured["token_usage"] is None

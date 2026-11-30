@@ -54,8 +54,10 @@ class CampaignSmokeTests:
                 return replace(proposal, files=(replace(file, content=file.content.replace("== 'hello'", "== 'wrong'")),))
             if count == 2:
                 assert raw["prior_rejections"] == 1 and raw["report_correction"]
-        if mode == "oracle_repair" and assignment.phase == "test_functional":
+        if mode in ("oracle_repair", "test_dispute", "dispute_unsupported") and assignment.phase == "test_functional":
             if count == 1:
                 return replace(proposal, files=(replace(file, content=file.content.replace("== 'hello'", "== 'wrong'")),))
             assert "Wrong expected result" in raw["report_correction"]
+            if mode == "test_dispute":
+                assert raw["test_dispute"] and raw["rejected_tests"]
         return proposal

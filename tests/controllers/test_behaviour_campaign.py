@@ -26,6 +26,8 @@ class TestBehaviourCampaign:
         ("source_regression", "accepted"),
         ("source_exhausted", "blocked"),
         ("oracle_repair", "accepted"),
+        ("test_dispute", "accepted"),
+        ("dispute_unsupported", "blocked"),
         ("qualified_contract", "accepted"),
         ("wrong_contract", "accepted"),
         ("parent_veto", "blocked"),

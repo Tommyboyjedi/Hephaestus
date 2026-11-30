@@ -12,6 +12,7 @@ from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.data_classes.reports.test_assessment import TestAssessment as FunctionalAssessment
 from hephaestus.enums.role import Role
+from tests.controllers.campaign_oracle import CampaignOracle
 from tests.controllers.campaign_smoke_tests import CampaignSmokeTests
 from tests.controllers.smoke_agent import SmokeAgent
 
@@ -62,14 +63,8 @@ class CampaignSmokeAgent:
                     protocol="interfaces.formatter." + contract.protocol,
                     consumer="services.report." + contract.consumer),))
             return self._trace(response, (identifier,))
-        if assignment.phase == "oracle_review":
-            if self.mode == "refactored_oracle_veto" and identifier == "BH-001" and count == 2:
-                assert raw["oracle_assessment"] is None
-                return self._trace(FunctionalAssessment("fail", ("Refactored oracle rejected",),
-                    "actual refactored test"), (identifier,))
-            if self.mode == "oracle_repair" and identifier == "BH-001" and count == 1:
-                return FunctionalAssessment("fail", ("Wrong expected result",), "actual assertion")
-            return self._trace(FunctionalAssessment("pass", (), "Independent oracle checked"), (identifier,))
+        if assignment.phase in ("oracle_review", "oracle_dispute"):
+            return self._trace(CampaignOracle().assess(assignment, (self.mode, identifier, count)), (identifier,))
         if assignment.phase in ("test_functional", "test_refactor"):
             proposal = self.tests.propose(assignment, behaviour)
             if identifier == "BH-001":
