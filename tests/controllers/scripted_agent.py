@@ -1,6 +1,8 @@
 from hephaestus.configuration.review_criteria import ReviewCriteria
 from hephaestus.data_classes.engineering.assignment import Assignment
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
+from hephaestus.data_classes.reports.behaviour import Behaviour
+from hephaestus.data_classes.reports.behaviour_specification import BehaviourSpecification
 from hephaestus.data_classes.reports.evidence_item import EvidenceItem
 from hephaestus.data_classes.reports.file_change import FileChange
 from hephaestus.data_classes.reports.file_proposal import FileProposal
@@ -20,6 +22,9 @@ class ScriptedAgent:
 
     def execute(self, assignment: Assignment) -> RoleResponse:
         self.calls.append(assignment.role)
+        if assignment.role == Role.SPECIFICATOR:
+            return BehaviourSpecification((Behaviour("BH-001", "existing Value", "read value",
+                                                     "value is 2", "new value"),), ())
         if assignment.phase == "recovery_diagnosis":
             reason = ("New tests did not produce expected red result"
                       if "New tests did not produce expected red result" in assignment.prompt

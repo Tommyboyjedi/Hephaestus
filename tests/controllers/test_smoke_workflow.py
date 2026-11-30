@@ -12,6 +12,7 @@ from hephaestus.configuration.policy import Policy
 from hephaestus.data_classes.engineering.job import Job
 from hephaestus.factories.composition import Composition
 from tests.controllers.smoke_agent import SmokeAgent
+from tests.controllers.traced_fixture_agent import TracedFixtureAgent
 
 
 class TestSmokeWorkflow:
@@ -26,7 +27,7 @@ class TestSmokeWorkflow:
         output = tmp_path / "run"
         job = Job(root, "HEAD", (examples / "task.md").read_text(), output,
                   Policy.load(examples / "policy.toml"))
-        result = Composition().build_workflow(SmokeAgent(semantic_fault),
+        result = Composition().build_workflow(TracedFixtureAgent(SmokeAgent(semantic_fault)),
             LocalVerifier(((), 60), SubprocessRunner())).run(job)
         logs = "\n".join(path.read_text() for path in sorted(output.glob("*-verification.json")))
         assert result == "accepted", logs
@@ -55,6 +56,9 @@ class TestSmokeWorkflow:
         measured = json.loads(summary.stdout)
         assert measured["status"] == result
         assert measured["roles"]["reviewer"]["role_attempts"] == 3
+        assert measured["roles"]["specificator"]["role_attempts"] == 1
+        specification = json.loads(next(output.glob("*-behaviour-specification.json")).read_text())
+        assert len(specification["behaviours"]) == 5
         assert measured["roles"]["developer"]["role_attempts"] == 1
         assert measured["roles"]["developer"]["pi_calls"] == 0
         assert measured["token_usage"] is None

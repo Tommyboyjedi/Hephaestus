@@ -3,6 +3,8 @@ import json
 from hephaestus.data_classes.architecture.contract import Contract
 from hephaestus.data_classes.engineering.assignment import Assignment
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
+from hephaestus.data_classes.reports.behaviour import Behaviour
+from hephaestus.data_classes.reports.behaviour_specification import BehaviourSpecification
 from hephaestus.data_classes.reports.file_change import FileChange
 from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.role_response import RoleResponse
@@ -16,6 +18,17 @@ class SmokeAgent:
         self.reviewer = ScriptedAgent()
 
     def execute(self, assignment: Assignment) -> RoleResponse:
+        if assignment.role == Role.SPECIFICATOR:
+            excerpt = "Return Python str.lower() for empty strings,"
+            return BehaviourSpecification((
+                Behaviour("BH-001", "ordinary text", "format", "Python lowercase result", "ordinary input"),
+                Behaviour("BH-002", "empty string", "format", "empty string", excerpt),
+                Behaviour("BH-003", "Unicode text", "format", "Python lowercase result", "Unicode"),
+                Behaviour("BH-004", "existing uppercase formatter", "format", "unchanged result",
+                          "Existing UpperFormatter and Report behaviour must remain unchanged."),
+                Behaviour("BH-005", "either formatter", "render report", "substitution works",
+                          "Test substitution through Report with both formatters."),
+            ), ("No new dependencies", "existing test modifications", "verification changes"))
         if assignment.role == Role.ARCHITECT:
             manifest = json.loads((assignment.workspace / "architecture.json").read_text())
             manifest["bindings"].append({

@@ -7,6 +7,7 @@ import pytest
 from hephaestus.factories.composition import Composition
 from tests.controllers.fake_verifier import FakeVerifier
 from tests.controllers.review_correction_agent import ReviewCorrectionAgent
+from tests.controllers.traced_fixture_agent import TracedFixtureAgent
 from tests.controllers.workflow_fixtures import WorkflowFixtures
 
 
@@ -16,7 +17,7 @@ class TestReviewCorrection:
         root = WorkflowFixtures.repository(tmp_path)
         output = tmp_path / "run"
         agent = ReviewCorrectionAgent("correct", phase)
-        assert Composition().build_workflow(agent, FakeVerifier()).run(
+        assert Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(
             WorkflowFixtures.job(root, output)) == "accepted"
         assert agent.phases.count(phase) == 2
         assert agent.phases.count("implementation") == 1
@@ -33,7 +34,7 @@ class TestReviewCorrection:
         output = tmp_path / "blocked"
         job = replace(WorkflowFixtures.job(root, output), normalization_approved=preapproval)
         agent = ReviewCorrectionAgent("persistent")
-        assert Composition().build_workflow(agent, FakeVerifier()).run(job) == "blocked"
+        assert Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(job) == "blocked"
         assert agent.phases == ["intake_review", "intake_review"]
         assert not (output / "approval-required.json").exists()
         assert "Review report correction exhausted" in (output / "escalation.json").read_text()
@@ -44,7 +45,7 @@ class TestReviewCorrection:
         root = WorkflowFixtures.repository(tmp_path)
         output = tmp_path / "approval"
         agent = ReviewCorrectionAgent("reject")
-        assert Composition().build_workflow(agent, FakeVerifier()).run(
+        assert Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(
             WorkflowFixtures.job(root, output)) == "approval_required"
         assert agent.phases == ["intake_review", "intake_review"]
         assert (output / "approval-required.json").exists()
@@ -54,7 +55,7 @@ class TestReviewCorrection:
         root = WorkflowFixtures.repository(tmp_path)
         output = tmp_path / "run"
         agent = ReviewCorrectionAgent("false_check")
-        assert Composition().build_workflow(agent, FakeVerifier()).run(
+        assert Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(
             WorkflowFixtures.job(root, output)) == "accepted"
         assert "all required checks must be true" in next(
             output.glob("*-review-report-rejected.json")).read_text()

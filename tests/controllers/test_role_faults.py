@@ -8,6 +8,7 @@ from hephaestus.enums.role import Role
 from hephaestus.factories.composition import Composition
 from tests.controllers.fake_verifier import FakeVerifier
 from tests.controllers.report_fault_agent import ReportFaultAgent
+from tests.controllers.traced_fixture_agent import TracedFixtureAgent
 from tests.controllers.workflow_fixtures import WorkflowFixtures
 
 
@@ -19,7 +20,7 @@ class TestRoleFaults:
         agent = ReportFaultAgent(role, persistent)
         output = tmp_path / "run"
         job = WorkflowFixtures.job(WorkflowFixtures.repository(tmp_path), output)
-        result = Composition().build_workflow(agent, FakeVerifier()).run(job)
+        result = Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(job)
         assert result == ("blocked" if persistent else "accepted")
         failures = [json.loads(p.read_text()) for p in output.glob("*-role-failure.json")]
         assert len(failures) == (2 if persistent else 1)
@@ -36,7 +37,7 @@ class TestRoleFaults:
         output = tmp_path / "budget"
         job = WorkflowFixtures.job(WorkflowFixtures.repository(tmp_path), output)
         result = Composition(EngineeringLimits(role_invocations=1)).build_workflow(
-            agent, FakeVerifier()).run(job)
+            TracedFixtureAgent(agent), FakeVerifier()).run(job)
         assert result == "blocked"
         assert agent.attempts == 1
         assert len(list(output.glob("*-role-start.json"))) == 1

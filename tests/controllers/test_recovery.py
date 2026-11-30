@@ -10,6 +10,7 @@ from hephaestus.adapters.subprocess_runner import SubprocessRunner
 from hephaestus.factories.composition import Composition
 from tests.controllers.fake_verifier import FakeVerifier
 from tests.controllers.recovery_agent import RecoveryAgent
+from tests.controllers.traced_fixture_agent import TracedFixtureAgent
 from tests.controllers.workflow_fixtures import WorkflowFixtures
 
 
@@ -22,7 +23,7 @@ class TestRecovery:
         command = (sys.executable, "-m", "pytest", "-q")
         job = replace(job, policy=replace(job.policy, verify=(command,), red=command, timeout=60))
         agent = RecoveryAgent(mode)
-        result = Composition().build_workflow(agent, LocalVerifier(((), 60), SubprocessRunner())).run(job)
+        result = Composition().build_workflow(TracedFixtureAgent(agent), LocalVerifier(((), 60), SubprocessRunner())).run(job)
         logs = "\n".join(path.read_text() for path in sorted(output.glob("*-verification.json")))
         assert result == "accepted", logs
         assert agent.phases.count("implementation_step") == 2
@@ -43,7 +44,7 @@ class TestRecovery:
         root = WorkflowFixtures.repository(tmp_path)
         output = tmp_path / "run"
         agent = RecoveryAgent(mode)
-        assert Composition().build_workflow(agent, FakeVerifier()).run(
+        assert Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(
             WorkflowFixtures.job(root, output)) == "accepted"
         assert agent.phases.count("recovery_diagnosis") == 1
         assert agent.phases.count("recovery_preflight") == 1
@@ -57,7 +58,7 @@ class TestRecovery:
         root = WorkflowFixtures.repository(tmp_path)
         output = tmp_path / "run"
         agent = RecoveryAgent(mode)
-        assert Composition().build_workflow(agent, FakeVerifier()).run(
+        assert Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(
             WorkflowFixtures.job(root, output)) == "blocked"
         assert agent.phases.count("recovery_diagnosis") == 1
         assert agent.phases.count("implementation_step") <= 4

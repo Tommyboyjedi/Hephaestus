@@ -5,6 +5,7 @@ import pytest
 from hephaestus.factories.composition import Composition
 from tests.controllers.quality_failing_verifier import QualityFailingVerifier
 from tests.controllers.scripted_agent import ScriptedAgent
+from tests.controllers.traced_fixture_agent import TracedFixtureAgent
 from tests.controllers.workflow_fixtures import WorkflowFixtures
 
 
@@ -14,7 +15,7 @@ class TestQualityAcceptance:
         repository = WorkflowFixtures.repository(tmp_path)
         output = tmp_path / "blocked"
         job = WorkflowFixtures.job(repository, output)
-        assert Composition().build_workflow(ScriptedAgent(), QualityFailingVerifier(tool)).run(job) == "blocked"
+        assert Composition().build_workflow(TracedFixtureAgent(ScriptedAgent()), QualityFailingVerifier(tool)).run(job) == "blocked"
         assert not list(output.glob("*-accepted-manifest.json"))
         assert any("mandatory quality failure" in path.read_text()
                    for path in output.glob("*-verification.json"))

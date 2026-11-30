@@ -7,6 +7,7 @@ import pytest
 from hephaestus.factories.composition import Composition
 from tests.controllers.bound_scope_agent import BoundScopeAgent
 from tests.controllers.fake_verifier import FakeVerifier
+from tests.controllers.traced_fixture_agent import TracedFixtureAgent
 from tests.controllers.workflow_fixtures import WorkflowFixtures
 
 
@@ -30,7 +31,7 @@ class TestBoundScope:
         repo = WorkflowFixtures.repository(tmp_path)
         job = WorkflowFixtures.job(repo, output)
         job = replace(job, policy=replace(job.policy, source=scope))
-        assert Composition().build_workflow(agent, FakeVerifier()).run(job) == status
+        assert Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(job) == status
         assert agent.designs == attempts
         paths = list(output.glob("*-scope-bound.json"))
         assert bool(paths) is bound

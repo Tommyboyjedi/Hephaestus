@@ -9,6 +9,7 @@ from hephaestus.enums.role import Role
 from hephaestus.factories.composition import Composition
 from tests.controllers.fake_verifier import FakeVerifier
 from tests.controllers.review_fact_fault_agent import ReviewFactFaultAgent
+from tests.controllers.traced_fixture_agent import TracedFixtureAgent
 from tests.controllers.workflow_fixtures import WorkflowFixtures
 
 
@@ -22,7 +23,7 @@ class TestReviewFactFaults:
         output = tmp_path / "run"
         job = replace(WorkflowFixtures.job(WorkflowFixtures.repository(tmp_path), output),
                       normalization_approved=True)
-        assert Composition().build_workflow(agent, FakeVerifier()).run(job) == (
+        assert Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(job) == (
             "blocked" if persistent else "accepted")
         assert agent.intakes == 2
         assert agent.original.calls[:2] == [Role.REVIEWER, Role.REVIEWER]
@@ -37,7 +38,7 @@ class TestReviewFactFaults:
         agent = ReviewFactFaultAgent(kind)
         output = tmp_path / "run"
         job = WorkflowFixtures.job(WorkflowFixtures.repository(tmp_path), output)
-        status = Composition().build_workflow(agent, FakeVerifier()).run(job)
+        status = Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(job)
         assert status == ("approval_required" if kind == ClaimKind.SEMANTIC else "blocked")
         assert agent.intakes == 1
         assert agent.original.calls == [Role.REVIEWER]

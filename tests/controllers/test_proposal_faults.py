@@ -6,6 +6,7 @@ import pytest
 from hephaestus.factories.composition import Composition
 from tests.controllers.fake_verifier import FakeVerifier
 from tests.controllers.proposal_fault_agent import ProposalFaultAgent
+from tests.controllers.traced_fixture_agent import TracedFixtureAgent
 from tests.controllers.workflow_fixtures import WorkflowFixtures
 
 
@@ -18,7 +19,7 @@ class TestProposalFaults:
         output = tmp_path / "run"
         repo = WorkflowFixtures.repository(tmp_path)
         before = (repo / "tests/data_classes/test_old.py").read_bytes()
-        status = Composition().build_workflow(agent, FakeVerifier()).run(WorkflowFixtures.job(repo, output))
+        status = Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(WorkflowFixtures.job(repo, output))
         assert status == ("blocked" if persistent else "accepted")
         assert agent.attempts == 2
         assert (output / "candidate/tests/data_classes/test_old.py").read_bytes() == before
