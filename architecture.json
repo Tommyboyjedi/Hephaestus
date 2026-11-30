@@ -1510,6 +1510,11 @@
       "name": "data_classes.reports.subdivision_commission.SubdivisionCommission",
       "reason": "Immutable controller-owned parent-scoped subdivision prompt evidence.",
       "methods": []
+    },
+    {
+      "name": "configuration.engineering_checklist.EngineeringChecklist",
+      "reason": "Immutable shared prompt configuration for the existing ENG-001–022 engineering rules.",
+      "methods": []
     }
   ]
 }

@@ -1,6 +1,7 @@
 import json
 from dataclasses import asdict
 
+from hephaestus.configuration.engineering_checklist import EngineeringChecklist
 from hephaestus.configuration.intake_prompt import IntakePrompt
 from hephaestus.configuration.normalization_prompt import NormalizationPrompt
 from hephaestus.configuration.prompt_text import PromptText
@@ -40,7 +41,9 @@ class PromptRenderer:
         trace = SpecificationPrompt().downstream if phase in (
             "design", "test_design", "recovery_test_design", "recovery_design", "implementation",
             "implementation_step", "preflight", "recovery_preflight", "test_review", "final_review") else ""
-        return "\n\n".join((self.text.COMMON, self.text.ROLES[role], mode, claims, trace))
+        checklist = EngineeringChecklist()
+        return "\n\n".join((self.text.COMMON, checklist.text, self.text.ROLES[role],
+                             checklist.focus[role], mode, claims, trace))
 
     def render(self, role: Role, evidence: EvidenceContext) -> str:
         if role == Role.SPECIFICATOR and evidence.phase == "behaviour_split":

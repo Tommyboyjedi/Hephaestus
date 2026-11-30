@@ -217,3 +217,13 @@ The five roles retain exclusive decision responsibilities and a single Shared Br
 An objectively invalid report must not authorize normalization or feature progression. A valid
 Reviewer veto remains binding. No agent may perform another role's decision as a recovery measure.
 Mechanical evidence establishes only checked facts, not semantic correctness. See FAULT_TOLERANCE_PLAN.md.
+
+## Shared numbered agent checklist
+
+All Architect, Tester, Developer and Reviewer commissions receive the same explicit ENG-001–022
+checklist from `configuration/engineering_checklist.py`, followed by role-specific checks.
+The Reviewer retains its existing mandatory evidence fields and independent veto. Other roles
+check their own deliverables without adding self-certification fields or claiming commands ran.
+The Specificator retains its focused behavioural prompt and inherited project constraints.
+The checklist is presentation of the existing standards, not new authority, a new acceptance
+gate, a substitute for mechanical validation, or a separate standards regime for tests.
