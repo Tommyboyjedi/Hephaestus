@@ -23,7 +23,13 @@ class FocusedSubdivisionAgent:
         self.calls.append((assignment.role, focus["id"]))
         if assignment.phase == "behaviour_split":
             self.splits += 1
-            return self._split(raw)
+            failure = raw["subdivision_failure"]
+            assert failure["correction"] == 1
+            assert failure["kind"] == "invalid_report"
+            assert not raw["missing_trace_ids"]
+            parent = Behaviour(focus["id"], focus["given"], focus["when"], focus["then"],
+                               tuple(focus["request_refs"]))
+            return self._split(parent)
         assert assignment.role == Role.TESTER
         assert "FOCUSED COMMISSION" in assignment.prompt
         assert focus["id"] in assignment.prompt
@@ -36,16 +42,10 @@ class FocusedSubdivisionAgent:
         return FileProposal("focused test", (FileChange(path, "class TestValue:\n    def test_value(self) -> None:\n        assert False\n"),),
                             "rationale", trace=trace)
 
-    def _split(self, raw: dict[str, object]) -> BehaviourSpecification:
-        focus = raw["active_behaviour"]
-        failure = raw["subdivision_failure"]
-        assert isinstance(focus, dict) and isinstance(failure, dict)
-        assert failure["correction"] == 1
-        assert failure["kind"] == "invalid_report"
-        assert not raw["missing_trace_ids"]
-        refs = tuple(focus["request_refs"])
-        first = Behaviour("BH-001", focus["given"], focus["when"] + " part one", focus["then"], refs)
-        second = Behaviour("BH-002", focus["given"], focus["when"] + " part two", focus["then"], refs)
+    def _split(self, focus: Behaviour) -> BehaviourSpecification:
+        refs = focus.request_refs
+        first = Behaviour("BH-001", focus.given, focus.when + " part one", focus.then, refs)
+        second = Behaviour("BH-002", focus.given, focus.when + " part two", focus.then, refs)
         if self.mode == "bad_split" or (self.mode == "corrected_split" and self.splits == 1):
             second = Behaviour("BH-002", first.given, first.when, first.then, refs)
         return BehaviourSpecification((first, second), ())
