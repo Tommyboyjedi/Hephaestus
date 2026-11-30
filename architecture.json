@@ -705,6 +705,16 @@
         "data_classes.engineering.workflow_services.WorkflowServices.test_preparation"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "services.review_audit_facts.ReviewAuditFacts",
+      "port": "interfaces.engineering.review_audit_facts_port.ReviewAuditFactsPort",
+      "consumer_module": "services.review_facts",
+      "receiver": "self.audit",
+      "annotation_sites": [
+        "services.review_facts.ReviewFacts.__init__.audit"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -1177,6 +1187,11 @@
     {
       "name": "data_classes.engineering.test_preparation_services.TestPreparationServices",
       "reason": "Immutable abstract dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.red_gate_evidence.RedGateEvidence",
+      "reason": "Immutable controller-owned verification evidence.",
       "methods": []
     }
   ]

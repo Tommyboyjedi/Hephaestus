@@ -24,3 +24,20 @@ contradict approved policy and are invalid. Never relabel a mechanical assertion
 Use semantic only for a genuine judgement not decided by a mechanical fact. Controller-resolved references
 establish provenance, not semantic correctness. A valid negative judgement is a binding veto.
 An invalid factual claim is a report defect, not permission to normalize or approve."""
+    preflight: str = """PREFLIGHT ONLY — implementation has NOT been commissioned.
+Your decision is whether the design and proposed frozen tests are ready for implementation.
+The controller-owned red_gate records actual command status, expected nonzero codes,
+structured assessment and gate acceptance. Red assertions for absent new behaviour are
+required now, not a defect. approved_source_paths may name files that do not yet exist.
+Do not demand final green tests, implementation source, or final implementation evidence.
+Evaluate every engineering criterion at this lifecycle stage: existing code, proposed design,
+actual tests and readiness. Approval means ready to implement, not final product acceptance.
+Reject genuine test-oracle errors, missing behaviours, invalid tests and design defects.
+An accepted mechanical red gate is not proof of correct test expectations.
+A preflight TDD audit_discrepancy must identify an actual contradiction:
+subject red_exit_code (actual exit outside expected codes), red_report_defects (recorded
+structured defects), or red_gate_integrity (specific evidence that the controller's recorded
+assessment is wrong). Cite the relevant red record or assignment field. Use the integrity
+subject only for concrete counterevidence, never merely a nonzero expected red exit.
+Use semantic for a genuine test-adequacy or design judgement, with specific evidence.
+A valid veto remains binding. Do not approve simply to satisfy report correction."""

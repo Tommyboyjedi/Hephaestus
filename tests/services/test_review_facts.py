@@ -18,6 +18,7 @@ from hephaestus.enums.failure_kind import FailureKind
 from hephaestus.enums.role import Role
 from hephaestus.factories.composition import Composition
 from hephaestus.services.journal import Journal
+from hephaestus.services.review_audit_facts import ReviewAuditFacts
 from hephaestus.services.review_facts import ReviewFacts
 
 
@@ -35,10 +36,10 @@ class TestReviewFacts:
         claim = ReviewClaim("Missing command binding", "ENG-003", ClaimKind.MISSING_BINDING,
                             "entrypoints.demo_command.DemoCommand", "architecture.json",
                             "0")
-        result = ReviewFacts(RegistryReader()).check(request_record, self._report(claim))
+        result = ReviewFacts(RegistryReader(), ReviewAuditFacts()).check(request_record, self._report(claim))
         assert result is not None and result[0] == FailureKind.FACT
         assert "binding exists" in result[1]
-        assert ReviewFacts(RegistryReader()).check(request_record, self._report(
+        assert ReviewFacts(RegistryReader(), ReviewAuditFacts()).check(request_record, self._report(
             replace(claim, subject="services.absent.Missing"))) == (
                 FailureKind.AUDIT_DISPUTE, "Claim conflicts with established intake audit: services.absent.Missing")
 
@@ -55,7 +56,7 @@ class TestReviewFacts:
     ])
     def test_invalid_provenance(self, request_record: RoleRequest, path: str, locator: str) -> None:
         claim = ReviewClaim("defect", "ENG-003", ClaimKind.SEMANTIC, "subject", path, locator)
-        result = ReviewFacts(RegistryReader()).check(request_record, self._report(claim))
+        result = ReviewFacts(RegistryReader(), ReviewAuditFacts()).check(request_record, self._report(claim))
         assert result is not None and result[0] == FailureKind.FACT
 
     @pytest.mark.parametrize(("path", "locator"), [
@@ -66,7 +67,7 @@ class TestReviewFacts:
             red_evidence=('{"code":1,"output":"ImportError"}',),
             verification_logs=('{"code":0,"output":"passed"}',)))
         claim = ReviewClaim("defect", "ENG-003", ClaimKind.SEMANTIC, "subject", path, locator)
-        assert ReviewFacts(RegistryReader()).check(request_record, self._report(claim)) is None
+        assert ReviewFacts(RegistryReader(), ReviewAuditFacts()).check(request_record, self._report(claim)) is None
         assert list(request_record.journal.root.glob("*-review-citation.json"))
 
     def test_pending_implementation_is_not_a_preflight_defect(self, request_record: RoleRequest) -> None:
@@ -75,7 +76,7 @@ class TestReviewFacts:
             phase="preflight", approved_source_paths=(target,)))
         claim = ReviewClaim("missing implementation", "ENG-003", ClaimKind.MISSING_FILE,
                             target, "@assignment", "approved_source_paths")
-        result = ReviewFacts(RegistryReader()).check(request_record, self._report(claim))
+        result = ReviewFacts(RegistryReader(), ReviewAuditFacts()).check(request_record, self._report(claim))
         assert result is not None and "intentionally pending" in result[1]
 
     def _report(self, claim: ReviewClaim) -> Review:

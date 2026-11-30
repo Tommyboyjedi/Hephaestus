@@ -63,6 +63,7 @@ from hephaestus.services.quality_plan import QualityPlan
 from hephaestus.services.registry_update import RegistryUpdate
 from hephaestus.services.repository_context_builder import RepositoryContextBuilder
 from hephaestus.services.repository_index import RepositoryIndex
+from hephaestus.services.review_audit_facts import ReviewAuditFacts
 from hephaestus.services.review_facts import ReviewFacts
 from hephaestus.services.role_authority import RoleAuthority
 from hephaestus.services.role_reports import RoleReports
@@ -99,7 +100,7 @@ class Composition:
         traceability = BehaviourTraceability()
         verification = VerificationRunner(VerificationServices(verifier, self.inventory, PytestRedEvidence(self.limits), self.limits))
         team = EngineeringTeam(invocation, TeamServices(
-            verification, reports, authority, self.limits, ReviewFacts(RegistryReader()),
+            verification, reports, authority, self.limits, ReviewFacts(RegistryReader(), ReviewAuditFacts()),
             VetoLedger(self.inventory), traceability))
         repository = GitRepository(self.limits, self.inventory)
         standards = Standards(self.syntax(), self.contracts())

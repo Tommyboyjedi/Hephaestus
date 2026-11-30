@@ -15,6 +15,7 @@ from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.data_classes.repository.checkpoint import Checkpoint
 from hephaestus.data_classes.repository.manifest import Manifest
+from hephaestus.data_classes.verification.red_gate_evidence import RedGateEvidence
 from hephaestus.enums.role import Role
 from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.interfaces.engineering.team_port import TeamPort
@@ -96,7 +97,8 @@ class Recovery:
             request.journal.record_escalation(Blocker(Role.TESTER.value, reason))
             raise EngineeringError(reason)
         code = assessment.code
-        context = replace(request.context, phase="recovery_preflight",
+        gate = RedGateEvidence(assessment, request.job.policy.red_codes, code in request.job.policy.red_codes)
+        context = replace(request.context, phase="recovery_preflight", red_gate=gate,
                           red_evidence=request.journal.verification_logs(1),
                           candidate_diff=self.services.repository.diff(request.baseline, request.root))
         review = self.team.role(RoleRequest(Role.REVIEWER, request.root, request.journal, context,

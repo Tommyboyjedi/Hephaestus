@@ -9,12 +9,14 @@ from hephaestus.data_classes.reports.review_claim import ReviewClaim
 from hephaestus.enums.claim_kind import ClaimKind
 from hephaestus.enums.failure_kind import FailureKind
 from hephaestus.exceptions.engineering_error import EngineeringError
+from hephaestus.interfaces.engineering.review_audit_facts_port import ReviewAuditFactsPort
 from hephaestus.interfaces.validation.registry_port import RegistryPort
 
 
 class ReviewFacts:
-    def __init__(self, registry: RegistryPort) -> None:
+    def __init__(self, registry: RegistryPort, audit: ReviewAuditFactsPort) -> None:
         self.registry = registry
+        self.audit = audit
 
     def check(self, request: RoleRequest, review: Review) -> tuple[FailureKind, str] | None:
         if tuple(item.finding for item in review.claims) != review.findings:
@@ -81,7 +83,7 @@ class ReviewFacts:
         if claim.kind == ClaimKind.FACTORY_PROHIBITED:
             return FailureKind.FACT, "Approved policy permits concrete construction at the composition root"
         if claim.kind == ClaimKind.AUDIT_DISCREPANCY:
-            return FailureKind.AUDIT_DISPUTE, "Unresolved claimed audit discrepancy: " + claim.finding
+            return self.audit.check(request, claim)
         if claim.kind == ClaimKind.MISSING_BINDING:
             return self._binding(request, claim)
         if claim.kind == ClaimKind.MISSING_FILE:

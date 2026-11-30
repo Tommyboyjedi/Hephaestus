@@ -12,6 +12,7 @@ from hephaestus.data_classes.reports.request_span import RequestSpan
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.test_assessment import TestAssessment
 from hephaestus.data_classes.repository.authority_documents import AuthorityDocuments
+from hephaestus.data_classes.verification.red_gate_evidence import RedGateEvidence
 
 
 @dataclass(frozen=True)
@@ -52,3 +53,4 @@ class EvidenceContext:
     developer_trace: tuple[BehaviourTrace, ...] = ()
     request_index: tuple[RequestSpan, ...] = ()
     rejected_tests: FileProposal | None = None
+    red_gate: RedGateEvidence | None = None

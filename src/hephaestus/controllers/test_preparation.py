@@ -12,6 +12,7 @@ from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.role_failure import RoleFailure
 from hephaestus.data_classes.verification.red_assessment import RedAssessment
 from hephaestus.enums.failure_kind import FailureKind
+from hephaestus.data_classes.verification.red_gate_evidence import RedGateEvidence
 from hephaestus.enums.role import Role
 from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.interfaces.engineering.team_port import TeamPort
@@ -44,10 +45,12 @@ class TestPreparation:
             workspace.assert_frozen(request.frozen)
             if not assessment.structured or (
                     not assessment.defects and assessment.code in request.job.policy.red_codes):
-                feedback = None if assessment.code in request.job.policy.red_codes else Feedback(
+                accepted = assessment.code in request.job.policy.red_codes
+                gate = RedGateEvidence(assessment, request.job.policy.red_codes, accepted)
+                feedback = None if accepted else Feedback(
                     "New tests did not produce expected red result")
                 return replace(request, frozen=workspace.freeze_tests(), context=replace(
-                    context, test_rationale=tests.description, test_trace=tests.trace, red_evidence=logs,
+                    context, test_rationale=tests.description, test_trace=tests.trace, red_evidence=logs, red_gate=gate,
                     report_correction="", feedback=feedback, rejected_tests=None))
             diagnostic = "; ".join((*assessment.defects,
                 f"Red exit code {assessment.code}; expected {request.job.policy.red_codes}"))

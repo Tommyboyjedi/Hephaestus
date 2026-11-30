@@ -31,6 +31,8 @@ class PromptRenderer:
         mode = modes.get(phase, mode)
         claims = ReviewClaimPrompt().text if role == Role.REVIEWER and phase not in (
             "consultation", "recovery_diagnosis") else ""
+        if role == Role.REVIEWER and phase in ("preflight", "recovery_preflight"):
+            claims += "\n\n" + ReviewClaimPrompt().preflight
         trace = SpecificationPrompt().downstream if phase in (
             "design", "test_design", "recovery_test_design", "recovery_design", "implementation",
             "implementation_step", "preflight", "recovery_preflight", "test_review", "final_review") else ""
