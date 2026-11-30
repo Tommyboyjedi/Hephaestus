@@ -1,6 +1,8 @@
 from dataclasses import replace
 
-from hephaestus.data_classes.engineering.assignment_campaign_services import AssignmentCampaignServices
+from hephaestus.data_classes.engineering.assignment_campaign_services import (
+    AssignmentCampaignServices,
+)
 from hephaestus.data_classes.engineering.delivery_request import DeliveryRequest
 from hephaestus.data_classes.engineering.registry_update_request import RegistryUpdateRequest
 from hephaestus.data_classes.engineering.role_request import RoleRequest

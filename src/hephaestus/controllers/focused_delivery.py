@@ -59,6 +59,7 @@ class FocusedDelivery:
             request.workspace.apply(Role.DEVELOPER, proposal)
             request.workspace.assert_frozen(request.frozen)
             digest = request.workspace.current_manifest().fingerprint
+            result: BehaviourCheck | BehaviourSubdivision
             if digest in rejected:
                 result = BehaviourCheck(role.evidence, "Previously rejected implementation repeated")
             else:

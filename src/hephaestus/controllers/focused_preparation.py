@@ -2,7 +2,9 @@ import json
 from dataclasses import asdict, replace
 
 from hephaestus.data_classes.engineering.delivery_request import DeliveryRequest
-from hephaestus.data_classes.engineering.focused_preparation_services import FocusedPreparationServices
+from hephaestus.data_classes.engineering.focused_preparation_services import (
+    FocusedPreparationServices,
+)
 from hephaestus.data_classes.engineering.registry_update_request import RegistryUpdateRequest
 from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.engineering.standards_request import StandardsRequest
@@ -51,8 +53,8 @@ class FocusedPreparation:
                 self.services.registry.apply(request.root, RegistryUpdateRequest(
                     checkpoint.path, plan, request.job.policy, preserve_existing=True))
             except (EngineeringError, ValueError, TypeError, KeyError) as error:
-                correction = self._reject(role, RoleFailure(
-                    FailureKind.DESIGN_ARTIFACT, Role.ARCHITECT, "design", str(error), result.rejections), checkpoint)
+                correction = self._reject(role, (RoleFailure(
+                    FailureKind.DESIGN_ARTIFACT, Role.ARCHITECT, "design", str(error), result.rejections), checkpoint))
                 if isinstance(correction, BehaviourSubdivision):
                     return correction
                 role = correction
@@ -94,7 +96,7 @@ class FocusedPreparation:
                     return replace(request, context=context, frozen=frozen)
                 diagnostic = "Invalid focused red evidence: " + "; ".join(assessment.defects) + f"; code={assessment.code}"
             correction = self._reject(replace(role, evidence=replace(role.evidence, rejected_tests=tests, red_evidence=logs)),
-                RoleFailure(FailureKind.TEST_ARTIFACT, Role.TESTER, "test_design", diagnostic, result.rejections), checkpoint)
+                (RoleFailure(FailureKind.TEST_ARTIFACT, Role.TESTER, "test_design", diagnostic, result.rejections), checkpoint))
             if isinstance(correction, BehaviourSubdivision):
                 return correction
             role = correction
@@ -103,7 +105,8 @@ class FocusedPreparation:
         return RoleRequest(phase[0], request.root, request.journal, replace(request.context, phase=phase[1]),
                            request.job.policy, request.workspace)
 
-    def _reject(self, role: RoleRequest, failure: RoleFailure, checkpoint: Checkpoint) -> RoleRequest | BehaviourSubdivision:
+    def _reject(self, role: RoleRequest, rejection: tuple[RoleFailure, Checkpoint]) -> RoleRequest | BehaviourSubdivision:
+        failure, checkpoint = rejection
         role.journal.record("role-failure", json.dumps(asdict(failure)))
         self.services.checkpoints.restore(role.root, checkpoint)
         if role.workspace.current_manifest() != checkpoint.manifest:

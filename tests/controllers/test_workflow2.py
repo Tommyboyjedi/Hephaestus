@@ -34,7 +34,7 @@ class TestWorkflow2:
                                      scenario: str, status: str, reason: str) -> None:
         agent = ConsultingAgent(scenario)
         output = tmp_path / "consult"
-        assert Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(WorkflowFixtures.job(repository, output)) == status
+        assert Composition().build_regression_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(WorkflowFixtures.job(repository, output)) == status
         assert agent.calls.count(Role.ARCHITECT) >= 2
         assert (output / "candidate/tests/data_classes/test_old.py").read_text() == "from src.demo.data_classes.value import Value\n\n\nclass TestOld:\n    def test_existing(self) -> None:\n        assert isinstance(Value().value, int)\n"
         if status == "blocked":
@@ -46,7 +46,7 @@ class TestWorkflow2:
     def test_preflight_has_veto(self, repository: Path, tmp_path: Path) -> None:
         agent = PreflightRejectingAgent()
         output = tmp_path / "preflight"
-        assert Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(WorkflowFixtures.job(repository, output)) == "blocked"
+        assert Composition().build_regression_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(WorkflowFixtures.job(repository, output)) == "blocked"
         assert Role.DEVELOPER not in agent.calls
         report = json.loads((output / "escalation.json").read_text())
         assert report["source"] == "reviewer"
@@ -56,7 +56,7 @@ class TestWorkflow2:
     def test_verification_cannot_mutate_tracked_inputs(self, repository: Path, tmp_path: Path) -> None:
         agent = ScriptedAgent()
         output = tmp_path / "mutation"
-        result = Composition().build_workflow(TracedFixtureAgent(agent), MutatingVerifier()).run(WorkflowFixtures.job(repository, output))
+        result = Composition().build_regression_workflow(TracedFixtureAgent(agent), MutatingVerifier()).run(WorkflowFixtures.job(repository, output))
         assert result == "blocked"
         assert not agent.calls
         assert "Verifier modified tracked inputs" in (output / "escalation.json").read_text()
@@ -67,7 +67,7 @@ class TestWorkflow2:
             repository: Path, tmp_path: Path, excessive: bool) -> None:
         agent = ScriptedAgent()
         output = tmp_path / "evidence"
-        status = Composition().build_workflow(TracedFixtureAgent(agent), LongEvidenceVerifier(excessive)).run(WorkflowFixtures.job(repository, output))
+        status = Composition().build_regression_workflow(TracedFixtureAgent(agent), LongEvidenceVerifier(excessive)).run(WorkflowFixtures.job(repository, output))
         if excessive:
             assert status == "blocked"
             assert Role.DEVELOPER not in agent.calls
@@ -87,7 +87,7 @@ class TestWorkflow2:
         assignment = WorkflowFixtures.job(repository, output)
         assignment = replace(assignment, policy=replace(assignment.policy, authority=("src/policy.md",)))
         agent = PolicyAwareAgent()
-        assert Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(assignment) == (
+        assert Composition().build_regression_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(assignment) == (
             "accepted" if exists else "blocked")
         if exists:
             assert len(agent.calls) == 8
@@ -99,7 +99,7 @@ class TestWorkflow2:
             repository: Path, tmp_path: Path) -> None:
         agent = FunctionalVetoAgent()
         output = tmp_path / "test-veto"
-        assert Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(WorkflowFixtures.job(repository, output)) == "blocked"
+        assert Composition().build_regression_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(WorkflowFixtures.job(repository, output)) == "blocked"
         assert agent.calls.count(Role.TESTER) == 2
         assert list(output.glob("*-candidate-repeat.json"))
         assert len(list(output.glob("*-role-veto.json"))) == 1

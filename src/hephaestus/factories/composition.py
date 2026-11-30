@@ -31,12 +31,20 @@ from hephaestus.controllers.verification_runner import VerificationRunner
 from hephaestus.controllers.workflow import Workflow
 from hephaestus.data_classes.architecture.audit_services import AuditServices
 from hephaestus.data_classes.architecture.syntax_services import SyntaxServices
-from hephaestus.data_classes.engineering.assignment_campaign_services import AssignmentCampaignServices
-from hephaestus.data_classes.engineering.behaviour_campaign_services import BehaviourCampaignServices
-from hephaestus.data_classes.engineering.behaviour_verification_services import BehaviourVerificationServices
+from hephaestus.data_classes.engineering.assignment_campaign_services import (
+    AssignmentCampaignServices,
+)
+from hephaestus.data_classes.engineering.behaviour_campaign_services import (
+    BehaviourCampaignServices,
+)
+from hephaestus.data_classes.engineering.behaviour_verification_services import (
+    BehaviourVerificationServices,
+)
 from hephaestus.data_classes.engineering.delivery_services import DeliveryServices
 from hephaestus.data_classes.engineering.focused_delivery_services import FocusedDeliveryServices
-from hephaestus.data_classes.engineering.focused_preparation_services import FocusedPreparationServices
+from hephaestus.data_classes.engineering.focused_preparation_services import (
+    FocusedPreparationServices,
+)
 from hephaestus.data_classes.engineering.intake_services import IntakeServices
 from hephaestus.data_classes.engineering.invocation_services import InvocationServices
 from hephaestus.data_classes.engineering.normalization_services import NormalizationServices

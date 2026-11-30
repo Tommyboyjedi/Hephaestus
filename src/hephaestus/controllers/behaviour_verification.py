@@ -1,6 +1,8 @@
 from dataclasses import replace
 
-from hephaestus.data_classes.engineering.behaviour_verification_services import BehaviourVerificationServices
+from hephaestus.data_classes.engineering.behaviour_verification_services import (
+    BehaviourVerificationServices,
+)
 from hephaestus.data_classes.engineering.delivery_request import DeliveryRequest
 from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.engineering.standards_request import StandardsRequest

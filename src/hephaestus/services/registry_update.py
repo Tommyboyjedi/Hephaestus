@@ -24,9 +24,9 @@ class RegistryUpdate:
             if request.preserve_existing:
                 raise EngineeringError("Cannot establish existing registry integrity") from error
             previous = Registry((), ())
-        if request.preserve_existing:
-            if not set(previous.bindings) <= set(proposed.bindings) or not set(previous.exceptions) <= set(proposed.exceptions):
-                raise EngineeringError("Focused registry update must preserve existing bindings and exceptions")
+        if request.preserve_existing and (not set(previous.bindings) <= set(proposed.bindings)
+                or not set(previous.exceptions) <= set(proposed.exceptions)):
+            raise EngineeringError("Focused registry update must preserve existing bindings and exceptions")
         for entry in proposed.exceptions:
             if entry in previous.exceptions or not entry.methods:
                 continue

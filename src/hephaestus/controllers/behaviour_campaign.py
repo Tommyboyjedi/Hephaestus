@@ -1,7 +1,9 @@
 import json
 from dataclasses import asdict, replace
 
-from hephaestus.data_classes.engineering.behaviour_campaign_services import BehaviourCampaignServices
+from hephaestus.data_classes.engineering.behaviour_campaign_services import (
+    BehaviourCampaignServices,
+)
 from hephaestus.data_classes.engineering.delivery_request import DeliveryRequest
 from hephaestus.data_classes.reports.behaviour_completion import BehaviourCompletion
 from hephaestus.data_classes.reports.behaviour_subdivision import BehaviourSubdivision
