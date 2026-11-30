@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 
 from hephaestus.data_classes.reports.behaviour_trace import BehaviourTrace
-
 from hephaestus.data_classes.reports.evidence_item import EvidenceItem
 from hephaestus.data_classes.reports.review_claim import ReviewClaim
 from hephaestus.data_classes.reports.solid_assessment import SolidAssessment

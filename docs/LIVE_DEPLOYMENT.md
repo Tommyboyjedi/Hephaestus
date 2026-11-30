@@ -122,3 +122,13 @@ its per-role process counts with Shared Bridge evidence. Record actual served-mo
 and input/output tokens from RackAI telemetry, not byte estimates or configured alias.
 A CI scripted-control result is not live model calibration. Report the first failing
 role and preserve all attempts; do not approve normalization merely to move forward.
+
+### Five-role commissioning
+
+The first feature-specific role is now Specificator, following intake and any explicitly
+authorized normalization. Capture the typed behaviour specification and each role's trace,
+including exact requester excerpts, unresolved ambiguity, same-role corrections, and all
+previous on-host and Shared Bridge evidence. Confirm that the specification and original
+request remain unchanged through the run. Do not hand-author a specification or supply
+the scripted control answers to the live model. Review the completeness of the actual
+specification and trace evidence independently; IDs are not proof of semantic correctness.

@@ -5,8 +5,8 @@ from hephaestus.data_classes.engineering.delivery_request import DeliveryRequest
 from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.engineering.standards_request import StandardsRequest
 from hephaestus.data_classes.engineering.step_services import StepServices
-from hephaestus.data_classes.reports.evidence_context import EvidenceContext
 from hephaestus.data_classes.reports.behaviour_trace import BehaviourTrace
+from hephaestus.data_classes.reports.evidence_context import EvidenceContext
 from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.implementation_result import ImplementationResult
 from hephaestus.enums.role import Role

@@ -30,6 +30,14 @@ class TestRecovery:
         assert agent.phases.count("recovery_diagnosis") == int(mode != "proactive")
         assert agent.phases.count("recovery_preflight") == int(mode != "proactive")
         assert len(list(output.glob("*-implementation-step.json"))) == 2
+        frozen = json.loads(next(output.glob("*-behaviour-specification.json")).read_text())
+        for path in output.glob("*-input.json"):
+            item = json.loads(path.read_text())
+            if item["phase"] not in ("intake_review", "specification"):
+                assert item["specification"] == frozen
+        final = next(json.loads(p.read_text()) for p in output.glob("*-reviewer-input.json")
+                     if json.loads(p.read_text())["phase"] == "final_review")
+        assert final["test_trace"] and final["developer_trace"]
         assert bool(list(output.glob("*-scope-bound.json"))) == (mode == "bound_recovery")
         assert "label: str = 'ready'" in (output / "candidate/src/demo/data_classes/value.py").read_text()
         assert "value: int = 1" in (root / "src/demo/data_classes/value.py").read_text()

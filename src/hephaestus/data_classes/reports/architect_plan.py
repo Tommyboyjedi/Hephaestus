@@ -1,9 +1,8 @@
 from dataclasses import dataclass
 
-from hephaestus.data_classes.reports.behaviour_trace import BehaviourTrace
-
 from hephaestus.data_classes.architecture.contract import Contract
 from hephaestus.data_classes.reports.behaviour_step import BehaviourStep
+from hephaestus.data_classes.reports.behaviour_trace import BehaviourTrace
 
 
 @dataclass(frozen=True)
