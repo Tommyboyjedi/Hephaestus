@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from hephaestus.configuration.engineering_limits import EngineeringLimits
+from hephaestus.interfaces.engineering.review_facts_port import ReviewFactsPort
 from hephaestus.interfaces.engineering.role_authority_port import RoleAuthorityPort
 from hephaestus.interfaces.engineering.role_reports_port import RoleReportsPort
 from hephaestus.interfaces.repository.inventory_port import InventoryPort
@@ -14,3 +15,4 @@ class TeamServices:
     authority: RoleAuthorityPort
     inventory: InventoryPort
     limits: EngineeringLimits
+    facts: ReviewFactsPort

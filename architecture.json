@@ -374,7 +374,8 @@
       "annotation_sites": [
         "data_classes.architecture.audit_services.AuditServices.registry",
         "services.registry_update.RegistryUpdate.__init__.registry",
-        "validators.contract_inspection.ContractInspection.__init__.registry"
+        "validators.contract_inspection.ContractInspection.__init__.registry",
+        "services.review_facts.ReviewFacts.__init__.registry"
       ],
       "additional_consumers": [
         {
@@ -383,6 +384,10 @@
         },
         {
           "module": "validators.contract_inspection",
+          "receiver": "self.registry"
+        },
+        {
+          "module": "services.review_facts",
           "receiver": "self.registry"
         }
       ]
@@ -577,6 +582,16 @@
       "receiver": "self.invocation",
       "annotation_sites": [
         "controllers.engineering_team.EngineeringTeam.__init__.invocation"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.review_facts.ReviewFacts",
+      "port": "interfaces.engineering.review_facts_port.ReviewFactsPort",
+      "consumer_module": "controllers.engineering_team",
+      "receiver": "self.services.facts",
+      "annotation_sites": [
+        "data_classes.engineering.team_services.TeamServices.facts"
       ],
       "additional_consumers": []
     }
@@ -985,6 +1000,21 @@
     {
       "name": "data_classes.engineering.invocation_services.InvocationServices",
       "reason": "Immutable typed failure, provenance or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "enums.claim_kind.ClaimKind",
+      "reason": "Immutable evidence classification, record or prompt configuration.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.review_claim.ReviewClaim",
+      "reason": "Immutable evidence classification, record or prompt configuration.",
+      "methods": []
+    },
+    {
+      "name": "configuration.review_claim_prompt.ReviewClaimPrompt",
+      "reason": "Immutable evidence classification, record or prompt configuration.",
       "methods": []
     }
   ]

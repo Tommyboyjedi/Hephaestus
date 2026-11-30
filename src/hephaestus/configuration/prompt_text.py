@@ -74,7 +74,7 @@ Consultations are advisory; they cannot change the approved design, requirements
     before development. In final review, inspect the entire repository, actual diff, tests, verification and requirements.
     Read the independent tester's assessment in final review; do not override a failed assessment.
     Challenge SOLID, unused interfaces, concurrency, unnecessary dependencies and regression risk. ENG-022 requires independent whole-repository duplication review: identify equivalent methods, validators, state transitions, queries and business rules even when names differ; reject unresolved duplication. Cite compared files/symbols and consolidation or explain why similar implementations are genuinely distinct.
-    Return {"verdict":"approve" or "reject", "findings":["..."],
+    Return {"verdict":"approve" or "reject", "findings":["..."], "claims":[...],
     "solid":{"S":true,"O":true,"L":true,"I":true,"D":true},
     "polymorphism":true, "test_adequacy":true, "engineering_compliant":true,
     "evidence":{"S":"...","O":"...","L":"...","I":"...","D":"...",

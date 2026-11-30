@@ -5,6 +5,7 @@ from hephaestus.configuration.intake_prompt import IntakePrompt
 from hephaestus.configuration.normalization_prompt import NormalizationPrompt
 from hephaestus.configuration.prompt_text import PromptText
 from hephaestus.configuration.recovery_prompt import RecoveryPrompt
+from hephaestus.configuration.review_claim_prompt import ReviewClaimPrompt
 from hephaestus.data_classes.reports.evidence_context import EvidenceContext
 from hephaestus.enums.role import Role
 
@@ -25,7 +26,9 @@ class PromptRenderer:
                  "recovery_test_design": recovery.tests, "implementation_step": recovery.implementation,
                  "recovery_preflight": recovery.preflight}
         mode = modes.get(phase, mode)
-        return self.text.COMMON + "\n\n" + self.text.ROLES[role] + "\n\n" + mode
+        claims = ReviewClaimPrompt().text if role == Role.REVIEWER and phase not in (
+            "consultation", "recovery_diagnosis") else ""
+        return "\n\n".join((self.text.COMMON, self.text.ROLES[role], mode, claims))
 
     def render(self, role: Role, evidence: EvidenceContext) -> str:
         return self.system_prompt(role, evidence.phase) + (

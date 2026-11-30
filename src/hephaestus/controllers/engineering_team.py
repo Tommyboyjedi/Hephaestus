@@ -8,6 +8,7 @@ from hephaestus.data_classes.engineering.verification_request import Verificatio
 from hephaestus.data_classes.reports.blocker import Blocker
 from hephaestus.data_classes.reports.consultation import Consultation
 from hephaestus.data_classes.reports.escalation import Escalation
+from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_failure import RoleFailure
 from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.enums.failure_kind import FailureKind
@@ -35,6 +36,9 @@ class EngineeringTeam:
                 journal.record("role-failure", json.dumps(asdict(event)))
                 if role == Role.REVIEWER:
                     journal.record("review-report-rejected", json.dumps(diagnostic))
+                if kind == FailureKind.AUDIT_DISPUTE:
+                    journal.record_escalation(Blocker(role.value, diagnostic))
+                    raise EngineeringError(diagnostic)
                 if corrections >= self.services.limits.report_corrections:
                     label = "Review report" if role == Role.REVIEWER else role.value + " report"
                     journal.record_escalation(Blocker(role.value, label + " correction exhausted: " + diagnostic))
@@ -79,7 +83,7 @@ class EngineeringTeam:
             self.services.authority.escalation(request.role, response)
         except EngineeringError as error:
             return FailureKind.AUTHORITY, str(error)
-        return None
+        return self.services.facts.check(request, response) if isinstance(response, Review) else None
 
     def verify(self, request: VerificationRequest) -> int:
         root, journal = request.root, request.journal

@@ -7,4 +7,5 @@ class FailureKind(StrEnum):
     FACT = "invalid_fact"
     AUTHORITY = "authority"
     INTEGRITY = "integrity"
+    AUDIT_DISPUTE = "audit_dispute"
     BUDGET = "budget_exhausted"

@@ -2,7 +2,9 @@ from dataclasses import replace
 
 from hephaestus.data_classes.engineering.assignment import Assignment
 from hephaestus.data_classes.reports.review import Review
+from hephaestus.data_classes.reports.review_claim import ReviewClaim
 from hephaestus.data_classes.reports.role_response import RoleResponse
+from hephaestus.enums.claim_kind import ClaimKind
 from tests.controllers.scripted_agent import ScriptedAgent
 
 
@@ -25,7 +27,9 @@ class ReviewCorrectionAgent:
             assert "Contradictory reviewer approval" in assignment.prompt
             assert "independently re-inspect" in assignment.prompt
             if self.mode == "reject":
-                return replace(report, verdict="reject", findings=("Actual deficiency",))
+                return replace(report, verdict="reject", findings=("Actual deficiency",), claims=(
+                ReviewClaim("Actual deficiency", "S", ClaimKind.SEMANTIC, "Value",
+                            "src/demo/data_classes/value.py", "class Value:"),))
             if self.mode != "persistent":
                 return report
         if self.mode == "false_check":

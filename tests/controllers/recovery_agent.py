@@ -7,7 +7,9 @@ from hephaestus.data_classes.reports.file_change import FileChange
 from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.review import Review
+from hephaestus.data_classes.reports.review_claim import ReviewClaim
 from hephaestus.data_classes.reports.role_response import RoleResponse
+from hephaestus.enums.claim_kind import ClaimKind
 from tests.controllers.scripted_agent import ScriptedAgent
 
 
@@ -34,10 +36,14 @@ class RecoveryAgent:
         report = self.original.execute(assignment)
         if phase == "recovery_preflight" and self.mode == "preflight_veto":
             assert isinstance(report, Review)
-            return replace(report, verdict="reject", findings=("Unsound recovery",))
+            return replace(report, verdict="reject", findings=("Unsound recovery",), claims=(
+                ReviewClaim("Unsound recovery", "S", ClaimKind.SEMANTIC, "Value",
+                            "src/demo/data_classes/value.py", "class Value:"),))
         if phase == "final_review" and self.mode == "persistent":
             assert isinstance(report, Review)
-            return replace(report, verdict="reject", findings=("Unresolved failure",))
+            return replace(report, verdict="reject", findings=("Unresolved failure",), claims=(
+                ReviewClaim("Unresolved failure", "S", ClaimKind.SEMANTIC, "Value",
+                            "src/demo/data_classes/value.py", "class Value:"),))
         return report
 
     def _plan(self, phase: str) -> ArchitectPlan:

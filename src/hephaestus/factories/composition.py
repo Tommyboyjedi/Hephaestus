@@ -18,8 +18,8 @@ from hephaestus.controllers.delivery import Delivery
 from hephaestus.controllers.engineering_team import EngineeringTeam
 from hephaestus.controllers.normalization import Normalization
 from hephaestus.controllers.recovery import Recovery
-from hephaestus.controllers.role_invocation import RoleInvocation
 from hephaestus.controllers.repository_intake import RepositoryIntake
+from hephaestus.controllers.role_invocation import RoleInvocation
 from hephaestus.controllers.step_delivery import StepDelivery
 from hephaestus.controllers.workflow import Workflow
 from hephaestus.data_classes.architecture.audit_services import AuditServices
@@ -56,6 +56,7 @@ from hephaestus.services.quality_plan import QualityPlan
 from hephaestus.services.registry_update import RegistryUpdate
 from hephaestus.services.repository_context_builder import RepositoryContextBuilder
 from hephaestus.services.repository_index import RepositoryIndex
+from hephaestus.services.review_facts import ReviewFacts
 from hephaestus.services.role_authority import RoleAuthority
 from hephaestus.services.role_reports import RoleReports
 from hephaestus.services.workspace import Workspace
@@ -88,7 +89,7 @@ class Composition:
         codec, prompts = ReportCodec(PayloadParser()), PromptRenderer(PromptText())
         invocation = RoleInvocation(agent, InvocationServices(self.inventory, prompts, codec, self.limits))
         team = EngineeringTeam(invocation, TeamServices(
-            verifier, reports, authority, self.inventory, self.limits))
+            verifier, reports, authority, self.inventory, self.limits, ReviewFacts(RegistryReader())))
         repository = GitRepository(self.limits, self.inventory)
         standards = Standards(self.syntax(), self.contracts())
         compliance = self.compliance()
