@@ -33,6 +33,8 @@ class PromptRenderer:
             "consultation", "recovery_diagnosis") else ""
         if role == Role.REVIEWER and phase in ("preflight", "recovery_preflight"):
             claims += "\n\n" + ReviewClaimPrompt().preflight
+        if role == Role.REVIEWER and phase == "final_review":
+            claims += "\n\n" + ReviewClaimPrompt().final_review
         trace = SpecificationPrompt().downstream if phase in (
             "design", "test_design", "recovery_test_design", "recovery_design", "implementation",
             "implementation_step", "preflight", "recovery_preflight", "test_review", "final_review") else ""

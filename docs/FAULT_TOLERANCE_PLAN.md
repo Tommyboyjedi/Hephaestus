@@ -173,3 +173,13 @@ proposal and actual logs. Existing tests, requirement IDs and design remain immu
 A real Reviewer rejection remains binding. A wrong expected value may be hidden behind
 an otherwise valid red assertion, and requires independent semantic judgement; neither
 JUnit nor provenance validation solves that problem automatically.
+
+### PR #6 lifecycle interpretation
+
+At 12f3d9c the first live structured red gate passed, yet Reviewer interpreted expected
+assertion failures as ENG-014 audit discrepancies. Preserve the actual controller red-gate
+assessment in the assignment; explicitly distinguish preflight readiness from final acceptance.
+Do not turn arbitrary semantic findings into factual claims or automatically approve invalid
+reports. Require exact mechanical predicates for red-gate discrepancies, correct contradicted
+predicates with the existing same-role correction, and preserve the operator escalation for
+unresolved integrity disputes and the existing valid veto ledger.

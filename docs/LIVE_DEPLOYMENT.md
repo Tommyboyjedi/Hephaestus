@@ -151,3 +151,10 @@ check Unicode expectations against Python str.lower semantics, existing-only tes
 the typed method/registry constraints. Do not treat a clean assertion-only red run as
 proof that every expected result is correct. Keep task, original fixture, runtime and
 mandatory engineering gates unchanged.
+
+The next qualification must retain the preflight red_gate assignment field and both phase-specific
+prompts. Verify that expected assertion failures and pending implementation are not treated as
+final verification failures. Capture any red_exit_code, red_report_defects or red_gate_integrity
+claim and the controller's actual disposition; semantic vetoes remain authoritative. If the run
+reaches implementation, retain current green verification and final acceptance separately from
+historical red evidence. Never bypass a veto or alter the smoke task to make it pass.

@@ -68,6 +68,10 @@ class TestSmokeWorkflow:
         assert "typed test\nmethods." in constraints
         assert set(spans) == set(specification["constraint_refs"]) | {
             ref for item in specification["behaviours"] for ref in item["request_refs"]}
+        preflight = next(json.loads(p.read_text()) for p in output.glob("*-reviewer-input.json")
+                         if json.loads(p.read_text())["phase"] == "preflight")
+        assert preflight["red_gate"] == {"assessment": {"code": 1, "structured": True, "defects": []},
+                                         "expected_codes": [1], "accepted": True}
         assert measured["roles"]["developer"]["role_attempts"] == 1
         assert measured["roles"]["developer"]["pi_calls"] == 0
         assert measured["token_usage"] is None

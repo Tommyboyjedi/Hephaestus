@@ -11,8 +11,8 @@ from hephaestus.data_classes.reports.feedback import Feedback
 from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.role_failure import RoleFailure
 from hephaestus.data_classes.verification.red_assessment import RedAssessment
-from hephaestus.enums.failure_kind import FailureKind
 from hephaestus.data_classes.verification.red_gate_evidence import RedGateEvidence
+from hephaestus.enums.failure_kind import FailureKind
 from hephaestus.enums.role import Role
 from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.interfaces.engineering.team_port import TeamPort

@@ -41,3 +41,9 @@ assessment is wrong). Cite the relevant red record or assignment field. Use the 
 subject only for concrete counterevidence, never merely a nonzero expected red exit.
 Use semantic for a genuine test-adequacy or design judgement, with specific evidence.
 A valid veto remains binding. Do not approve simply to satisfy report correction."""
+    final_review: str = """FINAL ACCEPTANCE ONLY — implementation has been commissioned.
+Historical red_gate and red_evidence establish the earlier TDD red stage; they do not
+establish final success. Assess actual candidate code, frozen tests, the independent
+Tester assessment, verification_codes and verification_logs. All current verification
+commands must pass, every behaviour must be implemented, and all engineering criteria
+must be satisfied. Do not waive a genuine defect because preflight approved the design."""

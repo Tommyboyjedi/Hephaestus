@@ -170,3 +170,15 @@ resolves the address against the pinned candidate or recorded assignment and jou
 content digest. No LLM-generated exact quotation is required. A reference proves provenance
 rather than the truth or relevance of a claim. The absence of approved, not-yet-implemented
 source is expected at preflight, not itself a defect.
+
+### Lifecycle-specific review evidence
+
+Feature and recovery preflight receive a controller-owned red_gate containing the observed
+assessment, configured expected exit codes and acceptance. The preflight prompt evaluates
+readiness to implement; the final prompt evaluates completed implementation and current green
+verification. Historical red evidence is not final verification evidence. A preflight TDD
+audit_discrepancy must identify a concrete mechanical assertion (red_exit_code,
+red_report_defects) or specific contrary evidence about red_gate_integrity. An expected exit
+code or empty recorded defect list contradicts a claim about that recorded field and requires
+bounded report correction, not approval. An unresolved real audit integrity dispute still
+blocks. Independent semantic rejections, including wrong test oracles, remain binding.
