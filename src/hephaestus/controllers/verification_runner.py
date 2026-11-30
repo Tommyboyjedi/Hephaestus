@@ -48,9 +48,12 @@ class VerificationRunner:
                            else self.services.red_evidence.inspect(report, request.test_paths))
             assessment = RedAssessment(result.code, structured, defects)
             if structured:
-                journal.record("red-assessment", json.dumps(asdict(assessment)))
+                phase = "green" if request.require_green else "red"
+                journal.record(phase + "-assessment", json.dumps(asdict(assessment)))
+                if request.require_green:
+                    journal.record("green-selectors", json.dumps(request.test_paths))
                 if report.is_file() and not report.is_symlink() and report.stat().st_size <= self.services.limits.review_chars:
-                    journal.record("red-xml", json.dumps(report.read_bytes().decode("utf-8", errors="replace")))
+                    journal.record(phase + "-xml", json.dumps(report.read_bytes().decode("utf-8", errors="replace")))
         finally:
             shutil.rmtree(target)
         if self.services.inventory.scan(root) != before:

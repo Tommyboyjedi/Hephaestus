@@ -11,3 +11,4 @@ class VerificationRequest:
     command: tuple[str, ...]
     test_paths: tuple[str, ...] = ()
     allow_satisfied: bool = False
+    require_green: bool = False

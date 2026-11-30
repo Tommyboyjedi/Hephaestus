@@ -66,3 +66,16 @@ class TestPytestRedEvidence:
             assert any(diagnostic in message for message in defects)
         else:
             assert not defects
+
+    def test_accumulated_green_rejects_skipped_earlier_method(self, tmp_path: Path) -> None:
+        path = tmp_path / "report.xml"
+        path.write_text(
+            '<testsuites><testsuite tests="2" failures="0" errors="0" skipped="1">'
+            '<testcase file="tests/new.py" classname="tests.new.TestValue" name="test_prior"><skipped/></testcase>'
+            '<testcase file="tests/new.py" classname="tests.new.TestValue" name="test_current"/>'
+            '</testsuite></testsuites>')
+        verifier = PytestRedEvidence(EngineeringLimits())
+        current = "tests/new.py::TestValue::test_current"
+        previous = "tests/new.py::TestValue::test_prior"
+        assert not verifier.inspect_focused(path, ((current,), True, 0))
+        assert any("skipped" in defect for defect in verifier.inspect_focused(path, ((current, previous), True, 0)))

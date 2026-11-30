@@ -17,6 +17,7 @@ from hephaestus.data_classes.reports.role_failure import RoleFailure
 from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.data_classes.reports.test_assessment import TestAssessment
 from hephaestus.data_classes.repository.authority_documents import AuthorityDocuments
+from hephaestus.data_classes.verification.red_assessment import RedAssessment
 from hephaestus.data_classes.verification.red_gate_evidence import RedGateEvidence
 
 
@@ -69,3 +70,4 @@ class EvidenceContext:
     completed_behaviours: tuple[BehaviourCompletion, ...] = ()
     test_selectors: tuple[str, ...] = ()
     already_satisfied: bool = False
+    green_assessment: RedAssessment | None = None

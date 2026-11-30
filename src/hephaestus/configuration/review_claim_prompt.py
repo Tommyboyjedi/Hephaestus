@@ -51,6 +51,7 @@ all completed obligations and current engineering compliance; pending siblings a
 yet commissioned and are not defects solely because they are pending. If parent_closure
 is true independently assess the original parent against the combined children and
 recorded failure. If active_behaviour is absent assess the entire original assignment and
-all completed evidence. All current verification commands must pass. Do not waive genuine
+all completed evidence. All current verification commands must pass; green_assessment
+must establish that every accumulated commissioned test actually ran without skips or failures. Do not waive genuine
 defects because earlier stages approved. A behaviour already satisfied by existing code
 needs genuine independent passing tests, not unnecessary source changes."""

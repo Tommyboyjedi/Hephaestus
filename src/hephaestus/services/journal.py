@@ -20,7 +20,8 @@ class Journal:
         return path
 
     def verification_logs(self, count: int) -> tuple[str, ...]:
-        paths = sorted(self.root.glob("*-verification.json"))[-count:]
+        paths = sorted(self.root.glob("*-verification.json"),
+                       key=lambda path: int(path.name.split("-", 1)[0]))[-count:]
         logs = tuple(path.read_text() for path in paths)
         if len(paths) != count or sum(len(log) for log in logs) > self.limits.review_chars:
             raise EngineeringError("Verification evidence missing or exceeds review budget")

@@ -42,14 +42,27 @@ class BehaviourVerification:
                 raise EngineeringError("Whole repository noncompliant: " + "; ".join(issues))
         except (EngineeringError, SyntaxError) as error:
             return BehaviourCheck(context, str(error))
-        commands = (*policy.verify, policy.red, *self.services.quality.commands(request.root))
-        codes = tuple(self.team.verify(VerificationRequest(request.root, request.journal, command)) for command in commands)
-        evidence = replace(context, verification_codes=codes, verification_logs=request.journal.verification_logs(len(codes)),
+        selectors = tuple(dict.fromkeys((*context.test_selectors, *(
+            selector for item in context.completed_behaviours for selector in item.test_selectors))))
+        if not selectors:
+            raise EngineeringError("Focused acceptance requires commissioned test identities")
+        before = tuple(self.team.verify(VerificationRequest(request.root, request.journal, command))
+                       for command in policy.verify)
+        green = self.team.verify_red(VerificationRequest(request.root, request.journal, policy.red,
+                                                         selectors, allow_satisfied=True, require_green=True))
+        after = tuple(self.team.verify(VerificationRequest(request.root, request.journal, command))
+                      for command in self.services.quality.commands(request.root))
+        codes = (*before, green.code, *after)
+        evidence = replace(context, verification_codes=codes, green_assessment=green,
+                           verification_logs=request.journal.verification_logs(len(codes)),
                            candidate_diff=self.services.repository.diff(request.baseline, request.root),
                            prior_rejections=0, report_correction="", feedback=None)
-        if any(codes):
-            return BehaviourCheck(replace(evidence, feedback=Feedback("Verification failed", codes, logs=evidence.verification_logs)),
-                                  "Current verification failed")
+        if any(codes) or not green.structured or green.defects:
+            diagnostic = "Current verification failed"
+            if not green.structured or green.defects:
+                diagnostic += "; invalid cumulative green evidence: " + "; ".join(green.defects or ("Missing structured pytest results",))
+            return BehaviourCheck(replace(evidence, feedback=Feedback(diagnostic, codes, logs=evidence.verification_logs)),
+                                  diagnostic)
         assessment = self.team.role(RoleRequest(Role.TESTER, request.root, request.journal,
             replace(evidence, phase="test_review"), policy, request.workspace))
         if isinstance(assessment, BehaviourSubdivision):

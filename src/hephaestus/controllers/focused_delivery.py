@@ -87,4 +87,4 @@ class FocusedDelivery:
         assert evidence.active_behaviour is not None
         return BehaviourCompletion(evidence.active_behaviour.id, request.workspace.current_manifest().fingerprint,
             evidence.architecture, evidence.test_selectors, evidence.red_gate, evidence.test_trace,
-            evidence.developer_trace, evidence.verification_codes)
+            evidence.developer_trace, evidence.verification_codes, evidence.green_assessment)

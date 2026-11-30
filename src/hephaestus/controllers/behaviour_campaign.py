@@ -69,7 +69,7 @@ class BehaviourCampaign:
         if isinstance(result, BehaviourSubdivision) or result.diagnostic:
             raise EngineeringError("Original parent behaviour rejected after subdivision: " + identifier)
         completion = BehaviourCompletion(identifier, request.workspace.current_manifest().fingerprint, None,
-                                         (), None, (), (), result.evidence.verification_codes)
+                                         (), None, (), (), result.evidence.verification_codes, result.evidence.green_assessment)
         request.journal.record("parent-closed", json.dumps(asdict(completion)))
         return self._complete(request, completion)
 
