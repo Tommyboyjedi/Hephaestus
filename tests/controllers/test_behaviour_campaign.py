@@ -18,6 +18,7 @@ class TestBehaviourCampaign:
         ("recovery", "accepted"),
         ("implementation", "accepted"),
         ("test_lint", "accepted"),
+        ("test_lint_split", "accepted"),
         ("parent_veto", "blocked"),
         ("integrated_veto", "blocked"),
     ])
@@ -65,6 +66,16 @@ class TestBehaviourCampaign:
             failures = [json.loads(p.read_text()) for p in output.glob("*-role-failure.json")]
             assert len(failures) == 1 and failures[0]["kind"] == "invalid_test_artifact"
             assert "F401" in failures[0]["diagnostic"]
+        if mode == "test_lint_split":
+            first = [call for call in agent.calls if call[2] == "BH-001"]
+            assert first == [("architect", "design", "BH-001"), ("tester", "test_design", "BH-001"),
+                             ("tester", "test_design", "BH-001"), ("specificator", "behaviour_split", "BH-001"),
+                             ("tester", "test_review", "BH-001"), ("reviewer", "final_review", "BH-001")]
+            failures = [json.loads(p.read_text()) for p in output.glob("*-role-failure.json")]
+            assert len(failures) == 2 and all(f["kind"] == "invalid_test_artifact" for f in failures)
+            assert all("F401" in f["diagnostic"] for f in failures)
+            assert "BH-001.1" in identifiers and "BH-001.2" in identifiers
+            assert len(list(output.glob("*-behaviour-rollback.json"))) == 1
         if status == "accepted":
             assert {f"BH-{i:03d}" for i in range(1, 6)} <= set(identifiers)
             assert Composition().compliance().inspect(output / "candidate") == ()

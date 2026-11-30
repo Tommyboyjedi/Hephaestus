@@ -194,3 +194,12 @@ retain both raw submissions and their controller role-failure diagnostics. The P
 does not silently spend a second report correction budget; a successful transport response
 with invalid report content counts as one rejected submission. Do not treat process/bridge
 failures or exhausted retrieval limits as behavioural complexity.
+
+For the next unchanged live run, confirm the provisional Tester lint command precedes red
+and preflight, and test_lint_evidence is available to Reviewer. A rejected lint proposal
+must return to Tester, never Developer; no frozen-test edit is authorized. Confirm any
+subdivision prompt contains only the active parent and parent_request_spans, inherited
+constraints, policy and failure/correction evidence (the full original input is retained
+in the controller journal). If a split is attempted, inspect its actual child scenarios
+as well as its reference IDs. The empty-input behaviour must not expand into unrelated
+ASCII/Unicode siblings. Preserve all earlier evidence; no task or runtime changes.

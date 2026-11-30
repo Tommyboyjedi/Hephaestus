@@ -76,12 +76,14 @@ class FocusedPreparation:
             request.workspace.assert_frozen(Manifest(tuple(
                 item for item in checkpoint.manifest.entries if item.path not in paths)))
             logs: tuple[str, ...] = ()
+            lint = self.team.verify(VerificationRequest(request.root, request.journal, self.services.quality.lint_command()))
+            lint_evidence = request.journal.verification_logs(1)
+            if lint not in (0, 1):
+                raise EngineeringError("Mandatory lint execution failed: " + lint_evidence[0])
             try:
-                self.services.standards.check_tests(StandardsRequest(request.baseline, request.root, paths, (), (), request.scope))
-                lint = self.team.verify(VerificationRequest(request.root, request.journal, self.services.quality.lint_command()))
-                lint_evidence = request.journal.verification_logs(1)
                 if lint:
                     raise EngineeringError("Provisional Tester lint failed: " + lint_evidence[0])
+                self.services.standards.check_tests(StandardsRequest(request.baseline, request.root, paths, (), (), request.scope))
             except (EngineeringError, SyntaxError) as error:
                 diagnostic = str(error)
             else:

@@ -138,3 +138,29 @@ an independent adapter report retry budget. The controller issues one informed c
 a second eligible rejection invokes the Specificator. Process failures, timeouts, context
 retrieval limits and integrity errors retain their separate fail-closed handling. The
 initial unfocused specification/intake retains the established invocation retry mechanism.
+
+### First live behaviour-campaign qualification: preparation and split scope
+
+The 12068b0 qualification demonstrated direct Specificator routing after two Developer
+rejections, but mandatory Ruff discovered four defects in the frozen Tester artifact and
+one in Developer source. The Developer could not legally fix the test defects. The focused
+preparation controller now runs the same mandatory Ruff command against the provisional
+candidate before red evidence and freezing, and retains the successful lint command record
+in test_lint_evidence. A lint violation consumes the Tester's existing correction allowance;
+the rejected test proposal is restored before correction, and two eligible rejections
+route directly to Specificator. Ruff execution errors or verifier integrity failures remain
+terminal rather than being classified as correctable lint defects. Full mandatory quality
+checks still execute after implementation and during parent/global acceptance.
+
+Both live subdivision reports attempted to introduce sibling scenarios and REQ-005 outside
+the empty-input parent's REQ-003/REQ-004. The model's subdivision prompt now contains only
+the failed parent, its exact request spans, inherited constraints and project policy, failure
+and correction evidence. Full original task, tree and authority remain immutable in the
+controller and are supplied to ordinary lifecycle commissions. Subdivision does not expose
+the whole root specification as a fresh decomposition assignment. Child references still
+require exact parent coverage, no foreign IDs, and nonempty unique references per child.
+Diagnostics name allowed, foreign and missing IDs. No controller-authored child semantics,
+automatic reference rewriting or extra retry is introduced. Even correct reference IDs
+cannot prove that proposed children preserve the parent outcome; parent and integrated
+independent assessments remain mandatory. A genuinely atomic parent may be unsplittable;
+the Specificator must escalate rather than invent smaller requirements.
