@@ -17,6 +17,16 @@ class Standards:
     def prepare_design(self, root: Path, plan: ArchitectPlan) -> ArchitectPlan:
         return self.contracts.prepare(root, plan)
 
+    def check_minimal(self, root: Path, paths: tuple[str, ...]) -> None:
+        for name in paths:
+            path = root / Policy.safe_path(name)
+            if path.suffix != ".py" or not path.is_file():
+                continue
+            tree = ast.parse(path.read_text())
+            issues = tuple(issue for issue in self.syntax.inspect(tree) if "ENG-001" in issue)
+            if issues:
+                raise EngineeringError(name + ": " + "; ".join(issues))
+
     def check_tests(self, request: StandardsRequest) -> None:
         self._syntax(request, "test")
         self._structure(request)

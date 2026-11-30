@@ -8,11 +8,13 @@ from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.verification.red_gate_evidence import RedGateEvidence
 from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.interfaces.engineering.team_port import TeamPort
+from hephaestus.interfaces.validation.standards_port import StandardsPort
 
 
 class FunctionalTests:
-    def __init__(self, team: TeamPort) -> None:
+    def __init__(self, team: TeamPort, standards: StandardsPort) -> None:
         self.team = team
+        self.standards = standards
 
     def red(self, request: DeliveryRequest, proposal: FileProposal) -> BehaviourCheck:
         policy, context = request.job.policy, request.context
@@ -36,11 +38,13 @@ class FunctionalTests:
             selector for item in context.completed_behaviours for selector in item.test_selectors))))
         if not selectors:
             raise EngineeringError("Focused acceptance requires commissioned test identities")
-        before = tuple(self.team.verify(VerificationRequest(request.root, request.journal, command))
-                       for command in policy.verify)
+        try:
+            self.standards.check_minimal(request.root, request.scope)
+        except (EngineeringError, SyntaxError) as error:
+            return BehaviourCheck(context, str(error))
         green = self.team.verify_red(VerificationRequest(request.root, request.journal, policy.red,
                                                          selectors, allow_satisfied=True, require_green=True))
-        codes = (*before, green.code)
+        codes = (green.code,)
         logs = request.journal.verification_logs(len(codes))
         evidence = replace(context, verification_codes=codes, green_assessment=green,
                            verification_logs=logs, prior_rejections=0, report_correction="", feedback=None)

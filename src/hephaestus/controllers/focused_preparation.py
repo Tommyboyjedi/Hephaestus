@@ -5,8 +5,8 @@ from hephaestus.data_classes.engineering.delivery_request import DeliveryRequest
 from hephaestus.data_classes.engineering.focused_preparation_services import (
     FocusedPreparationServices,
 )
-from hephaestus.data_classes.engineering.registry_update_request import RegistryUpdateRequest
 from hephaestus.data_classes.engineering.refactor_request import RefactorRequest
+from hephaestus.data_classes.engineering.registry_update_request import RegistryUpdateRequest
 from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
 from hephaestus.data_classes.reports.behaviour_check import BehaviourCheck

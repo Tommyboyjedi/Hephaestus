@@ -58,6 +58,15 @@ class PytestRedEvidence:
             defects.append("No new behavioural assertion failure recorded")
         return tuple(defects)
 
+    def outcomes(self, report: Path) -> tuple[tuple[str, str], ...]:
+        root = ElementTree.fromstring(report.read_bytes())
+        result = []
+        for case in root.findall("testsuite/testcase"):
+            identity = self._selector(case) + ":" + case.get("name", "")
+            status = next((name for name in ("error", "failure", "skipped") if case.findall(name)), "pass")
+            result.append((identity, status))
+        return tuple(sorted(result))
+
     def _selector(self, case: ElementTree.Element) -> str:
         filename = case.get("file", "")
         class_name = case.get("classname", "").rsplit(".", 1)[-1]

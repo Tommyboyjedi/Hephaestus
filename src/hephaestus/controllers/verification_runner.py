@@ -46,7 +46,8 @@ class VerificationRunner:
                 defects = (self.services.red_evidence.inspect_focused(report, (request.test_paths, request.allow_satisfied, result.code))
                            if any("::" in path for path in request.test_paths)
                            else self.services.red_evidence.inspect(report, request.test_paths))
-            assessment = RedAssessment(result.code, structured, defects)
+            outcomes = self.services.red_evidence.outcomes(report) if structured and not defects else ()
+            assessment = RedAssessment(result.code, structured, defects, outcomes)
             if structured:
                 phase = "green" if request.require_green else "red"
                 journal.record(phase + "-assessment", json.dumps(asdict(assessment)))

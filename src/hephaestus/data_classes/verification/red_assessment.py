@@ -6,3 +6,4 @@ class RedAssessment:
     code: int
     structured: bool
     defects: tuple[str, ...] = ()
+    outcomes: tuple[tuple[str, str], ...] = ()

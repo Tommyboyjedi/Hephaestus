@@ -210,7 +210,8 @@
         "data_classes.engineering.recovery_services.RecoveryServices.standards",
         "data_classes.engineering.test_preparation_services.TestPreparationServices.standards",
         "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.standards",
-        "data_classes.engineering.candidate_check_services.CandidateCheckServices.standards"
+        "data_classes.engineering.candidate_check_services.CandidateCheckServices.standards",
+        "controllers.functional_tests.FunctionalTests.__init__.standards"
       ],
       "additional_consumers": [
         {
@@ -232,6 +233,10 @@
         {
           "module": "controllers.candidate_checks",
           "receiver": "self.services.standards"
+        },
+        {
+          "module": "controllers.functional_tests",
+          "receiver": "self.standards"
         }
       ]
     },

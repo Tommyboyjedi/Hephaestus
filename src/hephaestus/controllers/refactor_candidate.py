@@ -1,6 +1,8 @@
 from dataclasses import replace
 
-from hephaestus.data_classes.engineering.refactor_candidate_services import RefactorCandidateServices
+from hephaestus.data_classes.engineering.refactor_candidate_services import (
+    RefactorCandidateServices,
+)
 from hephaestus.data_classes.engineering.refactor_request import RefactorRequest
 from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.reports.behaviour_check import BehaviourCheck

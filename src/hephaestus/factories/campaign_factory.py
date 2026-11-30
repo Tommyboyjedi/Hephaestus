@@ -50,7 +50,7 @@ class CampaignFactory:
         services = self.services
         checks = CandidateChecks(self.team, CandidateCheckServices(
             services.standards, services.compliance, services.quality))
-        functional = FunctionalTests(self.team)
+        functional = FunctionalTests(self.team, services.standards)
         refactor = IncrementalRefactor(self.team, RefactorServices(
             RefactorCandidate(RefactorCandidateServices(
                 checks, services.focused_tests, functional, TestAssertions())), services.checkpoints))

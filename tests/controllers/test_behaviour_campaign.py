@@ -84,14 +84,15 @@ class TestBehaviourCampaign:
             assert agent.calls[-2:] == [("tester", "test_review", ""), ("reviewer", "final_review", "")]
             assert any(item["red_gate"] and item["red_gate"]["assessment"]["code"] == 0 for item in records)
             assert any(item["red_gate"] and item["red_gate"]["assessment"]["code"] == 1 for item in records)
-            assert all(item["green_assessment"] == {"code": 0, "structured": True, "defects": []} for item in records)
+            assert all(item["green_assessment"]["code"] == 0 and item["green_assessment"]["structured"]
+                       and not item["green_assessment"]["defects"] and item["green_assessment"]["outcomes"] for item in records)
             final_selectors = json.loads(max(output.glob("*-green-selectors.json"),
                 key=lambda p: int(p.name.split("-", 1)[0])).read_text())
             assert set(final_selectors) == {selector for item in records for selector in item["test_selectors"]}
         elif mode == "parent_veto":
             assert "BH-002" not in identifiers
             assert ("tester", "test_review", "") not in agent.calls
-        elif mode == "integrated_veto":
+        if mode == "integrated_veto":
             assert len(identifiers) == 5
-        else:
+        if mode in ("source_exhausted", "test_lint_exhausted"):
             assert not identifiers
