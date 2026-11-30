@@ -83,7 +83,7 @@ class TestNormalization:
         job = replace(job, policy=replace(job.policy, verify=(command,), red=command, timeout=60))
         agent = NormalizationAgent("success" if legacy else "intake_veto")
         assert Composition().build_workflow(agent, LocalVerifier(((), 60), SubprocessRunner())).run(job) == "approval_required"
-        assert agent.phases == ([] if legacy else ["intake_review", "intake_challenge"]), "\n".join(p.read_text() for p in sorted(output.glob("*-verification.json")))
+        assert agent.phases == ([] if legacy else ["intake_review"]), "\n".join(p.read_text() for p in sorted(output.glob("*-verification.json")))
         assert json.loads((output / "status.json").read_text()) == {"status": "approval_required"}
         approval = json.loads((output / "approval-required.json").read_text())
         assert approval["revision"] == subprocess.check_output(

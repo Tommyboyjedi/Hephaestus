@@ -3,9 +3,8 @@ from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
 from hephaestus.data_classes.reports.context_request import ContextRequest
 from hephaestus.data_classes.reports.escalation import Escalation
 from hephaestus.data_classes.reports.file_proposal import FileProposal
-from hephaestus.data_classes.reports.intake_challenge import IntakeChallenge
 from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.test_assessment import TestAssessment
 
-type RoleResponse = ArchitectPlan | FileProposal | Review | TestAssessment | Advice | Escalation | RecoveryDiagnosis | ContextRequest | IntakeChallenge
+type RoleResponse = ArchitectPlan | FileProposal | Review | TestAssessment | Advice | Escalation | RecoveryDiagnosis | ContextRequest

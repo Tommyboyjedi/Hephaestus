@@ -2,10 +2,8 @@ import json
 from dataclasses import asdict
 
 from hephaestus.data_classes.reports.context_request import ContextRequest
-from hephaestus.data_classes.reports.intake_challenge import IntakeChallenge
 from hephaestus.data_classes.reports.json_record import JsonRecord
 from hephaestus.data_classes.reports.role_response import RoleResponse
-from hephaestus.data_classes.reports.source_citation import SourceCitation
 from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.interfaces.verification.payload_parser_port import PayloadParserPort
 
@@ -22,8 +20,6 @@ class ReportCodec:
             keys = frozenset(raw)
             if keys == {"context_request"}:
                 return self._context_request(text)
-            if keys == {"assessment", "reason", "citations"}:
-                return self._intake_challenge(text)
             decoders = {
                 frozenset(("design", "contracts", "source_paths", "invariants", "acceptance")):
                     "plan",
@@ -61,16 +57,3 @@ class ReportCodec:
                 and raw["path"] and type(raw["offset"]) is int and raw["offset"] >= 0):
             return ContextRequest(path=raw["path"], offset=raw["offset"])
         raise EngineeringError("Invalid context request: use search or exact path and integer offset")
-
-    def _intake_challenge(self, text: str) -> IntakeChallenge:
-        raw = json.loads(text)
-        if not isinstance(raw["assessment"], str) or not isinstance(raw["reason"], str):
-            raise EngineeringError("Invalid intake challenge assessment")
-        items = raw["citations"]
-        if not isinstance(items, list) or not items or any(
-                not isinstance(item, dict) or set(item) != {"path", "excerpt"}
-                or not all(isinstance(value, str) and value.strip() for value in item.values())
-                for item in items):
-            raise EngineeringError("Invalid intake challenge citations")
-        return IntakeChallenge(raw["assessment"], raw["reason"],
-                               tuple(SourceCitation(item["path"], item["excerpt"]) for item in items))

@@ -211,15 +211,9 @@ one fresh independent report with a diagnostic and unchanged assignment evidence
 flip the original verdict. Exhaustion blocks and escalates without authorizing normalization or
 feature work. Genuine valid rejections retain all existing authority and acceptance consequences.
 
-## Intake evidence adjudication
+## Role separation and fault tolerance
 
-The shared mechanical intake results establish covered structural facts, not semantic correctness.
-Independent Reviewer approval is still mandatory. A typed rejection on a mechanically green
-baseline is challenged by the Architect in a fresh read-only context. The challenge must address
-every finding under the actual standards and cite nonempty exact excerpts from manifest files.
-The controller verifies excerpt membership and preserves both reports. Corroborated defects require
-normalization authorization as before; disputed findings allow one fresh independent reconsideration.
-If the reviewer still rejects, a second challenge must corroborate it; unresolved disagreement or
-an actual audit discrepancy blocks and escalates without authorizing normalization, even with
-preapproval. No role can override the Reviewer or alter governance. Citation validation establishes
-source provenance, not the truth of every semantic inference; correlated model errors remain possible.
+The four roles retain exclusive decision responsibilities and a single Shared Bridge inference route.
+An objectively invalid report must not authorize normalization or feature progression. A valid
+Reviewer veto remains binding. No agent may perform another role's decision as a recovery measure.
+Mechanical evidence establishes only checked facts, not semantic correctness. See FAULT_TOLERANCE_PLAN.md.

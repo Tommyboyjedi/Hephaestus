@@ -63,8 +63,7 @@ class Workflow:
                 "revision": sha, "reason": "Repository normalization is required before feature work",
                 "action": "Resubmit the same job at this revision with --approve-normalization and a new output directory",
                 "evidence": [path.name for path in sorted(job.output.glob("*-intake-compliance.json"))]
-                + [path.name for path in sorted(job.output.glob("*-reviewer-output.json"))]
-                + [path.name for path in sorted(job.output.glob("*-architect-output.json"))],
+                + [path.name for path in sorted(job.output.glob("*-reviewer-output.json"))],
             })
             journal.record("approval-required", approval)
             (job.output / "approval-required.json").write_text(approval)

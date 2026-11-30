@@ -105,8 +105,5 @@ requests cannot escape the pinned view, repeat a delivered page or reset the bud
 
 Page-level lexical search automatically retrieves up to three new matching pages per request, including later sections of files already listed. Previously supplied pages are excluded from search prefetch.
 
-Independent intake on a mechanically green baseline uses a bounded rejection challenge. RepositoryIntake
-commissions an Architect in a distinct intake_challenge phase, verifies exact source excerpts against
-the candidate manifest, and returns a rejection only after corroboration. A disputed finding is
-returned to the Reviewer once; persistent disagreement or audit discrepancy escalates. The Reviewer
-must still approve before feature work and normalization still requires requester authorization.
+Independent intake is solely the Reviewer's responsibility. Mechanical facts and report validation
+are controller-owned; no Architect adjudication or voting. See FAULT_TOLERANCE_PLAN.md.

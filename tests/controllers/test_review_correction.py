@@ -46,7 +46,7 @@ class TestReviewCorrection:
         agent = ReviewCorrectionAgent("reject")
         assert Composition().build_workflow(agent, FakeVerifier()).run(
             WorkflowFixtures.job(root, output)) == "approval_required"
-        assert agent.phases == ["intake_review", "intake_review", "intake_challenge"]
+        assert agent.phases == ["intake_review", "intake_review"]
         assert (output / "approval-required.json").exists()
         assert not list(output.glob("*-accepted-manifest.json"))
 

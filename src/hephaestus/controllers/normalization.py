@@ -33,7 +33,7 @@ class Normalization:
         context = self.services.intake.inspect(request)
         issues = context.compliance_findings
         if not issues:
-            review = self.services.intake.review(request, context)
+            review = self._role(request, (Role.REVIEWER, replace(context, phase="intake_review")))
             if self.services.reports.review_approved(review):
                 return baseline
             context = replace(context, feedback=Feedback("Intake review rejected",

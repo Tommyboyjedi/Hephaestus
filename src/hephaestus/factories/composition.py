@@ -91,7 +91,7 @@ class Composition:
         compliance = self.compliance()
         registry = RegistryUpdate(RegistryReader())
         quality: QualityPlanPort = QualityPlan(VerificationRequirements())
-        intake = RepositoryIntake(team, IntakeServices(compliance, quality, reports))
+        intake = RepositoryIntake(team, IntakeServices(compliance, quality))
         normalization = Normalization(team, NormalizationServices(compliance, repository, reports,
             standards, registry, quality, intake))
         recovery = Recovery(team, RecoveryServices(authority, reports, repository, registry, standards))
