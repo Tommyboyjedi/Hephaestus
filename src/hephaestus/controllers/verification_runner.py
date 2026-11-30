@@ -43,7 +43,7 @@ class VerificationRunner:
                 raise EngineeringError("Verifier modified tracked inputs in its execution view")
             defects: tuple[str, ...] = ()
             if structured:
-                defects = (self.services.red_evidence.inspect_focused(report, (request.test_paths, request.allow_satisfied))
+                defects = (self.services.red_evidence.inspect_focused(report, (request.test_paths, request.allow_satisfied, result.code))
                            if any("::" in path for path in request.test_paths)
                            else self.services.red_evidence.inspect(report, request.test_paths))
             assessment = RedAssessment(result.code, structured, defects)

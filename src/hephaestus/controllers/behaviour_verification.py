@@ -65,7 +65,7 @@ class BehaviourVerification:
             raise EngineeringError("Reviewer did not assess the candidate")
         request.workspace.assert_frozen(request.frozen)
         if not self.services.reports.test_approved(assessment) or not self.services.reports.review_approved(review):
-            diagnostic = "; ".join((*assessment.findings, *review.findings))
+            diagnostic = "; ".join((*assessment.findings, *review.findings)).strip() or "Independent acceptance not established"
             return BehaviourCheck(replace(evidence, feedback=Feedback(
                 diagnostic, codes, assessment, review, evidence.verification_logs, manifest.fingerprint)), diagnostic)
         return BehaviourCheck(evidence)

@@ -74,7 +74,7 @@ class CampaignSmokeAgent:
                 assert file.content is not None
                 proposal = replace(proposal, files=(replace(file, content=file.content.replace(".lower()", ".upper()")),))
             return self._trace(proposal, (identifier,))
-        if self.mode == "parent_veto" and raw["parent_closure"] and assignment.phase == "test_review":
+        if self.mode == "parent_veto" and identifier == "BH-002" and raw["parent_closure"] and assignment.phase == "test_review":
             return FunctionalAssessment("fail", ("Original parent remains unmet",), "actual combined tests")
         return self._trace(self.base.execute(assignment), (identifier,))
 

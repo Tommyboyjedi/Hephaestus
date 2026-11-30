@@ -9,10 +9,10 @@ class PytestRedEvidence:
         self.limits = limits
 
     def inspect(self, report: Path, paths: tuple[str, ...]) -> tuple[str, ...]:
-        return self.inspect_focused(report, (paths, False))
+        return self.inspect_focused(report, (paths, False, None))
 
-    def inspect_focused(self, report: Path, selection: tuple[tuple[str, ...], bool]) -> tuple[str, ...]:
-        paths, allow_satisfied = selection
+    def inspect_focused(self, report: Path, selection: tuple[tuple[str, ...], bool, int | None]) -> tuple[str, ...]:
+        paths, allow_satisfied, code = selection
         focused = any("::" in path for path in paths)
         if not report.is_file() or report.is_symlink() or report.stat().st_size > self.limits.review_chars:
             return ("Missing, oversized or nonregular pytest XML report",)
@@ -52,7 +52,9 @@ class PytestRedEvidence:
                         assertions += 1
         if focused and set(paths) != observed:
             defects.append("Not every commissioned test method was executed")
-        if not assertions and not (focused and allow_satisfied and observed == set(paths)):
+        if focused and code == 0 and assertions:
+            defects.append("Successful pytest exit contradicts assertion failures")
+        if not assertions and not (focused and allow_satisfied and code == 0 and observed == set(paths)):
             defects.append("No new behavioural assertion failure recorded")
         return tuple(defects)
 

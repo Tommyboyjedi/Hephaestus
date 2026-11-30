@@ -42,6 +42,7 @@ class BehaviourCampaign:
         node = next(item for item in tree.nodes if item.behaviour.id == identifier)
         if node.child_ids:
             raise EngineeringError("Campaign cannot reopen a non-leaf as a new commission")
+        request.workspace.assert_frozen(request.frozen)
         checkpoint = self.services.checkpoints.capture(request.root, request.journal.root / (identifier + "-baseline"))
         request.journal.record("behaviour-start", json.dumps({"id": identifier, "manifest": checkpoint.manifest.fingerprint}))
         focused = replace(request, context=replace(request.context, active_behaviour=node.behaviour))

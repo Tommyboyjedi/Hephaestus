@@ -33,7 +33,9 @@ class TestBehaviourCampaign:
         agent = CampaignSmokeAgent(mode)
         result = Composition().build_workflow(agent, LocalVerifier(((), 60), SubprocessRunner())).run(job)
         failure = "\n".join(p.read_text() for p in output.glob("*-failure.json"))
-        assert result == status, failure
+        assert result == status, failure + "\n" + "\n".join(
+            p.read_text() for p in sorted(output.glob("*-verification.json"))
+            if json.loads(p.read_text())["code"] != 0)
         assert bool(list(output.glob("*-accepted-manifest.json"))) == (status == "accepted")
         assert (output / "candidate/tests/services/test_report.py").read_bytes() == (
             root / "tests/services/test_report.py").read_bytes()

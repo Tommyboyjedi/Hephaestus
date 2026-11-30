@@ -30,7 +30,7 @@ class CampaignSmokeTests:
         }
         value, expected = cases[root]
         if identifier.endswith(".2") or root == "BH-005":
-            imports += "        from src.demo.services.report import Report\n\n"
+            imports = imports.rstrip("\n") + "\n        from src.demo.services.report import Report\n\n"
             result = f"        assert Report(LowerFormatter()).render({value!r}) == {expected!r}\n"
             if root == "BH-005":
                 result += ("        from src.demo.services.upper_formatter import UpperFormatter\n\n"
