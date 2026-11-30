@@ -33,8 +33,7 @@ class ReportCodec:
             if keys == {"behaviours", "constraint_refs"}:
                 return self._specification(text)
             if keys == {"trace_additions"}:
-                return TraceCorrection(tuple(BehaviourTrace(*item) for item in
-                    self._records(raw["trace_additions"], ("id", "evidence"))))
+                return TraceCorrection(tuple(BehaviourTrace(*item) for item in self._records(raw["trace_additions"], ("id", "evidence"))))
             keys = keys - {"trace"}
             decoders = {
                 frozenset(("design", "contracts", "source_paths", "invariants", "acceptance")):

@@ -188,3 +188,17 @@ red_report_defects) or specific contrary evidence about red_gate_integrity. An e
 code or empty recorded defect list contradicts a claim about that recorded field and requires
 bounded report correction, not approval. An unresolved real audit integrity dispute still
 blocks. Independent semantic rejections, including wrong test oracles, remain binding.
+
+### Bounded trace-only correction
+
+When an ordinary positive role report fails solely at the missing-trace check, the controller
+retains the prior typed report and computes the exact missing BH IDs. The same role may return
+a typed trace_additions report with exactly those IDs and nonempty role-authored evidence,
+or replace the complete report if it discovers a substantive defect. A trace-only correction
+cannot alter existing trace entries, files, design, verdict or other fields. Assembly is journaled
+and the entire report passes the unchanged schema, trace, scope, authority and factual checks
+before any application or acceptance. An unsolicited, incomplete, duplicate, foreign or empty
+addition is invalid. The same report-correction and total invocation budgets apply.
+Controller-owned technical obligations are normally explicit constraints, not product
+behaviours; if a frozen behaviour concerns such an obligation, roles still account for it
+using appropriate registry/design/verification evidence, not invented runtime tests.

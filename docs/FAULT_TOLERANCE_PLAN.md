@@ -194,3 +194,14 @@ remain mandatory. Optional title citation does not waive its meaning or any requ
 The existing semantic review, bounded correction, scope, authority and acceptance checks
 remain unchanged. Regression controls reproduce omitted title on the unchanged smoke task,
 verify exact indexed text, and retain the mandatory body omission fault tests.
+
+### PR #6 trace correction regression
+
+The 6cd8993 live qualification froze 11 behaviours; the Tester first mapped nine and then
+only five after a full-report correction. Preserve the prior report during correction of
+missing trace entries. The role supplies the missing evidence, never the controller.
+Revalidate the complete reconstructed report, including authority checks previously not
+reached. Do not repair duplicate/unknown traces by dropping them, permit unsolicited patches,
+or waive independent semantic assessment. A genuine defect requires a corrected full
+report or escalation. Retain the same model, limits and veto rules. The separately observed
+incorrect Unicode design example remains a semantic defect to be challenged independently.

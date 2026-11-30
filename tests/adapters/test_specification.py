@@ -9,6 +9,7 @@ from hephaestus.data_classes.reports.behaviour import Behaviour
 from hephaestus.data_classes.reports.behaviour_specification import BehaviourSpecification
 from hephaestus.data_classes.reports.behaviour_trace import BehaviourTrace
 from hephaestus.data_classes.reports.test_assessment import TestAssessment as FunctionalAssessment
+from hephaestus.data_classes.reports.trace_correction import TraceCorrection
 from hephaestus.enums.role import Role
 from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.services.prompt_renderer import PromptRenderer
@@ -41,6 +42,21 @@ class TestSpecification:
         {"verdict": "pass", "findings": [], "evidence": "test", "trace": [{"id": "BH-001", "evidence": ""}]},
     ])
     def test_strict_wire_contract(self, raw: object) -> None:
+        with pytest.raises(EngineeringError):
+            ReportCodec(PayloadParser()).decode(json.dumps(raw))
+
+    def test_trace_correction_wire_contract(self) -> None:
+        raw = {"trace_additions": [{"id": "BH-011", "evidence": "registered binding"}]}
+        assert ReportCodec(PayloadParser()).decode(json.dumps(raw)) == TraceCorrection((
+            BehaviourTrace("BH-011", "registered binding"),))
+
+    @pytest.mark.parametrize("raw", [
+        {"trace_additions": [{"id": "BH-011"}]},
+        {"trace_additions": [{"id": "BH-011", "evidence": ""}]},
+        {"trace_additions": [{"id": "BH-011", "evidence": "binding"}], "files": []},
+        {"trace_additions": {"id": "BH-011", "evidence": "binding"}},
+    ])
+    def test_invalid_trace_correction_wire_contract(self, raw: object) -> None:
         with pytest.raises(EngineeringError):
             ReportCodec(PayloadParser()).decode(json.dumps(raw))
 

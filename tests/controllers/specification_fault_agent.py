@@ -11,6 +11,7 @@ from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.data_classes.reports.test_assessment import TestAssessment as FunctionalAssessment
+from hephaestus.data_classes.reports.trace_correction import TraceCorrection
 from hephaestus.enums.role import Role
 from tests.controllers.recovery_agent import RecoveryAgent
 from tests.controllers.scripted_agent import ScriptedAgent
@@ -37,6 +38,14 @@ class SpecificationFaultAgent:
             assert "Missing behaviour evidence" in assignment.prompt
             return response
         assert isinstance(response, (ArchitectPlan, FileProposal, Review, FunctionalAssessment))
+        if self.mode == "trace_patch":
+            if self.attempts > 1:
+                raw, _ = json.JSONDecoder().raw_decode(assignment.prompt.split("Assignment evidence:\n", 1)[1])
+                assert raw["missing_trace_ids"] == ["BH-002"]
+                assert raw["rejected_report"]["trace"][0]["id"] == "BH-001"
+                assert "TRACE-ONLY CORRECTION" in assignment.prompt
+                return TraceCorrection((response.trace[1],))
+            return replace(response, trace=response.trace[:1])
         if self.mode == "unknown":
             return replace(response, trace=(BehaviourTrace("BH-999", "unknown"),))
         if self.mode == "duplicate_trace":

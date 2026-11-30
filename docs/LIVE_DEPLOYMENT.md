@@ -162,3 +162,10 @@ historical red evidence. Never bypass a veto or alter the smoke task to make it 
 For the next run retain the indexed coverage_required values. The first-line document title
 may be unreferenced, but all body spans must be accounted for and the complete original
 title and request remain available to every feature role. Check semantic fidelity to both.
+
+In the next live qualification retain prior rejected reports, missing_trace_ids, any
+trace_additions output and trace-assembled journal records. Confirm existing entries and
+artifacts are unchanged during a trace-only correction and full validation follows.
+Verify that technical constraints and controller-owned registry actions remain accounted
+for, and independently check the Architect's and Tester's Unicode examples against
+Python str.lower rather than trusting their trace IDs. The fixture and task are unchanged.
