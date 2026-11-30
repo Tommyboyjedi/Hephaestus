@@ -186,3 +186,11 @@ previously accepted behaviours still pass, and already-satisfied leaves do not i
 Only the final integrated acceptance may create accepted-manifest. Preserve actual route,
 token and process telemetry for each role; report failures without weakening gates or altering
 the task.
+
+Retain `*-green-selectors.json`, `*-green-assessment.json` and `*-green-xml.json` at each
+local, parent and integrated acceptance. Check that the selected identities accumulate and
+every previously commissioned method actually executed. For focused invalid wire output,
+retain both raw submissions and their controller role-failure diagnostics. The PI adapter
+does not silently spend a second report correction budget; a successful transport response
+with invalid report content counts as one rejected submission. Do not treat process/bridge
+failures or exhausted retrieval limits as behavioural complexity.

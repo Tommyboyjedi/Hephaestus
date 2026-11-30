@@ -121,3 +121,20 @@ The unchanged smoke fixture is also exercised through the default factory with r
 mandatory quality commands, scripted fault injections and independent parent/global vetoes.
 Those checks establish controller mechanics only, not Maxi-Brain capability. Require green CI,
 both on-host gates, and fresh live evidence before promotion.
+
+### Acceptance evidence and controller-owned report correction
+
+At every leaf, parent and integrated acceptance, the policy's existing pytest red command
+is also executed with structured reporting as a cumulative green gate. The controller
+requires exit zero, no structured defects, and actual execution of every test selector
+commissioned by the active leaf and earlier accepted leaves. An omitted or skipped
+commissioned test cannot be accepted simply because the process returned zero. The normal
+verification and mandatory quality commands remain unchanged. Green selector sets,
+assessments and XML are journaled separately from provisional red evidence.
+
+For focused PI commissions, malformed JSON, invalid report wire schemas and citations
+to undelivered pages now return a controller-owned typed rejection, rather than consuming
+an independent adapter report retry budget. The controller issues one informed correction;
+a second eligible rejection invokes the Specificator. Process failures, timeouts, context
+retrieval limits and integrity errors retain their separate fail-closed handling. The
+initial unfocused specification/intake retains the established invocation retry mechanism.

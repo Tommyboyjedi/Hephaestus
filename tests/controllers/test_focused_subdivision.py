@@ -7,7 +7,6 @@ import pytest
 
 from hephaestus.configuration.engineering_limits import EngineeringLimits
 from hephaestus.controllers.workflow import Workflow
-from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.reports.behaviour_subdivision import BehaviourSubdivision
 from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.enums.role import Role
