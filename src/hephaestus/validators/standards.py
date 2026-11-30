@@ -1,7 +1,9 @@
 import ast
+from pathlib import Path
 
 from hephaestus.configuration.policy import Policy
 from hephaestus.data_classes.engineering.standards_request import StandardsRequest
+from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
 from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.interfaces.validation.contract_inspection_port import ContractInspectionPort
 from hephaestus.interfaces.validation.syntax_port import SyntaxPort
@@ -11,6 +13,9 @@ class Standards:
     def __init__(self, syntax: SyntaxPort, contracts: ContractInspectionPort) -> None:
         self.syntax = syntax
         self.contracts = contracts
+
+    def prepare_design(self, root: Path, plan: ArchitectPlan) -> ArchitectPlan:
+        return self.contracts.prepare(root, plan)
 
     def check_tests(self, request: StandardsRequest) -> None:
         self._syntax(request, "test")
@@ -22,11 +27,10 @@ class Standards:
 
     def check(self, request: StandardsRequest) -> None:
         self._syntax(request)
-        indexed = {(c.implementation_file, c.implementation) for c in request.contracts}
-        if len(indexed) != len(request.contracts):
+        contracts = tuple(self.contracts.check(request.candidate, contract) for contract in request.contracts)
+        indexed = {(c.implementation_file, c.implementation) for c in contracts}
+        if len(indexed) != len(contracts):
             raise EngineeringError("Duplicate implementation contract")
-        for contract in request.contracts:
-            self.contracts.check(request.candidate, contract)
         for name in request.changed:
             if not name.endswith(".py"):
                 continue

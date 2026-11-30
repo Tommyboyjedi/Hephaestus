@@ -47,11 +47,12 @@ class FocusedPreparation:
                 raise EngineeringError("Focused design must return an ArchitectPlan")
             try:
                 scope = self.services.authority.approved_scope(plan, request.job.policy)
+                self.services.registry.apply(request.root, RegistryUpdateRequest(
+                    checkpoint.path, plan, request.job.policy, preserve_existing=True))
+                plan = self.services.standards.prepare_design(request.root, plan)
                 contracts = tuple(dict.fromkeys((*request.contracts, *plan.contracts)))
                 if len({(c.implementation_file, c.implementation) for c in contracts}) != len(contracts):
                     raise EngineeringError("Focused design conflicts with an accepted contract")
-                self.services.registry.apply(request.root, RegistryUpdateRequest(
-                    checkpoint.path, plan, request.job.policy, preserve_existing=True))
             except (EngineeringError, ValueError, TypeError, KeyError) as error:
                 correction = self._reject(role, (RoleFailure(
                     FailureKind.DESIGN_ARTIFACT, Role.ARCHITECT, "design", str(error), result.rejections), checkpoint))
@@ -107,7 +108,6 @@ class FocusedPreparation:
             if isinstance(correction, BehaviourSubdivision):
                 return correction
             role = correction
-
     def _role(self, request: DeliveryRequest, phase: tuple[Role, str]) -> RoleRequest:
         return RoleRequest(phase[0], request.root, request.journal, replace(request.context, phase=phase[1]),
                            request.job.policy, request.workspace)

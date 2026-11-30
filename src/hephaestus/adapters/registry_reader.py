@@ -35,20 +35,24 @@ class RegistryReader:
         )
 
     def index(self, root: Path) -> SourceIndex:
-        paths = tuple(path for path in self._paths(root)
-                      if path.relative_to(root).parts[0] not in ("tests", "scripts", "examples"))
-        roots = {self._package(path.relative_to(root)) for path in paths
-                 if path.relative_to(root).as_posix() not in ("src/__init__.py", "__init__.py")}
+        return SourceIndex(tuple(ModuleSource(name, ast.parse((root / path).read_text()), path)
+                                 for path, name in self.module_names(root, ())))
+
+    def module_names(self, root: Path, planned: tuple[str, ...]) -> tuple[tuple[str, str], ...]:
+        paths = {path.relative_to(root) for path in self._paths(root)}
+        paths.update(Path(name) for name in planned if name.endswith(".py"))
+        paths = {path for path in paths if path.parts[0] not in ("tests", "scripts", "examples")}
+        roots = {self._package(path) for path in paths
+                 if path.as_posix() not in ("src/__init__.py", "__init__.py")}
         multiple = len(roots) > 1
         modules = []
-        for path in paths:
-            relative = path.relative_to(root)
+        for relative in sorted(paths):
             package = self._package(relative)
             name = ".".join(relative.relative_to(package).with_suffix("").parts)
             if multiple or relative.as_posix() == "src/__init__.py":
                 name = package.name + "." + name
-            modules.append(ModuleSource(name, ast.parse(path.read_text()), relative.as_posix()))
-        return SourceIndex(tuple(modules))
+            modules.append((relative.as_posix(), name))
+        return tuple(modules)
 
     def _paths(self, root: Path) -> tuple[Path, ...]:
         if (root / ".git").exists():
