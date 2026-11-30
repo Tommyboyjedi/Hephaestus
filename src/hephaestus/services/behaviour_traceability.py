@@ -35,7 +35,10 @@ class BehaviourTraceability:
             return
         if specification is None:
             raise EngineeringError("Missing frozen behavioural specification")
-        focus = request.evidence.active_behaviour
+        focus, tree = request.evidence.active_behaviour, request.evidence.behaviour_tree
+        if focus is not None and (tree is None or not any(
+                node.behaviour == focus and not node.child_ids for node in tree.nodes)):
+            raise EngineeringError("Focused commission requires an existing leaf")
         required = {focus.id} if focus is not None else {item.id for item in specification.behaviours}
         identifiers = [item.id for item in response.trace]
         actual = set(identifiers)

@@ -106,15 +106,11 @@ class EngineeringTeam:
         return self.services.facts.check(request, response) if isinstance(response, Review) else None
 
     def _subdivide(self, request: RoleRequest, failure: RoleFailure) -> BehaviourSubdivision:
-        evidence = replace(request.evidence, phase="behaviour_split", subdivision_failure=failure,
-                           report_correction="", rejected_report=None, missing_trace_ids=())
-        commission = replace(request, role=Role.SPECIFICATOR, evidence=evidence)
+        commission = self.services.hierarchy.prepare(request, failure)
         proposal = self.role(commission)
-        if not isinstance(proposal, BehaviourSpecification) or evidence.active_behaviour is None:
+        if not isinstance(proposal, BehaviourSpecification):
             raise EngineeringError("Subdivision did not produce a valid child specification")
-        tree = self.services.hierarchy.expand(commission, proposal)
-        parent = next(node for node in tree.nodes if node.behaviour == evidence.active_behaviour)
-        result = BehaviourSubdivision(parent.behaviour.id, parent.child_ids, tree, failure)
+        result = self.services.hierarchy.expand(commission, proposal)
         request.journal.record("behaviour-subdivided", json.dumps(asdict(result)))
         return result
 

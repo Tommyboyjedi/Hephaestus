@@ -35,7 +35,8 @@ class RoleInvocation:
         instruction = self.services.prompts.render(role, evidence)
         path.with_suffix(".prompt").write_text(instruction, encoding="utf-8")
         metadata = {"role": role.value, "phase": evidence.phase, "checkpoint": checkpoint,
-                    "artifact": path.name, "correction": evidence.report_correction}
+                    "artifact": path.name, "correction": evidence.report_correction,
+                    "behaviour": evidence.active_behaviour.id if evidence.active_behaviour else None}
         journal.record("role-start", json.dumps(metadata))
         start = monotonic()
         outcome = "execution_failed"

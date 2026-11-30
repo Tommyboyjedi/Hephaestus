@@ -38,4 +38,5 @@ class VetoLedger:
         plan = asdict(evidence.architecture) if phase.endswith("preflight") and evidence.architecture else None
         return json.dumps({"role": request.role.value, "phase": phase,
                            "manifest": self.inventory.scan(request.root).fingerprint,
-                           "task": evidence.task, "plan": plan}, sort_keys=True)
+                           "task": evidence.task, "plan": plan,
+                           "behaviour": evidence.active_behaviour.id if evidence.active_behaviour else None}, sort_keys=True)

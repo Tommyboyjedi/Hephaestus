@@ -5,7 +5,10 @@ from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.reports.behaviour import Behaviour
 from hephaestus.data_classes.reports.behaviour_node import BehaviourNode
 from hephaestus.data_classes.reports.behaviour_specification import BehaviourSpecification
+from hephaestus.data_classes.reports.behaviour_subdivision import BehaviourSubdivision
 from hephaestus.data_classes.reports.behaviour_tree import BehaviourTree
+from hephaestus.data_classes.reports.role_failure import RoleFailure
+from hephaestus.enums.role import Role
 from hephaestus.exceptions.engineering_error import EngineeringError
 
 
@@ -17,16 +20,19 @@ class BehaviourHierarchy:
             raise EngineeringError("Duplicate root behaviour identity")
         return BehaviourTree(tuple(BehaviourNode(item) for item in specification.behaviours))
 
-    def expand(self, request: RoleRequest, proposal: BehaviourSpecification) -> BehaviourTree:
-        tree, focus = request.evidence.behaviour_tree, request.evidence.active_behaviour
-        if tree is None or focus is None:
-            raise EngineeringError("Subdivision requires a controller-selected behaviour")
-        parent = next((node for node in tree.nodes if node.behaviour == focus), None)
-        if parent is None or parent.child_ids:
-            raise EngineeringError("Subdivision requires an existing leaf")
-        limits = request.policy.limits
-        if (parent.depth >= limits.behaviour_split_depth
-                or len(tree.nodes) + len(proposal.behaviours) > limits.behaviour_nodes):
+    def prepare(self, request: RoleRequest, failure: RoleFailure) -> RoleRequest:
+        self._target(request)
+        evidence = replace(request.evidence, phase="behaviour_split", subdivision_failure=failure,
+                           report_correction="", rejected_report=None, missing_trace_ids=())
+        return replace(request, role=Role.SPECIFICATOR, evidence=evidence)
+
+    def expand(self, request: RoleRequest, proposal: BehaviourSpecification) -> BehaviourSubdivision:
+        tree, parent = self._target(request)
+        failure = request.evidence.subdivision_failure
+        if failure is None or request.role != Role.SPECIFICATOR or request.evidence.phase != "behaviour_split":
+            raise EngineeringError("Subdivision requires a controller-authorized Specificator commission")
+        limits, focus = request.policy.limits, parent.behaviour
+        if len(tree.nodes) + len(proposal.behaviours) > limits.behaviour_nodes:
             raise EngineeringError("Behaviour subdivision budget exhausted")
         self._validate_children(parent, (proposal, limits))
         children = tuple(BehaviourNode(replace(child, id=f"{focus.id}.{index}"),
@@ -34,8 +40,21 @@ class BehaviourHierarchy:
         identifiers = tuple(node.behaviour.id for node in children)
         if set(identifiers) & {node.behaviour.id for node in tree.nodes}:
             raise EngineeringError("Subdivision would duplicate an existing identity")
-        return BehaviourTree((*(
+        expanded = BehaviourTree((*(
             replace(node, child_ids=identifiers) if node == parent else node for node in tree.nodes), *children))
+        return BehaviourSubdivision(focus.id, identifiers, expanded, failure)
+
+    def _target(self, request: RoleRequest) -> tuple[BehaviourTree, BehaviourNode]:
+        tree, focus = request.evidence.behaviour_tree, request.evidence.active_behaviour
+        if tree is None or focus is None:
+            raise EngineeringError("Subdivision requires a controller-selected behaviour")
+        parent = next((node for node in tree.nodes if node.behaviour == focus), None)
+        if parent is None or parent.child_ids:
+            raise EngineeringError("Subdivision requires an existing leaf")
+        limits = request.policy.limits
+        if parent.depth >= limits.behaviour_split_depth or len(tree.nodes) + 2 > limits.behaviour_nodes:
+            raise EngineeringError("Behaviour subdivision budget exhausted")
+        return tree, parent
 
     def _validate_children(self, parent: BehaviourNode,
                            submission: tuple[BehaviourSpecification, EngineeringLimits]) -> None:
