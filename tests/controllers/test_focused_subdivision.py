@@ -85,7 +85,7 @@ class TestFocusedSubdivision:
     @pytest.mark.parametrize(("mode", "depth", "specificator_calls", "diagnostic"), [
         ("bad_split", 3, 2, "distinct"),
         ("split", 0, 0, "subdivision budget exhausted"),
-        ("authority", 3, 0, "Unauthorized tester path"),
+        ("authority", 0, 0, "subdivision budget exhausted"),
     ])
     def test_invalid_or_forbidden_recovery_stops(
             self, tmp_path: Path, mode: str, depth: int, specificator_calls: int, diagnostic: str) -> None:
@@ -106,3 +106,14 @@ class TestFocusedSubdivision:
         result = self._team(agent, limits).role(request)
         assert isinstance(result, BehaviourSubdivision)
         assert agent.splits == 2
+
+    def test_prevented_unauthorized_proposal_subdivides_without_writes(self, tmp_path: Path) -> None:
+        limits = EngineeringLimits()
+        request = self._request(tmp_path, limits)
+        agent = FocusedSubdivisionAgent("authority")
+        before = request.workspace.current_manifest()
+        result = self._team(agent, limits).role(request)
+        assert isinstance(result, BehaviourSubdivision)
+        assert agent.calls == [(Role.TESTER, "BH-001"), (Role.TESTER, "BH-001"), (Role.SPECIFICATOR, "BH-001")]
+        assert request.workspace.current_manifest() == before
+        assert result.failure.kind.value == "authority"

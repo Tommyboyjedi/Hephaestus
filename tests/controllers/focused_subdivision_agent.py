@@ -25,7 +25,7 @@ class FocusedSubdivisionAgent:
             self.splits += 1
             failure = raw["subdivision_failure"]
             assert failure["correction"] == 1
-            assert failure["kind"] == "invalid_report"
+            assert failure["kind"] == ("authority" if self.mode == "authority" else "invalid_report")
             assert not raw["missing_trace_ids"]
             parent = Behaviour(focus["id"], focus["given"], focus["when"], focus["then"],
                                tuple(focus["request_refs"]))

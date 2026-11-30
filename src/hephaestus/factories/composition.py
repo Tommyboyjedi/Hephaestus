@@ -33,6 +33,7 @@ from hephaestus.data_classes.engineering.normalization_services import Normaliza
 from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.engineering.recovery_services import RecoveryServices
 from hephaestus.data_classes.engineering.step_services import StepServices
+from hephaestus.data_classes.engineering.submission_services import SubmissionServices
 from hephaestus.data_classes.engineering.team_services import TeamServices
 from hephaestus.data_classes.engineering.test_preparation_services import TestPreparationServices
 from hephaestus.data_classes.engineering.verification_services import VerificationServices
@@ -69,6 +70,7 @@ from hephaestus.services.review_audit_facts import ReviewAuditFacts
 from hephaestus.services.review_facts import ReviewFacts
 from hephaestus.services.role_authority import RoleAuthority
 from hephaestus.services.role_reports import RoleReports
+from hephaestus.services.role_submission import RoleSubmission
 from hephaestus.services.trace_repair import TraceRepair
 from hephaestus.services.veto_ledger import VetoLedger
 from hephaestus.services.workspace import Workspace
@@ -103,9 +105,12 @@ class Composition:
         traceability = BehaviourTraceability()
         hierarchy = BehaviourHierarchy()
         verification = VerificationRunner(VerificationServices(verifier, self.inventory, PytestRedEvidence(self.limits), self.limits))
+        focused_tests = FocusedTests()
+        submission = RoleSubmission(SubmissionServices(reports, authority, ReviewFacts(RegistryReader(), ReviewAuditFacts()),
+                                                       traceability, hierarchy, focused_tests))
         team = EngineeringTeam(invocation, TeamServices(
-            verification, reports, authority, self.limits, ReviewFacts(RegistryReader(), ReviewAuditFacts()),
-            VetoLedger(self.inventory), traceability, TraceRepair(), hierarchy, FocusedTests()))
+            verification, reports, authority, self.limits, VetoLedger(self.inventory),
+            TraceRepair(), hierarchy, submission))
         repository = GitRepository(self.limits, self.inventory)
         standards = Standards(self.syntax(), self.contracts())
         compliance = self.compliance()

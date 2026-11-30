@@ -200,7 +200,8 @@
         "data_classes.engineering.team_services.TeamServices.reports",
         "data_classes.engineering.workflow_services.WorkflowServices.reports",
         "data_classes.engineering.delivery_services.DeliveryServices.reports",
-        "data_classes.engineering.recovery_services.RecoveryServices.reports"
+        "data_classes.engineering.recovery_services.RecoveryServices.reports",
+        "data_classes.engineering.submission_services.SubmissionServices.reports"
       ],
       "additional_consumers": [
         {
@@ -213,6 +214,10 @@
         },
         {
           "module": "controllers.recovery",
+          "receiver": "self.services.reports"
+        },
+        {
+          "module": "services.role_submission",
           "receiver": "self.services.reports"
         }
       ]
@@ -227,7 +232,8 @@
         "data_classes.engineering.workflow_services.WorkflowServices.authority",
         "data_classes.engineering.step_services.StepServices.authority",
         "data_classes.engineering.recovery_services.RecoveryServices.authority",
-        "data_classes.engineering.normalization_services.NormalizationServices.authority"
+        "data_classes.engineering.normalization_services.NormalizationServices.authority",
+        "data_classes.engineering.submission_services.SubmissionServices.authority"
       ],
       "additional_consumers": [
         {
@@ -244,6 +250,10 @@
         },
         {
           "module": "controllers.normalization",
+          "receiver": "self.services.authority"
+        },
+        {
+          "module": "services.role_submission",
           "receiver": "self.services.authority"
         }
       ]
@@ -617,10 +627,10 @@
     {
       "implementation": "services.review_facts.ReviewFacts",
       "port": "interfaces.engineering.review_facts_port.ReviewFactsPort",
-      "consumer_module": "controllers.engineering_team",
+      "consumer_module": "services.role_submission",
       "receiver": "self.services.facts",
       "annotation_sites": [
-        "data_classes.engineering.team_services.TeamServices.facts"
+        "data_classes.engineering.submission_services.SubmissionServices.facts"
       ],
       "additional_consumers": []
     },
@@ -663,11 +673,11 @@
     {
       "implementation": "services.behaviour_traceability.BehaviourTraceability",
       "port": "interfaces.engineering.behaviour_traceability_port.BehaviourTraceabilityPort",
-      "consumer_module": "controllers.engineering_team",
+      "consumer_module": "services.role_submission",
       "receiver": "self.services.traceability",
       "annotation_sites": [
-        "data_classes.engineering.team_services.TeamServices.traceability",
-        "data_classes.engineering.workflow_services.WorkflowServices.traceability"
+        "data_classes.engineering.workflow_services.WorkflowServices.traceability",
+        "data_classes.engineering.submission_services.SubmissionServices.traceability"
       ],
       "additional_consumers": [
         {
@@ -733,11 +743,16 @@
       "receiver": "self.services.hierarchy",
       "annotation_sites": [
         "data_classes.engineering.workflow_services.WorkflowServices.hierarchy",
-        "data_classes.engineering.team_services.TeamServices.hierarchy"
+        "data_classes.engineering.team_services.TeamServices.hierarchy",
+        "data_classes.engineering.submission_services.SubmissionServices.hierarchy"
       ],
       "additional_consumers": [
         {
           "module": "controllers.engineering_team",
+          "receiver": "self.services.hierarchy"
+        },
+        {
+          "module": "services.role_submission",
           "receiver": "self.services.hierarchy"
         }
       ]
@@ -745,10 +760,20 @@
     {
       "implementation": "services.focused_tests.FocusedTests",
       "port": "interfaces.engineering.focused_tests_port.FocusedTestsPort",
-      "consumer_module": "controllers.engineering_team",
+      "consumer_module": "services.role_submission",
       "receiver": "self.services.focused_tests",
       "annotation_sites": [
-        "data_classes.engineering.team_services.TeamServices.focused_tests"
+        "data_classes.engineering.submission_services.SubmissionServices.focused_tests"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.role_submission.RoleSubmission",
+      "port": "interfaces.engineering.submission_port.SubmissionPort",
+      "consumer_module": "controllers.engineering_team",
+      "receiver": "self.services.submission",
+      "annotation_sites": [
+        "data_classes.engineering.team_services.TeamServices.submission"
       ],
       "additional_consumers": []
     }
@@ -1248,6 +1273,16 @@
     {
       "name": "data_classes.reports.behaviour_subdivision.BehaviourSubdivision",
       "reason": "Immutable controller-owned behavioural hierarchy or subdivision result.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.role_commission.RoleCommission",
+      "reason": "Immutable controller-owned validated commission result and consumed rejection count.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.submission_services.SubmissionServices",
+      "reason": "Typed validation service dependency record.",
       "methods": []
     }
   ]

@@ -25,6 +25,15 @@ class FocusedTests:
                 raise EngineeringError("Invalid focused test source: " + str(error)) from error
         return tuple(selectors)
 
+    def apply(self, request: RoleRequest, proposal: FileProposal) -> tuple[str, ...]:
+        selectors = self.validate(request, proposal)
+        for item in proposal.files:
+            path = request.root / request.policy.safe_path(item.path)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            assert item.content is not None
+            path.write_bytes(item.content.encode())
+        return selectors
+
     def _file(self, request: RoleRequest, item: FileChange) -> tuple[str, ...]:
         name, content = item.path, item.content
         path = request.root / request.policy.safe_path(name)

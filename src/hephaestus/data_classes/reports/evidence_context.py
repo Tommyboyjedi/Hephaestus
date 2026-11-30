@@ -63,3 +63,5 @@ class EvidenceContext:
     behaviour_tree: BehaviourTree | None = None
     active_behaviour: Behaviour | None = None
     subdivision_failure: RoleFailure | None = None
+    prior_rejections: int = 0
+    parent_closure: bool = False
