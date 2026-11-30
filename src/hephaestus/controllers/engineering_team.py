@@ -30,7 +30,7 @@ class EngineeringTeam:
         corrections, consultations = 0, 0
         while True:
             current = replace(request, evidence=handover)
-            response = self.invocation.invoke(current)
+            response = self.services.trace_repair.resolve(current, self.invocation.invoke(current))
             if (role == Role.ARCHITECT and isinstance(response, ArchitectPlan)
                     and response.source_paths_omitted and not response.source_paths
                     and handover.commissioned_source_paths):
@@ -53,7 +53,7 @@ class EngineeringTeam:
                     journal.record_escalation(Blocker(role.value, label + " correction exhausted: " + diagnostic))
                     raise EngineeringError(diagnostic)
                 corrections += 1
-                handover = replace(handover, report_correction=diagnostic)
+                handover = self.services.trace_repair.prepare(replace(handover, report_correction=diagnostic), response)
                 continue
             route = self.services.authority.escalation(role, response)
             if route is None:

@@ -715,6 +715,16 @@
         "services.review_facts.ReviewFacts.__init__.audit"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "services.trace_repair.TraceRepair",
+      "port": "interfaces.engineering.trace_repair_port.TraceRepairPort",
+      "consumer_module": "controllers.engineering_team",
+      "receiver": "self.services.trace_repair",
+      "annotation_sites": [
+        "data_classes.engineering.team_services.TeamServices.trace_repair"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -1192,6 +1202,11 @@
     {
       "name": "data_classes.verification.red_gate_evidence.RedGateEvidence",
       "reason": "Immutable controller-owned verification evidence.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.trace_correction.TraceCorrection",
+      "reason": "Immutable role-authored trace-only correction record.",
       "methods": []
     }
   ]

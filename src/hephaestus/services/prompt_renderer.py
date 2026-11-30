@@ -49,5 +49,8 @@ class PromptRenderer:
                            "Do not omit design, contracts, invariants or acceptance. "
                            "Any optional steps must stay within these paths. "
                            "Escalate if the fixed scope cannot satisfy the requirements.")
+        if evidence.missing_trace_ids:
+            instruction += "\n\n" + SpecificationPrompt().repair + "\nRequired additions: " + json.dumps(
+                evidence.missing_trace_ids)
         return self.system_prompt(role, evidence.phase) + (
             "\n\nAssignment evidence:\n" + json.dumps(asdict(evidence), indent=2, ensure_ascii=False)) + instruction

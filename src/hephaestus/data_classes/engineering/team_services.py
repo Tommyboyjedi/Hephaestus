@@ -5,6 +5,7 @@ from hephaestus.interfaces.engineering.behaviour_traceability_port import Behavi
 from hephaestus.interfaces.engineering.review_facts_port import ReviewFactsPort
 from hephaestus.interfaces.engineering.role_authority_port import RoleAuthorityPort
 from hephaestus.interfaces.engineering.role_reports_port import RoleReportsPort
+from hephaestus.interfaces.engineering.trace_repair_port import TraceRepairPort
 from hephaestus.interfaces.engineering.veto_ledger_port import VetoLedgerPort
 from hephaestus.interfaces.verification.verification_execution_port import VerificationExecutionPort
 
@@ -18,3 +19,4 @@ class TeamServices:
     facts: ReviewFactsPort
     vetoes: VetoLedgerPort
     traceability: BehaviourTraceabilityPort
+    trace_repair: TraceRepairPort

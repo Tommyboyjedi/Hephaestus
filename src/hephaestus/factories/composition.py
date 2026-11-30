@@ -67,6 +67,7 @@ from hephaestus.services.review_audit_facts import ReviewAuditFacts
 from hephaestus.services.review_facts import ReviewFacts
 from hephaestus.services.role_authority import RoleAuthority
 from hephaestus.services.role_reports import RoleReports
+from hephaestus.services.trace_repair import TraceRepair
 from hephaestus.services.veto_ledger import VetoLedger
 from hephaestus.services.workspace import Workspace
 from hephaestus.validators.architecture_audit import ArchitectureAudit
@@ -101,7 +102,7 @@ class Composition:
         verification = VerificationRunner(VerificationServices(verifier, self.inventory, PytestRedEvidence(self.limits), self.limits))
         team = EngineeringTeam(invocation, TeamServices(
             verification, reports, authority, self.limits, ReviewFacts(RegistryReader(), ReviewAuditFacts()),
-            VetoLedger(self.inventory), traceability))
+            VetoLedger(self.inventory), traceability, TraceRepair()))
         repository = GitRepository(self.limits, self.inventory)
         standards = Standards(self.syntax(), self.contracts())
         compliance = self.compliance()

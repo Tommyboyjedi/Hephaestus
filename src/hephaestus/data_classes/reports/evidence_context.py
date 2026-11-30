@@ -10,6 +10,7 @@ from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.request_span import RequestSpan
 from hephaestus.data_classes.reports.review import Review
+from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.data_classes.reports.test_assessment import TestAssessment
 from hephaestus.data_classes.repository.authority_documents import AuthorityDocuments
 from hephaestus.data_classes.verification.red_gate_evidence import RedGateEvidence
@@ -54,3 +55,5 @@ class EvidenceContext:
     request_index: tuple[RequestSpan, ...] = ()
     rejected_tests: FileProposal | None = None
     red_gate: RedGateEvidence | None = None
+    rejected_report: RoleResponse | None = None
+    missing_trace_ids: tuple[str, ...] = ()
