@@ -11,8 +11,16 @@ from hephaestus.exceptions.engineering_error import EngineeringError
 
 class BehaviourTraceability:
     def index(self, task: str) -> tuple[RequestSpan, ...]:
-        return tuple(RequestSpan(f"REQ-{number:03d}", line)
-                     for number, line in enumerate(task.splitlines(keepends=True), 1) if line.strip())
+        lines = task.splitlines(keepends=True)
+        has_title = self._has_document_title(lines)
+        return tuple(RequestSpan(f"REQ-{number:03d}", line, not (number == 1 and has_title))
+                     for number, line in enumerate(lines, 1) if line.strip())
+
+    def _has_document_title(self, lines: list[str]) -> bool:
+        # Only a leading top-level ATX heading separated from a nonblank body.
+        # All other lines, including embedded headings, retain mandatory coverage.
+        return (len(lines) >= 3 and lines[0].startswith("# ") and bool(lines[0][2:].strip())
+                and not lines[1].strip() and any(line.strip() for line in lines[2:]))
 
     def validate(self, request: RoleRequest, response: RoleResponse) -> None:
         if isinstance(response, BehaviourSpecification):
@@ -49,6 +57,7 @@ class BehaviourTraceability:
         if not index or index != self.index(request.evidence.task):
             raise EngineeringError("Request index is absent or does not match the original task")
         known = {span.id for span in index}
+        required = {span.id for span in index if span.coverage_required}
         errors: list[str] = []
         if not specification.behaviours:
             errors.append("Specification must contain at least one observable behaviour")
@@ -69,8 +78,8 @@ class BehaviourTraceability:
             covered.update(item.request_refs)
         errors.extend(self._reference_errors(specification.constraint_refs, (known, "constraint_refs")))
         covered.update(specification.constraint_refs)
-        if known - covered:
-            errors.append("Unaccounted request spans: " + ", ".join(sorted(known - covered)))
+        if required - covered:
+            errors.append("Unaccounted request spans: " + ", ".join(sorted(required - covered)))
         if errors:
             raise EngineeringError("; ".join(errors))
 

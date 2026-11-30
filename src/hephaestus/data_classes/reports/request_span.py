@@ -5,3 +5,4 @@ from dataclasses import dataclass
 class RequestSpan:
     id: str
     text: str
+    coverage_required: bool = True

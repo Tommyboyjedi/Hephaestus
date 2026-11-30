@@ -158,3 +158,7 @@ final verification failures. Capture any red_exit_code, red_report_defects or re
 claim and the controller's actual disposition; semantic vetoes remain authoritative. If the run
 reaches implementation, retain current green verification and final acceptance separately from
 historical red evidence. Never bypass a veto or alter the smoke task to make it pass.
+
+For the next run retain the indexed coverage_required values. The first-line document title
+may be unreferenced, but all body spans must be accounted for and the complete original
+title and request remain available to every feature role. Check semantic fidelity to both.

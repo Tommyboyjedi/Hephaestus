@@ -134,7 +134,13 @@ Before feature specification, the controller indexes each nonblank physical requ
 its stable REQ identifier (original line number), retaining verbatim text and line endings.
 The original task and index are both journaled. Specificator supplies request_refs for each
 behaviour and constraint_refs for explicit requester constraints; it never retypes quotations.
-All nonblank spans must be accounted for and all references must exist. Duplicate references
+All spans marked coverage_required must be accounted for and all references must exist.
+Only a first-line top-level Markdown title followed by a blank separator and nonblank body
+has optional reference coverage. It remains verbatim in the index, with its original ID, and
+its meaning must be respected by every role. Standalone headings, embedded headings, code-like
+lines and all body spans remain mandatory. This is a conservative formatting convention, not
+semantic proof that the title is redundant; independent semantic review still applies.
+Duplicate references
 within a record are invalid; a span may legitimately ground multiple behaviours and constraints.
 All detected specification defects are reported together for the existing bounded correction.
 The full index is preserved through feature development and recovery. This proves provenance

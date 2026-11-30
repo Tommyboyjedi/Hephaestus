@@ -19,8 +19,11 @@ Return exactly one JSON object:
 "constraint_refs":["REQ-007","REQ-008"]}.
 The IDs above are examples, not required values. Use only actual IDs in request_index.
 Number behaviours sequentially, starting at BH-001. Every behaviour needs at least one source ID;
-use multiple IDs when its grounding spans lines. Every nonblank request span, including headings,
-must be referenced by a behaviour or constraint. Include every relevant constraint line in
+use multiple IDs when its grounding spans lines. Every span with coverage_required=true
+must be referenced by a behaviour or constraint. A leading document title may have
+coverage_required=false: read its meaning, preserve any requirements it expresses, and cite
+it if it grounds a behaviour or constraint; redundant title references are not mandatory.
+Never ignore requirements merely because they occur in a title. Include every relevant constraint line in
 constraint_refs, even when it also grounds a behaviour. Do not label behaviour-only text as a
 constraint merely to satisfy coverage. Read every clause, not just each line's first sentence.
 Derive examples logically entailed by the request, not new business decisions.
@@ -30,7 +33,9 @@ Use typed context_request if essential evidence is missing. Return no additional
 If report_correction is supplied, correct that established report defect without changing scope."""
     downstream: str = """The original task and frozen behavioural specification are both binding.
 Resolve request_refs and constraint_refs against the controller-owned request_index. Read all
-original clauses, including technical and preservation constraints; IDs alone are not proof.
+original clauses, including the document title and technical and preservation constraints;
+coverage_required=false waives only a redundant reference, not the title's meaning.
+IDs alone are not proof.
 Do not invent, remove, renumber or weaken behaviours. The Architect designs for every ID;
 the Tester independently checks the specification against the original request and identifies
 omissions or ambiguity before writing tests. Escalate a material specification defect to operator;

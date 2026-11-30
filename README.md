@@ -146,5 +146,6 @@ correctness. The Specificator is a separate AI role, not a second model or a tec
 See docs/ARCHITECTURE.md and docs/FAULT_TOLERANCE_PLAN.md.
 
 The controller assigns stable REQ IDs to original request lines and retains their verbatim text.
-The Specificator cites these IDs instead of reproducing quotations; all nonblank lines must
-be accounted for. Independent semantic review is still mandatory.
+The Specificator cites these IDs instead of reproducing quotations; all mandatory request
+spans must be accounted for. A leading top-level Markdown title separated from a nonblank
+body remains indexed and binding in meaning but does not require a redundant reference. Independent semantic review is still mandatory.

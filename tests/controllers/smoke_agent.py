@@ -21,7 +21,7 @@ class SmokeAgent:
         if assignment.role == Role.SPECIFICATOR:
             return BehaviourSpecification((
                 Behaviour("BH-001", "ordinary text", "format", "Python lowercase result",
-                          ("REQ-001", "REQ-004", "REQ-005")),
+                          ("REQ-004", "REQ-005")),
                 Behaviour("BH-002", "empty string", "format", "empty string", ("REQ-004",)),
                 Behaviour("BH-003", "Unicode text", "format", "Python lowercase result",
                           ("REQ-004", "REQ-005")),

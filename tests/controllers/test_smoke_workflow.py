@@ -66,8 +66,12 @@ class TestSmokeWorkflow:
         constraints = "".join(spans[ref] for ref in specification["constraint_refs"])
         assert "existing test modifications, verification changes or separate abstraction." in constraints
         assert "typed test\nmethods." in constraints
-        assert set(spans) == set(specification["constraint_refs"]) | {
+        covered = set(specification["constraint_refs"]) | {
             ref for item in specification["behaviours"] for ref in item["request_refs"]}
+        assert set(spans) - covered == {"REQ-001"}
+        assert indexed["spans"][0] == {
+            "id": "REQ-001", "text": "# Add lowercase formatting\n", "coverage_required": False}
+        assert {item["id"] for item in indexed["spans"] if item["coverage_required"]} == covered
         preflight = next(json.loads(p.read_text()) for p in output.glob("*-reviewer-input.json")
                          if json.loads(p.read_text())["phase"] == "preflight")
         assert preflight["red_gate"] == {"assessment": {"code": 1, "structured": True, "defects": []},

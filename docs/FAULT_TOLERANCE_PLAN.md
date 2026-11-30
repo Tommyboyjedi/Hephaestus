@@ -183,3 +183,14 @@ Do not turn arbitrary semantic findings into factual claims or automatically app
 reports. Require exact mechanical predicates for red-gate discrepancies, correct contradicted
 predicates with the existing same-role correction, and preserve the operator escalation for
 unresolved integrity disputes and the existing valid veto ledger.
+
+### PR #6 document title accounting
+
+The 76afb24 live qualification stopped solely because two reports omitted REQ-001, the
+leading Markdown title. The complete request and verbatim index are retained, but a
+leading first-line top-level ATX title separated by a blank line from a nonblank body
+is marked coverage_required=false. All other spans remain mandatory; title-only requests
+remain mandatory. Optional title citation does not waive its meaning or any requirement.
+The existing semantic review, bounded correction, scope, authority and acceptance checks
+remain unchanged. Regression controls reproduce omitted title on the unchanged smoke task,
+verify exact indexed text, and retain the mandatory body omission fault tests.

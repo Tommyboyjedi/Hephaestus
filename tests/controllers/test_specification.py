@@ -62,8 +62,9 @@ class TestSpecification:
         assert agent.attempts == 2
         indexed = json.loads(next(output.glob("*-request-index.json")).read_text())
         assert indexed["task"] == job.task
-        assert indexed["spans"] == [{"id": "REQ-001", "text": "new value\n"},
-                                    {"id": "REQ-002", "text": "Do not change existing tests.\n"}]
+        assert indexed["spans"] == [{"id": "REQ-001", "text": "new value\n", "coverage_required": True},
+                                    {"id": "REQ-002", "text": "Do not change existing tests.\n",
+                                     "coverage_required": True}]
         diagnostics = [json.loads(p.read_text())["diagnostic"] for p in output.glob("*-role-failure.json")]
         assert any("Unaccounted request spans: REQ-002" in message for message in diagnostics)
         if mode == "multi_corrected":
