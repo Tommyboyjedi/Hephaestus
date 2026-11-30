@@ -17,7 +17,7 @@ class PromptRenderer:
 
     def system_prompt(self, role: Role, phase: str) -> str:
         if role == Role.SPECIFICATOR:
-            return SpecificationPrompt().text
+            return SpecificationPrompt().split if phase == "behaviour_split" else SpecificationPrompt().text
         mode = self.text.ADVISORY if phase == "consultation" else ""
         if phase.startswith("normalization_"):
             mode = NormalizationPrompt().text
@@ -49,6 +49,10 @@ class PromptRenderer:
                            "Do not omit design, contracts, invariants or acceptance. "
                            "Any optional steps must stay within these paths. "
                            "Escalate if the fixed scope cannot satisfy the requirements.")
+        if evidence.active_behaviour is not None and evidence.phase != "behaviour_split":
+            instruction += ("\n\nFOCUSED COMMISSION: Perform only active_behaviour; retain the full original "
+                            "task, constraints, architecture and tree as context. For this commission, trace only "
+                            "the active behaviour ID, not every root or sibling. Do not redefine or split it.")
         if evidence.missing_trace_ids:
             instruction += "\n\n" + SpecificationPrompt().repair + "\nRequired additions: " + json.dumps(
                 evidence.missing_trace_ids)

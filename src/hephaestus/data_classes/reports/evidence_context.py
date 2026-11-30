@@ -1,15 +1,18 @@
 from dataclasses import dataclass
 
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
+from hephaestus.data_classes.reports.behaviour import Behaviour
 from hephaestus.data_classes.reports.behaviour_specification import BehaviourSpecification
 from hephaestus.data_classes.reports.behaviour_step import BehaviourStep
 from hephaestus.data_classes.reports.behaviour_trace import BehaviourTrace
+from hephaestus.data_classes.reports.behaviour_tree import BehaviourTree
 from hephaestus.data_classes.reports.consultation import Consultation
 from hephaestus.data_classes.reports.feedback import Feedback
 from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.request_span import RequestSpan
 from hephaestus.data_classes.reports.review import Review
+from hephaestus.data_classes.reports.role_failure import RoleFailure
 from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.data_classes.reports.test_assessment import TestAssessment
 from hephaestus.data_classes.repository.authority_documents import AuthorityDocuments
@@ -57,3 +60,6 @@ class EvidenceContext:
     red_gate: RedGateEvidence | None = None
     rejected_report: RoleResponse | None = None
     missing_trace_ids: tuple[str, ...] = ()
+    behaviour_tree: BehaviourTree | None = None
+    active_behaviour: Behaviour | None = None
+    subdivision_failure: RoleFailure | None = None

@@ -5,6 +5,8 @@ from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.engineering.team_services import TeamServices
 from hephaestus.data_classes.engineering.verification_request import VerificationRequest
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
+from hephaestus.data_classes.reports.behaviour_specification import BehaviourSpecification
+from hephaestus.data_classes.reports.behaviour_subdivision import BehaviourSubdivision
 from hephaestus.data_classes.reports.blocker import Blocker
 from hephaestus.data_classes.reports.consultation import Consultation
 from hephaestus.data_classes.reports.escalation import Escalation
@@ -49,6 +51,9 @@ class EngineeringTeam:
                     journal.record_escalation(Blocker(role.value, diagnostic))
                     raise EngineeringError(diagnostic)
                 if corrections >= self.services.limits.report_corrections:
+                    if (evidence.active_behaviour is not None and evidence.phase != "behaviour_split"
+                            and kind in (FailureKind.REPORT, FailureKind.FACT)):
+                        return self._subdivide(current, event)
                     label = "Review report" if role == Role.REVIEWER else role.value + " report"
                     journal.record_escalation(Blocker(role.value, label + " correction exhausted: " + diagnostic))
                     raise EngineeringError(diagnostic)
@@ -87,7 +92,10 @@ class EngineeringTeam:
         try:
             if not isinstance(response, Escalation):
                 self.services.reports.validate_report((request.role, request.evidence.phase), response)
-                self.services.traceability.validate(request, response)
+                if request.evidence.phase == "behaviour_split" and isinstance(response, BehaviourSpecification):
+                    self.services.hierarchy.expand(request, response)
+                else:
+                    self.services.traceability.validate(request, response)
         except EngineeringError as error:
             return FailureKind.REPORT, str(error)
         try:
@@ -96,6 +104,19 @@ class EngineeringTeam:
         except EngineeringError as error:
             return FailureKind.AUTHORITY, str(error)
         return self.services.facts.check(request, response) if isinstance(response, Review) else None
+
+    def _subdivide(self, request: RoleRequest, failure: RoleFailure) -> BehaviourSubdivision:
+        evidence = replace(request.evidence, phase="behaviour_split", subdivision_failure=failure,
+                           report_correction="", rejected_report=None, missing_trace_ids=())
+        commission = replace(request, role=Role.SPECIFICATOR, evidence=evidence)
+        proposal = self.role(commission)
+        if not isinstance(proposal, BehaviourSpecification) or evidence.active_behaviour is None:
+            raise EngineeringError("Subdivision did not produce a valid child specification")
+        tree = self.services.hierarchy.expand(commission, proposal)
+        parent = next(node for node in tree.nodes if node.behaviour == evidence.active_behaviour)
+        result = BehaviourSubdivision(parent.behaviour.id, parent.child_ids, tree, failure)
+        request.journal.record("behaviour-subdivided", json.dumps(asdict(result)))
+        return result
 
     def verify(self, request: VerificationRequest) -> int:
         return self.services.verification.verify(request)

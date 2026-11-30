@@ -35,7 +35,8 @@ class BehaviourTraceability:
             return
         if specification is None:
             raise EngineeringError("Missing frozen behavioural specification")
-        required = {item.id for item in specification.behaviours}
+        focus = request.evidence.active_behaviour
+        required = {focus.id} if focus is not None else {item.id for item in specification.behaviours}
         identifiers = [item.id for item in response.trace]
         actual = set(identifiers)
         if (len(identifiers) != len(actual) or not actual <= required

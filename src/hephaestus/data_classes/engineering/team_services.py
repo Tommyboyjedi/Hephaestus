@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from hephaestus.configuration.engineering_limits import EngineeringLimits
+from hephaestus.interfaces.engineering.behaviour_hierarchy_port import BehaviourHierarchyPort
 from hephaestus.interfaces.engineering.behaviour_traceability_port import BehaviourTraceabilityPort
 from hephaestus.interfaces.engineering.review_facts_port import ReviewFactsPort
 from hephaestus.interfaces.engineering.role_authority_port import RoleAuthorityPort
@@ -20,3 +21,4 @@ class TeamServices:
     vetoes: VetoLedgerPort
     traceability: BehaviourTraceabilityPort
     trace_repair: TraceRepairPort
+    hierarchy: BehaviourHierarchyPort

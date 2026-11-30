@@ -25,7 +25,7 @@ class RoleReports:
                 raise EngineeringError("Invalid recovery diagnosis")
             return
         valid = {
-            Role.SPECIFICATOR: isinstance(response, BehaviourSpecification) and phase == "specification",
+            Role.SPECIFICATOR: isinstance(response, BehaviourSpecification) and phase in ("specification", "behaviour_split"),
             Role.ARCHITECT: isinstance(response, ArchitectPlan),
             Role.TESTER: (isinstance(response, TestAssessment) if phase in ("test_review", "normalization_test_review")
                           else isinstance(response, FileProposal) and response.kind == "rationale"),

@@ -53,6 +53,7 @@ from hephaestus.interfaces.validation.repository_compliance_port import Reposito
 from hephaestus.interfaces.validation.syntax_port import SyntaxPort
 from hephaestus.interfaces.verification.verifier import Verifier
 from hephaestus.repositories.git_repository import GitRepository
+from hephaestus.services.behaviour_hierarchy import BehaviourHierarchy
 from hephaestus.services.behaviour_traceability import BehaviourTraceability
 from hephaestus.services.checkpoint_store import CheckpointStore
 from hephaestus.services.file_inventory import FileInventory
@@ -99,10 +100,11 @@ class Composition:
         codec, prompts = ReportCodec(PayloadParser()), PromptRenderer(PromptText())
         invocation = RoleInvocation(agent, InvocationServices(self.inventory, prompts, codec, self.limits))
         traceability = BehaviourTraceability()
+        hierarchy = BehaviourHierarchy()
         verification = VerificationRunner(VerificationServices(verifier, self.inventory, PytestRedEvidence(self.limits), self.limits))
         team = EngineeringTeam(invocation, TeamServices(
             verification, reports, authority, self.limits, ReviewFacts(RegistryReader(), ReviewAuditFacts()),
-            VetoLedger(self.inventory), traceability, TraceRepair()))
+            VetoLedger(self.inventory), traceability, TraceRepair(), hierarchy))
         repository = GitRepository(self.limits, self.inventory)
         standards = Standards(self.syntax(), self.contracts())
         compliance = self.compliance()
@@ -118,7 +120,7 @@ class Composition:
                                                   quality, recovery, steps, checkpoints))
         test_preparation = TestPreparation(team, TestPreparationServices(checkpoints, standards))
         services = WorkflowServices(self.journal_factory, self.workspace_factory, repository,
-                                    delivery, reports, authority, normalization, registry, traceability, test_preparation)
+                                    delivery, reports, authority, normalization, registry, traceability, test_preparation, hierarchy)
         return Workflow(team, services)
 
     def compose(self, config: PiConfig, verification: tuple[tuple[str, ...], int]) -> WorkflowPort:

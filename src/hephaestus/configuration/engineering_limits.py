@@ -18,6 +18,9 @@ class EngineeringLimits:
     branches: int = 3
     recovery_rounds: int = 1
     behaviour_steps: int = 6
+    behaviour_split_depth: int = 3
+    behaviour_split_children: int = 6
+    behaviour_nodes: int = 64
     report_corrections: int = 1
     test_artifact_corrections: int = 1
     role_invocations: int = 128

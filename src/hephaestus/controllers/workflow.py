@@ -77,7 +77,9 @@ class Workflow:
         if not isinstance(specification, BehaviourSpecification):
             raise EngineeringError("Specificator did not produce behavioural specification")
         journal.record("behaviour-specification", json.dumps(asdict(specification)))
-        context = replace(context, specification=specification)
+        tree = self.services.hierarchy.roots(specification, job.policy.limits)
+        journal.record("behaviour-tree", json.dumps(asdict(tree)))
+        context = replace(context, specification=specification, behaviour_tree=tree)
         plan = self.team.role(RoleRequest(Role.ARCHITECT, root, journal,
                                          replace(context, phase="design"), job.policy, workspace))
         if not isinstance(plan, ArchitectPlan):

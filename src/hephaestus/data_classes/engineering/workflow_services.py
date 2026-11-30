@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from hephaestus.configuration.policy import Policy
+from hephaestus.interfaces.engineering.behaviour_hierarchy_port import BehaviourHierarchyPort
 from hephaestus.interfaces.engineering.behaviour_traceability_port import BehaviourTraceabilityPort
 from hephaestus.interfaces.engineering.delivery_port import DeliveryPort
 from hephaestus.interfaces.engineering.normalization_port import NormalizationPort
@@ -27,3 +28,4 @@ class WorkflowServices:
     registry: RegistryUpdatePort
     traceability: BehaviourTraceabilityPort
     test_preparation: TestPreparationPort
+    hierarchy: BehaviourHierarchyPort

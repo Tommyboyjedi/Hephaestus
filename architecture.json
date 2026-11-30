@@ -725,6 +725,22 @@
         "data_classes.engineering.team_services.TeamServices.trace_repair"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "services.behaviour_hierarchy.BehaviourHierarchy",
+      "port": "interfaces.engineering.behaviour_hierarchy_port.BehaviourHierarchyPort",
+      "consumer_module": "controllers.workflow",
+      "receiver": "self.services.hierarchy",
+      "annotation_sites": [
+        "data_classes.engineering.workflow_services.WorkflowServices.hierarchy",
+        "data_classes.engineering.team_services.TeamServices.hierarchy"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.engineering_team",
+          "receiver": "self.services.hierarchy"
+        }
+      ]
     }
   ],
   "exceptions": [
@@ -1207,6 +1223,21 @@
     {
       "name": "data_classes.reports.trace_correction.TraceCorrection",
       "reason": "Immutable role-authored trace-only correction record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.behaviour_node.BehaviourNode",
+      "reason": "Immutable controller-owned behavioural hierarchy or subdivision result.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.behaviour_tree.BehaviourTree",
+      "reason": "Immutable controller-owned behavioural hierarchy or subdivision result.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.behaviour_subdivision.BehaviourSubdivision",
+      "reason": "Immutable controller-owned behavioural hierarchy or subdivision result.",
       "methods": []
     }
   ]

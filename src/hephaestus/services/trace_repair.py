@@ -18,7 +18,9 @@ class TraceRepair:
                 or not isinstance(response, (ArchitectPlan, FileProposal, Review, TestAssessment))):
             return replace(evidence, rejected_report=None, missing_trace_ids=())
         known = {item.id for item in response.trace}
-        missing = tuple(item.id for item in specification.behaviours if item.id not in known)
+        focus = evidence.active_behaviour
+        required = (focus,) if focus is not None else specification.behaviours
+        missing = tuple(item.id for item in required if item.id not in known)
         return replace(evidence, rejected_report=response, missing_trace_ids=missing)
 
     def resolve(self, request: RoleRequest, response: RoleResponse) -> RoleResponse:

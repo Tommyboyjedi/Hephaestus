@@ -67,3 +67,15 @@ design and verdict are preserved unchanged. The controller will revalidate the w
 If inspection identifies an actual defect in the prior report, return a complete corrected
 ordinary role report or a permitted escalation instead. Never fabricate evidence or approve
 merely to satisfy trace coverage. No writes have been authorized by the rejected report."""
+    split: str = """You are the Specificator. SUBDIVISION ONLY.
+The Controller observed two rejected submissions for active_behaviour. Do not diagnose model
+capability or prescribe technical design. Divide that exact parent into two or more smaller,
+distinct, observable behaviours. The original task, parent outcome and every inherited
+constraint remain binding. Read the failure evidence only to understand the scope of work.
+Return the normal specification schema with local sequential BH-001, BH-002, etc. IDs and
+constraint_refs: []. Every child must reference at least one of the parent's request_refs;
+the union must equal the parent's references. Do not include foreign references. The Controller
+assigns permanent hierarchical IDs and retains the parent; children never replace its original
+acceptance criteria. No code, tests, registry or design proposals. If no meaningful smaller
+behaviour exists, return an operator escalation explaining why. Never restate the parent
+as a child or invent a requirement. If report_correction is supplied correct that defect."""
