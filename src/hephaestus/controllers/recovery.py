@@ -42,7 +42,7 @@ class Recovery:
         self.services.checkpoints.restore(root, checkpoint)
         workspace.assert_frozen(request.frozen)
         context = replace(context, recovery_diagnosis=diagnosis, preflight=None, candidate_diff="",
-                          verification_codes=(), verification_logs=(), completed_steps=())
+                          verification_codes=(), verification_logs=(), completed_steps=(), developer_trace=())
         request = replace(request, context=context)
         try:
             if diagnosis.owner == "architect":
@@ -82,7 +82,8 @@ class Recovery:
                                                             added, (), (), request.scope))
         request.workspace.assert_frozen(request.frozen)
         return replace(request, frozen=request.workspace.freeze_tests(), context=replace(
-            request.context, test_rationale=request.context.test_rationale + "; " + response.description))
+            request.context, test_trace=response.trace,
+            test_rationale=request.context.test_rationale + "; " + response.description))
 
     def _preflight(self, request: DeliveryRequest) -> DeliveryRequest:
         code = self.team.verify(VerificationRequest(request.root, request.journal, request.job.policy.red))

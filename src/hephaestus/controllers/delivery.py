@@ -56,7 +56,7 @@ class Delivery:
                 workspace.assert_frozen(request.frozen)
             context = replace(context, attempt=attempt + 1)
             try:
-                summary = self.services.steps.apply(request, context)
+                implementation = self.services.steps.apply(request, context)
                 changed = tuple(item.path for item in workspace.current_manifest().entries
                                 if workspace.baseline.get(item.path) != item.digest
                                 and not request.frozen.contains(item.path))
@@ -86,7 +86,7 @@ class Delivery:
             codes = tuple(self.team.verify(VerificationRequest(root, journal, command))
                           for command in (*job.policy.verify, job.policy.red,
                                           *self.services.quality.commands(root)))
-            evidence = replace(context, verification_codes=codes,
+            evidence = replace(context, verification_codes=codes, developer_trace=implementation.trace,
                                candidate_diff=self.services.repository.diff(baseline, root),
                                verification_logs=journal.verification_logs(len(codes)))
             assessment = self.team.role(RoleRequest(Role.TESTER, root, journal,
@@ -95,7 +95,7 @@ class Delivery:
                 raise EngineeringError("Tester did not assess candidate")
             review = self.team.role(RoleRequest(Role.REVIEWER, root, journal, replace(
                 evidence, phase="final_review", test_assessment=assessment,
-                developer_summary=summary), job.policy, workspace))
+                developer_summary=implementation.summary), job.policy, workspace))
             if not isinstance(review, Review):
                 raise EngineeringError("Reviewer did not assess candidate")
             workspace.assert_frozen(request.frozen)

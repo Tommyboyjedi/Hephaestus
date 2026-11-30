@@ -1103,6 +1103,11 @@
       "name": "configuration.specification_prompt.SpecificationPrompt",
       "reason": "Immutable behavioural evidence or prompt configuration.",
       "methods": []
+    },
+    {
+      "name": "data_classes.reports.implementation_result.ImplementationResult",
+      "reason": "Immutable delivery evidence record.",
+      "methods": []
     }
   ]
 }

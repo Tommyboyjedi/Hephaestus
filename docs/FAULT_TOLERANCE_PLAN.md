@@ -138,3 +138,14 @@ still pass all original checks. An explicitly empty list is invalid, and omissio
 invalid for wildcard or multi-choice feature scope and normalization. No rejected
 report is silently altered, no test authority is transferred, and optional behaviour
 steps, invariants, acceptance, contracts and all verification gates remain binding.
+
+### Fifth role: Specificator
+
+A behavioural specification stage precedes feature architecture, after intake and any explicitly
+authorized normalization. The original request remains immutable and visible to all roles.
+Malformed or ungrounded specification reports use the same bounded correction path as other
+roles; ambiguity or a material omission identified later is escalated to the project manager.
+No role can silently modify the frozen specification during recovery. Missing, duplicate or
+unknown behaviour trace IDs on positive engineering reports are report defects, never grounds
+for changing the requirement set. A valid negative assessment remains a veto. Trace entries
+alone do not prove semantic correctness; retain the independent labelled negative control.

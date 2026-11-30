@@ -107,3 +107,21 @@ Page-level lexical search automatically retrieves up to three new matching pages
 
 Independent intake is solely the Reviewer's responsibility. Mechanical facts and report validation
 are controller-owned; no Architect adjudication or voting. See FAULT_TOLERANCE_PLAN.md.
+
+## Behavioural specification and traceability
+
+The feature pipeline is intake/authorized normalization, Specificator, Architect, Tester,
+Reviewer preflight, Developer, Tester assessment, Reviewer final acceptance. The Specificator
+is a fifth independent role, using the existing agent/Shared Bridge route. It receives a
+behaviour-focused prompt without the engineering rulebook. It cannot change code, tests,
+architecture, technical constraints or requester authority. Material ambiguity is escalated.
+
+The controller validates a typed specification of sequential BH identifiers, Given/When/Then
+scenarios, exact original-request excerpts and preserved explicit constraints. The specification
+is journaled and retained unchanged throughout delivery and recovery. The original task and
+operator policy remain authoritative. Feature design, test proposals, implementation and
+positive assessments require trace entries for every behaviour. Individual implementation steps
+may cover subsets, but their union must cover the whole specification. Actual test/implementation
+traces are passed forward with the frozen specification and design. Negative assessments remain
+binding without pretending all behaviour has been established. Trace identity and completeness
+are mechanical checks; the truth and adequacy of the evidence require independent judgement.

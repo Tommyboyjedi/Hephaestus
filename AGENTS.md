@@ -1,6 +1,6 @@
 # Hephaestus engineering rules
 
-- Four distinct roles: Architect, Tester, Developer, Reviewer. External project manager owns scheduling.
+- Five distinct roles: Specificator, Architect, Tester, Developer, Reviewer. External project manager owns scheduling.
 - Python 3.14, typed OOP, composition, SOLID, explicit Protocol interfaces at behavioural boundaries.
 - No weakening approved tests or standards. Keep each class at most 100 physical lines.
 - At most two substantive parameters per function or method; no variadics. Use typed request objects.
@@ -42,3 +42,8 @@
 
 - ENG-022: search for existing equivalent behaviour before implementation; consolidate true duplication
   through typed interfaces. Independent reviewer must give concrete reuse/duplication evidence.
+
+- Specificator owns behavioural specification, not technical design or business authority. Freeze
+  its grounded behaviour IDs before feature design; every subsequent role must account for them.
+  The original requester task remains binding; material ambiguity or omission escalates to requester.
+  The controller checks trace completeness, not semantic truth. No role may replace another role.
