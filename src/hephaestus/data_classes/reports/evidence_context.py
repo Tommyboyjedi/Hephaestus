@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
 from hephaestus.data_classes.reports.behaviour import Behaviour
+from hephaestus.data_classes.reports.behaviour_completion import BehaviourCompletion
 from hephaestus.data_classes.reports.behaviour_specification import BehaviourSpecification
 from hephaestus.data_classes.reports.behaviour_step import BehaviourStep
 from hephaestus.data_classes.reports.behaviour_trace import BehaviourTrace
@@ -65,3 +66,6 @@ class EvidenceContext:
     subdivision_failure: RoleFailure | None = None
     prior_rejections: int = 0
     parent_closure: bool = False
+    completed_behaviours: tuple[BehaviourCompletion, ...] = ()
+    test_selectors: tuple[str, ...] = ()
+    already_satisfied: bool = False

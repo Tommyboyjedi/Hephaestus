@@ -36,9 +36,13 @@ class BehaviourTraceability:
         if specification is None:
             raise EngineeringError("Missing frozen behavioural specification")
         focus, tree = request.evidence.active_behaviour, request.evidence.behaviour_tree
-        if focus is not None and (tree is None or not any(
-                node.behaviour == focus and not node.child_ids for node in tree.nodes)):
-            raise EngineeringError("Focused commission requires an existing leaf")
+        if focus is not None:
+            node = next((item for item in tree.nodes if item.behaviour == focus), None) if tree else None
+            completed = {item.behaviour_id for item in request.evidence.completed_behaviours}
+            closing = request.evidence.parent_closure
+            if (node is None or closing != bool(node.child_ids)
+                    or closing and not set(node.child_ids) <= completed):
+                raise EngineeringError("Focused commission requires an existing leaf or verified children")
         required = {focus.id} if focus is not None else {item.id for item in specification.behaviours}
         identifiers = [item.id for item in response.trace]
         actual = set(identifiers)

@@ -1,5 +1,6 @@
 from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.engineering.submission_services import SubmissionServices
+from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
 from hephaestus.data_classes.reports.behaviour_specification import BehaviourSpecification
 from hephaestus.data_classes.reports.escalation import Escalation
 from hephaestus.data_classes.reports.file_proposal import FileProposal
@@ -19,6 +20,9 @@ class RoleSubmission:
             if not isinstance(response, Escalation):
                 self.services.reports.validate_report((request.role, request.evidence.phase), response)
                 self._validate_trace(request, response)
+                if (request.evidence.active_behaviour is not None
+                        and isinstance(response, ArchitectPlan) and response.steps):
+                    raise EngineeringError("Only Specificator may subdivide a focused behaviour")
         except EngineeringError as error:
             return FailureKind.REPORT, str(error)
         try:

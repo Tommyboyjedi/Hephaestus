@@ -1284,6 +1284,16 @@
       "name": "data_classes.engineering.submission_services.SubmissionServices",
       "reason": "Typed validation service dependency record.",
       "methods": []
+    },
+    {
+      "name": "data_classes.reports.behaviour_completion.BehaviourCompletion",
+      "reason": "Immutable controller-owned campaign state or verification result.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.behaviour_check.BehaviourCheck",
+      "reason": "Immutable controller-owned campaign state or verification result.",
+      "methods": []
     }
   ]
 }

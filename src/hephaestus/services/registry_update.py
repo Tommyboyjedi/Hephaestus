@@ -22,6 +22,9 @@ class RegistryUpdate:
             previous = self.registry.load(request.baseline)
         except (OSError, ValueError, TypeError, KeyError):
             previous = Registry((), ())
+        if request.preserve_existing:
+            if not set(previous.bindings) <= set(proposed.bindings) or not set(previous.exceptions) <= set(proposed.exceptions):
+                raise EngineeringError("Focused registry update must preserve existing bindings and exceptions")
         for entry in proposed.exceptions:
             if entry in previous.exceptions or not entry.methods:
                 continue

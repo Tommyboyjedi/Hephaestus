@@ -28,7 +28,10 @@ An invalid factual claim is a report defect, not permission to normalize or appr
 Your decision is whether the design and proposed frozen tests are ready for implementation.
 The controller-owned red_gate records actual command status, expected nonzero codes,
 structured assessment and gate acceptance. Red assertions for absent new behaviour are
-required now, not a defect. approved_source_paths may name files that do not yet exist.
+required now, not a defect, unless the controller verified already_satisfied with all new
+test methods collected and passing. In that case no new implementation is required;
+independently assess the actual oracle and existing source. approved_source_paths may
+name files that do not yet exist.
 Do not demand final green tests, implementation source, or final implementation evidence.
 Evaluate every engineering criterion at this lifecycle stage: existing code, proposed design,
 actual tests and readiness. Approval means ready to implement, not final product acceptance.

@@ -10,3 +10,4 @@ class RegistryUpdateRequest:
     baseline: Path
     plan: ArchitectPlan
     policy: Policy
+    preserve_existing: bool = False

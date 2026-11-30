@@ -23,7 +23,7 @@ class BehaviourHierarchy:
     def prepare(self, request: RoleRequest, failure: RoleFailure) -> RoleRequest:
         self._target(request)
         evidence = replace(request.evidence, phase="behaviour_split", subdivision_failure=failure,
-                           report_correction="", rejected_report=None, missing_trace_ids=())
+                           report_correction="", rejected_report=None, missing_trace_ids=(), prior_rejections=0)
         return replace(request, role=Role.SPECIFICATOR, evidence=evidence)
 
     def expand(self, request: RoleRequest, proposal: BehaviourSpecification) -> BehaviourSubdivision:
@@ -41,7 +41,7 @@ class BehaviourHierarchy:
         if set(identifiers) & {node.behaviour.id for node in tree.nodes}:
             raise EngineeringError("Subdivision would duplicate an existing identity")
         expanded = BehaviourTree((*(
-            replace(node, child_ids=identifiers) if node == parent else node for node in tree.nodes), *children))
+            replace(node, child_ids=identifiers, subdivision_failure=failure) if node == parent else node for node in tree.nodes), *children))
         return BehaviourSubdivision(focus.id, identifiers, expanded, failure)
 
     def _target(self, request: RoleRequest) -> tuple[BehaviourTree, BehaviourNode]:

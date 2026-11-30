@@ -6,6 +6,8 @@ class FailureKind(StrEnum):
     REPORT = "invalid_report"
     FACT = "invalid_fact"
     TEST_ARTIFACT = "invalid_test_artifact"
+    DESIGN_ARTIFACT = "invalid_design_artifact"
+    IMPLEMENTATION = "invalid_implementation"
     AUTHORITY = "authority"
     INTEGRITY = "integrity"
     AUDIT_DISPUTE = "audit_dispute"

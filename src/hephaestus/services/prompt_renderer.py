@@ -53,6 +53,18 @@ class PromptRenderer:
             instruction += ("\n\nFOCUSED COMMISSION: Perform only active_behaviour; retain the full original "
                             "task, constraints, architecture and tree as context. For this commission, trace only "
                             "the active behaviour ID, not every root or sibling. Do not redefine or split it.")
+        if evidence.active_behaviour is not None and evidence.phase == "design":
+            instruction += ("\n\nDesign only the commissioned behaviour, reuse accumulated architecture "
+                            "and existing contracts; never return optional implementation steps. "
+                            "Preserve all existing registry bindings and exceptions.")
+        if evidence.parent_closure:
+            instruction += ("\n\nPARENT CLOSURE: independently assess the original parent against the combined "
+                            "children, their actual test results and the recorded subdivision failure. "
+                            "Do not approve merely because child IDs are complete.")
+        if evidence.already_satisfied and evidence.phase == "preflight":
+            instruction += ("\n\nALREADY SATISFIED: all selected independent tests actually ran and passed "
+                            "before implementation. Independently confirm the oracle and existing implementation; "
+                            "no Developer will be commissioned for an already-satisfied behaviour.")
         if evidence.active_behaviour is not None and evidence.phase == "test_design":
             instruction += ("\n\nFOCUSED TESTS: propose only independent test methods for this behaviour. "
                             "For a new test file already created by this campaign, preserve every existing byte "
