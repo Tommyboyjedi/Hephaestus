@@ -10,6 +10,7 @@ from hephaestus.data_classes.reports.behaviour_subdivision import BehaviourSubdi
 from hephaestus.data_classes.reports.blocker import Blocker
 from hephaestus.data_classes.reports.consultation import Consultation
 from hephaestus.data_classes.reports.escalation import Escalation
+from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_failure import RoleFailure
 from hephaestus.data_classes.reports.role_response import RoleResponse
@@ -52,7 +53,8 @@ class EngineeringTeam:
                     raise EngineeringError(diagnostic)
                 if corrections >= self.services.limits.report_corrections:
                     if (evidence.active_behaviour is not None and evidence.phase != "behaviour_split"
-                            and kind in (FailureKind.REPORT, FailureKind.FACT)):
+                            and (kind in (FailureKind.REPORT, FailureKind.FACT)
+                                 or kind == FailureKind.AUTHORITY and isinstance(response, (FileProposal, ArchitectPlan)))):
                         return self._subdivide(current, event)
                     label = "Review report" if role == Role.REVIEWER else role.value + " report"
                     journal.record_escalation(Blocker(role.value, label + " correction exhausted: " + diagnostic))
@@ -92,18 +94,25 @@ class EngineeringTeam:
         try:
             if not isinstance(response, Escalation):
                 self.services.reports.validate_report((request.role, request.evidence.phase), response)
-                if request.evidence.phase == "behaviour_split" and isinstance(response, BehaviourSpecification):
-                    self.services.hierarchy.expand(request, response)
-                else:
-                    self.services.traceability.validate(request, response)
+                self._validate_trace(request, response)
         except EngineeringError as error:
             return FailureKind.REPORT, str(error)
         try:
             self.services.authority.escalation(request.role, response)
-            self.services.authority.validate_submission(request, response)
+            if (request.role == Role.TESTER and request.evidence.active_behaviour is not None
+                    and isinstance(response, FileProposal) and request.evidence.phase == "test_design"):
+                self.services.focused_tests.validate(request, response)
+            else:
+                self.services.authority.validate_submission(request, response)
         except EngineeringError as error:
             return FailureKind.AUTHORITY, str(error)
         return self.services.facts.check(request, response) if isinstance(response, Review) else None
+
+    def _validate_trace(self, request: RoleRequest, response: RoleResponse) -> None:
+        if request.evidence.phase == "behaviour_split" and isinstance(response, BehaviourSpecification):
+            self.services.hierarchy.expand(request, response)
+        else:
+            self.services.traceability.validate(request, response)
 
     def _subdivide(self, request: RoleRequest, failure: RoleFailure) -> BehaviourSubdivision:
         commission = self.services.hierarchy.prepare(request, failure)

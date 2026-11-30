@@ -9,6 +9,11 @@ class PytestRedEvidence:
         self.limits = limits
 
     def inspect(self, report: Path, paths: tuple[str, ...]) -> tuple[str, ...]:
+        return self.inspect_focused(report, (paths, False))
+
+    def inspect_focused(self, report: Path, selection: tuple[tuple[str, ...], bool]) -> tuple[str, ...]:
+        paths, allow_satisfied = selection
+        focused = any("::" in path for path in paths)
         if not report.is_file() or report.is_symlink() or report.stat().st_size > self.limits.review_chars:
             return ("Missing, oversized or nonregular pytest XML report",)
         try:
@@ -19,6 +24,7 @@ class PytestRedEvidence:
             return ("Unexpected pytest XML report structure",)
         defects = []
         assertions = 0
+        observed: set[str] = set()
         for suite in root.findall("testsuite"):
             cases = suite.findall("testcase")
             for key, tag in (("failures", "failure"), ("errors", "error"), ("skipped", "skipped")):
@@ -30,16 +36,28 @@ class PytestRedEvidence:
                 name = case.get("classname", "") + "::" + case.get("name", "")
                 if case.findall("error"):
                     defects.append(name + ": pytest collection, setup or teardown error")
-                if case.get("file") in paths and case.findall("skipped"):
+                selector = self._selector(case) if focused else case.get("file", "")
+                selected = selector in paths
+                if selected:
+                    observed.add(selector)
+                if selected and case.findall("skipped"):
                     defects.append(name + ": proposed test skipped or xfailed")
                 for failure in case.findall("failure"):
                     message = failure.get("message", "")
-                    if case.get("file") not in paths:
+                    if not selected:
                         defects.append(name + ": failure outside new test paths")
                     elif not message.startswith(("assert ", "AssertionError")):
                         defects.append(name + ": non-assertion failure: " + message[:500])
                     else:
                         assertions += 1
-        if not assertions:
+        if focused and set(paths) != observed:
+            defects.append("Not every commissioned test method was executed")
+        if not assertions and not (focused and allow_satisfied and observed == set(paths)):
             defects.append("No new behavioural assertion failure recorded")
         return tuple(defects)
+
+    def _selector(self, case: ElementTree.Element) -> str:
+        filename = case.get("file", "")
+        class_name = case.get("classname", "").rsplit(".", 1)[-1]
+        method = case.get("name", "").split("[", 1)[0]
+        return filename + "::" + class_name + "::" + method

@@ -41,7 +41,11 @@ class VerificationRunner:
                 "command": command, "code": result.code, "output": result.output}))
             if not self.services.inventory.scan(target).includes(before):
                 raise EngineeringError("Verifier modified tracked inputs in its execution view")
-            defects = self.services.red_evidence.inspect(report, request.test_paths) if structured else ()
+            defects: tuple[str, ...] = ()
+            if structured:
+                defects = (self.services.red_evidence.inspect_focused(report, (request.test_paths, request.allow_satisfied))
+                           if any("::" in path for path in request.test_paths)
+                           else self.services.red_evidence.inspect(report, request.test_paths))
             assessment = RedAssessment(result.code, structured, defects)
             if structured:
                 journal.record("red-assessment", json.dumps(asdict(assessment)))

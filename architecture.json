@@ -741,6 +741,16 @@
           "receiver": "self.services.hierarchy"
         }
       ]
+    },
+    {
+      "implementation": "services.focused_tests.FocusedTests",
+      "port": "interfaces.engineering.focused_tests_port.FocusedTestsPort",
+      "consumer_module": "controllers.engineering_team",
+      "receiver": "self.services.focused_tests",
+      "annotation_sites": [
+        "data_classes.engineering.team_services.TeamServices.focused_tests"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [

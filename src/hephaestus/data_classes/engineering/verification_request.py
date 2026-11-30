@@ -10,3 +10,4 @@ class VerificationRequest:
     journal: JournalPort
     command: tuple[str, ...]
     test_paths: tuple[str, ...] = ()
+    allow_satisfied: bool = False

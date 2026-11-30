@@ -57,6 +57,7 @@ from hephaestus.services.behaviour_hierarchy import BehaviourHierarchy
 from hephaestus.services.behaviour_traceability import BehaviourTraceability
 from hephaestus.services.checkpoint_store import CheckpointStore
 from hephaestus.services.file_inventory import FileInventory
+from hephaestus.services.focused_tests import FocusedTests
 from hephaestus.services.journal import Journal
 from hephaestus.services.prompt_renderer import PromptRenderer
 from hephaestus.services.pytest_red_evidence import PytestRedEvidence
@@ -104,7 +105,7 @@ class Composition:
         verification = VerificationRunner(VerificationServices(verifier, self.inventory, PytestRedEvidence(self.limits), self.limits))
         team = EngineeringTeam(invocation, TeamServices(
             verification, reports, authority, self.limits, ReviewFacts(RegistryReader(), ReviewAuditFacts()),
-            VetoLedger(self.inventory), traceability, TraceRepair(), hierarchy))
+            VetoLedger(self.inventory), traceability, TraceRepair(), hierarchy, FocusedTests()))
         repository = GitRepository(self.limits, self.inventory)
         standards = Standards(self.syntax(), self.contracts())
         compliance = self.compliance()

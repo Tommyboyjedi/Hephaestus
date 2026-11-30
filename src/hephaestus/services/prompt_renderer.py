@@ -53,6 +53,11 @@ class PromptRenderer:
             instruction += ("\n\nFOCUSED COMMISSION: Perform only active_behaviour; retain the full original "
                             "task, constraints, architecture and tree as context. For this commission, trace only "
                             "the active behaviour ID, not every root or sibling. Do not redefine or split it.")
+        if evidence.active_behaviour is not None and evidence.phase == "test_design":
+            instruction += ("\n\nFOCUSED TESTS: propose only independent test methods for this behaviour. "
+                            "For a new test file already created by this campaign, preserve every existing byte "
+                            "and append new undecorated test methods inside its existing test class. "
+                            "Never edit original repository tests. Use local imports inside new methods when necessary.")
         if evidence.missing_trace_ids:
             instruction += "\n\n" + SpecificationPrompt().repair + "\nRequired additions: " + json.dumps(
                 evidence.missing_trace_ids)
