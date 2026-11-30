@@ -1,7 +1,8 @@
 # Behaviour-first delivery: architecture decision and migration
 
-Status: agreed direction; staged implementation on PR #6. Do not qualify or deploy the
-incomplete migration as the new live workflow.
+Status: behaviour-first lifecycle implemented as the default CLI path on PR #6; engineering
+qualification and live model calibration remain separate gates. Do not promote incomplete or
+unaccepted candidates.
 
 ## Invariants
 
@@ -22,7 +23,7 @@ incomplete migration as the new live workflow.
   children is not sufficient to accept the parent without integrated verification.
 - Completed siblings remain protected. Roll back only provisional work from the failed
   behaviour to its verified checkpoint. No acceptance or deployment of partial work.
-- Explicit requirement ambiguity, unauthorized changes, integrity failures, unresolved
+- Explicit requirement ambiguity, actual unauthorized writes, integrity failures, unresolved
   audit disputes and infrastructure failures are not solved by subdividing. A real semantic
   veto requires a changed artifact, never a repeated vote on an unchanged candidate.
 - Bound subdivision depth, total nodes, children per split, role invocations and PI calls.
@@ -86,3 +87,37 @@ The first increment creates the hierarchy in the actual workflow and implements/
 focused report-level subdivision at the role boundary. It does not yet adapt the architecture,
 test, developer and integrated review stages to individual behaviours. Do not pull for
 live qualification until that migration is completed and gates pass.
+
+## Current implementation and remaining boundaries
+
+The default composition now runs BehaviourCampaign after intake, normalization if authorized,
+and specification. Roots and children execute in their specified prerequisite order. The
+controller captures per-behaviour baselines and consumes typed subdivision outcomes, retaining
+completed siblings. FocusedPreparation and FocusedDelivery share rejection counts with
+EngineeringTeam: a rejected report, invalid design/test artifact or failed implementation
+consumes the same correction allowance for that commission. A prevented unauthorized file
+proposal is eligible for subdivision; actual integrity failures are not.
+
+FocusedTests permits only append-only new undecorated test methods in authorized campaign-created
+Python test classes. Existing bytes and AST structure must survive. The verifier checks each
+commissioned method against actual pytest JUnit results and exit status; missing, skipped,
+unrelated or non-assertion failures do not establish valid red. Green before development
+requires actual execution and independent acceptance, not manufactured failure. A successful
+behaviour records completion evidence, not an accepted manifest. Every parent must pass
+combined verification and independent assessments; all original roots must also pass integrated
+acceptance, including the mandatory quality checks. The CLI does not use AI complexity diagnosis.
+
+Current limits: focused test evidence requires structured pytest reporting; registry updates
+must preserve existing bindings and exceptions (additive extension only); dependencies use the
+Specificator's ordered sequence rather than a separate dependency graph. Parent closure uses
+the combined executed tests and independent semantic assessments, not a mandatory new parent
+test. A genuine preflight veto or independent rejection of an already-satisfied behaviour blocks
+rather than voting again. Checkpoints support within-run rollback, not automatic crash/resume.
+Historical assignment-wide code remains accessible only through the explicit regression factory
+for the existing controls; migrate those tests and retire that harness before declaring the
+legacy implementation removed. Existing controls do not establish qualification of the new path.
+
+The unchanged smoke fixture is also exercised through the default factory with real pytest and
+mandatory quality commands, scripted fault injections and independent parent/global vetoes.
+Those checks establish controller mechanics only, not Maxi-Brain capability. Require green CI,
+both on-host gates, and fresh live evidence before promotion.

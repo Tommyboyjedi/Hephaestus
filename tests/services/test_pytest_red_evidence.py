@@ -43,3 +43,26 @@ class TestPytestRedEvidence:
         assert verifier.inspect(path, ())
         path.write_text("x" * 11)
         assert verifier.inspect(path, ())
+
+    @pytest.mark.parametrize(("code", "failed", "selector", "diagnostic"), [
+        (0, False, "test_new", ""),
+        (1, True, "test_new", ""),
+        (0, True, "test_new", "contradicts assertion failures"),
+        (1, False, "test_new", "No new behavioural assertion failure"),
+        (1, True, "test_old", "failure outside new test paths"),
+        (0, False, "test_missing", "Not every commissioned test method"),
+    ])
+    def test_focused_exit_and_method_consistency(self, tmp_path: Path, code: int, failed: bool,
+                                                 selector: str, diagnostic: str) -> None:
+        path = tmp_path / "report.xml"
+        failure = '<failure message="assert False"/>' if failed else ""
+        path.write_text(
+            f'<testsuites><testsuite tests="1" failures="{int(failed)}" errors="0" skipped="0">'
+            '<testcase file="tests/new.py" classname="tests.new.TestValue" name="test_new">'
+            f'{failure}</testcase></testsuite></testsuites>')
+        defects = PytestRedEvidence(EngineeringLimits()).inspect_focused(
+            path, (("tests/new.py::TestValue::" + selector,), True, code))
+        if diagnostic:
+            assert any(diagnostic in message for message in defects)
+        else:
+            assert not defects

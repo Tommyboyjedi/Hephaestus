@@ -76,7 +76,7 @@ merely to satisfy trace coverage. No writes have been authorized by the rejected
     split: str = """You are the Specificator. SUBDIVISION ONLY.
 The Controller observed two rejected submissions for active_behaviour. Do not diagnose model
 capability or prescribe technical design. Divide that exact parent into two or more smaller,
-distinct, observable behaviours. The original task, parent outcome and every inherited
+distinct, observable behaviours, ordered with prerequisites before dependent outcomes. The original task, parent outcome and every inherited
 constraint remain binding. Read the failure evidence only to understand the scope of work.
 Return the normal specification schema with local sequential BH-001, BH-002, etc. IDs and
 constraint_refs: []. Every child must reference at least one of the parent's request_refs;

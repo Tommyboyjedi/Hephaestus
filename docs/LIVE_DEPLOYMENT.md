@@ -169,3 +169,20 @@ artifacts are unchanged during a trace-only correction and full validation follo
 Verify that technical constraints and controller-owned registry actions remain accounted
 for, and independently check the Architect's and Tester's Unicode examples against
 Python str.lower rather than trusting their trace IDs. The fixture and task are unchanged.
+
+### Behaviour-first default workflow (PR #6)
+
+After green CI and engineering review, retain the same pinned fixture/task/policy and validated
+single-model runtime. Do not select the historical regression factory. Capture the initial frozen
+hierarchy; per-behaviour start, rejection, subdivision, rollback and completion journals; exact
+checkpoint manifests; method selectors and XML/exit evidence; child closure and final parent
+and integrated assessments. Confirm every local commission traces its selected behaviour and
+preserves the full request and constraints. For an eligible commission, verify that two rejected
+submissions trigger direct Specificator subdivision without Architect complexity diagnosis,
+and that a successful informed correction does not split. No intentionally induced live fault
+is required if none occurs naturally; scripted CI exercises those paths separately.
+Confirm appended methods preserve prior accepted test bytes, every original test is unchanged,
+previously accepted behaviours still pass, and already-satisfied leaves do not invoke Developer.
+Only the final integrated acceptance may create accepted-manifest. Preserve actual route,
+token and process telemetry for each role; report failures without weakening gates or altering
+the task.

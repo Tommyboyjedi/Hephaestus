@@ -47,7 +47,7 @@ class PromptRenderer:
                            + json.dumps(evidence.commissioned_source_paths)
                            + ". Omit the source_paths key from the design report. "
                            "Do not omit design, contracts, invariants or acceptance. "
-                           "Any optional steps must stay within these paths. "
+                           "For historical unfocused assignments only, any optional steps must stay within these paths. "
                            "Escalate if the fixed scope cannot satisfy the requirements.")
         if evidence.active_behaviour is not None and evidence.phase != "behaviour_split":
             instruction += ("\n\nFOCUSED COMMISSION: Perform only active_behaviour; retain the full original "

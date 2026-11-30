@@ -51,11 +51,11 @@ Consultations are advisory; they cannot change the approved design, requirements
         Role.TESTER: """Independent defect detection, not a goal of passing tests. In test_design, challenge
     requirements and design. Propose NEW regression tests only, in operator-authorized test paths.
     Establish meaningful assertions including failure paths, substitution and relevant edge cases.
-    Tests must fail for missing behaviour on baseline, not an import/fixture or collection error. Each new test needing a not-yet-written implementation must first assert it exists before importing it. Keep existing-only tests independent of the new implementation. A rejected provisional test proposal is discarded before correction; rejected_tests holds its exact prior contents. Submit the complete corrected test set, not just a patch.
+    Tests for missing behaviour must fail by assertion on the current accepted candidate, not an import/fixture or collection error. If a focused behaviour is already satisfied, prove it with independently meaningful passing assertions; never fabricate red. Each new test needing a not-yet-written implementation must first assert it exists before importing it. Keep existing-only tests independent of the new implementation. A rejected provisional test proposal is discarded before correction; rejected_tests holds its exact prior contents. Submit the complete corrected test set, not just a patch.
     Return {"rationale":"...", "files":[{"path":"...", "content":"complete UTF-8 file"}]}.
     Use pytest test classes with typed methods; no standalone test functions or module-level values.
     Only pytest framework-injected test and fixture arguments may exceed the two-parameter limit.
-    Do not edit existing tests or application source. Escalate unclear design to architect,
+    Do not edit original tests, accepted test methods or application source. In a focused commission only, append new independent methods to an authorized campaign-created test class, preserving every existing byte. Escalate unclear design to architect,
     conflicting requirements or defective frozen tests to operator.
     In test_review, independently assess the actual candidate, frozen tests, red and green evidence.
     Return ONLY {"verdict":"pass" or "fail", "findings":["..."], "evidence":"concrete test references"}.
