@@ -164,3 +164,17 @@ automatic reference rewriting or extra retry is introduced. Even correct referen
 cannot prove that proposed children preserve the parent outcome; parent and integrated
 independent assessments remain mandatory. A genuinely atomic parent may be unsplittable;
 the Specificator must escalate rather than invent smaller requirements.
+
+### Contract identity validation before commissioning tests
+
+The b534da8 live run passed provisional Tester lint and red/preflight, but both Developer
+attempts were rejected because an already-qualified Architect symbol was prefixed again by
+the contract validator. The Controller now uses the same path-to-module naming algorithm
+for existing and planned source files, accepts a bare class name or the exact module-qualified
+class name, and canonicalizes the three symbol fields to bare names. It checks every planned
+contract against the candidate registry and existing classes outside planned source scope before
+test design. Wrong qualifiers, absent paths, missing bindings and duplicate canonical identities
+are rejected as Architect-owned design artifacts, using the existing correction and rollback
+mechanism. The raw Architect report is retained; subsequent commissions receive the validated
+canonical plan. Pending classes in approved source scope still require actual structural,
+consumer and whole-repository verification after implementation. No contract or gate is waived.

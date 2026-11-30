@@ -19,6 +19,8 @@ class TestBehaviourCampaign:
         ("implementation", "accepted"),
         ("test_lint", "accepted"),
         ("test_lint_split", "accepted"),
+        ("qualified_contract", "accepted"),
+        ("wrong_contract", "accepted"),
         ("parent_veto", "blocked"),
         ("integrated_veto", "blocked"),
     ])
@@ -76,6 +78,18 @@ class TestBehaviourCampaign:
             assert all("F401" in f["diagnostic"] for f in failures)
             assert "BH-001.1" in identifiers and "BH-001.2" in identifiers
             assert len(list(output.glob("*-behaviour-rollback.json"))) == 1
+        if mode in ("qualified_contract", "wrong_contract"):
+            first = [call for call in agent.calls if call[2] == "BH-001"]
+            expected = 2 if mode == "wrong_contract" else 1
+            assert first[:expected] == [("architect", "design", "BH-001")] * expected
+            assert first[expected] == ("tester", "test_design", "BH-001")
+            assert first.count(("developer", "implementation", "BH-001")) == 1
+            assert not list(output.glob("*-behaviour-subdivided.json"))
+            failures = [json.loads(p.read_text()) for p in output.glob("*-role-failure.json")]
+            assert len(failures) == expected - 1
+            if failures:
+                assert failures[0]["kind"] == "invalid_design_artifact"
+                assert failures[0]["role"] == "architect"
         if status == "accepted":
             assert {f"BH-{i:03d}" for i in range(1, 6)} <= set(identifiers)
             assert Composition().compliance().inspect(output / "candidate") == ()

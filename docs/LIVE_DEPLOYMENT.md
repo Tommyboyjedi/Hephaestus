@@ -203,3 +203,8 @@ constraints, policy and failure/correction evidence (the full original input is 
 in the controller journal). If a split is attempted, inspect its actual child scenarios
 as well as its reference IDs. The empty-input behaviour must not expand into unrelated
 ASCII/Unicode siblings. Preserve all earlier evidence; no task or runtime changes.
+
+For the next unchanged live run, inspect Architect contract identity normalization before the
+Tester starts. A bare symbol or exact qualified identity must resolve to the same registered
+binding. A genuinely incorrect qualifier or missing binding must return to the Architect, not
+Developer. Confirm the full actual implementation contract and consumer checks still run.

@@ -44,7 +44,6 @@ class ContractInspection:
             Policy.safe_path(path)
         names = self.registry.module_names(root, plan.source_paths)
         registry = self.registry.load(root)
-        source = self.registry.index(root)
         contracts = tuple(self._canonical(contract, names) for contract in plan.contracts)
         if len({(item.implementation_file, item.implementation) for item in contracts}) != len(contracts):
             raise EngineeringError("Duplicate implementation contract in Architect plan")
@@ -53,7 +52,7 @@ class ContractInspection:
             for path, symbol in ((contract.implementation_file, contract.implementation),
                                  (contract.protocol_file, contract.protocol),
                                  (contract.consumer_file, contract.consumer)):
-                if path not in plan.source_paths and source.class_node(dict(names)[path] + "." + symbol) is None:
+                if path not in plan.source_paths and self.classes(root, path).get(symbol) is None:
                     raise EngineeringError("Architect contract class absent outside planned scope: " + path + ":" + symbol)
         return replace(plan, contracts=contracts)
 

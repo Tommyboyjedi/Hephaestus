@@ -49,6 +49,18 @@ class CampaignSmokeAgent:
             assert isinstance(response, ArchitectPlan)
             if (assignment.workspace / "src/demo/services/lower_formatter.py").exists():
                 response = replace(response, architecture_manifest=(assignment.workspace / "architecture.json").read_text())
+            if self.mode in ("qualified_contract", "wrong_contract") and identifier == "BH-001":
+                contract = response.contracts[0]
+                prefix = "services.lower_formatter."
+                if self.mode == "wrong_contract" and count == 1:
+                    prefix = "services.wrong."
+                if self.mode == "wrong_contract" and count == 2:
+                    assert "does not match module" in raw["report_correction"]
+                    assert raw["prior_rejections"] == 1
+                response = replace(response, contracts=(replace(contract,
+                    implementation=prefix + contract.implementation,
+                    protocol="interfaces.formatter." + contract.protocol,
+                    consumer="services.report." + contract.consumer),))
             return self._trace(response, (identifier,))
         if assignment.phase == "test_design":
             proposal = self.tests.propose(assignment, behaviour)
