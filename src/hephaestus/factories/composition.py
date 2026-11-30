@@ -17,10 +17,12 @@ from hephaestus.configuration.verification_requirements import VerificationRequi
 from hephaestus.controllers.assignment_campaign import AssignmentCampaign
 from hephaestus.controllers.behaviour_campaign import BehaviourCampaign
 from hephaestus.controllers.behaviour_verification import BehaviourVerification
+from hephaestus.controllers.candidate_checks import CandidateChecks
 from hephaestus.controllers.delivery import Delivery
 from hephaestus.controllers.engineering_team import EngineeringTeam
 from hephaestus.controllers.focused_delivery import FocusedDelivery
 from hephaestus.controllers.focused_preparation import FocusedPreparation
+from hephaestus.controllers.functional_tests import FunctionalTests
 from hephaestus.controllers.normalization import Normalization
 from hephaestus.controllers.recovery import Recovery
 from hephaestus.controllers.repository_intake import RepositoryIntake
@@ -40,6 +42,7 @@ from hephaestus.data_classes.engineering.behaviour_campaign_services import (
 from hephaestus.data_classes.engineering.behaviour_verification_services import (
     BehaviourVerificationServices,
 )
+from hephaestus.data_classes.engineering.candidate_check_services import CandidateCheckServices
 from hephaestus.data_classes.engineering.delivery_services import DeliveryServices
 from hephaestus.data_classes.engineering.focused_delivery_services import FocusedDeliveryServices
 from hephaestus.data_classes.engineering.focused_preparation_services import (
@@ -157,8 +160,10 @@ class Composition:
             campaign = AssignmentCampaign(team, AssignmentCampaignServices(
                 delivery, reports, authority, repository, registry, test_preparation))
         else:
+            checks = CandidateChecks(team, CandidateCheckServices(standards, compliance, quality))
+            functional = FunctionalTests(team)
             assessment = BehaviourVerification(team, BehaviourVerificationServices(
-                standards, compliance, repository, reports, quality))
+                checks, functional, repository, reports))
             preparation = FocusedPreparation(team, FocusedPreparationServices(
                 authority, registry, focused_tests, standards, checkpoints, quality))
             focused_delivery = FocusedDelivery(team, FocusedDeliveryServices(

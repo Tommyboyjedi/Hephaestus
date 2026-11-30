@@ -50,7 +50,9 @@
         "controllers.focused_preparation.FocusedPreparation.__init__.team",
         "controllers.focused_delivery.FocusedDelivery.__init__.team",
         "controllers.behaviour_verification.BehaviourVerification.__init__.team",
-        "controllers.assignment_campaign.AssignmentCampaign.__init__.team"
+        "controllers.assignment_campaign.AssignmentCampaign.__init__.team",
+        "controllers.candidate_checks.CandidateChecks.__init__.team",
+        "controllers.functional_tests.FunctionalTests.__init__.team"
       ],
       "additional_consumers": [
         {
@@ -83,6 +85,14 @@
         },
         {
           "module": "controllers.assignment_campaign",
+          "receiver": "self.team"
+        },
+        {
+          "module": "controllers.candidate_checks",
+          "receiver": "self.team"
+        },
+        {
+          "module": "controllers.functional_tests",
           "receiver": "self.team"
         }
       ]
@@ -165,6 +175,14 @@
         {
           "module": "controllers.behaviour_campaign",
           "receiver": "request.workspace"
+        },
+        {
+          "module": "controllers.candidate_checks",
+          "receiver": "request.workspace"
+        },
+        {
+          "module": "controllers.functional_tests",
+          "receiver": "request.workspace"
         }
       ]
     },
@@ -179,7 +197,7 @@
         "data_classes.engineering.recovery_services.RecoveryServices.standards",
         "data_classes.engineering.test_preparation_services.TestPreparationServices.standards",
         "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.standards",
-        "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.standards"
+        "data_classes.engineering.candidate_check_services.CandidateCheckServices.standards"
       ],
       "additional_consumers": [
         {
@@ -199,7 +217,7 @@
           "receiver": "self.services.standards"
         },
         {
-          "module": "controllers.behaviour_verification",
+          "module": "controllers.candidate_checks",
           "receiver": "self.services.standards"
         }
       ]
@@ -564,7 +582,7 @@
         "data_classes.engineering.normalization_services.NormalizationServices.compliance",
         "data_classes.engineering.delivery_services.DeliveryServices.compliance",
         "data_classes.engineering.intake_services.IntakeServices.compliance",
-        "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.compliance"
+        "data_classes.engineering.candidate_check_services.CandidateCheckServices.compliance"
       ],
       "additional_consumers": [
         {
@@ -576,7 +594,7 @@
           "receiver": "self.services.compliance"
         },
         {
-          "module": "controllers.behaviour_verification",
+          "module": "controllers.candidate_checks",
           "receiver": "self.services.compliance"
         }
       ]
@@ -616,8 +634,8 @@
         "data_classes.engineering.delivery_services.DeliveryServices.quality",
         "data_classes.engineering.normalization_services.NormalizationServices.quality",
         "data_classes.engineering.intake_services.IntakeServices.quality",
-        "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.quality",
-        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.quality"
+        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.quality",
+        "data_classes.engineering.candidate_check_services.CandidateCheckServices.quality"
       ],
       "additional_consumers": [
         {
@@ -633,11 +651,11 @@
           "receiver": "plan"
         },
         {
-          "module": "controllers.behaviour_verification",
+          "module": "controllers.focused_preparation",
           "receiver": "self.services.quality"
         },
         {
-          "module": "controllers.focused_preparation",
+          "module": "controllers.candidate_checks",
           "receiver": "self.services.quality"
         }
       ]
@@ -955,6 +973,26 @@
       "receiver": "self.services.campaign",
       "annotation_sites": [
         "data_classes.engineering.workflow_services.WorkflowServices.campaign"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.candidate_checks.CandidateChecks",
+      "port": "interfaces.engineering.candidate_checks_port.CandidateChecksPort",
+      "consumer_module": "controllers.behaviour_verification",
+      "receiver": "self.services.checks",
+      "annotation_sites": [
+        "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.checks"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.functional_tests.FunctionalTests",
+      "port": "interfaces.engineering.functional_tests_port.FunctionalTestsPort",
+      "consumer_module": "controllers.behaviour_verification",
+      "receiver": "self.services.functional",
+      "annotation_sites": [
+        "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.functional"
       ],
       "additional_consumers": []
     }
@@ -1519,6 +1557,21 @@
     {
       "name": "configuration.staged_prompt.StagedPrompt",
       "reason": "Immutable phase-specific provisional engineering prompt configuration.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.compliance_finding.ComplianceFinding",
+      "reason": "Immutable controller-owned check evidence or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.compliance_report.ComplianceReport",
+      "reason": "Immutable controller-owned check evidence or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.candidate_check_services.CandidateCheckServices",
+      "reason": "Immutable controller-owned check evidence or dependency record.",
       "methods": []
     }
   ]
