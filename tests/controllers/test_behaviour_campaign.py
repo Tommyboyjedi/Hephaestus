@@ -56,7 +56,7 @@ class TestBehaviourCampaign:
             assert agent.calls.count(("developer", "implementation", "BH-001")) == 2
             assert not list(output.glob("*-behaviour-subdivided.json"))
         if status == "accepted":
-            assert set(f"BH-{i:03d}" for i in range(1, 6)) <= set(identifiers)
+            assert {f"BH-{i:03d}" for i in range(1, 6)} <= set(identifiers)
             assert Composition().compliance().inspect(output / "candidate") == ()
             assert agent.calls[-2:] == [("tester", "test_review", ""), ("reviewer", "final_review", "")]
             assert any(item["red_gate"] and item["red_gate"]["assessment"]["code"] == 0 for item in records)
