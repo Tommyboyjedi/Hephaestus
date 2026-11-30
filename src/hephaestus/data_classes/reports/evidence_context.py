@@ -72,3 +72,5 @@ class EvidenceContext:
     already_satisfied: bool = False
     green_assessment: RedAssessment | None = None
     test_lint_evidence: tuple[str, ...] = ()
+    refactor_target: str = ""
+    provisional_tests: FileProposal | None = None

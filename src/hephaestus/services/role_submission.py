@@ -31,7 +31,8 @@ class RoleSubmission:
         try:
             self.services.authority.escalation(request.role, response)
             if (request.role == Role.TESTER and request.evidence.active_behaviour is not None
-                    and isinstance(response, FileProposal) and request.evidence.phase == "test_design"):
+                    and isinstance(response, FileProposal) and request.evidence.phase in
+                    ("test_design", "test_functional", "test_refactor")):
                 self.services.focused_tests.validate(request, response)
             else:
                 self.services.authority.validate_submission(request, response)

@@ -10,7 +10,7 @@ from hephaestus.exceptions.engineering_error import EngineeringError
 class FocusedTests:
     def validate(self, request: RoleRequest, proposal: FileProposal) -> tuple[str, ...]:
         if (request.role != Role.TESTER or request.evidence.active_behaviour is None
-                or request.evidence.phase != "test_design"):
+                or request.evidence.phase not in ("test_design", "test_functional", "test_refactor")):
             raise EngineeringError("Focused test additions require an authorized Tester commission")
         files = proposal.files
         if not files or len(files) > request.policy.limits.proposal_files:

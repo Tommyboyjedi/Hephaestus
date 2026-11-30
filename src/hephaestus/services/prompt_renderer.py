@@ -8,6 +8,7 @@ from hephaestus.configuration.prompt_text import PromptText
 from hephaestus.configuration.recovery_prompt import RecoveryPrompt
 from hephaestus.configuration.review_claim_prompt import ReviewClaimPrompt
 from hephaestus.configuration.specification_prompt import SpecificationPrompt
+from hephaestus.configuration.staged_prompt import StagedPrompt
 from hephaestus.data_classes.reports.evidence_context import EvidenceContext
 from hephaestus.data_classes.reports.subdivision_commission import SubdivisionCommission
 from hephaestus.enums.role import Role
@@ -21,6 +22,8 @@ class PromptRenderer:
     def system_prompt(self, role: Role, phase: str) -> str:
         if role == Role.SPECIFICATOR:
             return SpecificationPrompt().split if phase == "behaviour_split" else SpecificationPrompt().text
+        if phase in StagedPrompt.phases:
+            return StagedPrompt().authority + "\n\n" + StagedPrompt.phases[phase]
         mode = self.text.ADVISORY if phase == "consultation" else ""
         if phase.startswith("normalization_"):
             mode = NormalizationPrompt().text
@@ -72,7 +75,7 @@ class PromptRenderer:
             instruction += ("\n\nALREADY SATISFIED: all selected independent tests actually ran and passed "
                             "before implementation. Independently confirm the oracle and existing implementation; "
                             "no Developer will be commissioned for an already-satisfied behaviour.")
-        if evidence.active_behaviour is not None and evidence.phase == "test_design":
+        if evidence.active_behaviour is not None and evidence.phase in ("test_design", "test_functional", "test_refactor"):
             instruction += ("\n\nFOCUSED TESTS: propose only independent test methods for this behaviour. "
                             "For a new test file already created by this campaign, preserve every existing byte "
                             "and append new undecorated test methods inside its existing test class. "

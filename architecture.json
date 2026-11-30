@@ -1515,6 +1515,11 @@
       "name": "configuration.engineering_checklist.EngineeringChecklist",
       "reason": "Immutable shared prompt configuration for the existing ENG-001–022 engineering rules.",
       "methods": []
+    },
+    {
+      "name": "configuration.staged_prompt.StagedPrompt",
+      "reason": "Immutable phase-specific provisional engineering prompt configuration.",
+      "methods": []
     }
   ]
 }
