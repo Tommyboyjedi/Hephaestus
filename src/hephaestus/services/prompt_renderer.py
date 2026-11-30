@@ -109,7 +109,7 @@ class PromptRenderer:
                   "missing_trace_ids", "test_selectors", "red_gate", "red_evidence", "feedback",
                   "refactor_target", "provisional_tests", "oracle_assessment", "rejected_tests",
                   "test_dispute", "disputed_selectors", "green_assessment", "already_satisfied",
-                  "request_index", "consultations")
+                  "request_index", "consultations", "verification_logs")
         handover = {key: value for key, value in asdict(evidence).items() if key in fields}
         instruction = self.system_prompt(role, evidence.phase)
         if evidence.missing_trace_ids:

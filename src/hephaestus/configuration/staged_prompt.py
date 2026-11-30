@@ -6,7 +6,10 @@ from typing import ClassVar
 class StagedPrompt:
     phases: ClassVar[dict[str, str]] = {
         "test_functional": """Write independent pytest tests for active_behaviour only. Use one test
-class and class methods. Preserve all earlier test bytes. Check the expected result against the
+class and class methods. For a campaign-created file, append new undecorated test methods
+without changing earlier bytes; never edit original repository tests. If test_dispute is
+present, revise only its identified method bodies in rejected_tests. Preserve every other
+method, test identity and requirement. Check the expected result against the
 stated requirement (use a trusted reference operation where the requirement specifies one).
 Assert missing source exists before importing it, so missing behaviour fails by assertion,
 not collection or import error. Do not write application code. If already satisfied, test it
