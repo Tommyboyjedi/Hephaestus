@@ -41,14 +41,15 @@ class RepositoryIntake:
     def review(self, request: NormalizationRequest, context: EvidenceContext) -> Review:
         if not context.mechanical_intake_passed or context.compliance_findings:
             raise EngineeringError("Independent intake requires established mechanical results")
-        for attempt in range(2):
+        reconsiderations = request.job.policy.limits.intake_reconsiderations
+        for attempt in range(reconsiderations + 1):
             review = self._review(request, context)
             if self.services.reports.review_approved(review):
                 return review
             challenge = self._challenge(request, replace(context, intake_rejection=review))
             if challenge.assessment == "corroborated":
                 return review
-            if challenge.assessment == "audit_discrepancy" or attempt == 1:
+            if challenge.assessment == "audit_discrepancy" or attempt == reconsiderations:
                 reason = "Unresolved intake disagreement: " + challenge.reason
                 request.journal.record_escalation(Blocker("intake", reason, review))
                 raise EngineeringError(reason)

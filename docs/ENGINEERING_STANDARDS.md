@@ -18,7 +18,7 @@ independently verified. A failed gate must be corrected rather than weakened.
 
 Target-project checks protect existing Protocol definitions and enforce class-size, typed methods,
 method arity and explicit contracts on all applicable classes. The consumer must actually dispatch through
-an injected interface, and must not directly construct the named implementation. Exceptions are
+an injected interface outside composition; the composition factory may construct implementations and dispatch through a registered typed local binding. Structural Protocol implementations do not inherit their Protocol. Exceptions are
 operator-owned. This is intentionally a conservative Python subset; framework-specific patterns
 require explicit approval rather than silent bypasses.
 
@@ -210,3 +210,16 @@ A contradictory or invalid typed reviewer report is not an engineering rejection
 one fresh independent report with a diagnostic and unchanged assignment evidence. Never sanitize or
 flip the original verdict. Exhaustion blocks and escalates without authorizing normalization or
 feature work. Genuine valid rejections retain all existing authority and acceptance consequences.
+
+## Intake evidence adjudication
+
+The shared mechanical intake results establish covered structural facts, not semantic correctness.
+Independent Reviewer approval is still mandatory. A typed rejection on a mechanically green
+baseline is challenged by the Architect in a fresh read-only context. The challenge must address
+every finding under the actual standards and cite nonempty exact excerpts from manifest files.
+The controller verifies excerpt membership and preserves both reports. Corroborated defects require
+normalization authorization as before; disputed findings allow one fresh independent reconsideration.
+If the reviewer still rejects, a second challenge must corroborate it; unresolved disagreement or
+an actual audit discrepancy blocks and escalates without authorizing normalization, even with
+preapproval. No role can override the Reviewer or alter governance. Citation validation establishes
+source provenance, not the truth of every semantic inference; correlated model errors remain possible.

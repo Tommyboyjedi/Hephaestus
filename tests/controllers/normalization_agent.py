@@ -5,8 +5,10 @@ from hephaestus.data_classes.engineering.assignment import Assignment
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
 from hephaestus.data_classes.reports.file_change import FileChange
 from hephaestus.data_classes.reports.file_proposal import FileProposal
+from hephaestus.data_classes.reports.intake_challenge import IntakeChallenge
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_response import RoleResponse
+from hephaestus.data_classes.reports.source_citation import SourceCitation
 from hephaestus.data_classes.reports.test_assessment import TestAssessment as FunctionalAssessment
 from hephaestus.enums.role import Role
 from tests.controllers.scripted_agent import ScriptedAgent
@@ -21,6 +23,9 @@ class NormalizationAgent:
     def execute(self, assignment: Assignment) -> RoleResponse:
         phase = assignment.phase
         self.phases.append(phase)
+        if assignment.phase == "intake_challenge":
+            return IntakeChallenge("corroborated", "Fixture semantic veto is supported", (
+                SourceCitation("src/demo/data_classes/value.py", "value: int = 1"),))
         if phase == "normalization_design":
             assert "No feature work" in assignment.prompt
             assert '"task": "new value"' not in assignment.prompt

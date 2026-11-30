@@ -104,3 +104,9 @@ state for every role. PI receives the same typed context protocol regardless of 
 requests cannot escape the pinned view, repeat a delivered page or reset the budget on retry.
 
 Page-level lexical search automatically retrieves up to three new matching pages per request, including later sections of files already listed. Previously supplied pages are excluded from search prefetch.
+
+Independent intake on a mechanically green baseline uses a bounded rejection challenge. RepositoryIntake
+commissions an Architect in a distinct intake_challenge phase, verifies exact source excerpts against
+the candidate manifest, and returns a rejection only after corroboration. A disputed finding is
+returned to the Reviewer once; persistent disagreement or audit discrepancy escalates. The Reviewer
+must still approve before feature work and normalization still requires requester authorization.

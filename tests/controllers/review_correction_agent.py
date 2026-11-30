@@ -1,8 +1,10 @@
 from dataclasses import replace
 
 from hephaestus.data_classes.engineering.assignment import Assignment
+from hephaestus.data_classes.reports.intake_challenge import IntakeChallenge
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_response import RoleResponse
+from hephaestus.data_classes.reports.source_citation import SourceCitation
 from tests.controllers.scripted_agent import ScriptedAgent
 
 
@@ -16,6 +18,9 @@ class ReviewCorrectionAgent:
 
     def execute(self, assignment: Assignment) -> RoleResponse:
         self.phases.append(assignment.phase)
+        if assignment.phase == "intake_challenge":
+            return IntakeChallenge("corroborated", "Fixture semantic veto is supported", (
+                SourceCitation("src/demo/data_classes/value.py", "value: int = 1"),))
         report = self.original.execute(assignment)
         if assignment.phase != self.phase:
             return report

@@ -25,3 +25,4 @@ class EngineeringLimits:
     context_search_results: int = 32
     context_search_pages: int = 3
     context_requests: int = 8
+    intake_reconsiderations: int = 1

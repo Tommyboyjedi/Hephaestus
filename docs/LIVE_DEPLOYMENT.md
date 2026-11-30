@@ -109,3 +109,13 @@ normalization; investigate any unexpected request.
 This repository is public. Raw role prompts, runtime files, environment dumps, tokens, credentials,
 internal addresses and raw operational logs must remain local with restricted access. Share only
 sanitized excerpts and non-sensitive evidence references, not secret-bearing artifacts.
+
+### Intake rejection evidence
+
+At e7a50eb, 273 on-host tests passed, zero PI tools were offered, and the live reviewer rejected the
+unchanged compliant smoke fixture using incorrect nominal Protocol and factory rules. The next
+revision separates intake assessment from migration, makes structural rules explicit, and introduces
+bounded independent evidence adjudication before any normalization request. After green CI rerun
+both host gates and the unchanged smoke fixture. Capture any challenge/reconsideration artifacts,
+role calls, timing, tokens, context requests and acceptance outcome. Do not preapprove normalization
+as a workaround or edit fixture/standards/infrastructure. No live expansion has yet been verified.
