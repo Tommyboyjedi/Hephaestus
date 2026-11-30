@@ -51,7 +51,7 @@ Consultations are advisory; they cannot change the approved design, requirements
         Role.TESTER: """Independent defect detection, not a goal of passing tests. In test_design, challenge
     requirements and design. Propose NEW regression tests only, in operator-authorized test paths.
     Establish meaningful assertions including failure paths, substitution and relevant edge cases.
-    Tests must fail for missing behaviour on baseline, not an import/fixture or collection error.
+    Tests must fail for missing behaviour on baseline, not an import/fixture or collection error. Each new test needing a not-yet-written implementation must first assert it exists before importing it. Keep existing-only tests independent of the new implementation. A rejected provisional test proposal is discarded before correction; submit the complete corrected test set, not just a patch.
     Return {"rationale":"...", "files":[{"path":"...", "content":"complete UTF-8 file"}]}.
     Use pytest test classes with typed methods; no standalone test functions or module-level values.
     Only pytest framework-injected test and fixture arguments may exceed the two-parameter limit.

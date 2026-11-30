@@ -45,6 +45,8 @@ class VerificationRunner:
             assessment = RedAssessment(result.code, structured, defects)
             if structured:
                 journal.record("red-assessment", json.dumps(asdict(assessment)))
+                if report.is_file() and not report.is_symlink() and report.stat().st_size <= self.services.limits.review_chars:
+                    journal.record("red-xml", json.dumps(report.read_bytes().decode("utf-8", errors="replace")))
         finally:
             shutil.rmtree(target)
         if self.services.inventory.scan(root) != before:

@@ -19,6 +19,7 @@ class EngineeringLimits:
     recovery_rounds: int = 1
     behaviour_steps: int = 6
     report_corrections: int = 1
+    test_artifact_corrections: int = 1
     role_invocations: int = 128
     repository_context_bytes: int = 128_000
     context_page_chars: int = 4_000

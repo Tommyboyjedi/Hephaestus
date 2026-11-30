@@ -7,7 +7,6 @@ from hephaestus.data_classes.engineering.job import Job
 from hephaestus.data_classes.engineering.normalization_request import NormalizationRequest
 from hephaestus.data_classes.engineering.registry_update_request import RegistryUpdateRequest
 from hephaestus.data_classes.engineering.role_request import RoleRequest
-from hephaestus.data_classes.engineering.standards_request import StandardsRequest
 from hephaestus.data_classes.engineering.verification_request import VerificationRequest
 from hephaestus.data_classes.engineering.workflow_services import WorkflowServices
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
@@ -15,7 +14,6 @@ from hephaestus.data_classes.reports.behaviour_specification import BehaviourSpe
 from hephaestus.data_classes.reports.blocker import Blocker
 from hephaestus.data_classes.reports.evidence_context import EvidenceContext
 from hephaestus.data_classes.reports.feedback import Feedback
-from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.enums.role import Role
 from hephaestus.exceptions.engineering_error import EngineeringError
@@ -87,20 +85,11 @@ class Workflow:
         scope = self.services.authority.approved_scope(plan, job.policy)
         self.services.registry.apply(root, RegistryUpdateRequest(baseline, plan, job.policy))
         context = replace(context, architecture=plan, approved_source_paths=scope)
-        tests = self.team.role(RoleRequest(Role.TESTER, root, journal,
-                                          replace(context, phase="test_design"), job.policy, workspace))
-        if not isinstance(tests, FileProposal):
-            raise EngineeringError("Tester did not propose tests")
-        added = workspace.apply(Role.TESTER, tests)
-        self.services.standards.check_tests(StandardsRequest(baseline, root, added, (), (), scope))
-        frozen = workspace.freeze_tests()
-        red = self.team.verify(VerificationRequest(root, journal, job.policy.red))
-        context = replace(context, test_rationale=tests.description, test_trace=tests.trace,
-                          red_evidence=journal.verification_logs(1))
-        if red not in job.policy.red_codes:
-            context = replace(context, feedback=Feedback("New tests did not produce expected red result"))
-            return self.services.delivery.run(DeliveryRequest(
-                job, journal, workspace, baseline, root, plan.contracts, frozen, scope, context))
+        delivery = self.services.test_preparation.prepare(DeliveryRequest(
+            job, journal, workspace, baseline, root, plan.contracts, workspace.freeze_tests(), scope, context))
+        context = delivery.context
+        if context.feedback is not None:
+            return self.services.delivery.run(delivery)
         preflight = self.team.role(RoleRequest(Role.REVIEWER, root, journal, replace(
             context, phase="preflight", candidate_diff=self.services.repository.diff(baseline, root)),
             job.policy, workspace))
@@ -110,5 +99,4 @@ class Workflow:
         else:
             context = replace(context, feedback=Feedback("Preflight rejected",
                               review=preflight if isinstance(preflight, Review) else None))
-        return self.services.delivery.run(DeliveryRequest(
-            job, journal, workspace, baseline, root, plan.contracts, frozen, scope, context))
+        return self.services.delivery.run(replace(delivery, context=context))

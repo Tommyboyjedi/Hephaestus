@@ -45,7 +45,8 @@
         "controllers.workflow.Workflow.__init__.team",
         "controllers.delivery.Delivery.__init__.team",
         "controllers.step_delivery.StepDelivery.__init__.team",
-        "controllers.recovery.Recovery.__init__.team"
+        "controllers.recovery.Recovery.__init__.team",
+        "controllers.test_preparation.TestPreparation.__init__.team"
       ],
       "additional_consumers": [
         {
@@ -58,6 +59,10 @@
         },
         {
           "module": "controllers.recovery",
+          "receiver": "self.team"
+        },
+        {
+          "module": "controllers.test_preparation",
           "receiver": "self.team"
         }
       ]
@@ -112,6 +117,10 @@
         {
           "module": "services.role_authority",
           "receiver": "request.workspace"
+        },
+        {
+          "module": "controllers.test_preparation",
+          "receiver": "workspace"
         }
       ]
     },
@@ -122,21 +131,21 @@
       "receiver": "self.services.standards",
       "annotation_sites": [
         "data_classes.engineering.delivery_services.DeliveryServices.standards",
-        "data_classes.engineering.workflow_services.WorkflowServices.standards",
         "data_classes.engineering.step_services.StepServices.standards",
-        "data_classes.engineering.recovery_services.RecoveryServices.standards"
+        "data_classes.engineering.recovery_services.RecoveryServices.standards",
+        "data_classes.engineering.test_preparation_services.TestPreparationServices.standards"
       ],
       "additional_consumers": [
-        {
-          "module": "controllers.workflow",
-          "receiver": "self.services.standards"
-        },
         {
           "module": "controllers.step_delivery",
           "receiver": "self.services.standards"
         },
         {
           "module": "controllers.recovery",
+          "receiver": "self.services.standards"
+        },
+        {
+          "module": "controllers.test_preparation",
           "receiver": "self.services.standards"
         }
       ]
@@ -623,7 +632,8 @@
       "annotation_sites": [
         "data_classes.engineering.delivery_services.DeliveryServices.checkpoints",
         "data_classes.engineering.recovery_services.RecoveryServices.checkpoints",
-        "data_classes.engineering.normalization_services.NormalizationServices.checkpoints"
+        "data_classes.engineering.normalization_services.NormalizationServices.checkpoints",
+        "data_classes.engineering.test_preparation_services.TestPreparationServices.checkpoints"
       ],
       "additional_consumers": [
         {
@@ -632,6 +642,10 @@
         },
         {
           "module": "controllers.normalization",
+          "receiver": "self.services.checkpoints"
+        },
+        {
+          "module": "controllers.test_preparation",
           "receiver": "self.services.checkpoints"
         }
       ]
@@ -679,6 +693,16 @@
       "receiver": "self.services.red_evidence",
       "annotation_sites": [
         "data_classes.engineering.verification_services.VerificationServices.red_evidence"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.test_preparation.TestPreparation",
+      "port": "interfaces.engineering.test_preparation_port.TestPreparationPort",
+      "consumer_module": "controllers.workflow",
+      "receiver": "self.services.test_preparation",
+      "annotation_sites": [
+        "data_classes.engineering.workflow_services.WorkflowServices.test_preparation"
       ],
       "additional_consumers": []
     }
@@ -1148,6 +1172,11 @@
     {
       "name": "data_classes.engineering.verification_services.VerificationServices",
       "reason": "Immutable typed verification result or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.test_preparation_services.TestPreparationServices",
+      "reason": "Immutable abstract dependency record.",
       "methods": []
     }
   ]

@@ -86,7 +86,16 @@ class Recovery:
             test_rationale=request.context.test_rationale + "; " + response.description))
 
     def _preflight(self, request: DeliveryRequest) -> DeliveryRequest:
-        code = self.team.verify(VerificationRequest(request.root, request.journal, request.job.policy.red))
+        paths = tuple(item.path for item in request.frozen.entries
+                      if request.job.policy.matches(item.path, request.job.policy.tests)
+                      and not (request.baseline / item.path).is_file())
+        assessment = self.team.verify_red(VerificationRequest(
+            request.root, request.journal, request.job.policy.red, paths))
+        if assessment.structured and (assessment.defects or assessment.code not in request.job.policy.red_codes):
+            reason = "Invalid recovery red tests: " + "; ".join(assessment.defects)
+            request.journal.record_escalation(Blocker(Role.TESTER.value, reason))
+            raise EngineeringError(reason)
+        code = assessment.code
         context = replace(request.context, phase="recovery_preflight",
                           red_evidence=request.journal.verification_logs(1),
                           candidate_diff=self.services.repository.diff(request.baseline, request.root))

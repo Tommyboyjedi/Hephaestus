@@ -8,11 +8,11 @@ from hephaestus.interfaces.engineering.delivery_port import DeliveryPort
 from hephaestus.interfaces.engineering.normalization_port import NormalizationPort
 from hephaestus.interfaces.engineering.role_authority_port import RoleAuthorityPort
 from hephaestus.interfaces.engineering.role_reports_port import RoleReportsPort
+from hephaestus.interfaces.engineering.test_preparation_port import TestPreparationPort
 from hephaestus.interfaces.repository.journal_port import JournalPort
 from hephaestus.interfaces.repository.repository_port import RepositoryPort
 from hephaestus.interfaces.repository.workspace_port import WorkspacePort
 from hephaestus.interfaces.validation.registry_update_port import RegistryUpdatePort
-from hephaestus.interfaces.validation.standards_port import StandardsPort
 
 
 @dataclass(frozen=True)
@@ -23,7 +23,7 @@ class WorkflowServices:
     delivery: DeliveryPort
     reports: RoleReportsPort
     authority: RoleAuthorityPort
-    standards: StandardsPort
     normalization: NormalizationPort
     registry: RegistryUpdatePort
     traceability: BehaviourTraceabilityPort
+    test_preparation: TestPreparationPort

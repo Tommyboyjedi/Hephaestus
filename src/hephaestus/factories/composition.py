@@ -21,6 +21,7 @@ from hephaestus.controllers.recovery import Recovery
 from hephaestus.controllers.repository_intake import RepositoryIntake
 from hephaestus.controllers.role_invocation import RoleInvocation
 from hephaestus.controllers.step_delivery import StepDelivery
+from hephaestus.controllers.test_preparation import TestPreparation
 from hephaestus.controllers.verification_runner import VerificationRunner
 from hephaestus.controllers.workflow import Workflow
 from hephaestus.data_classes.architecture.audit_services import AuditServices
@@ -33,6 +34,7 @@ from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.engineering.recovery_services import RecoveryServices
 from hephaestus.data_classes.engineering.step_services import StepServices
 from hephaestus.data_classes.engineering.team_services import TeamServices
+from hephaestus.data_classes.engineering.test_preparation_services import TestPreparationServices
 from hephaestus.data_classes.engineering.verification_services import VerificationServices
 from hephaestus.data_classes.engineering.workflow_services import WorkflowServices
 from hephaestus.data_classes.engineering.workspace_settings import WorkspaceSettings
@@ -95,7 +97,7 @@ class Composition:
         codec, prompts = ReportCodec(PayloadParser()), PromptRenderer(PromptText())
         invocation = RoleInvocation(agent, InvocationServices(self.inventory, prompts, codec, self.limits))
         traceability = BehaviourTraceability()
-        verification = VerificationRunner(VerificationServices(verifier, self.inventory, PytestRedEvidence(self.limits)))
+        verification = VerificationRunner(VerificationServices(verifier, self.inventory, PytestRedEvidence(self.limits), self.limits))
         team = EngineeringTeam(invocation, TeamServices(
             verification, reports, authority, self.limits, ReviewFacts(RegistryReader()),
             VetoLedger(self.inventory), traceability))
@@ -112,8 +114,9 @@ class Composition:
         steps = StepDelivery(team, StepServices(authority, standards))
         delivery = Delivery(team, DeliveryServices(standards, compliance, repository, reports,
                                                   quality, recovery, steps, checkpoints))
+        test_preparation = TestPreparation(team, TestPreparationServices(checkpoints, standards))
         services = WorkflowServices(self.journal_factory, self.workspace_factory, repository,
-                                    delivery, reports, authority, standards, normalization, registry, traceability)
+                                    delivery, reports, authority, normalization, registry, traceability, test_preparation)
         return Workflow(team, services)
 
     def compose(self, config: PiConfig, verification: tuple[tuple[str, ...], int]) -> WorkflowPort:
