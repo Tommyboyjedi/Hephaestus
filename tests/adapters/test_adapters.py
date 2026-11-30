@@ -34,7 +34,7 @@ class TestAdapters:
     def test_role_adapter_is_independent(self, tmp_path: Path, role: Role) -> None:
         runner = StubRunner(ProcessOutput(0, '{"blocked":"ok"}', "diagnostic"))
         agent = PiAgent(PiConfig("pi", "bridge", "maxi", 30, tmp_path, ("isolate",)), PiServices(runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension(),
-                        RepositoryContextBuilder(ContextSettings(EngineeringLimits(), FileInventory(), RepositoryIndex()))))
+                        RepositoryContextBuilder(ContextSettings(EngineeringLimits(), FileInventory(), RepositoryIndex(EngineeringLimits())))))
         artifact = tmp_path / "result.raw"
         assert agent.execute(Assignment(role, tmp_path, "task", artifact)) == Escalation("operator", "ok", True)
         request = runner.request

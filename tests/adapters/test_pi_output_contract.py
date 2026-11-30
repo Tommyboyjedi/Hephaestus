@@ -60,4 +60,4 @@ class TestPiOutputContract:
     def _agent(self, view: Path, runner: StubRunner) -> PiAgent:
         return PiAgent(PiConfig("pi", "bridge", "maxi", 30, view), PiServices(
             runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension(),
-            RepositoryContextBuilder(ContextSettings(EngineeringLimits(), FileInventory(), RepositoryIndex()))))
+            RepositoryContextBuilder(ContextSettings(EngineeringLimits(), FileInventory(), RepositoryIndex(EngineeringLimits())))))

@@ -106,7 +106,7 @@ class Composition:
         runner = SubprocessRunner()
         return self.build_workflow(PiAgent(config, PiServices(
             runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension(),
-            RepositoryContextBuilder(ContextSettings(self.limits, self.inventory, RepositoryIndex())))),
+            RepositoryContextBuilder(ContextSettings(self.limits, self.inventory, RepositoryIndex(self.limits))))),
             LocalVerifier(verification, runner))
 
     def quality_commands(self, root: Path) -> tuple[tuple[str, ...], ...]:

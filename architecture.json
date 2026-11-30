@@ -946,6 +946,11 @@
       "name": "data_classes.engineering.invocation_frame.InvocationFrame",
       "reason": "Immutable typed retrieval request, index record or dependency/frame record.",
       "methods": []
+    },
+    {
+      "name": "data_classes.repository.indexed_page.IndexedPage",
+      "reason": "Immutable lexical page index record.",
+      "methods": []
     }
   ]
 }

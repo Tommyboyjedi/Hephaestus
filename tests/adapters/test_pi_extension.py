@@ -30,7 +30,7 @@ class TestPiExtension:
         runner = StubRunner(ProcessOutput(0, '{"blocked":"fixture"}', ""))
         agent = PiAgent(config, PiServices(runner, ReportCodec(PayloadParser()),
                         PromptRenderer(PromptText()), ProviderExtension(),
-                        RepositoryContextBuilder(ContextSettings(EngineeringLimits(), FileInventory(), RepositoryIndex()))))
+                        RepositoryContextBuilder(ContextSettings(EngineeringLimits(), FileInventory(), RepositoryIndex(EngineeringLimits())))))
         agent.execute(Assignment(Role.ARCHITECT, tmp_path, "task", tmp_path / "result.raw"))
         assert runner.request is not None
         argv = runner.request.argv

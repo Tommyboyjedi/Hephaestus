@@ -24,7 +24,7 @@ class TestPiRetry:
         runner = RetryingRunner()
         agent = PiAgent(PiConfig("pi", "bridge", "maxi", 30, tmp_path),
                         PiServices(runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension(),
-                        RepositoryContextBuilder(ContextSettings(EngineeringLimits(), FileInventory(), RepositoryIndex()))))
+                        RepositoryContextBuilder(ContextSettings(EngineeringLimits(), FileInventory(), RepositoryIndex(EngineeringLimits())))))
         artifact = tmp_path / "result.raw"
         assert agent.execute(Assignment(Role.DEVELOPER, tmp_path, "task", artifact)) == (
             Escalation("operator", "requires decision", True))

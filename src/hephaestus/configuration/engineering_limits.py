@@ -23,4 +23,5 @@ class EngineeringLimits:
     context_page_chars: int = 4_000
     context_initial_pages: int = 12
     context_search_results: int = 32
+    context_search_pages: int = 3
     context_requests: int = 8

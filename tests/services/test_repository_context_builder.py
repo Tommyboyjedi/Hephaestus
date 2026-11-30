@@ -15,7 +15,7 @@ from hephaestus.services.repository_index import RepositoryIndex
 
 class TestRepositoryContextBuilder:
     def _builder(self, limits: EngineeringLimits) -> RepositoryContextBuilder:
-        return RepositoryContextBuilder(ContextSettings(limits, FileInventory(), RepositoryIndex()))
+        return RepositoryContextBuilder(ContextSettings(limits, FileInventory(), RepositoryIndex(limits)))
 
     @pytest.mark.parametrize("count", [2, 200])
     def test_same_index_and_retrieval_for_all_repository_sizes(self, tmp_path: Path, count: int) -> None:
@@ -30,10 +30,9 @@ class TestRepositoryContextBuilder:
         assert "PaymentProcessor" in context.text
         other = builder.expand(context, ContextRequest(search="file_000"))
         assert "file_000.py" in other.catalogued
-        result = builder.expand(other, ContextRequest(path="file_000.py"))
-        assert result.requests == 2 and result.delivered[-1] == ("file_000.py", 0)
+        assert other.requests == 1 and ("file_000.py", 0) in other.delivered
         with pytest.raises(EngineeringError, match="Repeated"):
-            builder.expand(result, ContextRequest(path="file_000.py"))
+            builder.expand(other, ContextRequest(path="file_000.py"))
 
     def test_unicode_pages_are_exact_and_nonoverlapping(self, tmp_path: Path) -> None:
         (tmp_path / "text.txt").write_text("éabcdefg")

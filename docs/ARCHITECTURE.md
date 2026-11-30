@@ -102,3 +102,5 @@ Python clone detection. Reviewer ENG-022 covers semantic duplication beyond the 
 RepositoryIndex and RepositoryContextBuilder own evidence discovery, ranking, paging and retrieval
 state for every role. PI receives the same typed context protocol regardless of repository size;
 requests cannot escape the pinned view, repeat a delivered page or reset the budget on retry.
+
+Page-level lexical search automatically retrieves up to three new matching pages per request, including later sections of files already listed. Previously supplied pages are excluded from search prefetch.

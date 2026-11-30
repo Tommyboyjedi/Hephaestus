@@ -28,7 +28,7 @@ class TestContextRetrieval:
         limits = replace(EngineeringLimits(), context_initial_pages=0, context_requests=1)
         return PiAgent(PiConfig("pi", "bridge", "maxi", 30, root), PiServices(
             runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension(),
-            RepositoryContextBuilder(ContextSettings(limits, FileInventory(), RepositoryIndex()))))
+            RepositoryContextBuilder(ContextSettings(limits, FileInventory(), RepositoryIndex(limits)))))
 
     def test_retrieval_is_controller_owned_and_evidence_accumulates(self, tmp_path: Path) -> None:
         root = tmp_path / "view"

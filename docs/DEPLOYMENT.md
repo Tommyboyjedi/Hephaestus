@@ -104,10 +104,10 @@ initial catalogue entries and source pages using the task and authorized scopes.
 (search or exact path and character offset). The controller validates membership, page alignment,
 digest, request count, cumulative serialized context bytes and duplicate requests. Every successful
 retrieval adds evidence to the same assignment; no reset on invocation retry. No automatic raw tool
-fallback, no repository-size branch. Defaults: 12 initial 4,000-character pages, 32 catalogue entries
+fallback, no repository-size branch. Defaults: 12 initial 4,000-character pages, 32 catalogue entries and up to 3 new matching file pages
 per search, 8 further requests, 128,000 serialized context bytes. The PI deadline applies across
 retrieval turns within each invocation attempt. Insufficient evidence must escalate, not imply full
-inspection. The index is lexical, not a complete semantic dependency graph. Indexing reads files
+inspection. The index is lexical, not a complete semantic dependency graph. Search ranks content at page level, including already catalogued files, and retrieves new matching pages directly rather than requiring sequential reads. Indexing reads files
 one at a time; resource usage and retrieval adequacy need real large-repository benchmarking.
 The host must qualify `--no-tools` and verify no extension-registered tools are enabled. All existing
 wire, authority, sandbox, review and acceptance gates remain in force.

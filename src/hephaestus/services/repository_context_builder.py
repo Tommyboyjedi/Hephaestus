@@ -24,31 +24,38 @@ class RepositoryContextBuilder:
             item.path != "architecture.json", item.path.endswith("/__init__.py"))))
         context = RepositoryContext(root, manifest, entries)
         context = self._catalogue(context, ranked[:self.settings.limits.context_search_results])
-        for item in ranked:
-            if len(context.delivered) >= self.settings.limits.context_initial_pages:
-                break
-            if item.textual and item.characters:
-                try:
-                    context = self._read(context, ContextRequest(path=item.path))
-                except EngineeringError as error:
-                    if str(error) != "Repository context byte budget exhausted":
-                        raise
-                    break
-        return context
+        pages = tuple(ContextRequest(path=item.path) for item in ranked if item.textual and item.characters)
+        return self._prefetch(context, pages[:self.settings.limits.context_initial_pages])
 
     def expand(self, context: RepositoryContext, request: ContextRequest) -> RepositoryContext:
         if context.requests >= self.settings.limits.context_requests:
             raise EngineeringError("Repository retrieval request budget exhausted")
-        if request.search:
-            query = " ".join(request.search.lower().split())
-            if not query or len(query) > 256 or query in context.searches:
-                raise EngineeringError("Repeated or invalid repository search")
-            ranked = self.settings.index.rank(context.entries, request.search)
-            unseen = tuple(item for item in ranked if item.path not in context.catalogued)
-            context = self._catalogue(context, unseen[:self.settings.limits.context_search_results])
-            return replace(context, searches=(*context.searches, query), requests=context.requests + 1)
-        context = self._read(context, request)
+        context = self._search(context, request.search) if request.search else self._read(context, request)
         return replace(context, requests=context.requests + 1)
+
+    def _search(self, context: RepositoryContext, search: str) -> RepositoryContext:
+        query = " ".join(search.lower().split())
+        if not query or len(query) > 256 or query in context.searches:
+            raise EngineeringError("Repeated or invalid repository search")
+        ranked = self.settings.index.rank(context.entries, search)
+        unseen = tuple(item for item in ranked if item.path not in context.catalogued)
+        matches = self.settings.index.rank_pages(context.entries, search)
+        pages = tuple(item for item in matches if (item.path, item.offset) not in context.delivered)
+        summary = json.dumps({"search": search, "matching_files": len(ranked),
+                              "new_page_matches": len(pages)}, ensure_ascii=False)
+        context = replace(context, text=self._append(context, summary), searches=(*context.searches, query))
+        context = self._catalogue(context, unseen[:self.settings.limits.context_search_results])
+        return self._prefetch(context, pages[:self.settings.limits.context_search_pages])
+
+    def _prefetch(self, context: RepositoryContext, pages: tuple[ContextRequest, ...]) -> RepositoryContext:
+        for page in pages:
+            try:
+                context = self._read(context, page)
+            except EngineeringError as error:
+                if str(error) != "Repository context byte budget exhausted":
+                    raise
+                break
+        return context
 
     def _catalogue(self, context: RepositoryContext, entries: tuple[IndexedFile, ...]) -> RepositoryContext:
         text = json.dumps({"catalogue": [{"path": item.path, "symbols": item.symbols[:32],
