@@ -77,3 +77,4 @@ class EvidenceContext:
     provisional_tests: FileProposal | None = None
     oracle_assessment: TestAssessment | None = None
     test_dispute: TestDispute | None = None
+    disputed_selectors: tuple[str, ...] = ()

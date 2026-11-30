@@ -30,7 +30,7 @@ class RoleReports:
             Role.TESTER: (isinstance(response, TestAssessment) if phase in ("test_review", "normalization_test_review")
                           else isinstance(response, FileProposal) and response.kind == "rationale"),
             Role.DEVELOPER: isinstance(response, FileProposal) and response.kind == "summary",
-            Role.REVIEWER: (isinstance(response, TestAssessment) if phase == "oracle_review"
+            Role.REVIEWER: (isinstance(response, TestAssessment) if phase in ("oracle_review", "oracle_dispute")
                             else isinstance(response, Review)),
         }
         if not valid[role]:

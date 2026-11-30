@@ -55,7 +55,8 @@
         "controllers.functional_tests.FunctionalTests.__init__.team",
         "controllers.incremental_refactor.IncrementalRefactor.__init__.team",
         "controllers.functional_preparation.FunctionalPreparation.__init__.team",
-        "controllers.artifact_recovery.ArtifactRecovery.__init__.team"
+        "controllers.artifact_recovery.ArtifactRecovery.__init__.team",
+        "controllers.test_dispute_review.TestDisputeReview.__init__.team"
       ],
       "additional_consumers": [
         {
@@ -108,6 +109,10 @@
         },
         {
           "module": "controllers.artifact_recovery",
+          "receiver": "self.team"
+        },
+        {
+          "module": "controllers.test_dispute_review",
           "receiver": "self.team"
         }
       ]
@@ -1129,7 +1134,23 @@
       "consumer_module": "controllers.focused_preparation",
       "receiver": "self.services.tests",
       "annotation_sites": [
-        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.tests"
+        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.tests",
+        "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices.tests"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.focused_delivery",
+          "receiver": "self.services.tests"
+        }
+      ]
+    },
+    {
+      "implementation": "controllers.test_dispute_review.TestDisputeReview",
+      "port": "interfaces.engineering.test_dispute_review_port.TestDisputeReviewPort",
+      "consumer_module": "controllers.focused_delivery",
+      "receiver": "self.services.disputes",
+      "annotation_sites": [
+        "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices.disputes"
       ],
       "additional_consumers": []
     }

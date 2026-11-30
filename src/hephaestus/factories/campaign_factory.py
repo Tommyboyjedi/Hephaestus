@@ -12,6 +12,7 @@ from hephaestus.controllers.incremental_refactor import IncrementalRefactor
 from hephaestus.controllers.recovery import Recovery
 from hephaestus.controllers.refactor_candidate import RefactorCandidate
 from hephaestus.controllers.step_delivery import StepDelivery
+from hephaestus.controllers.test_dispute_review import TestDisputeReview
 from hephaestus.controllers.test_preparation import TestPreparation
 from hephaestus.data_classes.engineering.assignment_campaign_services import (
     AssignmentCampaignServices,
@@ -67,7 +68,8 @@ class CampaignFactory:
         preparation = FocusedPreparation(self.team, FocusedPreparationServices(
             services.authority, services.registry, services.standards, services.checkpoints, tests, recovery))
         delivery = FocusedDelivery(self.team, FocusedDeliveryServices(
-            assessment, services.reports, services.checkpoints, services.repository, functional, refactor))
+            assessment, services.reports, services.checkpoints, services.repository, functional, refactor,
+            tests, TestDisputeReview(self.team)))
         return BehaviourCampaign(BehaviourCampaignServices(
             preparation, delivery, assessment, services.checkpoints))
 

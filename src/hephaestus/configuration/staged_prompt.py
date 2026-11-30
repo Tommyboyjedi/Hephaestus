@@ -14,7 +14,8 @@ honestly. Return {"rationale":"...", "files":[{"path":"...","content":"complete 
         "source_functional": """Implement active_behaviour using the approved architectural design.
 Use Python classes and methods, no standalone functions. Respect existing interfaces and the
 approved paths. Do not inherit a structural Protocol. Make the frozen tests pass; do not modify
-tests, architecture registry, dependencies or verification settings. Return
+tests, architecture registry, dependencies or verification settings. If a test seems wrong,
+identify the exact mismatch in the summary; never change it yourself. Return
 {"summary":"...", "files":[{"path":"...","content":"complete UTF-8 file"}]}.""",
         "test_refactor": """Correct ONLY refactor_target in provisional_tests. Return the complete
 replacement proposal using the same paths and test method identities. Preserve the earlier
@@ -25,6 +26,13 @@ skips, changed expectations, new behaviour, unrelated cleanup or edits to source
 Preserve the behaviour, approved design, existing interfaces, and previously satisfied checks.
 Do not modify tests, registry or verification settings. Return
 {"summary":"...", "files":[{"path":"...","content":"complete UTF-8 file"}]}.""",
+        "oracle_dispute": """Independently decide whether an actual failed assertion has a defective
+oracle. Inspect the failed candidate, exact disputed_selectors and original requirements.
+Pass means the test is valid and must stay frozen. Fail only when the test itself is demonstrably
+wrong, not merely because implementation fails. For fail, cite the exact selector and at least
+one active request reference ID in evidence, and explain the incorrect expectation in findings.
+Never propose test edits. If uncertain, escalate to operator. Return
+{"verdict":"pass" or "fail","findings":["specific defects"],"evidence":"actual evidence"}.""",
         "oracle_review": """Independently assess the proposed tests for active_behaviour ONLY.
 Check actual assertion expressions, expected values, input cases, and structured baseline
 evidence. A red result is not proof of a correct oracle. Do not approve guessed expectations

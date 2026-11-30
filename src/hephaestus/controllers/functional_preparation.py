@@ -39,7 +39,8 @@ class FunctionalPreparation:
             paths = tuple(item.path for item in tests.files)
             request.workspace.assert_frozen(Manifest(tuple(
                 item for item in checkpoint.manifest.entries if item.path not in paths)))
-            candidate = replace(request, context=replace(request.context, test_selectors=selectors))
+            candidate = replace(request, context=replace(request.context, test_selectors=selectors,
+                report_correction="", prior_rejections=0, rejected_tests=None, oracle_assessment=None))
             check = self.services.functional.red(candidate, tests)
             if not check.diagnostic:
                 check = self._oracle(replace(candidate, context=check.evidence))

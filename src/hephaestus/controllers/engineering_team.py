@@ -54,7 +54,7 @@ class EngineeringTeam:
                     journal.record_escalation(Blocker(role.value, diagnostic))
                     raise EngineeringError(diagnostic)
                 if corrections >= self.services.limits.report_corrections:
-                    if (evidence.active_behaviour is not None and not evidence.parent_closure and evidence.phase not in ("behaviour_split", "test_refactor", "source_refactor", "oracle_review")
+                    if (evidence.active_behaviour is not None and not evidence.parent_closure and evidence.phase not in ("behaviour_split", "test_refactor", "source_refactor", "oracle_review", "oracle_dispute")
                             and (kind in (FailureKind.REPORT, FailureKind.FACT)
                                  or kind == FailureKind.AUTHORITY and isinstance(response, (FileProposal, ArchitectPlan)))):
                         return RoleCommission(self.subdivide(current, event), corrections + 1)
