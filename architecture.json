@@ -52,7 +52,8 @@
         "controllers.behaviour_verification.BehaviourVerification.__init__.team",
         "controllers.assignment_campaign.AssignmentCampaign.__init__.team",
         "controllers.candidate_checks.CandidateChecks.__init__.team",
-        "controllers.functional_tests.FunctionalTests.__init__.team"
+        "controllers.functional_tests.FunctionalTests.__init__.team",
+        "controllers.incremental_refactor.IncrementalRefactor.__init__.team"
       ],
       "additional_consumers": [
         {
@@ -93,6 +94,10 @@
         },
         {
           "module": "controllers.functional_tests",
+          "receiver": "self.team"
+        },
+        {
+          "module": "controllers.incremental_refactor",
           "receiver": "self.team"
         }
       ]
@@ -182,6 +187,14 @@
         },
         {
           "module": "controllers.functional_tests",
+          "receiver": "request.workspace"
+        },
+        {
+          "module": "controllers.refactor_candidate",
+          "receiver": "delivery.workspace"
+        },
+        {
+          "module": "controllers.incremental_refactor",
           "receiver": "request.workspace"
         }
       ]
@@ -768,7 +781,8 @@
         "data_classes.engineering.test_preparation_services.TestPreparationServices.checkpoints",
         "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.checkpoints",
         "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices.checkpoints",
-        "data_classes.engineering.behaviour_campaign_services.BehaviourCampaignServices.checkpoints"
+        "data_classes.engineering.behaviour_campaign_services.BehaviourCampaignServices.checkpoints",
+        "data_classes.engineering.refactor_services.RefactorServices.checkpoints"
       ],
       "additional_consumers": [
         {
@@ -793,6 +807,10 @@
         },
         {
           "module": "controllers.behaviour_campaign",
+          "receiver": "self.services.checkpoints"
+        },
+        {
+          "module": "controllers.incremental_refactor",
           "receiver": "self.services.checkpoints"
         }
       ]
@@ -901,11 +919,16 @@
       "receiver": "self.services.focused_tests",
       "annotation_sites": [
         "data_classes.engineering.submission_services.SubmissionServices.focused_tests",
-        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.focused_tests"
+        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.focused_tests",
+        "data_classes.engineering.refactor_candidate_services.RefactorCandidateServices.focused_tests"
       ],
       "additional_consumers": [
         {
           "module": "controllers.focused_preparation",
+          "receiver": "self.services.focused_tests"
+        },
+        {
+          "module": "controllers.refactor_candidate",
           "receiver": "self.services.focused_tests"
         }
       ]
@@ -982,9 +1005,15 @@
       "consumer_module": "controllers.behaviour_verification",
       "receiver": "self.services.checks",
       "annotation_sites": [
-        "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.checks"
+        "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.checks",
+        "data_classes.engineering.refactor_candidate_services.RefactorCandidateServices.checks"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "controllers.refactor_candidate",
+          "receiver": "self.services.checks"
+        }
+      ]
     },
     {
       "implementation": "controllers.functional_tests.FunctionalTests",
@@ -992,9 +1021,51 @@
       "consumer_module": "controllers.behaviour_verification",
       "receiver": "self.services.functional",
       "annotation_sites": [
-        "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.functional"
+        "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.functional",
+        "data_classes.engineering.refactor_candidate_services.RefactorCandidateServices.functional"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.refactor_candidate",
+          "receiver": "self.services.functional"
+        }
+      ]
+    },
+    {
+      "implementation": "validators.test_assertions.TestAssertions",
+      "port": "interfaces.validation.test_assertions_port.TestAssertionsPort",
+      "consumer_module": "controllers.refactor_candidate",
+      "receiver": "self.services.assertions",
+      "annotation_sites": [
+        "data_classes.engineering.refactor_candidate_services.RefactorCandidateServices.assertions"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.refactor_candidate.RefactorCandidate",
+      "port": "interfaces.engineering.refactor_candidate_port.RefactorCandidatePort",
+      "consumer_module": "controllers.incremental_refactor",
+      "receiver": "self.services.candidate",
+      "annotation_sites": [
+        "data_classes.engineering.refactor_services.RefactorServices.candidate"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.incremental_refactor.IncrementalRefactor",
+      "port": "interfaces.engineering.refactor_port.RefactorPort",
+      "consumer_module": "controllers.focused_delivery",
+      "receiver": "self.services.refactor",
+      "annotation_sites": [
+        "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices.refactor",
+        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.refactor"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.focused_preparation",
+          "receiver": "self.services.refactor"
+        }
+      ]
     }
   ],
   "exceptions": [
@@ -1572,6 +1643,26 @@
     {
       "name": "data_classes.engineering.candidate_check_services.CandidateCheckServices",
       "reason": "Immutable controller-owned check evidence or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.refactor_request.RefactorRequest",
+      "reason": "Immutable controller-owned refactoring request, state or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.refactor_state.RefactorState",
+      "reason": "Immutable controller-owned refactoring request, state or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.refactor_candidate_services.RefactorCandidateServices",
+      "reason": "Immutable controller-owned refactoring request, state or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.refactor_services.RefactorServices",
+      "reason": "Immutable controller-owned refactoring request, state or dependency record.",
       "methods": []
     }
   ]
