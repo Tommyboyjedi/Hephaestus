@@ -16,5 +16,5 @@ class PreflightRejectingAgent(ScriptedAgent):
             assert isinstance(report, Review)
             report = replace(report, verdict="reject", findings=("incorrect red test",), claims=(
                 ReviewClaim("incorrect red test", "S", ClaimKind.SEMANTIC, "Value",
-                            "src/demo/data_classes/value.py", "class Value:"),))
+                            "src/demo/data_classes/value.py", "0"),))
         return report

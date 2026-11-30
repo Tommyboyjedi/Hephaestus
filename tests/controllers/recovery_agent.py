@@ -42,12 +42,12 @@ class RecoveryAgent:
             assert isinstance(report, Review)
             return replace(report, verdict="reject", findings=("Unsound recovery",), claims=(
                 ReviewClaim("Unsound recovery", "S", ClaimKind.SEMANTIC, "Value",
-                            "src/demo/data_classes/value.py", "class Value:"),))
+                            "src/demo/data_classes/value.py", "0"),))
         if phase == "final_review" and self.mode == "persistent":
             assert isinstance(report, Review)
             return replace(report, verdict="reject", findings=("Unresolved failure",), claims=(
                 ReviewClaim("Unresolved failure", "S", ClaimKind.SEMANTIC, "Value",
-                            "src/demo/data_classes/value.py", "class Value:"),))
+                            "src/demo/data_classes/value.py", "0"),))
         return report
 
     def _plan(self, phase: str) -> ArchitectPlan:

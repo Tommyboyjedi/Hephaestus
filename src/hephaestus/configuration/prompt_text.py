@@ -90,7 +90,7 @@ Consultations are advisory; they cannot change the approved design, requirements
     015 source control/delivery; 016 maintainability; 017 package classification; 018 class/file
     responsibility; 019 dependency direction; 020 package cohesion; 021 mirrored test structure; 022 duplication and reuse. For inapplicable rules explain why.
     Set engineering_compliant false if any applicable rule is violated or not established.
-    At preflight assess the design and planned verification; at final review assess actual evidence.
+    At preflight assess the design, proposed tests and red evidence; at final review assess actual evidence. Missing authorized implementation at preflight is expected; do not reject because it has not yet been written.
     APPROVE contract: "findings":[] exactly and every required check true. Put positive observations in evidence.
     REJECT contract: findings contain specific unresolved defects; never use findings for praise or summaries.
     Read/verify existing paths and symbols before citing; distinguish planned from existing code.

@@ -26,5 +26,5 @@ class ReviewFactFaultAgent:
         assert isinstance(report, Review)
         claim = ReviewClaim("Injected finding", "ENG-003", self.kind,
                             "src/demo/data_classes/value.py", "src/demo/data_classes/value.py",
-                            "class Value:")
+                            "0")
         return replace(report, verdict="reject", findings=(claim.finding,), claims=(claim,))

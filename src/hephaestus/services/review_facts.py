@@ -1,3 +1,4 @@
+import hashlib
 import json
 from dataclasses import asdict
 
@@ -21,29 +22,58 @@ class ReviewFacts:
         criteria = {item.criterion for item in review.evidence}
         if any(item.criterion not in criteria for item in review.claims):
             return FailureKind.REPORT, "Review claim references an unknown criterion"
+        faults: list[str] = []
         for claim in review.claims:
             try:
                 self._citation(request, claim)
             except (EngineeringError, OSError, UnicodeError) as error:
-                return FailureKind.FACT, str(error)
+                faults.append(claim.finding + ": " + str(error))
+                continue
             failure = self._fact(request, claim)
             if failure is not None:
-                return failure
-        return None
+                if failure[0] == FailureKind.AUDIT_DISPUTE:
+                    return failure
+                faults.append(claim.finding + ": " + failure[1])
+        return (FailureKind.FACT, "; ".join(faults)) if faults else None
 
     def _citation(self, request: RoleRequest, claim: ReviewClaim) -> None:
-        if not claim.excerpt.strip() or not claim.subject.strip():
+        if not claim.locator.strip() or not claim.subject.strip():
             raise EngineeringError("Empty review claim evidence")
         if claim.path == "@assignment":
-            serialized = json.dumps(asdict(request.evidence), indent=2, ensure_ascii=False)
-            if claim.excerpt not in serialized:
-                raise EngineeringError("Review citation does not match assignment evidence")
-            return
-        path = request.root / Policy.safe_path(claim.path)
-        if not path.is_file() or path.is_symlink() or any(p.is_symlink() for p in path.parents):
-            raise EngineeringError("Unverifiable review citation: " + claim.path)
-        if claim.excerpt not in path.read_bytes().decode("utf-8"):
-            raise EngineeringError("Review citation does not match source: " + claim.path)
+            content = self._assignment(request, claim.locator)
+        elif claim.path in ("@red", "@verification"):
+            logs = (request.evidence.red_evidence if claim.path == "@red"
+                    else request.evidence.verification_logs)
+            index = self._offset(claim.locator)
+            if index >= len(logs):
+                raise EngineeringError("Unknown verification record: " + claim.path + ":" + claim.locator)
+            content = logs[index]
+        else:
+            path = request.root / Policy.safe_path(claim.path)
+            if not path.is_file() or path.is_symlink() or any(p.is_symlink() for p in path.parents):
+                raise EngineeringError("Unverifiable review citation: " + claim.path)
+            offset = self._offset(claim.locator)
+            width = request.policy.limits.context_page_chars
+            source = path.read_bytes().decode("utf-8")
+            if offset % width or offset >= len(source):
+                raise EngineeringError("Unknown repository page: " + claim.path + ":" + claim.locator)
+            content = source[offset:offset + width]
+        if not content.strip():
+            raise EngineeringError("Empty referenced evidence")
+        request.journal.record("review-citation", json.dumps({
+            "path": claim.path, "locator": claim.locator, "subject": claim.subject,
+            "sha256": hashlib.sha256(content.encode()).hexdigest()}))
+
+    def _offset(self, locator: str) -> int:
+        if not locator.isascii() or not locator.isdecimal() or len(locator) > 12:
+            raise EngineeringError("Expected a nonnegative evidence offset or record index")
+        return int(locator)
+
+    def _assignment(self, request: RoleRequest, locator: str) -> str:
+        fields = asdict(request.evidence)
+        if locator not in fields or fields[locator] in (None, "", (), [], {}):
+            raise EngineeringError("Unknown or empty assignment evidence field: " + locator)
+        return json.dumps(fields[locator], ensure_ascii=False)
 
     def _fact(self, request: RoleRequest, claim: ReviewClaim) -> tuple[FailureKind, str] | None:
         if claim.kind == ClaimKind.NOMINAL_REQUIRED:
@@ -55,6 +85,9 @@ class ReviewFacts:
         if claim.kind == ClaimKind.MISSING_BINDING:
             return self._binding(request, claim)
         if claim.kind == ClaimKind.MISSING_FILE:
+            if (request.evidence.phase in ("preflight", "recovery_preflight")
+                    and claim.subject in request.evidence.approved_source_paths):
+                return FailureKind.FACT, "Authorized implementation is intentionally pending at preflight"
             try:
                 subject = request.root / Policy.safe_path(claim.subject)
             except EngineeringError as error:

@@ -16,5 +16,5 @@ class RejectingAgent(ScriptedAgent):
             assert isinstance(result, Review)
             result = replace(result, verdict="reject", findings=("architectural regression",), claims=(
                 ReviewClaim("architectural regression", "S", ClaimKind.SEMANTIC, "Value",
-                            "src/demo/data_classes/value.py", "class Value:"),))
+                            "src/demo/data_classes/value.py", "0"),))
         return result

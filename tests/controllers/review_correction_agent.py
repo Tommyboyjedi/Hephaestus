@@ -29,7 +29,7 @@ class ReviewCorrectionAgent:
             if self.mode == "reject":
                 return replace(report, verdict="reject", findings=("Actual deficiency",), claims=(
                 ReviewClaim("Actual deficiency", "S", ClaimKind.SEMANTIC, "Value",
-                            "src/demo/data_classes/value.py", "class Value:"),))
+                            "src/demo/data_classes/value.py", "0"),))
             if self.mode != "persistent":
                 return report
         if self.mode == "false_check":

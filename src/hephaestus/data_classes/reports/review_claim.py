@@ -10,4 +10,4 @@ class ReviewClaim:
     kind: ClaimKind
     subject: str
     path: str
-    excerpt: str
+    locator: str

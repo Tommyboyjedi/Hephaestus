@@ -85,7 +85,7 @@ class ReportCodec:
 
     def _claims(self, text: str) -> tuple[ReviewClaim, ...]:
         items = self._records(json.loads(text)["claims"],
-                              ("finding", "criterion", "kind", "subject", "path", "excerpt"))
+                              ("finding", "criterion", "kind", "subject", "path", "locator"))
         return tuple(ReviewClaim(a, b, ClaimKind(c), d, e, f) for a, b, c, d, e, f in items)
 
     def _specification(self, text: str) -> BehaviourSpecification:

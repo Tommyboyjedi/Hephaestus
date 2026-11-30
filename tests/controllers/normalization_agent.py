@@ -59,12 +59,12 @@ class NormalizationAgent:
             assert isinstance(report, Review)
             return replace(report, verdict="reject", findings=("migration regression",), claims=(
                 ReviewClaim("migration regression", "S", ClaimKind.SEMANTIC, "Value",
-                            "src/demo/data_classes/value.py", "class Value:"),))
+                            "src/demo/data_classes/value.py", "0"),))
         if self.mode == "intake_veto" and phase == "intake_review":
             assert isinstance(report, Review)
             return replace(report, verdict="reject", findings=("semantic contract missing",), claims=(
                 ReviewClaim("semantic contract missing", "S", ClaimKind.SEMANTIC, "Value",
-                            "src/demo/data_classes/value.py", "class Value:"),))
+                            "src/demo/data_classes/value.py", "0"),))
         if assignment.role == Role.ARCHITECT and phase == "design":
             assert "value: int = 1" in (assignment.workspace / "src/demo/data_classes/value.py").read_text()
             assert not (assignment.workspace / "src/demo/legacy.py").exists()

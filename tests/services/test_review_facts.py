@@ -34,7 +34,7 @@ class TestReviewFacts:
     def test_registered_command_binding_disproves_missing_claim(self, request_record: RoleRequest) -> None:
         claim = ReviewClaim("Missing command binding", "ENG-003", ClaimKind.MISSING_BINDING,
                             "entrypoints.demo_command.DemoCommand", "architecture.json",
-                            '"implementation": "entrypoints.demo_command.DemoCommand"')
+                            "0")
         result = ReviewFacts(RegistryReader()).check(request_record, self._report(claim))
         assert result is not None and result[0] == FailureKind.FACT
         assert "binding exists" in result[1]
@@ -42,16 +42,41 @@ class TestReviewFacts:
             replace(claim, subject="services.absent.Missing"))) == (
                 FailureKind.AUDIT_DISPUTE, "Claim conflicts with established intake audit: services.absent.Missing")
 
-    @pytest.mark.parametrize(("path", "excerpt"), [
+    @pytest.mark.parametrize(("path", "locator"), [
         ("architecture.json", "fabricated excerpt"),
-        ("../outside.py", "source"),
-        ("src/demo/nonexistent.py", "source"),
+        ("architecture.json", "1"),
+        ("architecture.json", "400000"),
+        ("../outside.py", "0"),
+        ("src/demo/nonexistent.py", "0"),
         ("@assignment", "fabricated evidence"),
+        ("@assignment", "architecture"),
+        ("@red", "0"),
+        ("@verification", "0"),
     ])
-    def test_invalid_provenance(self, request_record: RoleRequest, path: str, excerpt: str) -> None:
-        claim = ReviewClaim("defect", "ENG-003", ClaimKind.SEMANTIC, "subject", path, excerpt)
+    def test_invalid_provenance(self, request_record: RoleRequest, path: str, locator: str) -> None:
+        claim = ReviewClaim("defect", "ENG-003", ClaimKind.SEMANTIC, "subject", path, locator)
         result = ReviewFacts(RegistryReader()).check(request_record, self._report(claim))
         assert result is not None and result[0] == FailureKind.FACT
+
+    @pytest.mark.parametrize(("path", "locator"), [
+        ("@assignment", "task"), ("@red", "0"), ("@verification", "0"), ("architecture.json", "0"),
+    ])
+    def test_resolved_evidence_addresses(self, request_record: RoleRequest, path: str, locator: str) -> None:
+        request_record = replace(request_record, evidence=replace(request_record.evidence,
+            red_evidence=('{"code":1,"output":"ImportError"}',),
+            verification_logs=('{"code":0,"output":"passed"}',)))
+        claim = ReviewClaim("defect", "ENG-003", ClaimKind.SEMANTIC, "subject", path, locator)
+        assert ReviewFacts(RegistryReader()).check(request_record, self._report(claim)) is None
+        assert list(request_record.journal.root.glob("*-review-citation.json"))
+
+    def test_pending_implementation_is_not_a_preflight_defect(self, request_record: RoleRequest) -> None:
+        target = "src/demo/services/lower_formatter.py"
+        request_record = replace(request_record, evidence=replace(request_record.evidence,
+            phase="preflight", approved_source_paths=(target,)))
+        claim = ReviewClaim("missing implementation", "ENG-003", ClaimKind.MISSING_FILE,
+                            target, "@assignment", "approved_source_paths")
+        result = ReviewFacts(RegistryReader()).check(request_record, self._report(claim))
+        assert result is not None and "intentionally pending" in result[1]
 
     def _report(self, claim: ReviewClaim) -> Review:
         return Review("reject", (claim.finding,), SolidAssessment(True, True, True, True, True),
