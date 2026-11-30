@@ -31,7 +31,8 @@ class Recovery:
         workspace.assert_frozen(request.frozen)
         context = replace(request.context, phase="recovery_diagnosis",
                           candidate_diff=self.services.repository.diff(request.baseline, root))
-        diagnosis = self.team.role(RoleRequest(Role.REVIEWER, root, journal, context))
+        diagnosis = self.team.role(RoleRequest(Role.REVIEWER, root, journal, context,
+                                               request.job.policy, workspace))
         if not isinstance(diagnosis, RecoveryDiagnosis):
             raise EngineeringError("Recovery requires an independent root cause diagnosis")
         journal.record("recovery-diagnosis", json.dumps(asdict(diagnosis)))
@@ -90,7 +91,8 @@ class Recovery:
         context = replace(request.context, phase="recovery_preflight",
                           red_evidence=request.journal.verification_logs(1),
                           candidate_diff=self.services.repository.diff(request.baseline, request.root))
-        review = self.team.role(RoleRequest(Role.REVIEWER, request.root, request.journal, context))
+        review = self.team.role(RoleRequest(Role.REVIEWER, request.root, request.journal, context,
+                                            request.job.policy, request.workspace))
         if (code not in request.job.policy.red_codes or not isinstance(review, Review)
                 or not self.services.reports.review_approved(review)):
             request.journal.record_escalation(Blocker("reviewer", "Recovery preflight rejected",
@@ -101,4 +103,4 @@ class Recovery:
     def _role(self, request: DeliveryRequest, assignment: tuple[Role, str]) -> RoleResponse:
         role, phase = assignment
         return self.team.role(RoleRequest(role, request.root, request.journal,
-                                          replace(request.context, phase=phase)))
+                                          replace(request.context, phase=phase), request.job.policy, request.workspace))

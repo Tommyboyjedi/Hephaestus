@@ -14,11 +14,10 @@ class Workspace:
         self.policy = services.policy
         self.inventory = services.inventory
         self.baseline = self.inventory.scan(root)
-
-    def apply(self, role: Role, response: FileProposal) -> tuple[str, ...]:
+    def validate(self, role: Role, response: FileProposal) -> None:
         if not response.files or len(response.files) > self.policy.limits.proposal_files:
             raise EngineeringError("Expected bounded nonempty file replacements")
-        changes: dict[str, str] = {}
+        changes: set[str] = set()
         for item in response.files:
             name, content = item.path, item.content
             self.policy.safe_path(name)
@@ -27,14 +26,18 @@ class Workspace:
             if name in changes or len(content.encode()) > self.policy.limits.file_bytes:
                 raise EngineeringError("Duplicate or oversized replacement")
             self._authorize(role, name)
-            changes[name] = content
-        for name, content in changes.items():
-            path = self.root / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(content, encoding="utf-8")
-        return tuple(sorted(changes))
+            changes.add(name)
 
-    def migrate(self, request: MigrationProposal) -> None:
+    def apply(self, role: Role, response: FileProposal) -> tuple[str, ...]:
+        self.validate(role, response)
+        for item in response.files:
+            path = self.root / item.path
+            path.parent.mkdir(parents=True, exist_ok=True)
+            assert item.content is not None
+            path.write_text(item.content, encoding="utf-8")
+        return tuple(sorted(item.path for item in response.files))
+
+    def validate_migration(self, request: MigrationProposal) -> None:
         files = request.proposal.files
         if len(files) > self.policy.limits.proposal_files:
             raise EngineeringError("Normalization proposal exceeds batch limit")
@@ -61,7 +64,9 @@ class Workspace:
         if request.role == Role.TESTER and any(item.content is None for item in files) and not any(
                 item.content is not None for item in files):
             raise EngineeringError("Test migration must preserve tests in replacement files")
-        for item in files:
+    def migrate(self, request: MigrationProposal) -> None:
+        self.validate_migration(request)
+        for item in request.proposal.files:
             path = self.root / item.path
             if item.content is None:
                 path.unlink()

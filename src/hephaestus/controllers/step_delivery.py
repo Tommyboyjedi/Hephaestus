@@ -36,7 +36,8 @@ class StepDelivery:
     def _apply(self, request: DeliveryRequest, context: EvidenceContext) -> str:
         workspace, root = request.workspace, request.root
         workspace.assert_frozen(request.frozen)
-        response = self.team.role(RoleRequest(Role.DEVELOPER, root, request.journal, context))
+        response = self.team.role(RoleRequest(Role.DEVELOPER, root, request.journal, context,
+                                              request.job.policy, workspace))
         self.services.authority.validate_source_proposal(response, context.approved_source_paths)
         if not isinstance(response, FileProposal):
             raise EngineeringError("Developer did not propose source")

@@ -71,14 +71,14 @@ class Workflow:
         baseline = normalized
         workspace = self.services.workspace(root, job.policy)
         plan = self.team.role(RoleRequest(Role.ARCHITECT, root, journal,
-                                         replace(context, phase="design")))
+                                         replace(context, phase="design"), job.policy, workspace))
         if not isinstance(plan, ArchitectPlan):
             raise EngineeringError("Architect did not produce design")
         scope = self.services.authority.approved_scope(plan, job.policy)
         self.services.registry.apply(root, RegistryUpdateRequest(baseline, plan, job.policy))
         context = replace(context, architecture=plan, approved_source_paths=scope)
         tests = self.team.role(RoleRequest(Role.TESTER, root, journal,
-                                          replace(context, phase="test_design")))
+                                          replace(context, phase="test_design"), job.policy, workspace))
         if not isinstance(tests, FileProposal):
             raise EngineeringError("Tester did not propose tests")
         added = workspace.apply(Role.TESTER, tests)
@@ -92,7 +92,8 @@ class Workflow:
             return self.services.delivery.run(DeliveryRequest(
                 job, journal, workspace, baseline, root, plan.contracts, frozen, scope, context))
         preflight = self.team.role(RoleRequest(Role.REVIEWER, root, journal, replace(
-            context, phase="preflight", candidate_diff=self.services.repository.diff(baseline, root))))
+            context, phase="preflight", candidate_diff=self.services.repository.diff(baseline, root)),
+            job.policy, workspace))
         if isinstance(preflight, Review) and self.services.reports.review_approved(preflight):
             context = replace(context, preflight=preflight, feedback=Feedback(
                 "New tests frozen; baseline green, new tests red; preflight approved."))

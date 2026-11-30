@@ -5,6 +5,7 @@ import pytest
 
 from hephaestus.adapters.registry_reader import RegistryReader
 from hephaestus.configuration.engineering_limits import EngineeringLimits
+from hephaestus.configuration.policy import Policy
 from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.reports.evidence_context import EvidenceContext
 from hephaestus.data_classes.reports.evidence_item import EvidenceItem
@@ -15,6 +16,7 @@ from hephaestus.data_classes.repository.authority_documents import AuthorityDocu
 from hephaestus.enums.claim_kind import ClaimKind
 from hephaestus.enums.failure_kind import FailureKind
 from hephaestus.enums.role import Role
+from hephaestus.factories.composition import Composition
 from hephaestus.services.journal import Journal
 from hephaestus.services.review_facts import ReviewFacts
 
@@ -25,7 +27,9 @@ class TestReviewFacts:
         root = Path(__file__).resolve().parents[2] / "examples/smoke/project"
         evidence = EvidenceContext("Inspect baseline", "fixture", (), (), (), (),
                                   AuthorityDocuments(), mechanical_intake_passed=True)
-        return RoleRequest(Role.REVIEWER, root, Journal(tmp_path, EngineeringLimits()), evidence)
+        policy = Policy(("src/*",), ("tests/*",), (), (("true",),), ("false",), (1,), (), 2, 10)
+        return RoleRequest(Role.REVIEWER, root, Journal(tmp_path, EngineeringLimits()), evidence,
+                           policy, Composition().workspace_factory(root, policy))
 
     def test_registered_command_binding_disproves_missing_claim(self, request_record: RoleRequest) -> None:
         claim = ReviewClaim("Missing command binding", "ENG-003", ClaimKind.MISSING_BINDING,

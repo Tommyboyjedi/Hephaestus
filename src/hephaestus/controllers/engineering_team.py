@@ -81,6 +81,7 @@ class EngineeringTeam:
             return FailureKind.REPORT, str(error)
         try:
             self.services.authority.escalation(request.role, response)
+            self.services.authority.validate_submission(request, response)
         except EngineeringError as error:
             return FailureKind.AUTHORITY, str(error)
         return self.services.facts.check(request, response) if isinstance(response, Review) else None

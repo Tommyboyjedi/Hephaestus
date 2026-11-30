@@ -97,7 +97,7 @@ class Composition:
         quality: QualityPlanPort = QualityPlan(VerificationRequirements())
         intake = RepositoryIntake(team, IntakeServices(compliance, quality))
         normalization = Normalization(team, NormalizationServices(compliance, repository, reports,
-            standards, registry, quality, intake))
+            standards, registry, quality, intake, authority))
         recovery = Recovery(team, RecoveryServices(authority, reports, repository, registry, standards))
         steps = StepDelivery(team, StepServices(authority, standards))
         delivery = Delivery(team, DeliveryServices(standards, compliance, repository, reports,

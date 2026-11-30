@@ -89,7 +89,8 @@
       "receiver": "workspace",
       "annotation_sites": [
         "controllers.workflow.Workflow._run.workspace",
-        "data_classes.engineering.delivery_request.DeliveryRequest.workspace"
+        "data_classes.engineering.delivery_request.DeliveryRequest.workspace",
+        "data_classes.engineering.role_request.RoleRequest.workspace"
       ],
       "additional_consumers": [
         {
@@ -106,6 +107,10 @@
         },
         {
           "module": "controllers.recovery",
+          "receiver": "request.workspace"
+        },
+        {
+          "module": "services.role_authority",
           "receiver": "request.workspace"
         }
       ]
@@ -212,7 +217,8 @@
         "data_classes.engineering.team_services.TeamServices.authority",
         "data_classes.engineering.workflow_services.WorkflowServices.authority",
         "data_classes.engineering.step_services.StepServices.authority",
-        "data_classes.engineering.recovery_services.RecoveryServices.authority"
+        "data_classes.engineering.recovery_services.RecoveryServices.authority",
+        "data_classes.engineering.normalization_services.NormalizationServices.authority"
       ],
       "additional_consumers": [
         {
@@ -225,6 +231,10 @@
         },
         {
           "module": "controllers.recovery",
+          "receiver": "self.services.authority"
+        },
+        {
+          "module": "controllers.normalization",
           "receiver": "self.services.authority"
         }
       ]

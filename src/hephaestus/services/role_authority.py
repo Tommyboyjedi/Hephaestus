@@ -1,4 +1,6 @@
 from hephaestus.configuration.policy import Policy
+from hephaestus.data_classes.engineering.migration_proposal import MigrationProposal
+from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
 from hephaestus.data_classes.reports.escalation import Escalation
 from hephaestus.data_classes.reports.file_proposal import FileProposal
@@ -63,3 +65,35 @@ class RoleAuthority:
             covered.update(step.source_paths)
         if covered != set(plan.source_paths):
             raise EngineeringError("Behaviour decomposition does not cover approved source scope")
+
+    def normalization_scope(self, plan: ArchitectPlan, policy: Policy) -> tuple[str, ...]:
+        scope = plan.source_paths
+        for name in scope:
+            policy.safe_path(name)
+            if (not name.endswith(".py") or any(char in name for char in "*?[]")
+                    or policy.is_protected(name)):
+                raise EngineeringError("Normalization path outside authority: " + name)
+        if len(set(scope)) != len(scope):
+            raise EngineeringError("Duplicate normalization scope")
+        return scope
+
+    def validate_submission(self, request: RoleRequest, response: RoleResponse) -> None:
+        phase = request.evidence.phase
+        if isinstance(response, ArchitectPlan):
+            if phase == "normalization_design":
+                self.normalization_scope(response, request.policy)
+                return
+            self.approved_scope(response, request.policy)
+            original = request.evidence.architecture
+            if phase == "recovery_design" and (original is None
+                    or set(response.source_paths) != set(original.source_paths)
+                    or response.invariants != original.invariants or response.acceptance != original.acceptance):
+                raise EngineeringError("Recovery cannot change scope, invariants or acceptance without requester approval")
+        if isinstance(response, FileProposal):
+            if phase.startswith("normalization_"):
+                request.workspace.validate_migration(MigrationProposal(
+                    request.role, response, request.evidence.approved_source_paths))
+                return
+            if request.role == Role.DEVELOPER:
+                self.validate_source_proposal(response, request.evidence.approved_source_paths)
+            request.workspace.validate(request.role, response)

@@ -83,12 +83,12 @@ class Delivery:
                                candidate_diff=self.services.repository.diff(baseline, root),
                                verification_logs=journal.verification_logs(len(codes)))
             assessment = self.team.role(RoleRequest(Role.TESTER, root, journal,
-                                                   replace(evidence, phase="test_review")))
+                                                   replace(evidence, phase="test_review"), job.policy, workspace))
             if not isinstance(assessment, TestAssessment):
                 raise EngineeringError("Tester did not assess candidate")
             review = self.team.role(RoleRequest(Role.REVIEWER, root, journal, replace(
                 evidence, phase="final_review", test_assessment=assessment,
-                developer_summary=summary)))
+                developer_summary=summary), job.policy, workspace))
             if not isinstance(review, Review):
                 raise EngineeringError("Reviewer did not assess candidate")
             workspace.assert_frozen(request.frozen)

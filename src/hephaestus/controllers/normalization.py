@@ -3,7 +3,6 @@ import shutil
 from dataclasses import replace
 from pathlib import Path
 
-from hephaestus.configuration.policy import Policy
 from hephaestus.data_classes.engineering.migration_proposal import MigrationProposal
 from hephaestus.data_classes.engineering.normalization_request import NormalizationRequest
 from hephaestus.data_classes.engineering.normalization_services import NormalizationServices
@@ -49,7 +48,7 @@ class Normalization:
             plan = self._role(request, (Role.ARCHITECT, replace(context, phase="normalization_design")))
             if not isinstance(plan, ArchitectPlan):
                 raise EngineeringError("Normalization requires architectural plan")
-            scope = self._scope(plan, request.job.policy)
+            scope = self.services.authority.normalization_scope(plan, request.job.policy)
             context = replace(context, architecture=plan, approved_source_paths=scope)
             try:
                 self.services.registry.apply(root, RegistryUpdateRequest(baseline, plan, request.job.policy))
@@ -68,20 +67,11 @@ class Normalization:
                 return normalized
             context = replace(context, feedback=result)
         raise EngineeringError("Mandatory repository normalization failed; feature work prohibited")
-    def _scope(self, plan: ArchitectPlan, policy: Policy) -> tuple[str, ...]:
-        scope = plan.source_paths
-        for name in scope:
-            policy.safe_path(name)
-            if (not name.endswith(".py") or any(char in name for char in "*?[]")
-                    or policy.is_protected(name)):
-                raise EngineeringError("Normalization path outside authority: " + name)
-        if len(set(scope)) != len(scope):
-            raise EngineeringError("Duplicate normalization scope")
-        return scope
     def _role(self, request: NormalizationRequest,
               assignment: tuple[Role, EvidenceContext]) -> RoleResponse:
         role, context = assignment
-        return self.team.role(RoleRequest(role, request.prepared.candidate, request.journal, context))
+        return self.team.role(RoleRequest(role, request.prepared.candidate, request.journal, context,
+                                          request.job.policy, request.workspace))
 
     def _attempt(self, request: NormalizationRequest, context: EvidenceContext) -> Feedback | None:
         root, baseline, journal = request.prepared.candidate, request.prepared.baseline, request.journal

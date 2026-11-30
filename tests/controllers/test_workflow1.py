@@ -39,7 +39,7 @@ class TestWorkflow1:
         output = tmp_path / "output"
         assert Composition().build_workflow(agent, FakeVerifier()).run(WorkflowFixtures.job(repository, output)) == "blocked"
         assert agent.calls.count(Role.DEVELOPER) == 2
-        assert agent.calls.count(Role.REVIEWER) == 3
+        assert agent.calls.count(Role.REVIEWER) == 2
         assert (output / "candidate/tests/data_classes/test_old.py").read_text() == "from src.demo.data_classes.value import Value\n\n\nclass TestOld:\n    def test_existing(self) -> None:\n        assert isinstance(Value().value, int)\n"
 
     def test_real_pytest_red_to_green(self, repository: Path, tmp_path: Path) -> None:
