@@ -1,6 +1,7 @@
 from hephaestus.configuration.review_criteria import ReviewCriteria
 from hephaestus.data_classes.reports.advice import Advice
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
+from hephaestus.data_classes.reports.behaviour_specification import BehaviourSpecification
 from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.review import Review
@@ -24,6 +25,7 @@ class RoleReports:
                 raise EngineeringError("Invalid recovery diagnosis")
             return
         valid = {
+            Role.SPECIFICATOR: isinstance(response, BehaviourSpecification) and phase == "specification",
             Role.ARCHITECT: isinstance(response, ArchitectPlan),
             Role.TESTER: (isinstance(response, TestAssessment) if phase in ("test_review", "normalization_test_review")
                           else isinstance(response, FileProposal) and response.kind == "rationale"),
@@ -33,15 +35,21 @@ class RoleReports:
         if not valid[role]:
             raise EngineeringError("Invalid " + role.value + " report schema")
         if isinstance(response, ArchitectPlan) and (
-                not response.source_paths or not response.invariants or not response.acceptance):
+                response.source_paths_omitted or not response.source_paths
+                or not response.invariants or not response.acceptance):
             raise EngineeringError("Invalid architect report schema")
         if isinstance(response, TestAssessment) and (response.verdict not in ("pass", "fail")
-                or response.verdict == "fail" and not response.findings):
+                or response.verdict == "fail" and not response.findings
+                or response.verdict == "pass" and response.findings or not response.evidence.strip()):
             raise EngineeringError("Invalid tester report schema")
-        if isinstance(response, Review) and (response.verdict not in ("approve", "reject")
-                or response.verdict == "reject" and not response.findings
-                or not self._evidence(response)):
-            raise EngineeringError("Invalid reviewer report schema")
+        if isinstance(response, Review):
+            if response.verdict == "approve" and response.findings:
+                raise EngineeringError("Contradictory reviewer approval: findings must be empty")
+            if response.verdict not in ("approve", "reject") or (response.verdict == "reject"
+                    and not any(item.strip() for item in response.findings)) or not self._evidence(response):
+                raise EngineeringError("Invalid reviewer report schema: verdict, findings or evidence")
+            if response.verdict == "approve" and not self.review_approved(response):
+                raise EngineeringError("Contradictory reviewer approval: all required checks must be true")
 
     def validate_advice(self, response: RoleResponse) -> Advice:
         if not isinstance(response, Advice) or not response.advice.strip():

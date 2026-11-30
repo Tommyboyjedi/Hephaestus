@@ -1,6 +1,6 @@
 # Hephaestus
 
-Four independent AI engineering roles, one local inference model, controlled delivery.
+Five independent AI roles, one local inference model, controlled engineering delivery.
 
 Hephaestus is an independent product, not a replacement for HappieChappie, Hermes/n8n,
 PI, RackAI or ATHBA. HappieChappie commissions work; Hermes or n8n manages projects;
@@ -11,32 +11,36 @@ Bridge routes inference to Maxi-Brain.
 
 1. Snapshot an explicit Git commit without touching the original checkout; verify baseline.
    Audit the entire repository and obtain independent intake approval. If any noncompliance exists,
-   require one requesting-agent approval before running mandatory normalization with all four roles.
+   require one requesting-agent approval before running behavior-preserving normalization.
    Pass `--approve-normalization` with the initial request to preapprove; otherwise stop with
    `approval_required` and an approval-required.json report before any refactoring.
    Establish a separate, verified normalized baseline; failure blocks feature work.
-2. Architect reads the snapshot and returns design and explicit interface contracts.
-3. Tester independently proposes new tests; controller validates scope and freezes them.
-4. Require the configured test command to fail with an expected exit code before implementation.
-5. Reviewer preflight checks design, actual red evidence and test adequacy before development.
-6. Developer reads candidate and proposes complete file replacements; controller applies only
+2. Specificator translates the original requester task into a frozen, grounded Given/When/Then
+   behavioural specification. Escalate material ambiguity to the requester.
+3. Architect designs the solution and contracts against every behavioural identifier.
+4. Tester independently challenges the specification and proposes new tests; controller validates
+   scope and freezes them.
+5. Require the configured test command to fail with an expected exit code before implementation.
+6. Reviewer preflight checks design, actual red evidence and test adequacy before development.
+7. Developer reads candidate and proposes complete file replacements; controller applies only
    authorized source changes. Developer cannot modify accepted tests, dependency manifests,
    verification configuration or operator-protected paths.
-7. Controller checks new Python behavioural classes against Protocol contracts, verifies hashes,
+8. Controller checks new Python behavioural classes against Protocol contracts, verifies hashes,
    and runs trusted verification commands on disposable copies.
-8. Reviewer independently evaluates the actual baseline-to-candidate diff, SOLID, polymorphism,
+9. Tester independently assesses the delivered behaviours, then Reviewer independently evaluates the actual baseline-to-candidate diff, SOLID, polymorphism,
    scope, test adequacy and correctness.
-9. Failed gates return evidence to a fresh developer context, up to the configured attempt budget.
-10. Only all green verification commands plus a strict reviewer approval produce accepted status.
+10. Failed gates return evidence to a fresh developer context, up to the configured attempt budget.
+11. Only all green verification commands, complete behavioural traces, Tester pass and strict Reviewer approval produce accepted status.
    Otherwise the assignment is blocked. No auto-push, merge or deployment.
 
 Roles may request bounded, read-only consultations through the controller. Material changes
 require operator approval and a new assignment. A blocked run produces escalation.json with
 an actionable reason for Hermes/n8n; review criteria require supporting evidence.
 
-All role sessions are separate and use explicit role-specific system prompts and provider/model identifiers. Agents only receive
-read/search tools and return JSON, not shell commands. A controller-mediated file replacement
-is the only supported write path. Role sessions run sequentially.
+All role sessions are separate and use explicit role-specific prompts with one configured
+Shared Bridge provider/model route. Agents receive indexed repository evidence and may request
+bounded controller-mediated retrieval; PI tools are disabled. They return typed JSON. A
+controller-mediated file replacement is the only supported write path. Roles run sequentially.
 
 ## Sidecar quick start
 
@@ -51,7 +55,7 @@ is the only supported write path. Role sessions run sequentially.
 Copy examples/runtime.toml and examples/policy.toml outside the target repository; edit them
 with actual approved PI configuration and narrow project-specific path globs and commands.
 Use a dedicated PI agent directory and confirm the provider is connected to RackAI Shared Bridge.
-Read docs/DEPLOYMENT.md before running any agent. For the first real four-role assignment,
+Read docs/DEPLOYMENT.md before running any agent. For the first real five-role assignment,
 follow examples/smoke/README.md; it exercises substitution through an existing Protocol. The existing PI installation is not modified.
 
     hephaestus run --repository /path/to/disposable/project \
@@ -77,7 +81,7 @@ the same task and exact revision from approval-required.json, with a new output 
 - No service/UI/database for this first CLI slice. Run evidence is immutable-by-convention local
   artifacts, not an operational task database. Hermes/n8n owns scheduling and persistence.
 - PI extensions and MCP are disabled initially to avoid context injection and extra tools. Integrations
-  must be reintroduced deliberately after the basic four-role benchmark succeeds.
+  must be reintroduced deliberately after the basic five-role benchmark succeeds.
 
 ## Limits (v0.3)
 
@@ -131,3 +135,10 @@ Architects may specify ordered behavioural steps in initial or recovery plans; t
 commissions each separately and accepts only the full, independently verified candidate.
 
 ENG-022 requires repository-wide duplication review and a shared mechanical Python clone gate.
+
+## Behavioural specification
+
+Every feature role receives the original requester task and the immutable specification with stable
+BH identifiers. Trace completeness is a mandatory deterministic check, not proof of semantic
+correctness. The Specificator is a separate AI role, not a second model or a technical architect.
+See docs/ARCHITECTURE.md and docs/FAULT_TOLERANCE_PLAN.md.

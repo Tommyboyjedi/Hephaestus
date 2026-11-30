@@ -1,7 +1,5 @@
 import json
-import shutil
 from dataclasses import asdict, replace
-from pathlib import Path
 
 from hephaestus.data_classes.engineering.delivery_request import DeliveryRequest
 from hephaestus.data_classes.engineering.recovery_services import RecoveryServices
@@ -15,6 +13,7 @@ from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_response import RoleResponse
+from hephaestus.data_classes.repository.checkpoint import Checkpoint
 from hephaestus.data_classes.repository.manifest import Manifest
 from hephaestus.enums.role import Role
 from hephaestus.exceptions.engineering_error import EngineeringError
@@ -26,12 +25,13 @@ class Recovery:
         self.team = team
         self.services = services
 
-    def prepare(self, request: DeliveryRequest, checkpoint: Path) -> DeliveryRequest:
+    def prepare(self, request: DeliveryRequest, checkpoint: Checkpoint) -> DeliveryRequest:
         root, journal, workspace = request.root, request.journal, request.workspace
         workspace.assert_frozen(request.frozen)
         context = replace(request.context, phase="recovery_diagnosis",
                           candidate_diff=self.services.repository.diff(request.baseline, root))
-        diagnosis = self.team.role(RoleRequest(Role.REVIEWER, root, journal, context))
+        diagnosis = self.team.role(RoleRequest(Role.REVIEWER, root, journal, context,
+                                               request.job.policy, workspace))
         if not isinstance(diagnosis, RecoveryDiagnosis):
             raise EngineeringError("Recovery requires an independent root cause diagnosis")
         journal.record("recovery-diagnosis", json.dumps(asdict(diagnosis)))
@@ -39,11 +39,10 @@ class Recovery:
             journal.record_escalation(Blocker("reviewer", diagnosis.reason,
                                              feedback=context.feedback, diagnosis=diagnosis))
             raise EngineeringError(diagnosis.reason)
-        shutil.rmtree(root)
-        shutil.copytree(checkpoint, root)
+        self.services.checkpoints.restore(root, checkpoint)
         workspace.assert_frozen(request.frozen)
         context = replace(context, recovery_diagnosis=diagnosis, preflight=None, candidate_diff="",
-                          verification_codes=(), verification_logs=(), completed_steps=())
+                          verification_codes=(), verification_logs=(), completed_steps=(), developer_trace=())
         request = replace(request, context=context)
         try:
             if diagnosis.owner == "architect":
@@ -83,14 +82,16 @@ class Recovery:
                                                             added, (), (), request.scope))
         request.workspace.assert_frozen(request.frozen)
         return replace(request, frozen=request.workspace.freeze_tests(), context=replace(
-            request.context, test_rationale=request.context.test_rationale + "; " + response.description))
+            request.context, test_trace=response.trace,
+            test_rationale=request.context.test_rationale + "; " + response.description))
 
     def _preflight(self, request: DeliveryRequest) -> DeliveryRequest:
         code = self.team.verify(VerificationRequest(request.root, request.journal, request.job.policy.red))
         context = replace(request.context, phase="recovery_preflight",
                           red_evidence=request.journal.verification_logs(1),
                           candidate_diff=self.services.repository.diff(request.baseline, request.root))
-        review = self.team.role(RoleRequest(Role.REVIEWER, request.root, request.journal, context))
+        review = self.team.role(RoleRequest(Role.REVIEWER, request.root, request.journal, context,
+                                            request.job.policy, request.workspace))
         if (code not in request.job.policy.red_codes or not isinstance(review, Review)
                 or not self.services.reports.review_approved(review)):
             request.journal.record_escalation(Blocker("reviewer", "Recovery preflight rejected",
@@ -101,4 +102,4 @@ class Recovery:
     def _role(self, request: DeliveryRequest, assignment: tuple[Role, str]) -> RoleResponse:
         role, phase = assignment
         return self.team.role(RoleRequest(role, request.root, request.journal,
-                                          replace(request.context, phase=phase)))
+                                          replace(request.context, phase=phase), request.job.policy, request.workspace))

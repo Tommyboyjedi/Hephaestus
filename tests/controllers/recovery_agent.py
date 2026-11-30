@@ -7,7 +7,9 @@ from hephaestus.data_classes.reports.file_change import FileChange
 from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.review import Review
+from hephaestus.data_classes.reports.review_claim import ReviewClaim
 from hephaestus.data_classes.reports.role_response import RoleResponse
+from hephaestus.enums.claim_kind import ClaimKind
 from tests.controllers.scripted_agent import ScriptedAgent
 
 
@@ -26,7 +28,11 @@ class RecoveryAgent:
             owner = self.mode if self.mode in ("developer", "tester", "technical", "requester") else ("tester" if self.mode == "frozen" else "architect")
             return RecoveryDiagnosis(owner, "Repeated failure", ("implementation evidence",), "Split behaviour")
         if phase in ("design", "recovery_design"):
-            return self._plan(phase)
+            plan = self._plan(phase)
+            if phase == "recovery_design" and self.mode == "bound_recovery":
+                assert "FIXED IMPLEMENTATION SCOPE" in assignment.prompt
+                return replace(plan, source_paths=(), source_paths_omitted=True)
+            return plan
         if phase in ("test_design", "recovery_test_design"):
             return self._tests(phase)
         if phase in ("implementation", "implementation_step"):
@@ -34,10 +40,14 @@ class RecoveryAgent:
         report = self.original.execute(assignment)
         if phase == "recovery_preflight" and self.mode == "preflight_veto":
             assert isinstance(report, Review)
-            return replace(report, verdict="reject", findings=("Unsound recovery",))
+            return replace(report, verdict="reject", findings=("Unsound recovery",), claims=(
+                ReviewClaim("Unsound recovery", "S", ClaimKind.SEMANTIC, "Value",
+                            "src/demo/data_classes/value.py", "class Value:"),))
         if phase == "final_review" and self.mode == "persistent":
             assert isinstance(report, Review)
-            return replace(report, verdict="reject", findings=("Unresolved failure",))
+            return replace(report, verdict="reject", findings=("Unresolved failure",), claims=(
+                ReviewClaim("Unresolved failure", "S", ClaimKind.SEMANTIC, "Value",
+                            "src/demo/data_classes/value.py", "class Value:"),))
         return report
 
     def _plan(self, phase: str) -> ArchitectPlan:

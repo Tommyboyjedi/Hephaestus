@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from hephaestus.interfaces.engineering.recovery_port import RecoveryPort
 from hephaestus.interfaces.engineering.role_reports_port import RoleReportsPort
 from hephaestus.interfaces.engineering.step_delivery_port import StepDeliveryPort
+from hephaestus.interfaces.repository.checkpoint_port import CheckpointPort
 from hephaestus.interfaces.repository.repository_port import RepositoryPort
 from hephaestus.interfaces.validation.quality_plan_port import QualityPlanPort
 from hephaestus.interfaces.validation.repository_compliance_port import RepositoryCompliancePort
@@ -18,3 +19,4 @@ class DeliveryServices:
     quality: QualityPlanPort
     recovery: RecoveryPort
     steps: StepDeliveryPort
+    checkpoints: CheckpointPort

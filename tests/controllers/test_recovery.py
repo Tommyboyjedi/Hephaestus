@@ -10,11 +10,12 @@ from hephaestus.adapters.subprocess_runner import SubprocessRunner
 from hephaestus.factories.composition import Composition
 from tests.controllers.fake_verifier import FakeVerifier
 from tests.controllers.recovery_agent import RecoveryAgent
+from tests.controllers.traced_fixture_agent import TracedFixtureAgent
 from tests.controllers.workflow_fixtures import WorkflowFixtures
 
 
 class TestRecovery:
-    @pytest.mark.parametrize("mode", ["architect", "proactive"])
+    @pytest.mark.parametrize("mode", ["architect", "proactive", "bound_recovery"])
     def test_real_decomposition_preserves_original_acceptance(self, tmp_path: Path, mode: str) -> None:
         root = WorkflowFixtures.repository(tmp_path)
         output = tmp_path / "run"
@@ -22,13 +23,22 @@ class TestRecovery:
         command = (sys.executable, "-m", "pytest", "-q")
         job = replace(job, policy=replace(job.policy, verify=(command,), red=command, timeout=60))
         agent = RecoveryAgent(mode)
-        result = Composition().build_workflow(agent, LocalVerifier(((), 60), SubprocessRunner())).run(job)
+        result = Composition().build_workflow(TracedFixtureAgent(agent), LocalVerifier(((), 60), SubprocessRunner())).run(job)
         logs = "\n".join(path.read_text() for path in sorted(output.glob("*-verification.json")))
         assert result == "accepted", logs
         assert agent.phases.count("implementation_step") == 2
-        assert agent.phases.count("recovery_diagnosis") == int(mode == "architect")
-        assert agent.phases.count("recovery_preflight") == int(mode == "architect")
+        assert agent.phases.count("recovery_diagnosis") == int(mode != "proactive")
+        assert agent.phases.count("recovery_preflight") == int(mode != "proactive")
         assert len(list(output.glob("*-implementation-step.json"))) == 2
+        frozen = json.loads(next(output.glob("*-behaviour-specification.json")).read_text())
+        for path in output.glob("*-input.json"):
+            item = json.loads(path.read_text())
+            if item["phase"] not in ("intake_review", "specification"):
+                assert item["specification"] == frozen
+        final = next(json.loads(p.read_text()) for p in output.glob("*-reviewer-input.json")
+                     if json.loads(p.read_text())["phase"] == "final_review")
+        assert final["test_trace"] and final["developer_trace"]
+        assert bool(list(output.glob("*-scope-bound.json"))) == (mode == "bound_recovery")
         assert "label: str = 'ready'" in (output / "candidate/src/demo/data_classes/value.py").read_text()
         assert "value: int = 1" in (root / "src/demo/data_classes/value.py").read_text()
         assert "label" not in (root / "src/demo/data_classes/value.py").read_text()
@@ -42,7 +52,7 @@ class TestRecovery:
         root = WorkflowFixtures.repository(tmp_path)
         output = tmp_path / "run"
         agent = RecoveryAgent(mode)
-        assert Composition().build_workflow(agent, FakeVerifier()).run(
+        assert Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(
             WorkflowFixtures.job(root, output)) == "accepted"
         assert agent.phases.count("recovery_diagnosis") == 1
         assert agent.phases.count("recovery_preflight") == 1
@@ -56,7 +66,7 @@ class TestRecovery:
         root = WorkflowFixtures.repository(tmp_path)
         output = tmp_path / "run"
         agent = RecoveryAgent(mode)
-        assert Composition().build_workflow(agent, FakeVerifier()).run(
+        assert Composition().build_workflow(TracedFixtureAgent(agent), FakeVerifier()).run(
             WorkflowFixtures.job(root, output)) == "blocked"
         assert agent.phases.count("recovery_diagnosis") == 1
         assert agent.phases.count("implementation_step") <= 4

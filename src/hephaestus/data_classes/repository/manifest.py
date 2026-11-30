@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+import hashlib
+import json
+from dataclasses import asdict, dataclass
 
 from hephaestus.data_classes.repository.file_digest import FileDigest
 
@@ -18,3 +20,7 @@ class Manifest:
     def includes(self, original: Manifest) -> bool:
         current = {item.path: item.digest for item in self.entries}
         return all(current.get(item.path) == item.digest for item in original.entries)
+
+    @property
+    def fingerprint(self) -> str:
+        return hashlib.sha256(json.dumps(asdict(self), sort_keys=True).encode()).hexdigest()

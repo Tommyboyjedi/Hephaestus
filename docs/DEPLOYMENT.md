@@ -80,3 +80,34 @@ Verification environments must provide Python 3.14, Ruff, mypy, pytest, pytest-c
 (v8.24.3 used by CI). The approved isolation wrapper must expose these trusted executables and
 project dependencies without allowing candidate code to replace them. The requester-owned verify
 commands are additional. Missing tools or inadequate baseline quality block acceptance.
+
+### Explicit RackAI provider extension
+
+For `provider = "rackai"`, supply `provider_extension` as the canonical absolute path to the single
+reviewed local RackAI extension entrypoint, and `provider_extension_sha256` as its SHA256 digest
+(`sha256sum` on the approved file). Keep both outside target/output directories and runtime config
+operator-owned. The controller validates the file before composing the workflow and before each
+PI invocation. It supplies exactly one explicit `--extension` while retaining `--no-extensions`
+and all other restrictions. No extension discovery or additional extension list is enabled.
+Other providers cannot use this option. Missing, invalid or changed approval fails closed.
+The host must mount the entrypoint and its audited dependencies read-only at the same paths in
+the role sandbox. The digest pins the entrypoint only; dependency integrity and restricted egress
+remain host responsibilities. Audit extension behavior (including any registered tools/hooks).
+Do not set the Shared Bridge confirmation flag until a real sandboxed probe is correlated with RackAI.
+
+### Unified repository context retrieval
+
+All roles and repository sizes use one indexed, bounded context protocol. The controller builds a
+manifest-pinned lexical index of paths and text, with Python class/function/import names. It ranks
+initial catalogue entries and source pages using the task and authorized scopes. PI always receives
+`--no-tools`; additional evidence is requested with exactly one typed `context_request` JSON object
+(search or exact path and character offset). The controller validates membership, page alignment,
+digest, request count, cumulative serialized context bytes and duplicate requests. Every successful
+retrieval adds evidence to the same assignment; no reset on invocation retry. No automatic raw tool
+fallback, no repository-size branch. Defaults: 12 initial 4,000-character pages, 32 catalogue entries and up to 3 new matching file pages
+per search, 8 further requests, 128,000 serialized context bytes. The PI deadline applies across
+retrieval turns within each invocation attempt. Insufficient evidence must escalate, not imply full
+inspection. The index is lexical, not a complete semantic dependency graph. Search ranks content at page level, including already catalogued files, and retrieves new matching pages directly rather than requiring sequential reads. Indexing reads files
+one at a time; resource usage and retrieval adequacy need real large-repository benchmarking.
+The host must qualify `--no-tools` and verify no extension-registered tools are enabled. All existing
+wire, authority, sandbox, review and acceptance gates remain in force.

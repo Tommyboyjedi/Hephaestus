@@ -3,6 +3,8 @@ import json
 from hephaestus.data_classes.architecture.contract import Contract
 from hephaestus.data_classes.engineering.assignment import Assignment
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
+from hephaestus.data_classes.reports.behaviour import Behaviour
+from hephaestus.data_classes.reports.behaviour_specification import BehaviourSpecification
 from hephaestus.data_classes.reports.file_change import FileChange
 from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.role_response import RoleResponse
@@ -11,10 +13,22 @@ from tests.controllers.scripted_agent import ScriptedAgent
 
 
 class SmokeAgent:
-    def __init__(self) -> None:
+    def __init__(self, semantic_fault: bool = False) -> None:
+        self.semantic_fault = semantic_fault
         self.reviewer = ScriptedAgent()
 
     def execute(self, assignment: Assignment) -> RoleResponse:
+        if assignment.role == Role.SPECIFICATOR:
+            excerpt = "Return Python str.lower() for empty strings,"
+            return BehaviourSpecification((
+                Behaviour("BH-001", "ordinary text", "format", "Python lowercase result", "ordinary input"),
+                Behaviour("BH-002", "empty string", "format", "empty string", excerpt),
+                Behaviour("BH-003", "Unicode text", "format", "Python lowercase result", "Unicode"),
+                Behaviour("BH-004", "existing uppercase formatter", "format", "unchanged result",
+                          "Existing UpperFormatter and Report behaviour must remain unchanged."),
+                Behaviour("BH-005", "either formatter", "render report", "substitution works",
+                          "Test substitution through Report with both formatters."),
+            ), ("No new dependencies", "existing test modifications", "verification changes"))
         if assignment.role == Role.ARCHITECT:
             manifest = json.loads((assignment.workspace / "architecture.json").read_text())
             manifest["bindings"].append({
@@ -25,9 +39,10 @@ class SmokeAgent:
             path = "src/demo/services/lower_formatter.py"
             contract = Contract(path, "LowerFormatter", "src/demo/interfaces/formatter.py", "Formatter",
                                 "src/demo/services/report.py", "Report")
-            return ArchitectPlan("Reuse Formatter through Report", (contract,), (path,),
+            assert "FIXED IMPLEMENTATION SCOPE" in assignment.prompt
+            return ArchitectPlan("Reuse Formatter through Report", (contract,), (),
                                  ("Preserve UpperFormatter",), ("Lowercase substitution",),
-                                 json.dumps(manifest))
+                                 json.dumps(manifest), source_paths_omitted=True)
         if assignment.role == Role.TESTER and assignment.phase == "test_design":
             code = ("import importlib.util\n\n"
                     "from src.demo.services.report import Report\n"
@@ -43,8 +58,9 @@ class SmokeAgent:
             return FileProposal("Test polymorphic substitution", (
                 FileChange("tests/services/test_lower_formatter.py", code),), "rationale")
         if assignment.role == Role.DEVELOPER:
+            expression = 'value.lower().replace("ß", "ss")' if self.semantic_fault else "value.lower()"
             return FileProposal("Implement existing Formatter contract", (
                 FileChange("src/demo/services/lower_formatter.py",
                            "class LowerFormatter:\n    def format(self, value: str) -> str:\n"
-                           "        return value.lower()\n"),), "summary")
+                           f"        return {expression}\n"),), "summary")
         return self.reviewer.execute(assignment)

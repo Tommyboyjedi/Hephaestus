@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 from hephaestus.data_classes.architecture.contract import Contract
 from hephaestus.data_classes.reports.behaviour_step import BehaviourStep
+from hephaestus.data_classes.reports.behaviour_trace import BehaviourTrace
 
 
 @dataclass(frozen=True)
@@ -13,3 +14,5 @@ class ArchitectPlan:
     acceptance: tuple[str, ...]
     architecture_manifest: str = ""
     steps: tuple[BehaviourStep, ...] = ()
+    source_paths_omitted: bool = False
+    trace: tuple[BehaviourTrace, ...] = ()

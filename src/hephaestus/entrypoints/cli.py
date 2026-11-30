@@ -10,11 +10,13 @@ from hephaestus.data_classes.engineering.job import Job
 from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.interfaces.engineering.workflow_factory_port import WorkflowFactoryPort
 from hephaestus.interfaces.engineering.workflow_port import WorkflowPort
+from hephaestus.interfaces.validation.provider_extension_port import ProviderExtensionPort
 
 
 class Cli:
-    def __init__(self, factory: WorkflowFactoryPort) -> None:
+    def __init__(self, factory: WorkflowFactoryPort, extension: ProviderExtensionPort) -> None:
         self.factory = factory
+        self.extension = extension
 
     @staticmethod
     def parser() -> argparse.ArgumentParser:
@@ -47,8 +49,17 @@ class Cli:
             directory = Path(runtime["agent_dir"]).expanduser().resolve(strict=True)
             if not directory.is_dir():
                 raise EngineeringError("PI agent directory is not a directory")
+            name = runtime.get("provider_extension", "")
+            digest = runtime.get("provider_extension_sha256", "")
+            if not isinstance(name, str) or not isinstance(digest, str):
+                raise EngineeringError("Provider extension and SHA256 must be strings")
             config = PiConfig(runtime.get("pi", "pi"), provider, model,
-                              policy.timeout, directory, pi_prefix)
+                              policy.timeout, directory, pi_prefix,
+                              provider_extension=name, provider_extension_sha256=digest)
+            self.extension.arguments(config)
+            if name and any(Path(name).is_relative_to(Path(root).resolve())
+                            for root in (args.repository, args.output)):
+                raise EngineeringError("Provider extension must be outside target and output directories")
             workflow = self.factory.compose(config, (verify_prefix, policy.timeout))
             job = Job(Path(args.repository).resolve(), args.revision, Path(args.task).read_text(),
                       Path(args.output).resolve(), policy, normalization_approved=args.approve_normalization)

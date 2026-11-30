@@ -2,6 +2,7 @@
 
 | Role | Authority | Success |
 | --- | --- | --- |
+| Specificator | Specifies observable requester behaviours; no writes or technical decisions | Faithful, testable specification |
 | Architect | Proposes design, contracts and invariants; no writes | Smallest correct maintainable design |
 | Tester | Proposes new tests only | Exposes defects and proves requirements |
 | Developer | Proposes scoped source changes | Implements approved design without regressions |
@@ -27,7 +28,7 @@ implementation currently exists. Explicit exceptions are operator policy, never 
 
 Security model: candidate and baseline are disposable Git snapshots; no Git metadata or
 uncommitted source is included. Role views and verification views are copies. All roles receive
-only read tools; external OS isolation is still required. Test files and configuration are
+controller-supplied evidence and bounded retrieval; PI tools are disabled. External OS isolation is still required. Test files and configuration are
 protected with path authorization and hashes. The controller does not claim semantic proof
 of every invariant. The independent verification suite and operator remain ultimate authority.
 
@@ -45,9 +46,10 @@ before release; a configured gate is not proof of a passing run.
 
 ## Role collaboration and escalation
 
-The architect owns design, tester owns test proposals, developer owns source proposals, reviewer
+The specificator owns behavioural specification, architect owns design, tester owns test proposals,
+developer owns source proposals, reviewer
 owns independent preflight and final quality decisions. Only the controller routes work.
-Architect can escalate to operator; tester to architect/operator; developer to architect,
+Specificator and Architect can escalate to operator; tester to architect/operator; developer to architect,
 tester, reviewer/operator; reviewer to architect/tester/operator or reject implementation
 back to developer. Each role invocation permits at most two successful consultations before a
 third request exhausts its budget. The consulted agent receives a fresh read-only context and
@@ -96,3 +98,32 @@ with at most six steps and a bounded PI invocation retry. Invalid or unauthorize
 
 The shared ArchitectureAudit invokes DuplicationInspector through DuplicationPort for production
 Python clone detection. Reviewer ENG-022 covers semantic duplication beyond the mechanical gate.
+
+## Unified repository context
+
+RepositoryIndex and RepositoryContextBuilder own evidence discovery, ranking, paging and retrieval
+state for every role. PI receives the same typed context protocol regardless of repository size;
+requests cannot escape the pinned view, repeat a delivered page or reset the budget on retry.
+
+Page-level lexical search automatically retrieves up to three new matching pages per request, including later sections of files already listed. Previously supplied pages are excluded from search prefetch.
+
+Independent intake is solely the Reviewer's responsibility. Mechanical facts and report validation
+are controller-owned; no Architect adjudication or voting. See FAULT_TOLERANCE_PLAN.md.
+
+## Behavioural specification and traceability
+
+The feature pipeline is intake/authorized normalization, Specificator, Architect, Tester,
+Reviewer preflight, Developer, Tester assessment, Reviewer final acceptance. The Specificator
+is a fifth independent role, using the existing agent/Shared Bridge route. It receives a
+behaviour-focused prompt without the engineering rulebook. It cannot change code, tests,
+architecture, technical constraints or requester authority. Material ambiguity is escalated.
+
+The controller validates a typed specification of sequential BH identifiers, Given/When/Then
+scenarios, exact original-request excerpts and preserved explicit constraints. The specification
+is journaled and retained unchanged throughout delivery and recovery. The original task and
+operator policy remain authoritative. Feature design, test proposals, implementation and
+positive assessments require trace entries for every behaviour. Individual implementation steps
+may cover subsets, but their union must cover the whole specification. Actual test/implementation
+traces are passed forward with the frozen specification and design. Negative assessments remain
+binding without pretending all behaviour has been established. Trace identity and completeness
+are mechanical checks; the truth and adequacy of the evidence require independent judgement.

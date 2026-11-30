@@ -6,8 +6,10 @@ from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
 from hephaestus.data_classes.reports.file_change import FileChange
 from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.review import Review
+from hephaestus.data_classes.reports.review_claim import ReviewClaim
 from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.data_classes.reports.test_assessment import TestAssessment as FunctionalAssessment
+from hephaestus.enums.claim_kind import ClaimKind
 from hephaestus.enums.role import Role
 from tests.controllers.scripted_agent import ScriptedAgent
 
@@ -55,10 +57,14 @@ class NormalizationAgent:
         report = self.feature.execute(assignment)
         if self.mode == "reviewer_veto" and phase == "normalization_final_review":
             assert isinstance(report, Review)
-            return replace(report, verdict="reject", findings=("migration regression",))
+            return replace(report, verdict="reject", findings=("migration regression",), claims=(
+                ReviewClaim("migration regression", "S", ClaimKind.SEMANTIC, "Value",
+                            "src/demo/data_classes/value.py", "class Value:"),))
         if self.mode == "intake_veto" and phase == "intake_review":
             assert isinstance(report, Review)
-            return replace(report, verdict="reject", findings=("semantic contract missing",))
+            return replace(report, verdict="reject", findings=("semantic contract missing",), claims=(
+                ReviewClaim("semantic contract missing", "S", ClaimKind.SEMANTIC, "Value",
+                            "src/demo/data_classes/value.py", "class Value:"),))
         if assignment.role == Role.ARCHITECT and phase == "design":
             assert "value: int = 1" in (assignment.workspace / "src/demo/data_classes/value.py").read_text()
             assert not (assignment.workspace / "src/demo/legacy.py").exists()

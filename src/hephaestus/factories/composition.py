@@ -19,12 +19,14 @@ from hephaestus.controllers.engineering_team import EngineeringTeam
 from hephaestus.controllers.normalization import Normalization
 from hephaestus.controllers.recovery import Recovery
 from hephaestus.controllers.repository_intake import RepositoryIntake
+from hephaestus.controllers.role_invocation import RoleInvocation
 from hephaestus.controllers.step_delivery import StepDelivery
 from hephaestus.controllers.workflow import Workflow
 from hephaestus.data_classes.architecture.audit_services import AuditServices
 from hephaestus.data_classes.architecture.syntax_services import SyntaxServices
 from hephaestus.data_classes.engineering.delivery_services import DeliveryServices
 from hephaestus.data_classes.engineering.intake_services import IntakeServices
+from hephaestus.data_classes.engineering.invocation_services import InvocationServices
 from hephaestus.data_classes.engineering.normalization_services import NormalizationServices
 from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.engineering.recovery_services import RecoveryServices
@@ -32,6 +34,7 @@ from hephaestus.data_classes.engineering.step_services import StepServices
 from hephaestus.data_classes.engineering.team_services import TeamServices
 from hephaestus.data_classes.engineering.workflow_services import WorkflowServices
 from hephaestus.data_classes.engineering.workspace_settings import WorkspaceSettings
+from hephaestus.data_classes.repository.context_settings import ContextSettings
 from hephaestus.entrypoints.cli import Cli
 from hephaestus.interfaces.engineering.agent import Agent
 from hephaestus.interfaces.engineering.cli_port import CliPort
@@ -46,13 +49,19 @@ from hephaestus.interfaces.validation.repository_compliance_port import Reposito
 from hephaestus.interfaces.validation.syntax_port import SyntaxPort
 from hephaestus.interfaces.verification.verifier import Verifier
 from hephaestus.repositories.git_repository import GitRepository
+from hephaestus.services.behaviour_traceability import BehaviourTraceability
+from hephaestus.services.checkpoint_store import CheckpointStore
 from hephaestus.services.file_inventory import FileInventory
 from hephaestus.services.journal import Journal
 from hephaestus.services.prompt_renderer import PromptRenderer
 from hephaestus.services.quality_plan import QualityPlan
 from hephaestus.services.registry_update import RegistryUpdate
+from hephaestus.services.repository_context_builder import RepositoryContextBuilder
+from hephaestus.services.repository_index import RepositoryIndex
+from hephaestus.services.review_facts import ReviewFacts
 from hephaestus.services.role_authority import RoleAuthority
 from hephaestus.services.role_reports import RoleReports
+from hephaestus.services.veto_ledger import VetoLedger
 from hephaestus.services.workspace import Workspace
 from hephaestus.validators.architecture_audit import ArchitectureAudit
 from hephaestus.validators.binding_audit import BindingAudit
@@ -61,6 +70,7 @@ from hephaestus.validators.contract_inspection import ContractInspection
 from hephaestus.validators.duplication_inspector import DuplicationInspector
 from hephaestus.validators.package_dependency_inspector import PackageDependencyInspector
 from hephaestus.validators.package_inspector import PackageInspector
+from hephaestus.validators.provider_extension import ProviderExtension
 from hephaestus.validators.repository_compliance import RepositoryCompliance
 from hephaestus.validators.standards import Standards
 from hephaestus.validators.syntax_inspector import SyntaxInspector
@@ -80,20 +90,23 @@ class Composition:
     def build_workflow(self, agent: Agent, verifier: Verifier) -> WorkflowPort:
         reports, authority = RoleReports(ReviewCriteria()), RoleAuthority()
         codec, prompts = ReportCodec(PayloadParser()), PromptRenderer(PromptText())
-        team = EngineeringTeam(agent, TeamServices(
-            verifier, reports, authority, self.inventory, prompts, codec, self.limits))
+        invocation = RoleInvocation(agent, InvocationServices(self.inventory, prompts, codec, self.limits))
+        team = EngineeringTeam(invocation, TeamServices(
+            verifier, reports, authority, self.inventory, self.limits, ReviewFacts(RegistryReader()),
+            VetoLedger(self.inventory), BehaviourTraceability()))
         repository = GitRepository(self.limits, self.inventory)
         standards = Standards(self.syntax(), self.contracts())
         compliance = self.compliance()
         registry = RegistryUpdate(RegistryReader())
         quality: QualityPlanPort = QualityPlan(VerificationRequirements())
         intake = RepositoryIntake(team, IntakeServices(compliance, quality))
+        checkpoints = CheckpointStore(self.inventory)
         normalization = Normalization(team, NormalizationServices(compliance, repository, reports,
-            standards, registry, quality, intake))
-        recovery = Recovery(team, RecoveryServices(authority, reports, repository, registry, standards))
+            standards, registry, quality, intake, authority, checkpoints))
+        recovery = Recovery(team, RecoveryServices(authority, reports, repository, registry, standards, checkpoints))
         steps = StepDelivery(team, StepServices(authority, standards))
         delivery = Delivery(team, DeliveryServices(standards, compliance, repository, reports,
-                                                  quality, recovery, steps))
+                                                  quality, recovery, steps, checkpoints))
         services = WorkflowServices(self.journal_factory, self.workspace_factory, repository,
                                     delivery, reports, authority, standards, normalization, registry)
         return Workflow(team, services)
@@ -101,7 +114,8 @@ class Composition:
     def compose(self, config: PiConfig, verification: tuple[tuple[str, ...], int]) -> WorkflowPort:
         runner = SubprocessRunner()
         return self.build_workflow(PiAgent(config, PiServices(
-            runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()))),
+            runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension(),
+            RepositoryContextBuilder(ContextSettings(self.limits, self.inventory, RepositoryIndex(self.limits))))),
             LocalVerifier(verification, runner))
 
     def quality_commands(self, root: Path) -> tuple[tuple[str, ...], ...]:
@@ -126,7 +140,7 @@ class Composition:
 
     @staticmethod
     def main() -> int:
-        cli: CliPort = Cli(Composition())
+        cli: CliPort = Cli(Composition(), ProviderExtension())
         return cli.run()
 
 

@@ -18,7 +18,7 @@ independently verified. A failed gate must be corrected rather than weakened.
 
 Target-project checks protect existing Protocol definitions and enforce class-size, typed methods,
 method arity and explicit contracts on all applicable classes. The consumer must actually dispatch through
-an injected interface, and must not directly construct the named implementation. Exceptions are
+an injected interface outside composition; the composition factory may construct implementations and dispatch through a registered typed local binding. Structural Protocol implementations do not inherit their Protocol. Exceptions are
 operator-owned. This is intentionally a conservative Python subset; framework-specific patterns
 require explicit approval rather than silent bypasses.
 
@@ -200,3 +200,20 @@ original acceptance remain binding. No agent can waive the duplicate-block gate.
 
 The shared syntax validation path for both application and test methods is consolidated, rather
 than separately implementing the same parse/inspect/reject sequence in Standards.
+
+### Independent review report integrity
+
+An approval must contain an exactly empty findings list, all affirmative checks and complete evidence.
+Positive observations belong in evidence, not findings. A rejection must identify actual unresolved
+deficiencies. Cite only inspected files and symbols (distinguish planned paths from existing files).
+A contradictory or invalid typed reviewer report is not an engineering rejection: journal it and allow
+one fresh independent report with a diagnostic and unchanged assignment evidence. Never sanitize or
+flip the original verdict. Exhaustion blocks and escalates without authorizing normalization or
+feature work. Genuine valid rejections retain all existing authority and acceptance consequences.
+
+## Role separation and fault tolerance
+
+The five roles retain exclusive decision responsibilities and a single Shared Bridge inference route.
+An objectively invalid report must not authorize normalization or feature progression. A valid
+Reviewer veto remains binding. No agent may perform another role's decision as a recovery measure.
+Mechanical evidence establishes only checked facts, not semantic correctness. See FAULT_TOLERANCE_PLAN.md.

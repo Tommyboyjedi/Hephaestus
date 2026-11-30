@@ -1,7 +1,9 @@
 from dataclasses import dataclass
 
 from hephaestus.interfaces.engineering.repository_intake_port import RepositoryIntakePort
+from hephaestus.interfaces.engineering.role_authority_port import RoleAuthorityPort
 from hephaestus.interfaces.engineering.role_reports_port import RoleReportsPort
+from hephaestus.interfaces.repository.checkpoint_port import CheckpointPort
 from hephaestus.interfaces.repository.repository_port import RepositoryPort
 from hephaestus.interfaces.validation.quality_plan_port import QualityPlanPort
 from hephaestus.interfaces.validation.registry_update_port import RegistryUpdatePort
@@ -18,3 +20,5 @@ class NormalizationServices:
     registry: RegistryUpdatePort
     quality: QualityPlanPort
     intake: RepositoryIntakePort
+    authority: RoleAuthorityPort
+    checkpoints: CheckpointPort

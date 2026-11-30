@@ -1,0 +1,58 @@
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from hephaestus.adapters.registry_reader import RegistryReader
+from hephaestus.configuration.engineering_limits import EngineeringLimits
+from hephaestus.configuration.policy import Policy
+from hephaestus.data_classes.engineering.role_request import RoleRequest
+from hephaestus.data_classes.reports.evidence_context import EvidenceContext
+from hephaestus.data_classes.reports.evidence_item import EvidenceItem
+from hephaestus.data_classes.reports.review import Review
+from hephaestus.data_classes.reports.review_claim import ReviewClaim
+from hephaestus.data_classes.reports.solid_assessment import SolidAssessment
+from hephaestus.data_classes.repository.authority_documents import AuthorityDocuments
+from hephaestus.enums.claim_kind import ClaimKind
+from hephaestus.enums.failure_kind import FailureKind
+from hephaestus.enums.role import Role
+from hephaestus.factories.composition import Composition
+from hephaestus.services.journal import Journal
+from hephaestus.services.review_facts import ReviewFacts
+
+
+class TestReviewFacts:
+    @pytest.fixture
+    def request_record(self, tmp_path: Path) -> RoleRequest:
+        root = Path(__file__).resolve().parents[2] / "examples/smoke/project"
+        evidence = EvidenceContext("Inspect baseline", "fixture", (), (), (), (),
+                                  AuthorityDocuments(), mechanical_intake_passed=True)
+        policy = Policy(("src/*",), ("tests/*",), (), (("true",),), ("false",), (1,), (), 2, 10)
+        return RoleRequest(Role.REVIEWER, root, Journal(tmp_path, EngineeringLimits()), evidence,
+                           policy, Composition().workspace_factory(root, policy))
+
+    def test_registered_command_binding_disproves_missing_claim(self, request_record: RoleRequest) -> None:
+        claim = ReviewClaim("Missing command binding", "ENG-003", ClaimKind.MISSING_BINDING,
+                            "entrypoints.demo_command.DemoCommand", "architecture.json",
+                            '"implementation": "entrypoints.demo_command.DemoCommand"')
+        result = ReviewFacts(RegistryReader()).check(request_record, self._report(claim))
+        assert result is not None and result[0] == FailureKind.FACT
+        assert "binding exists" in result[1]
+        assert ReviewFacts(RegistryReader()).check(request_record, self._report(
+            replace(claim, subject="services.absent.Missing"))) == (
+                FailureKind.AUDIT_DISPUTE, "Claim conflicts with established intake audit: services.absent.Missing")
+
+    @pytest.mark.parametrize(("path", "excerpt"), [
+        ("architecture.json", "fabricated excerpt"),
+        ("../outside.py", "source"),
+        ("src/demo/nonexistent.py", "source"),
+        ("@assignment", "fabricated evidence"),
+    ])
+    def test_invalid_provenance(self, request_record: RoleRequest, path: str, excerpt: str) -> None:
+        claim = ReviewClaim("defect", "ENG-003", ClaimKind.SEMANTIC, "subject", path, excerpt)
+        result = ReviewFacts(RegistryReader()).check(request_record, self._report(claim))
+        assert result is not None and result[0] == FailureKind.FACT
+
+    def _report(self, claim: ReviewClaim) -> Review:
+        return Review("reject", (claim.finding,), SolidAssessment(True, True, True, True, True),
+                      True, True, False, (EvidenceItem(claim.criterion, "fixture"),), (claim,))

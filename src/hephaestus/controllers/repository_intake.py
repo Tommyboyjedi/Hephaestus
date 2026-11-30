@@ -26,6 +26,8 @@ class RepositoryIntake:
                            for command, code in zip(commands, codes, strict=True) if code)
         journal.record("intake-compliance", json.dumps(issues))
         return replace(request.context,
-                       task="Normalize entire repository; preserve behaviour. No feature work.",
+                       task="Assess the existing repository against approved standards. No feature work.",
                        source_scope=("*.py",), test_scope=("*.py",), compliance_findings=issues,
-                       verification_logs=journal.verification_logs(count))
+                       verification_logs=journal.verification_logs(count),
+                       mechanical_intake_passed=not issues)
+

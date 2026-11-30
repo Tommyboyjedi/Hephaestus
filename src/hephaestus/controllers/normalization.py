@@ -1,9 +1,7 @@
 import json
-import shutil
 from dataclasses import replace
 from pathlib import Path
 
-from hephaestus.configuration.policy import Policy
 from hephaestus.data_classes.engineering.migration_proposal import MigrationProposal
 from hephaestus.data_classes.engineering.normalization_request import NormalizationRequest
 from hephaestus.data_classes.engineering.normalization_services import NormalizationServices
@@ -40,15 +38,16 @@ class Normalization:
                               review=review if isinstance(review, Review) else None))
         if request.job.normalization_approved is not True:
             return None
+        context = replace(context, task="Normalize entire repository; preserve behaviour. No feature work.")
+        checkpoint = self.services.checkpoints.capture(root, request.job.output / "normalization-checkpoint")
         for attempt in range(request.job.policy.max_attempts):
             if attempt:
-                shutil.rmtree(root)
-                shutil.copytree(baseline, root)
+                self.services.checkpoints.restore(root, checkpoint)
             context = replace(context, attempt=attempt + 1)
             plan = self._role(request, (Role.ARCHITECT, replace(context, phase="normalization_design")))
             if not isinstance(plan, ArchitectPlan):
                 raise EngineeringError("Normalization requires architectural plan")
-            scope = self._scope(plan, request.job.policy)
+            scope = self.services.authority.normalization_scope(plan, request.job.policy)
             context = replace(context, architecture=plan, approved_source_paths=scope)
             try:
                 self.services.registry.apply(root, RegistryUpdateRequest(baseline, plan, request.job.policy))
@@ -61,26 +60,17 @@ class Normalization:
                 continue
             if result is None:
                 normalized = request.job.output / "normalized-baseline"
-                shutil.copytree(root, normalized)
+                self.services.checkpoints.capture(root, normalized)
                 journal.record("normalized-manifest", json.dumps({
                     item.path: item.digest for item in request.workspace.current_manifest().entries}))
                 return normalized
-            context = replace(context, feedback=result)
+            context = replace(context, feedback=result, failures=(*context.failures, replace(result, logs=())))
         raise EngineeringError("Mandatory repository normalization failed; feature work prohibited")
-    def _scope(self, plan: ArchitectPlan, policy: Policy) -> tuple[str, ...]:
-        scope = plan.source_paths
-        for name in scope:
-            policy.safe_path(name)
-            if (not name.endswith(".py") or any(char in name for char in "*?[]")
-                    or policy.is_protected(name)):
-                raise EngineeringError("Normalization path outside authority: " + name)
-        if len(set(scope)) != len(scope):
-            raise EngineeringError("Duplicate normalization scope")
-        return scope
     def _role(self, request: NormalizationRequest,
               assignment: tuple[Role, EvidenceContext]) -> RoleResponse:
         role, context = assignment
-        return self.team.role(RoleRequest(role, request.prepared.candidate, request.journal, context))
+        return self.team.role(RoleRequest(role, request.prepared.candidate, request.journal, context,
+                                          request.job.policy, request.workspace))
 
     def _attempt(self, request: NormalizationRequest, context: EvidenceContext) -> Feedback | None:
         root, baseline, journal = request.prepared.candidate, request.prepared.baseline, request.journal
@@ -106,6 +96,11 @@ class Normalization:
             if item.path.endswith(".py") and not item.path.startswith("tests/")
             and request.workspace.baseline.get(item.path) != item.digest),
             context.architecture.contracts, request.job.policy.exceptions))
+        digest = request.workspace.current_manifest().fingerprint
+        prior = next((item for item in context.failures if item.candidate_digest == digest), None)
+        if prior is not None:
+            journal.record("candidate-repeat", json.dumps(digest))
+            return prior
         codes = tuple(self.team.verify(VerificationRequest(root, journal, command))
                       for command in (*request.job.policy.verify, request.job.policy.red,
                                       *self.services.quality.commands(root)))
@@ -119,4 +114,4 @@ class Normalization:
             return None
         return Feedback("Normalization verification or independent review rejected", codes,
                         assessment if isinstance(assessment, TestAssessment) else None,
-                        review if isinstance(review, Review) else None, evidence.verification_logs)
+                        review if isinstance(review, Review) else None, evidence.verification_logs, digest)

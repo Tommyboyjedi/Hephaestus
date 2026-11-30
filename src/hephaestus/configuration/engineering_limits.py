@@ -18,3 +18,11 @@ class EngineeringLimits:
     branches: int = 3
     recovery_rounds: int = 1
     behaviour_steps: int = 6
+    report_corrections: int = 1
+    role_invocations: int = 128
+    repository_context_bytes: int = 128_000
+    context_page_chars: int = 4_000
+    context_initial_pages: int = 12
+    context_search_results: int = 32
+    context_search_pages: int = 3
+    context_requests: int = 8

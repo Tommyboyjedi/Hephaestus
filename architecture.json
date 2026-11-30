@@ -3,10 +3,10 @@
     {
       "implementation": "adapters.pi_agent.PiAgent",
       "port": "interfaces.engineering.agent.Agent",
-      "consumer_module": "controllers.engineering_team",
+      "consumer_module": "controllers.role_invocation",
       "receiver": "self.agent",
       "annotation_sites": [
-        "controllers.engineering_team.EngineeringTeam.__init__.agent"
+        "controllers.role_invocation.RoleInvocation.__init__.agent"
       ],
       "additional_consumers": []
     },
@@ -89,7 +89,8 @@
       "receiver": "workspace",
       "annotation_sites": [
         "controllers.workflow.Workflow._run.workspace",
-        "data_classes.engineering.delivery_request.DeliveryRequest.workspace"
+        "data_classes.engineering.delivery_request.DeliveryRequest.workspace",
+        "data_classes.engineering.role_request.RoleRequest.workspace"
       ],
       "additional_consumers": [
         {
@@ -106,6 +107,10 @@
         },
         {
           "module": "controllers.recovery",
+          "receiver": "request.workspace"
+        },
+        {
+          "module": "services.role_authority",
           "receiver": "request.workspace"
         }
       ]
@@ -212,7 +217,8 @@
         "data_classes.engineering.team_services.TeamServices.authority",
         "data_classes.engineering.workflow_services.WorkflowServices.authority",
         "data_classes.engineering.step_services.StepServices.authority",
-        "data_classes.engineering.recovery_services.RecoveryServices.authority"
+        "data_classes.engineering.recovery_services.RecoveryServices.authority",
+        "data_classes.engineering.normalization_services.NormalizationServices.authority"
       ],
       "additional_consumers": [
         {
@@ -226,6 +232,10 @@
         {
           "module": "controllers.recovery",
           "receiver": "self.services.authority"
+        },
+        {
+          "module": "controllers.normalization",
+          "receiver": "self.services.authority"
         }
       ]
     },
@@ -237,17 +247,38 @@
       "annotation_sites": [
         "data_classes.engineering.team_services.TeamServices.inventory",
         "data_classes.engineering.workspace_settings.WorkspaceSettings.inventory",
-        "repositories.git_repository.GitRepository.__init__.inventory"
+        "repositories.git_repository.GitRepository.__init__.inventory",
+        "data_classes.repository.context_settings.ContextSettings.inventory",
+        "data_classes.engineering.invocation_services.InvocationServices.inventory",
+        "services.checkpoint_store.CheckpointStore.__init__.inventory",
+        "services.veto_ledger.VetoLedger.__init__.inventory"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "services.repository_context_builder",
+          "receiver": "self.settings.inventory"
+        },
+        {
+          "module": "controllers.role_invocation",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "services.checkpoint_store",
+          "receiver": "self.inventory"
+        },
+        {
+          "module": "services.veto_ledger",
+          "receiver": "self.inventory"
+        }
+      ]
     },
     {
       "implementation": "services.prompt_renderer.PromptRenderer",
       "port": "interfaces.engineering.prompt_port.PromptPort",
-      "consumer_module": "controllers.engineering_team",
+      "consumer_module": "controllers.role_invocation",
       "receiver": "self.services.prompts",
       "annotation_sites": [
-        "data_classes.engineering.team_services.TeamServices.prompts",
+        "data_classes.engineering.invocation_services.InvocationServices.prompts",
         "data_classes.engineering.pi_services.PiServices.prompts"
       ],
       "additional_consumers": [
@@ -260,10 +291,10 @@
     {
       "implementation": "adapters.report_codec.ReportCodec",
       "port": "interfaces.verification.report_codec_port.ReportCodecPort",
-      "consumer_module": "controllers.engineering_team",
+      "consumer_module": "controllers.role_invocation",
       "receiver": "self.services.codec",
       "annotation_sites": [
-        "data_classes.engineering.team_services.TeamServices.codec",
+        "data_classes.engineering.invocation_services.InvocationServices.codec",
         "data_classes.engineering.pi_services.PiServices.codec"
       ],
       "additional_consumers": [
@@ -363,7 +394,8 @@
       "annotation_sites": [
         "data_classes.architecture.audit_services.AuditServices.registry",
         "services.registry_update.RegistryUpdate.__init__.registry",
-        "validators.contract_inspection.ContractInspection.__init__.registry"
+        "validators.contract_inspection.ContractInspection.__init__.registry",
+        "services.review_facts.ReviewFacts.__init__.registry"
       ],
       "additional_consumers": [
         {
@@ -372,6 +404,10 @@
         },
         {
           "module": "validators.contract_inspection",
+          "receiver": "self.registry"
+        },
+        {
+          "module": "services.review_facts",
           "receiver": "self.registry"
         }
       ]
@@ -520,6 +556,103 @@
       "receiver": "self.services.duplication",
       "annotation_sites": [
         "data_classes.architecture.audit_services.AuditServices.duplication"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "validators.provider_extension.ProviderExtension",
+      "port": "interfaces.validation.provider_extension_port.ProviderExtensionPort",
+      "consumer_module": "adapters.pi_agent",
+      "receiver": "self.services.extension",
+      "annotation_sites": [
+        "data_classes.engineering.pi_services.PiServices.extension",
+        "entrypoints.cli.Cli.__init__.extension"
+      ],
+      "additional_consumers": [
+        {
+          "module": "entrypoints.cli",
+          "receiver": "self.extension"
+        }
+      ]
+    },
+    {
+      "implementation": "services.repository_context_builder.RepositoryContextBuilder",
+      "port": "interfaces.repository.repository_context_port.RepositoryContextPort",
+      "consumer_module": "adapters.pi_agent",
+      "receiver": "self.services.context",
+      "annotation_sites": [
+        "data_classes.engineering.pi_services.PiServices.context"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.repository_index.RepositoryIndex",
+      "port": "interfaces.repository.repository_index_port.RepositoryIndexPort",
+      "consumer_module": "services.repository_context_builder",
+      "receiver": "self.settings.index",
+      "annotation_sites": [
+        "data_classes.repository.context_settings.ContextSettings.index"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.role_invocation.RoleInvocation",
+      "port": "interfaces.engineering.role_invocation_port.RoleInvocationPort",
+      "consumer_module": "controllers.engineering_team",
+      "receiver": "self.invocation",
+      "annotation_sites": [
+        "controllers.engineering_team.EngineeringTeam.__init__.invocation"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.review_facts.ReviewFacts",
+      "port": "interfaces.engineering.review_facts_port.ReviewFactsPort",
+      "consumer_module": "controllers.engineering_team",
+      "receiver": "self.services.facts",
+      "annotation_sites": [
+        "data_classes.engineering.team_services.TeamServices.facts"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.checkpoint_store.CheckpointStore",
+      "port": "interfaces.repository.checkpoint_port.CheckpointPort",
+      "consumer_module": "controllers.delivery",
+      "receiver": "self.services.checkpoints",
+      "annotation_sites": [
+        "data_classes.engineering.delivery_services.DeliveryServices.checkpoints",
+        "data_classes.engineering.recovery_services.RecoveryServices.checkpoints",
+        "data_classes.engineering.normalization_services.NormalizationServices.checkpoints"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.recovery",
+          "receiver": "self.services.checkpoints"
+        },
+        {
+          "module": "controllers.normalization",
+          "receiver": "self.services.checkpoints"
+        }
+      ]
+    },
+    {
+      "implementation": "services.veto_ledger.VetoLedger",
+      "port": "interfaces.engineering.veto_ledger_port.VetoLedgerPort",
+      "consumer_module": "controllers.engineering_team",
+      "receiver": "self.services.vetoes",
+      "annotation_sites": [
+        "data_classes.engineering.team_services.TeamServices.vetoes"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.behaviour_traceability.BehaviourTraceability",
+      "port": "interfaces.engineering.behaviour_traceability_port.BehaviourTraceabilityPort",
+      "consumer_module": "controllers.engineering_team",
+      "receiver": "self.services.traceability",
+      "annotation_sites": [
+        "data_classes.engineering.team_services.TeamServices.traceability"
       ],
       "additional_consumers": []
     }
@@ -691,7 +824,8 @@
       "methods": [
         "get",
         "contains",
-        "includes"
+        "includes",
+        "fingerprint"
       ]
     },
     {
@@ -873,6 +1007,106 @@
     {
       "name": "data_classes.architecture.duplicate_block.DuplicateBlock",
       "reason": "Immutable duplication configuration or diagnostic value.",
+      "methods": []
+    },
+    {
+      "name": "configuration.invocation_prompt.InvocationPrompt",
+      "reason": "Immutable invocation configuration or repository context record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.repository.repository_context.RepositoryContext",
+      "reason": "Immutable invocation configuration or repository context record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.context_request.ContextRequest",
+      "reason": "Immutable typed retrieval request, index record or dependency/frame record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.repository.indexed_file.IndexedFile",
+      "reason": "Immutable typed retrieval request, index record or dependency/frame record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.repository.context_settings.ContextSettings",
+      "reason": "Immutable typed retrieval request, index record or dependency/frame record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.invocation_frame.InvocationFrame",
+      "reason": "Immutable typed retrieval request, index record or dependency/frame record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.repository.indexed_page.IndexedPage",
+      "reason": "Immutable lexical page index record.",
+      "methods": []
+    },
+    {
+      "name": "configuration.intake_prompt.IntakePrompt",
+      "reason": "Immutable source evidence or intake prompt record.",
+      "methods": []
+    },
+    {
+      "name": "enums.failure_kind.FailureKind",
+      "reason": "Immutable typed failure, provenance or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.role_failure.RoleFailure",
+      "reason": "Immutable typed failure, provenance or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.invocation_services.InvocationServices",
+      "reason": "Immutable typed failure, provenance or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "enums.claim_kind.ClaimKind",
+      "reason": "Immutable evidence classification, record or prompt configuration.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.review_claim.ReviewClaim",
+      "reason": "Immutable evidence classification, record or prompt configuration.",
+      "methods": []
+    },
+    {
+      "name": "configuration.review_claim_prompt.ReviewClaimPrompt",
+      "reason": "Immutable evidence classification, record or prompt configuration.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.repository.checkpoint.Checkpoint",
+      "reason": "Immutable identity of a manifest-pinned recovery checkpoint.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.behaviour.Behaviour",
+      "reason": "Immutable behavioural evidence or prompt configuration.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.behaviour_specification.BehaviourSpecification",
+      "reason": "Immutable behavioural evidence or prompt configuration.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.behaviour_trace.BehaviourTrace",
+      "reason": "Immutable behavioural evidence or prompt configuration.",
+      "methods": []
+    },
+    {
+      "name": "configuration.specification_prompt.SpecificationPrompt",
+      "reason": "Immutable behavioural evidence or prompt configuration.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.implementation_result.ImplementationResult",
+      "reason": "Immutable delivery evidence record.",
       "methods": []
     }
   ]

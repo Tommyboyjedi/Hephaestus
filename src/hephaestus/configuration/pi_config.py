@@ -11,3 +11,6 @@ class PiConfig:
     agent_dir: Path
     prefix: tuple[str, ...] = ()
     invocation_attempts: int = 2
+    provider_extension: str = ""
+    provider_extension_sha256: str = ""
+    total_calls: int = 512

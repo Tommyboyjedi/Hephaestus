@@ -8,3 +8,8 @@ confirmed_shared_bridge = false
 # filesystem and network policy, and preserve stdin/stdout/exit status.
 pi_prefix = []
 verify_prefix = []
+
+# Required for provider = "rackai". Operator-approved canonical absolute entrypoint and digest.
+# Mount the approved entrypoint and audited dependencies read-only at identical paths in the PI wrapper.
+provider_extension = ""
+provider_extension_sha256 = ""
