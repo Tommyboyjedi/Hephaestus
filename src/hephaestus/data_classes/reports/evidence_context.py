@@ -16,6 +16,7 @@ from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_failure import RoleFailure
 from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.data_classes.reports.test_assessment import TestAssessment
+from hephaestus.data_classes.reports.test_dispute import TestDispute
 from hephaestus.data_classes.repository.authority_documents import AuthorityDocuments
 from hephaestus.data_classes.verification.red_assessment import RedAssessment
 from hephaestus.data_classes.verification.red_gate_evidence import RedGateEvidence
@@ -75,3 +76,4 @@ class EvidenceContext:
     refactor_target: str = ""
     provisional_tests: FileProposal | None = None
     oracle_assessment: TestAssessment | None = None
+    test_dispute: TestDispute | None = None

@@ -53,7 +53,9 @@
         "controllers.assignment_campaign.AssignmentCampaign.__init__.team",
         "controllers.candidate_checks.CandidateChecks.__init__.team",
         "controllers.functional_tests.FunctionalTests.__init__.team",
-        "controllers.incremental_refactor.IncrementalRefactor.__init__.team"
+        "controllers.incremental_refactor.IncrementalRefactor.__init__.team",
+        "controllers.functional_preparation.FunctionalPreparation.__init__.team",
+        "controllers.artifact_recovery.ArtifactRecovery.__init__.team"
       ],
       "additional_consumers": [
         {
@@ -98,6 +100,14 @@
         },
         {
           "module": "controllers.incremental_refactor",
+          "receiver": "self.team"
+        },
+        {
+          "module": "controllers.functional_preparation",
+          "receiver": "self.team"
+        },
+        {
+          "module": "controllers.artifact_recovery",
           "receiver": "self.team"
         }
       ]
@@ -158,14 +168,6 @@
           "receiver": "workspace"
         },
         {
-          "module": "controllers.focused_preparation",
-          "receiver": "request.workspace"
-        },
-        {
-          "module": "controllers.focused_preparation",
-          "receiver": "role.workspace"
-        },
-        {
           "module": "controllers.focused_delivery",
           "receiver": "request.workspace"
         },
@@ -196,6 +198,14 @@
         {
           "module": "controllers.incremental_refactor",
           "receiver": "request.workspace"
+        },
+        {
+          "module": "controllers.functional_preparation",
+          "receiver": "request.workspace"
+        },
+        {
+          "module": "controllers.artifact_recovery",
+          "receiver": "role.workspace"
         }
       ]
     },
@@ -782,7 +792,9 @@
         "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.checkpoints",
         "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices.checkpoints",
         "data_classes.engineering.behaviour_campaign_services.BehaviourCampaignServices.checkpoints",
-        "data_classes.engineering.refactor_services.RefactorServices.checkpoints"
+        "data_classes.engineering.refactor_services.RefactorServices.checkpoints",
+        "data_classes.engineering.functional_preparation_services.FunctionalPreparationServices.checkpoints",
+        "controllers.artifact_recovery.ArtifactRecovery.__init__.checkpoints"
       ],
       "additional_consumers": [
         {
@@ -812,6 +824,14 @@
         {
           "module": "controllers.incremental_refactor",
           "receiver": "self.services.checkpoints"
+        },
+        {
+          "module": "controllers.functional_preparation",
+          "receiver": "self.services.checkpoints"
+        },
+        {
+          "module": "controllers.artifact_recovery",
+          "receiver": "self.checkpoints"
         }
       ]
     },
@@ -919,12 +939,12 @@
       "receiver": "self.services.focused_tests",
       "annotation_sites": [
         "data_classes.engineering.submission_services.SubmissionServices.focused_tests",
-        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.focused_tests",
+        "data_classes.engineering.functional_preparation_services.FunctionalPreparationServices.focused_tests",
         "data_classes.engineering.refactor_candidate_services.RefactorCandidateServices.focused_tests"
       ],
       "additional_consumers": [
         {
-          "module": "controllers.focused_preparation",
+          "module": "controllers.functional_preparation",
           "receiver": "self.services.focused_tests"
         },
         {
@@ -1023,7 +1043,7 @@
       "annotation_sites": [
         "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.functional",
         "data_classes.engineering.refactor_candidate_services.RefactorCandidateServices.functional",
-        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.functional",
+        "data_classes.engineering.functional_preparation_services.FunctionalPreparationServices.functional",
         "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices.functional"
       ],
       "additional_consumers": [
@@ -1032,7 +1052,7 @@
           "receiver": "self.services.functional"
         },
         {
-          "module": "controllers.focused_preparation",
+          "module": "controllers.functional_preparation",
           "receiver": "self.services.functional"
         },
         {
@@ -1068,11 +1088,11 @@
       "receiver": "self.services.refactor",
       "annotation_sites": [
         "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices.refactor",
-        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.refactor"
+        "data_classes.engineering.functional_preparation_services.FunctionalPreparationServices.refactor"
       ],
       "additional_consumers": [
         {
-          "module": "controllers.focused_preparation",
+          "module": "controllers.functional_preparation",
           "receiver": "self.services.refactor"
         }
       ]
@@ -1084,6 +1104,32 @@
       "receiver": "factory",
       "annotation_sites": [
         "factories.composition.Composition._build.factory"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.artifact_recovery.ArtifactRecovery",
+      "port": "interfaces.engineering.artifact_recovery_port.ArtifactRecoveryPort",
+      "consumer_module": "controllers.focused_preparation",
+      "receiver": "self.services.recovery",
+      "annotation_sites": [
+        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.recovery",
+        "data_classes.engineering.functional_preparation_services.FunctionalPreparationServices.recovery"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.functional_preparation",
+          "receiver": "self.services.recovery"
+        }
+      ]
+    },
+    {
+      "implementation": "controllers.functional_preparation.FunctionalPreparation",
+      "port": "interfaces.engineering.functional_preparation_port.FunctionalPreparationPort",
+      "consumer_module": "controllers.focused_preparation",
+      "receiver": "self.services.tests",
+      "annotation_sites": [
+        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.tests"
       ],
       "additional_consumers": []
     }
@@ -1688,6 +1734,16 @@
     {
       "name": "data_classes.engineering.campaign_factory_services.CampaignFactoryServices",
       "reason": "Immutable factory dependency bundle for campaign composition.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.test_dispute.TestDispute",
+      "reason": "Immutable controller-owned test dispute or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.functional_preparation_services.FunctionalPreparationServices",
+      "reason": "Immutable controller-owned test dispute or dependency record.",
       "methods": []
     }
   ]

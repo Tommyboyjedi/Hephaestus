@@ -1,3 +1,4 @@
+from hephaestus.controllers.artifact_recovery import ArtifactRecovery
 from hephaestus.controllers.assignment_campaign import AssignmentCampaign
 from hephaestus.controllers.behaviour_campaign import BehaviourCampaign
 from hephaestus.controllers.behaviour_verification import BehaviourVerification
@@ -5,6 +6,7 @@ from hephaestus.controllers.candidate_checks import CandidateChecks
 from hephaestus.controllers.delivery import Delivery
 from hephaestus.controllers.focused_delivery import FocusedDelivery
 from hephaestus.controllers.focused_preparation import FocusedPreparation
+from hephaestus.controllers.functional_preparation import FunctionalPreparation
 from hephaestus.controllers.functional_tests import FunctionalTests
 from hephaestus.controllers.incremental_refactor import IncrementalRefactor
 from hephaestus.controllers.recovery import Recovery
@@ -26,6 +28,9 @@ from hephaestus.data_classes.engineering.delivery_services import DeliveryServic
 from hephaestus.data_classes.engineering.focused_delivery_services import FocusedDeliveryServices
 from hephaestus.data_classes.engineering.focused_preparation_services import (
     FocusedPreparationServices,
+)
+from hephaestus.data_classes.engineering.functional_preparation_services import (
+    FunctionalPreparationServices,
 )
 from hephaestus.data_classes.engineering.recovery_services import RecoveryServices
 from hephaestus.data_classes.engineering.refactor_candidate_services import (
@@ -56,9 +61,11 @@ class CampaignFactory:
                 checks, services.focused_tests, functional, TestAssertions())), services.checkpoints))
         assessment = BehaviourVerification(self.team, BehaviourVerificationServices(
             checks, functional, services.repository, services.reports))
+        recovery = ArtifactRecovery(self.team, services.checkpoints)
+        tests = FunctionalPreparation(self.team, FunctionalPreparationServices(
+            services.focused_tests, functional, refactor, services.checkpoints, recovery))
         preparation = FocusedPreparation(self.team, FocusedPreparationServices(
-            services.authority, services.registry, services.focused_tests, services.standards,
-            services.checkpoints, functional, refactor))
+            services.authority, services.registry, services.standards, services.checkpoints, tests, recovery))
         delivery = FocusedDelivery(self.team, FocusedDeliveryServices(
             assessment, services.reports, services.checkpoints, services.repository, functional, refactor))
         return BehaviourCampaign(BehaviourCampaignServices(

@@ -99,4 +99,6 @@ class IncrementalRefactor:
         context = state.delivery.context
         if role == Role.TESTER:
             context = replace(context, test_lint_evidence=state.report.logs)
-        return replace(state.delivery, context=replace(context, refactor_target="", provisional_tests=None))
+        proposal = state.proposal if role == Role.TESTER else state.delivery.test_proposal
+        return replace(state.delivery, test_proposal=proposal,
+                       context=replace(context, refactor_target="", provisional_tests=None))
