@@ -1,0 +1,111 @@
+# Initial Sidecar deployment and live validation
+
+Status: NOT EXECUTED. This is the deployment working branch, not evidence that installation has succeeded.
+
+Approved starting application revision: ea8dcbe9d787fc228c04ade262739be3bd49d4d7 (v0.9).
+Baseline CI: 236 tests, 94.60% branch-inclusive coverage; 22 engineering rules.
+CI evidence: https://github.com/Tommyboyjedi/Hephaestus/actions/runs/46324878565
+
+## Responsibility and token budget
+
+- Codex is the host operator: inspect Sidecar, install, configure, execute and collect evidence.
+- ChatGPT is the engineering reviewer: diagnose reported application defects, propose regression
+  tests and commit reviewed fixes to this branch.
+- PI and Maxi-Brain perform the actual live engineering assignment. All model calls use the
+  existing RackAI Shared Bridge; no hosted inference or direct GPU service access.
+- Keep existing services and production repositories untouched. No scheduling service, UI,
+  automatic promotion or project-manager replacement is commissioned.
+- Report application defects on this PR and stop the failing stage. Do not spend Codex tokens
+  repeatedly attempting application fixes. Small site-specific infrastructure corrections are
+  permitted after diagnosis, with changes recorded. Do not modify Hephaestus source or weaken
+  its governance to obtain a pass.
+- After an application fix lands, fetch the branch, verify the exact revision and rerun the
+  affected stage plus any invalidated checks. Use a fresh run directory. Preserve earlier evidence.
+- Do not automatically merge the PR. Only the user authorizes promotion.
+
+Read AGENTS.md, docs/DEPLOYMENT.md, docs/ENGINEERING_STANDARDS.md and examples/smoke/README.md.
+The requirements below supplement, not replace, those documents.
+
+## Stage A — installation and static verification
+
+- [ ] Record existing Sidecar Python 3.14 and PI versions, trusted executable locations and
+  available isolation mechanism; inspect without modifying existing PI or other services.
+- [ ] Clone this branch into a dedicated checkout and record the full commit SHA. Create its
+  own Python 3.14 virtual environment. Install editable dev dependencies and trusted Gitleaks
+  (CI uses v8.24.3).
+- [ ] Run both shared self-check entry points. Record exit codes and test/coverage results.
+
+Suggested commands from the dedicated checkout, with the venv active:
+
+    git rev-parse HEAD
+    python --version
+    python -m pip install -e '.[dev]'
+    gitleaks version
+    python scripts/check_architecture.py
+    python scripts/check_quality.py
+    pi --help
+    hephaestus run --help
+
+Do not report a green CI result as on-host verification. Stop on any failed gate.
+
+## Stage B — runtime and isolation
+
+- [ ] Compare the actual PI CLI help and supported provider configuration with
+  src/hephaestus/adapters/pi_agent.py. In particular verify --no-mcp, --no-extensions,
+  stdin/print handling, explicit system prompts, agent directory, and read/grep/find/ls tools.
+  If the bridge needs an extension, identify the exact requirement; report any adapter
+  incompatibility for a reviewed fix rather than silently dropping safeguards.
+- [ ] Configure a dedicated agent directory and operator-owned runtime.toml outside the checkout.
+  Discover the real existing Shared Bridge provider/model identifiers locally; do not guess.
+- [ ] Implement/validate trusted pi_prefix and verify_prefix wrappers against docs/DEPLOYMENT.md.
+  Use an isolated identity, read-only role views, writable disposable verification views,
+  trusted tools, no unrelated secrets or original/canonical workspaces, appropriate process
+  limits and restricted egress. Verify the wrappers with positive and negative probes.
+  Preserve stdin, stdout, stderr, working-directory semantics and exit status.
+- [ ] Make a small real PI request using the chosen configuration and inspect RackAI evidence
+  for the Maxi-Brain route. Set confirmed_shared_bridge=true only after that confirmation.
+  Verify that the role process cannot reach unauthorized services and verification cannot use
+  unapproved network access. No --allow-unsandboxed for this live commissioning exercise.
+- [ ] Confirm no existing PI, Hermes, OpenCode, HappieChappie, ATHBA or RackAI configuration was
+  changed without explicit approval.
+
+If a host-specific prerequisite cannot be satisfied, stop and report it. No fake wrappers,
+hosted fallback, fabricated route confirmation or blind retries.
+
+## Stage C — first live four-role smoke assignment
+
+- [ ] Create a fresh disposable committed project using scripts/create_demo.py.
+- [ ] Run baseline tests and then the actual Hephaestus CLI with examples/smoke/task.md,
+  examples/smoke/policy.toml and the validated runtime config. Do not give the agents the
+  scripted test responses as a solution.
+- [ ] Capture exit code, status.json, original revision, role sequence, real red failure,
+  verification logs, test and reviewer assessments, and accepted-manifest if present.
+- [ ] Independently verify that LowerFormatter substitutes through the existing Formatter
+  Protocol, UpperFormatter still works, original tests are unchanged, the architecture registry
+  is updated by the controller, all 22 requirements are assessed, and every mandatory gate passes.
+- [ ] Verify original checkout contents and Git revision are unchanged. Compare accepted-manifest
+  against candidate contents; never promote an unaccepted or incomplete candidate.
+
+Example (choose fresh absolute paths; keep runtime outside the checkout):
+
+    python scripts/create_demo.py "$SMOKE_REPO"
+    (cd "$SMOKE_REPO" && python -m pytest -q)
+    hephaestus run --repository "$SMOKE_REPO" --revision HEAD \
+      --task examples/smoke/task.md --policy examples/smoke/policy.toml \
+      --runtime "$RUNTIME" --output "$RUN_DIR"
+
+Record nonzero exit codes without losing status/artifact evidence. Exit 3 is approval_required,
+not a failure or authorization to normalize. The clean smoke baseline should not require
+normalization; investigate any unexpected request.
+
+## Stage D — acceptance and follow-up
+
+- [ ] Publish a concise sanitized report using LIVE_TEST_REPORT.md on the PR.
+- [ ] Review all blockers and regressions before proposing another assignment.
+- [ ] Only after smoke acceptance, agree the next bounded live assignment (normalization approval,
+  recovery/decomposition, then the HappieChappie benchmark). Do not start that larger work in this
+  initial commissioning run.
+
+This repository is public. Raw role prompts, runtime files, environment dumps, tokens, credentials,
+internal addresses and raw operational logs must remain local with restricted access. Share only
+sanitized excerpts and non-sensitive evidence references, not secret-bearing artifacts.
