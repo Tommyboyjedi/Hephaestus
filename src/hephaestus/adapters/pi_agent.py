@@ -1,3 +1,4 @@
+import json
 from dataclasses import replace
 from math import ceil
 from pathlib import Path
@@ -70,7 +71,25 @@ class PiAgent:
         )
         assignment.artifact.unlink(missing_ok=True)
         assignment.artifact.with_suffix(".stderr").unlink(missing_ok=True)
-        result = self.services.runner.execute(ProcessSpec(command, assignment.workspace, frame.timeout, prompt))
+        artifact = assignment.artifact
+        calls = list(artifact.parent.glob("*.call-*.metrics.json"))
+        if len(calls) >= c.total_calls:
+            raise EngineeringError("Total PI call budget exhausted")
+        metric = artifact.with_suffix(f".call-{len(calls) + 1:04d}.metrics.json")
+        metadata = {"role": assignment.role.value, "phase": assignment.phase,
+                    "artifact": artifact.name, "provider": c.provider, "configured_model": c.model,
+                    "context_requests": frame.context.requests, "input_bytes": len(prompt.encode()),
+                    "actual_model": None, "tokens": None}
+        metric.write_text(json.dumps({**metadata, "status": "started"}), encoding="utf-8")
+        start = monotonic()
+        status, code, output_bytes = "execution_failed", None, None
+        try:
+            result = self.services.runner.execute(ProcessSpec(command, assignment.workspace, frame.timeout, prompt))
+            status = "process_returned"
+            code, output_bytes = result.code, len(result.stdout.encode())
+        finally:
+            metric.write_text(json.dumps({**metadata, "status": status, "exit_code": code,
+                "output_bytes": output_bytes, "elapsed_seconds": monotonic() - start}), encoding="utf-8")
         assignment.artifact.write_text(result.stdout, encoding="utf-8")
         assignment.artifact.with_suffix(".stderr").write_text(result.stderr, encoding="utf-8")
         if result.code:

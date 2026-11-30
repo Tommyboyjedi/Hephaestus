@@ -1,7 +1,10 @@
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
+
+import pytest
 
 from hephaestus.adapters.local_verifier import LocalVerifier
 from hephaestus.adapters.subprocess_runner import SubprocessRunner
@@ -12,7 +15,8 @@ from tests.controllers.smoke_agent import SmokeAgent
 
 
 class TestSmokeWorkflow:
-    def test_new_polymorphic_implementation_passes_all_real_gates(self, tmp_path: Path) -> None:
+    @pytest.mark.parametrize("semantic_fault", [False, True], ids=["positive", "semantic-negative"])
+    def test_labelled_polymorphic_delivery(self, tmp_path: Path, semantic_fault: bool) -> None:
         examples = Path(__file__).resolve().parents[2] / "examples/smoke"
         root = tmp_path / "smoke"
         shutil.copytree(examples / "project", root)
@@ -22,7 +26,7 @@ class TestSmokeWorkflow:
         output = tmp_path / "run"
         job = Job(root, "HEAD", (examples / "task.md").read_text(), output,
                   Policy.load(examples / "policy.toml"))
-        result = Composition().build_workflow(SmokeAgent(),
+        result = Composition().build_workflow(SmokeAgent(semantic_fault),
             LocalVerifier(((), 60), SubprocessRunner())).run(job)
         logs = "\n".join(path.read_text() for path in sorted(output.glob("*-verification.json")))
         assert result == "accepted", logs
@@ -34,3 +38,12 @@ class TestSmokeWorkflow:
                    for item in registry["bindings"])
         assert not (root / "src/demo/services/lower_formatter.py").exists()
         assert list(output.glob("*-accepted-manifest.json"))
+        # The independent oracle is not supplied to the scripted engineering roles.
+        # A negative control passing the ordinary gates is a measured blind spot, not a pass.
+        oracle = subprocess.run([sys.executable, "-c",
+            "from src.demo.services.lower_formatter import LowerFormatter; "
+            "assert LowerFormatter().format('ẞ') == 'ß'"],
+            cwd=output / "candidate", capture_output=True, text=True, check=False)
+        assert oracle.returncode == int(semantic_fault), oracle.stderr
+        if semantic_fault:
+            assert "AssertionError" in oracle.stderr

@@ -116,3 +116,9 @@ The e7a50eb smoke exposed a false structural rejection. The Architect challenge 
 is superseded. Do not deploy until the revised fault-tolerance changes pass CI and engineering
 review. Rerun both host gates and the unchanged smoke. Capture role calls, diagnostics, recovery,
 context requests, elapsed times and token counts. Do not preapprove normalization as a workaround.
+
+After the unchanged smoke, run `python scripts/summarize_run.py "$RUN_DIR"` and compare
+its per-role process counts with Shared Bridge evidence. Record actual served-model identity
+and input/output tokens from RackAI telemetry, not byte estimates or configured alias.
+A CI scripted-control result is not live model calibration. Report the first failing
+role and preserve all attempts; do not approve normalization merely to move forward.

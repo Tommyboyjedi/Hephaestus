@@ -1,3 +1,4 @@
+import json
 from dataclasses import replace
 from pathlib import Path
 
@@ -45,6 +46,8 @@ class TestContextRetrieval:
         assert all("--no-tools" in spec.argv and "--tools" not in spec.argv for spec in runner.requests)
         assert runner.requests[1].timeout <= runner.requests[0].timeout
         assert (tmp_path / "result.context-1-1.raw").exists()
+        metrics = [json.loads(p.read_text()) for p in sorted(tmp_path.glob("*.call-*.metrics.json"))]
+        assert [m["context_requests"] for m in metrics] == [0, 1]
 
     def test_retry_cannot_reset_retrieval_budget(self, tmp_path: Path) -> None:
         root = tmp_path / "view"

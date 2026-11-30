@@ -11,7 +11,8 @@ from tests.controllers.scripted_agent import ScriptedAgent
 
 
 class SmokeAgent:
-    def __init__(self) -> None:
+    def __init__(self, semantic_fault: bool = False) -> None:
+        self.semantic_fault = semantic_fault
         self.reviewer = ScriptedAgent()
 
     def execute(self, assignment: Assignment) -> RoleResponse:
@@ -43,8 +44,9 @@ class SmokeAgent:
             return FileProposal("Test polymorphic substitution", (
                 FileChange("tests/services/test_lower_formatter.py", code),), "rationale")
         if assignment.role == Role.DEVELOPER:
+            expression = 'value.lower().replace("ß", "ss")' if self.semantic_fault else "value.lower()"
             return FileProposal("Implement existing Formatter contract", (
                 FileChange("src/demo/services/lower_formatter.py",
                            "class LowerFormatter:\n    def format(self, value: str) -> str:\n"
-                           "        return value.lower()\n"),), "summary")
+                           f"        return {expression}\n"),), "summary")
         return self.reviewer.execute(assignment)

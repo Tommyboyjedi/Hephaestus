@@ -1,6 +1,6 @@
 # Hephaestus fault tolerance — implementation plan
 
-Status: agreed direction; implementation and live qualification outstanding.
+Status: controller implementation and offline controls committed; live qualification outstanding.
 This plan supersedes the cross-role intake adjudication proposed during commissioning.
 It does not amend the engineering standards or relax the acceptance policy.
 
@@ -96,3 +96,31 @@ live fault-tolerant completion nor live context expansion has been established. 
 Architect intake challenge at fb19db1 is superseded and must not be deployed as the solution.
 Green CI on that revision alone does not establish the revised design. Implement and verify
 the plan in reviewable increments before further live commissioning.
+
+## Measurement and control execution
+
+The run-wide controller role budget defaults to 128; PI process launches have a separate
+run-wide default cap of 512, including retrieval and retries. These are upper ceilings,
+not target usage. Same-role report correction defaults to one. Each PI assignment has its
+existing invocation/retrieval bounds, nested within the run-wide ceilings.
+
+Run `python scripts/summarize_run.py "$RUN_DIR"` on a completed or interrupted run.
+The journal distinguishes report-validity, role failures, vetoes and actual PI process
+launches. A syntactically valid report is not necessarily a correct judgement. Process
+elapsed time includes client/queue overhead. Actual serving model and token counts are
+not exposed by PI text-mode output and must be obtained from correlated Shared Bridge/
+RackAI telemetry; absent measurements remain null, not zero. Keep raw records local.
+
+Execute the scripted controls with the mandatory quality gate, or explicitly with:
+
+    python -m pytest -q tests/controllers/test_role_faults.py tests/controllers/test_review_fact_faults.py
+    python -m pytest -q tests/controllers/test_smoke_workflow.py tests/validators/test_smoke_parity.py
+
+The positive delivery control uses the real shared gates. The semantic-negative delivery
+intentionally injects a Developer Unicode defect and false approvals by scripted roles;
+an external oracle detects the defect even though existing gates pass. This is a known
+blind spot, not permission to promote a known bad candidate. The killed mutant demonstrates
+existing test sensitivity; the parenthesized equivalent mutant is excluded from a defect
+miss count. These controls are not measurements of Maxi-Brain. Keep the labels and oracle
+outside the agent view when doing live calibration and record first and corrected decisions
+separately. Do not calculate model accuracy from production veto counts.

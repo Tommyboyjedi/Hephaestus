@@ -13,3 +13,4 @@ class PiConfig:
     invocation_attempts: int = 2
     provider_extension: str = ""
     provider_extension_sha256: str = ""
+    total_calls: int = 512
