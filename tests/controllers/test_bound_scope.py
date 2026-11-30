@@ -20,6 +20,7 @@ class TestBoundScope:
         (("src/*",), "omitted", "blocked", 2, False),
         (("src/demo/data_classes/value.py", "src/other.py"), "omitted", "blocked", 2, False),
         (("tests/data_classes/test_value.py",), "omitted", "blocked", 2, False),
+        (("architecture.json",), "omitted", "blocked", 2, False),
     ])
     def test_scope_is_bound_only_when_authority_leaves_no_choice(
             self, tmp_path: Path, scope: tuple[str, ...], mode: str,

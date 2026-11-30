@@ -26,9 +26,10 @@ class SmokeAgent:
             path = "src/demo/services/lower_formatter.py"
             contract = Contract(path, "LowerFormatter", "src/demo/interfaces/formatter.py", "Formatter",
                                 "src/demo/services/report.py", "Report")
-            return ArchitectPlan("Reuse Formatter through Report", (contract,), (path,),
+            assert "FIXED IMPLEMENTATION SCOPE" in assignment.prompt
+            return ArchitectPlan("Reuse Formatter through Report", (contract,), (),
                                  ("Preserve UpperFormatter",), ("Lowercase substitution",),
-                                 json.dumps(manifest))
+                                 json.dumps(manifest), source_paths_omitted=True)
         if assignment.role == Role.TESTER and assignment.phase == "test_design":
             code = ("import importlib.util\n\n"
                     "from src.demo.services.report import Report\n"

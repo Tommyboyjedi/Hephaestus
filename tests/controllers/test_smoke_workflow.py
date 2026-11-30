@@ -38,6 +38,8 @@ class TestSmokeWorkflow:
                    for item in registry["bindings"])
         assert not (root / "src/demo/services/lower_formatter.py").exists()
         assert list(output.glob("*-accepted-manifest.json"))
+        binding = json.loads(next(output.glob("*-scope-bound.json")).read_text())
+        assert binding["source_paths"] == ["src/demo/services/lower_formatter.py"]
         # The independent oracle is not supplied to the scripted engineering roles.
         # A negative control passing the ordinary gates is a measured blind spot, not a pass.
         oracle = subprocess.run([sys.executable, "-c",
