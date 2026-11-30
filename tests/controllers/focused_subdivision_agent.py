@@ -1,0 +1,51 @@
+import json
+
+from hephaestus.data_classes.engineering.assignment import Assignment
+from hephaestus.data_classes.reports.behaviour import Behaviour
+from hephaestus.data_classes.reports.behaviour_specification import BehaviourSpecification
+from hephaestus.data_classes.reports.behaviour_trace import BehaviourTrace
+from hephaestus.data_classes.reports.file_change import FileChange
+from hephaestus.data_classes.reports.file_proposal import FileProposal
+from hephaestus.data_classes.reports.role_response import RoleResponse
+from hephaestus.enums.role import Role
+
+
+class FocusedSubdivisionAgent:
+    def __init__(self, mode: str = "split") -> None:
+        self.mode = mode
+        self.calls: list[tuple[Role, str]] = []
+        self.attempts: dict[str, int] = {}
+        self.splits = 0
+
+    def execute(self, assignment: Assignment) -> RoleResponse:
+        raw, _ = json.JSONDecoder().raw_decode(assignment.prompt.split("Assignment evidence:\n", 1)[1])
+        focus = raw["active_behaviour"]
+        self.calls.append((assignment.role, focus["id"]))
+        if assignment.phase == "behaviour_split":
+            self.splits += 1
+            return self._split(raw)
+        assert assignment.role == Role.TESTER
+        assert "FOCUSED COMMISSION" in assignment.prompt
+        assert focus["id"] in assignment.prompt
+        self.attempts[focus["id"]] = self.attempts.get(focus["id"], 0) + 1
+        if self.attempts[focus["id"]] == 2:
+            assert raw["report_correction"]
+        corrected = self.mode == "corrected" and self.attempts[focus["id"]] == 2
+        trace = (BehaviourTrace(focus["id"], "test_value"),) if corrected or self.mode == "authority" else ()
+        path = "tests/data_classes/test_old.py" if self.mode == "authority" else "tests/data_classes/test_value.py"
+        return FileProposal("focused test", (FileChange(path, "class TestValue:\n    def test_value(self) -> None:\n        assert False\n"),),
+                            "rationale", trace=trace)
+
+    def _split(self, raw: dict[str, object]) -> BehaviourSpecification:
+        focus = raw["active_behaviour"]
+        failure = raw["subdivision_failure"]
+        assert isinstance(focus, dict) and isinstance(failure, dict)
+        assert failure["correction"] == 1
+        assert failure["kind"] == "invalid_report"
+        assert not raw["missing_trace_ids"]
+        refs = tuple(focus["request_refs"])
+        first = Behaviour("BH-001", focus["given"], focus["when"] + " part one", focus["then"], refs)
+        second = Behaviour("BH-002", focus["given"], focus["when"] + " part two", focus["then"], refs)
+        if self.mode == "bad_split" or (self.mode == "corrected_split" and self.splits == 1):
+            second = Behaviour("BH-002", first.given, first.when, first.then, refs)
+        return BehaviourSpecification((first, second), ())
