@@ -645,6 +645,16 @@
         "data_classes.engineering.team_services.TeamServices.vetoes"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "services.behaviour_traceability.BehaviourTraceability",
+      "port": "interfaces.engineering.behaviour_traceability_port.BehaviourTraceabilityPort",
+      "consumer_module": "controllers.engineering_team",
+      "receiver": "self.services.traceability",
+      "annotation_sites": [
+        "data_classes.engineering.team_services.TeamServices.traceability"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -1072,6 +1082,26 @@
     {
       "name": "data_classes.repository.checkpoint.Checkpoint",
       "reason": "Immutable identity of a manifest-pinned recovery checkpoint.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.behaviour.Behaviour",
+      "reason": "Immutable behavioural evidence or prompt configuration.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.behaviour_specification.BehaviourSpecification",
+      "reason": "Immutable behavioural evidence or prompt configuration.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.behaviour_trace.BehaviourTrace",
+      "reason": "Immutable behavioural evidence or prompt configuration.",
+      "methods": []
+    },
+    {
+      "name": "configuration.specification_prompt.SpecificationPrompt",
+      "reason": "Immutable behavioural evidence or prompt configuration.",
       "methods": []
     }
   ]

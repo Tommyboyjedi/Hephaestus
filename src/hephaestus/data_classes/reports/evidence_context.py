@@ -1,7 +1,9 @@
 from dataclasses import dataclass
 
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
+from hephaestus.data_classes.reports.behaviour_specification import BehaviourSpecification
 from hephaestus.data_classes.reports.behaviour_step import BehaviourStep
+from hephaestus.data_classes.reports.behaviour_trace import BehaviourTrace
 from hephaestus.data_classes.reports.consultation import Consultation
 from hephaestus.data_classes.reports.feedback import Feedback
 from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
@@ -43,3 +45,6 @@ class EvidenceContext:
     report_correction: str = ""
     mechanical_intake_passed: bool = False
     commissioned_source_paths: tuple[str, ...] = ()
+    specification: BehaviourSpecification | None = None
+    test_trace: tuple[BehaviourTrace, ...] = ()
+    developer_trace: tuple[BehaviourTrace, ...] = ()

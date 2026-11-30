@@ -1,6 +1,7 @@
 from hephaestus.configuration.review_criteria import ReviewCriteria
 from hephaestus.data_classes.reports.advice import Advice
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
+from hephaestus.data_classes.reports.behaviour_specification import BehaviourSpecification
 from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.review import Review
@@ -24,6 +25,7 @@ class RoleReports:
                 raise EngineeringError("Invalid recovery diagnosis")
             return
         valid = {
+            Role.SPECIFICATOR: isinstance(response, BehaviourSpecification) and phase == "specification",
             Role.ARCHITECT: isinstance(response, ArchitectPlan),
             Role.TESTER: (isinstance(response, TestAssessment) if phase in ("test_review", "normalization_test_review")
                           else isinstance(response, FileProposal) and response.kind == "rationale"),

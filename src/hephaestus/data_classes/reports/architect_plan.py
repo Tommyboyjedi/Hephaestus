@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from hephaestus.data_classes.reports.behaviour_trace import BehaviourTrace
+
 from hephaestus.data_classes.architecture.contract import Contract
 from hephaestus.data_classes.reports.behaviour_step import BehaviourStep
 
@@ -14,3 +16,4 @@ class ArchitectPlan:
     architecture_manifest: str = ""
     steps: tuple[BehaviourStep, ...] = ()
     source_paths_omitted: bool = False
+    trace: tuple[BehaviourTrace, ...] = ()

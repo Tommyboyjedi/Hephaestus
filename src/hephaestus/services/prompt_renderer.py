@@ -6,6 +6,7 @@ from hephaestus.configuration.normalization_prompt import NormalizationPrompt
 from hephaestus.configuration.prompt_text import PromptText
 from hephaestus.configuration.recovery_prompt import RecoveryPrompt
 from hephaestus.configuration.review_claim_prompt import ReviewClaimPrompt
+from hephaestus.configuration.specification_prompt import SpecificationPrompt
 from hephaestus.data_classes.reports.evidence_context import EvidenceContext
 from hephaestus.enums.role import Role
 
@@ -15,6 +16,8 @@ class PromptRenderer:
         self.text = text
 
     def system_prompt(self, role: Role, phase: str) -> str:
+        if role == Role.SPECIFICATOR:
+            return SpecificationPrompt().text
         mode = self.text.ADVISORY if phase == "consultation" else ""
         if phase.startswith("normalization_"):
             mode = NormalizationPrompt().text
@@ -28,7 +31,10 @@ class PromptRenderer:
         mode = modes.get(phase, mode)
         claims = ReviewClaimPrompt().text if role == Role.REVIEWER and phase not in (
             "consultation", "recovery_diagnosis") else ""
-        return "\n\n".join((self.text.COMMON, self.text.ROLES[role], mode, claims))
+        trace = SpecificationPrompt().downstream if phase in (
+            "design", "test_design", "recovery_test_design", "recovery_design", "implementation",
+            "implementation_step", "preflight", "recovery_preflight", "test_review", "final_review") else ""
+        return "\n\n".join((self.text.COMMON, self.text.ROLES[role], mode, claims, trace))
 
     def render(self, role: Role, evidence: EvidenceContext) -> str:
         instruction = ""

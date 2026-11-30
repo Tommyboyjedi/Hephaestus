@@ -49,6 +49,7 @@ from hephaestus.interfaces.validation.repository_compliance_port import Reposito
 from hephaestus.interfaces.validation.syntax_port import SyntaxPort
 from hephaestus.interfaces.verification.verifier import Verifier
 from hephaestus.repositories.git_repository import GitRepository
+from hephaestus.services.behaviour_traceability import BehaviourTraceability
 from hephaestus.services.checkpoint_store import CheckpointStore
 from hephaestus.services.file_inventory import FileInventory
 from hephaestus.services.journal import Journal
@@ -92,7 +93,7 @@ class Composition:
         invocation = RoleInvocation(agent, InvocationServices(self.inventory, prompts, codec, self.limits))
         team = EngineeringTeam(invocation, TeamServices(
             verifier, reports, authority, self.inventory, self.limits, ReviewFacts(RegistryReader()),
-            VetoLedger(self.inventory)))
+            VetoLedger(self.inventory), BehaviourTraceability()))
         repository = GitRepository(self.limits, self.inventory)
         standards = Standards(self.syntax(), self.contracts())
         compliance = self.compliance()

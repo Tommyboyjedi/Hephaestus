@@ -1,6 +1,6 @@
 import json
 import logging
-from dataclasses import replace
+from dataclasses import asdict, replace
 
 from hephaestus.data_classes.engineering.delivery_request import DeliveryRequest
 from hephaestus.data_classes.engineering.job import Job
@@ -11,6 +11,7 @@ from hephaestus.data_classes.engineering.standards_request import StandardsReque
 from hephaestus.data_classes.engineering.verification_request import VerificationRequest
 from hephaestus.data_classes.engineering.workflow_services import WorkflowServices
 from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
+from hephaestus.data_classes.reports.behaviour_specification import BehaviourSpecification
 from hephaestus.data_classes.reports.blocker import Blocker
 from hephaestus.data_classes.reports.evidence_context import EvidenceContext
 from hephaestus.data_classes.reports.feedback import Feedback
@@ -70,6 +71,12 @@ class Workflow:
             return "approval_required"
         baseline = normalized
         workspace = self.services.workspace(root, job.policy)
+        specification = self.team.role(RoleRequest(Role.SPECIFICATOR, root, journal,
+            replace(context, phase="specification"), job.policy, workspace))
+        if not isinstance(specification, BehaviourSpecification):
+            raise EngineeringError("Specificator did not produce behavioural specification")
+        journal.record("behaviour-specification", json.dumps(asdict(specification)))
+        context = replace(context, specification=specification)
         plan = self.team.role(RoleRequest(Role.ARCHITECT, root, journal,
                                          replace(context, phase="design"), job.policy, workspace))
         if not isinstance(plan, ArchitectPlan):
@@ -85,7 +92,7 @@ class Workflow:
         self.services.standards.check_tests(StandardsRequest(baseline, root, added, (), (), scope))
         frozen = workspace.freeze_tests()
         red = self.team.verify(VerificationRequest(root, journal, job.policy.red))
-        context = replace(context, test_rationale=tests.description,
+        context = replace(context, test_rationale=tests.description, test_trace=tests.trace,
                           red_evidence=journal.verification_logs(1))
         if red not in job.policy.red_codes:
             context = replace(context, feedback=Feedback("New tests did not produce expected red result"))

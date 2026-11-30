@@ -14,7 +14,7 @@ class RoleAuthority:
         if not isinstance(response, Escalation):
             return None
         routes = {
-            Role.ARCHITECT: frozenset({"operator"}),
+            Role.SPECIFICATOR: frozenset({"operator"}), Role.ARCHITECT: frozenset({"operator"}),
             Role.TESTER: frozenset({"architect", "operator"}),
             Role.DEVELOPER: frozenset({"architect", "tester", "reviewer", "operator"}),
             Role.REVIEWER: frozenset({"architect", "tester", "operator"}),

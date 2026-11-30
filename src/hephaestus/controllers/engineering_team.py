@@ -87,6 +87,7 @@ class EngineeringTeam:
         try:
             if not isinstance(response, Escalation):
                 self.services.reports.validate_report((request.role, request.evidence.phase), response)
+                self.services.traceability.validate(request, response)
         except EngineeringError as error:
             return FailureKind.REPORT, str(error)
         try:

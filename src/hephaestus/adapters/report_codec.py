@@ -1,11 +1,17 @@
 import json
 from dataclasses import asdict, replace
 
+from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
+from hephaestus.data_classes.reports.behaviour import Behaviour
+from hephaestus.data_classes.reports.behaviour_specification import BehaviourSpecification
+from hephaestus.data_classes.reports.behaviour_trace import BehaviourTrace
 from hephaestus.data_classes.reports.context_request import ContextRequest
+from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.json_record import JsonRecord
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.review_claim import ReviewClaim
 from hephaestus.data_classes.reports.role_response import RoleResponse
+from hephaestus.data_classes.reports.test_assessment import TestAssessment
 from hephaestus.enums.claim_kind import ClaimKind
 from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.interfaces.verification.payload_parser_port import PayloadParserPort
@@ -23,6 +29,9 @@ class ReportCodec:
             keys = frozenset(raw)
             if keys == {"context_request"}:
                 return self._context_request(text)
+            if keys == {"behaviours", "constraints"}:
+                return self._specification(text)
+            keys = keys - {"trace"}
             decoders = {
                 frozenset(("design", "contracts", "source_paths", "invariants", "acceptance")):
                     "plan",
@@ -50,7 +59,12 @@ class ReportCodec:
                 raise EngineeringError("Invalid role report schema")
             response = self.parser.parse(JsonRecord(text), decoders[keys])
             if isinstance(response, Review) and "claims" in raw:
-                return replace(response, claims=self._claims(text))
+                response = replace(response, claims=self._claims(text))
+            if "trace" in raw:
+                if not isinstance(response, (ArchitectPlan, FileProposal, Review, TestAssessment)):
+                    raise EngineeringError("Trace not permitted in this report")
+                response = replace(response, trace=tuple(BehaviourTrace(*item) for item in
+                    self._records(raw["trace"], ("id", "evidence"))))
             return response
         except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
             raise EngineeringError("PI did not return strict JSON or valid report schema") from error
@@ -70,12 +84,22 @@ class ReportCodec:
         raise EngineeringError("Invalid context request: use search or exact path and integer offset")
 
     def _claims(self, text: str) -> tuple[ReviewClaim, ...]:
-        items = json.loads(text)["claims"]
-        fields = set(ReviewClaim.__dataclass_fields__)
+        items = self._records(json.loads(text)["claims"],
+                              ("finding", "criterion", "kind", "subject", "path", "excerpt"))
+        return tuple(ReviewClaim(a, b, ClaimKind(c), d, e, f) for a, b, c, d, e, f in items)
+
+    def _specification(self, text: str) -> BehaviourSpecification:
+        raw = json.loads(text)
+        constraints = raw["constraints"]
+        if not isinstance(constraints, list) or not all(isinstance(c, str) and c.strip() for c in constraints):
+            raise EngineeringError("Invalid specification constraints")
+        items = self._records(raw["behaviours"], ("id", "given", "when", "then", "request_excerpt"))
+        return BehaviourSpecification(tuple(Behaviour(*item) for item in items), tuple(constraints))
+
+    def _records(self, items: object, fields: tuple[str, ...]) -> tuple[tuple[str, ...], ...]:
         if not isinstance(items, list) or any(
-                not isinstance(item, dict) or set(item) != fields
+                not isinstance(item, dict) or set(item) != set(fields)
                 or not all(isinstance(value, str) and value.strip() for value in item.values())
                 for item in items):
-            raise EngineeringError("Invalid review claim schema")
-        return tuple(ReviewClaim(item["finding"], item["criterion"], ClaimKind(item["kind"]),
-                                 item["subject"], item["path"], item["excerpt"]) for item in items)
+            raise EngineeringError("Invalid structured evidence record")
+        return tuple(tuple(item[field] for field in fields) for item in items)
