@@ -47,7 +47,11 @@ class TestAdapters:
         assert request.argv[request.argv.index("--provider") + 1] == "bridge"
         assert request.stdin.startswith("task\n\n")
         assert "Repository evidence follows" in request.stdin
-        assert artifact.with_suffix(".system").read_text() in request.argv
+        system = artifact.with_suffix(".system").read_text()
+        assert system in request.argv
+        if role == Role.SPECIFICATOR:
+            assert "business-behaviour analyst" in system
+            assert "SOLID" not in system and "source_paths" not in system
         assert artifact.with_suffix(".stderr").read_text() == "diagnostic"
         assert json.loads(artifact.read_text()) == {"blocked": "ok"}
 

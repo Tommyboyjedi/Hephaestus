@@ -50,7 +50,7 @@ class SpecificationFaultAgent:
         assert raw["task"] == "new value"
         assert raw["specification"] is None
         first = Behaviour("BH-001", "existing Value", "read value", "value is 2", "new value")
-        second = Behaviour("BH-002", "existing Value", "read label", "label is ready", "new value")
+        second = Behaviour("BH-002", "existing Value", "read value again", "value remains 2", "new value")
         spec = BehaviourSpecification((first, second), ())
         if self.phase != "specification":
             return spec

@@ -72,7 +72,7 @@ Do not report a green CI result as on-host verification. Stop on any failed gate
 If a host-specific prerequisite cannot be satisfied, stop and report it. No fake wrappers,
 hosted fallback, fabricated route confirmation or blind retries.
 
-## Stage C — first live four-role smoke assignment
+## Stage C — first live five-role smoke assignment
 
 - [ ] Create a fresh disposable committed project using scripts/create_demo.py.
 - [ ] Run baseline tests and then the actual Hephaestus CLI with examples/smoke/task.md,

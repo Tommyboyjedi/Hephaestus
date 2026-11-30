@@ -2,6 +2,7 @@
 
 | Role | Authority | Success |
 | --- | --- | --- |
+| Specificator | Specifies observable requester behaviours; no writes or technical decisions | Faithful, testable specification |
 | Architect | Proposes design, contracts and invariants; no writes | Smallest correct maintainable design |
 | Tester | Proposes new tests only | Exposes defects and proves requirements |
 | Developer | Proposes scoped source changes | Implements approved design without regressions |
@@ -27,7 +28,7 @@ implementation currently exists. Explicit exceptions are operator policy, never 
 
 Security model: candidate and baseline are disposable Git snapshots; no Git metadata or
 uncommitted source is included. Role views and verification views are copies. All roles receive
-only read tools; external OS isolation is still required. Test files and configuration are
+controller-supplied evidence and bounded retrieval; PI tools are disabled. External OS isolation is still required. Test files and configuration are
 protected with path authorization and hashes. The controller does not claim semantic proof
 of every invariant. The independent verification suite and operator remain ultimate authority.
 
@@ -45,9 +46,10 @@ before release; a configured gate is not proof of a passing run.
 
 ## Role collaboration and escalation
 
-The architect owns design, tester owns test proposals, developer owns source proposals, reviewer
+The specificator owns behavioural specification, architect owns design, tester owns test proposals,
+developer owns source proposals, reviewer
 owns independent preflight and final quality decisions. Only the controller routes work.
-Architect can escalate to operator; tester to architect/operator; developer to architect,
+Specificator and Architect can escalate to operator; tester to architect/operator; developer to architect,
 tester, reviewer/operator; reviewer to architect/tester/operator or reject implementation
 back to developer. Each role invocation permits at most two successful consultations before a
 third request exhausts its budget. The consulted agent receives a fresh read-only context and

@@ -13,6 +13,7 @@ from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.reports.context_request import ContextRequest
 from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.data_classes.verification.process_spec import ProcessSpec
+from hephaestus.enums.role import Role
 from hephaestus.exceptions.engineering_error import EngineeringError
 
 
@@ -57,6 +58,8 @@ class PiAgent:
         extension = self.services.extension.arguments(c)
         instructions = InvocationPrompt()
         system = self.services.prompts.system_prompt(assignment.role, assignment.phase) + "\n\n" + instructions.final
+        if assignment.role == Role.ARCHITECT and assignment.phase != "consultation":
+            system += "\n" + instructions.design_final
         prompt = assignment.prompt + "\n\n" + instructions.context + "\n" + frame.context.text
         prompt += "\nRetrieval requests already used: " + str(frame.context.requests)
         assignment.artifact.with_suffix(".invocation").write_text(prompt, encoding="utf-8")

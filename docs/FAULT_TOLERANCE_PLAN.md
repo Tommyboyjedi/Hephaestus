@@ -9,7 +9,7 @@ It does not amend the engineering standards or relax the acceptance policy.
 - Shared Bridge is the sole inference route. One underlying model serves the roles during
   qualification. Hephaestus does not select, switch or fall back to another model. The actual
   serving-model identity may be recorded as provenance, never used as a routing decision.
-- Architect owns design; Tester owns behavioural verification; Developer owns implementation;
+- Specificator owns behavioural specification; Architect owns design; Tester owns behavioural verification; Developer owns implementation;
   Reviewer owns independent engineering acceptance. The controller owns deterministic workflow
   progression, evidence integrity, mechanical checks and recovery.
 - Recommissioning a role is a fresh invocation of that same role with the same authority.

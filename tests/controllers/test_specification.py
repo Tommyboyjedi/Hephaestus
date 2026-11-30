@@ -41,7 +41,8 @@ class TestSpecification:
             assert len(frozen["behaviours"]) == 2
             for path in output.glob("*-input.json"):
                 evidence = json.loads(path.read_text())
-                assert evidence["task"] == "new value"
+                if evidence["phase"] != "intake_review":
+                    assert evidence["task"] == "new value"
                 if evidence["phase"] not in ("intake_review", "specification"):
                     assert evidence["specification"] == frozen
             assert list(output.glob("*-accepted-manifest.json"))

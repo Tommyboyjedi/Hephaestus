@@ -213,7 +213,7 @@ feature work. Genuine valid rejections retain all existing authority and accepta
 
 ## Role separation and fault tolerance
 
-The four roles retain exclusive decision responsibilities and a single Shared Bridge inference route.
+The five roles retain exclusive decision responsibilities and a single Shared Bridge inference route.
 An objectively invalid report must not authorize normalization or feature progression. A valid
 Reviewer veto remains binding. No agent may perform another role's decision as a recovery measure.
 Mechanical evidence establishes only checked facts, not semantic correctness. See FAULT_TOLERANCE_PLAN.md.
