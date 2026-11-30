@@ -190,3 +190,25 @@ witnesses are not semantic equivalence: each otherwise admissible test refactor 
 fresh independent oracle approval on its actual candidate before checkpoint promotion. A veto
 restores the last verified checkpoint and blocks; no second vote on the unchanged candidate.
 No extra role or unrestricted PI tools are introduced. Live qualification remains required.
+
+The staged handover retains the original task, authority, architecture, selected behaviour,
+specific diagnostic, actual test evidence and current artifact. It excludes unrelated campaign
+history and duplicate role instructions. Full context remains journaled by the Controller.
+Mechanical refactoring selects one detected rule group, reruns the checks, and requires that
+group to disappear without introducing another failed group. The default budget is twelve
+successful refactoring rounds per artifact, with the existing one informed correction per
+round and the unchanged run-wide invocation limits.
+
+A frozen current-leaf test may be disputed only after exhausted functional implementation
+attempts produce real structured assertion failures limited to the current leaf. An independent
+Reviewer must identify the failed selector and original requirement reference and explain the
+incorrect oracle. A valid test stays frozen; an unsupported dispute blocks. A supported
+dispute permits one Tester re-preparation from the pretest checkpoint, preserving the earlier
+accepted tests and the AST of uncontested methods. The affected leaf must repeat red verification,
+oracle review, test compliance and preflight; the Developer never edits tests. This is not
+deterministic proof of the oracle's correctness: independent semantic judgement remains required.
+
+The earlier sections describe the historical progression; staged compliance supersedes the
+old rule that a lint rejection consumes the functional submission budget and causes subdivision.
+Final semantic vetoes remain binding. The staged loop addresses detected mechanical rule groups;
+it does not automatically rewrite architecture or resolve every qualitative SOLID judgement.

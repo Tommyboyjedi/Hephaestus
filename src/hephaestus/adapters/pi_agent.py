@@ -63,10 +63,12 @@ class PiAgent:
         c = self.config
         extension = self.services.extension.arguments(c)
         instructions = InvocationPrompt()
-        system = self.services.prompts.system_prompt(assignment.role, assignment.phase) + "\n\n" + instructions.final
+        role_prompt = self.services.prompts.system_prompt(assignment.role, assignment.phase)
+        system = role_prompt + "\n\n" + instructions.final
         if assignment.role == Role.ARCHITECT and assignment.phase != "consultation":
             system += "\n" + instructions.design_final
-        prompt = assignment.prompt + "\n\n" + instructions.context + "\n" + frame.context.text
+        prompt = assignment.prompt.removeprefix(role_prompt + "\n\n")
+        prompt += "\n\n" + instructions.context + "\n" + frame.context.text
         prompt += "\nRetrieval requests already used: " + str(frame.context.requests)
         assignment.artifact.with_suffix(".invocation").write_text(prompt, encoding="utf-8")
         assignment.artifact.with_suffix(".system").write_text(system, encoding="utf-8")

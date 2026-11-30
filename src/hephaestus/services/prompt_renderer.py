@@ -51,6 +51,8 @@ class PromptRenderer:
     def render(self, role: Role, evidence: EvidenceContext) -> str:
         if role == Role.SPECIFICATOR and evidence.phase == "behaviour_split":
             return self._subdivision(evidence)
+        if evidence.phase in StagedPrompt.phases:
+            return self._staged(role, evidence)
         instruction = ""
         if role == Role.ARCHITECT and evidence.commissioned_source_paths:
             instruction = ("\n\nFIXED IMPLEMENTATION SCOPE (controller-owned): "
@@ -75,7 +77,7 @@ class PromptRenderer:
             instruction += ("\n\nALREADY SATISFIED: all selected independent tests actually ran and passed "
                             "before implementation. Independently confirm the oracle and existing implementation; "
                             "no Developer will be commissioned for an already-satisfied behaviour.")
-        if evidence.active_behaviour is not None and evidence.phase in ("test_design", "test_functional", "test_refactor"):
+        if evidence.active_behaviour is not None and evidence.phase == "test_design":
             instruction += ("\n\nFOCUSED TESTS: propose only independent test methods for this behaviour. "
                             "For a new test file already created by this campaign, preserve every existing byte "
                             "and append new undecorated test methods inside its existing test class. "
@@ -99,3 +101,17 @@ class PromptRenderer:
                                            failure, evidence.feedback, evidence.report_correction)
         return self.system_prompt(Role.SPECIFICATOR, "behaviour_split") + (
             "\n\nAssignment evidence:\n" + json.dumps(asdict(commission), indent=2, ensure_ascii=False))
+
+    def _staged(self, role: Role, evidence: EvidenceContext) -> str:
+        fields = ("task", "revision", "phase", "active_behaviour", "architecture", "source_scope",
+                  "test_scope", "immutable", "approved_exceptions", "approved_project_policy",
+                  "approved_source_paths", "report_correction", "prior_rejections", "rejected_report",
+                  "missing_trace_ids", "test_selectors", "red_gate", "red_evidence", "feedback",
+                  "refactor_target", "provisional_tests", "oracle_assessment", "rejected_tests",
+                  "test_dispute", "disputed_selectors", "green_assessment", "already_satisfied",
+                  "request_index", "consultations")
+        handover = {key: value for key, value in asdict(evidence).items() if key in fields}
+        instruction = self.system_prompt(role, evidence.phase)
+        if evidence.missing_trace_ids:
+            instruction += "\n" + SpecificationPrompt().repair
+        return instruction + "\n\nAssignment evidence:\n" + json.dumps(handover, ensure_ascii=False)

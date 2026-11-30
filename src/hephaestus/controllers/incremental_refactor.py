@@ -63,14 +63,16 @@ class IncrementalRefactor:
                             "rule": target.rule, "manifest": checkpoint.manifest.fingerprint,
                             "remaining": [item.rule for item in report.findings]}))
                         return RefactorState(revised, proposal, report, checkpoint)
-                    diagnostic = "Targeted rule still fails or a previously satisfied rule regressed"
+                    diagnostic = ("Targeted rule still fails or a previously satisfied rule regressed: "
+                                  + "; ".join(f"{item.rule}: {item.diagnostic}" for item in report.findings))
                 self.services.checkpoints.restore(delivery.root, state.checkpoint)
                 delivery.journal.record("refactor-rejected", json.dumps({
                     "rule": target.rule, "diagnostic": diagnostic, "correction": commission.rejections}))
                 if commission.rejections >= delivery.job.policy.limits.report_corrections:
                     raise EngineeringError("Refactoring correction exhausted: " + diagnostic)
                 evidence = replace(evidence, prior_rejections=commission.rejections + 1,
-                                   report_correction=diagnostic, rejected_report=proposal)
+                                   report_correction=diagnostic, rejected_report=proposal,
+                                   feedback=trial.evidence.feedback)
         except Exception:
             self.services.checkpoints.restore(delivery.root, state.checkpoint)
             raise

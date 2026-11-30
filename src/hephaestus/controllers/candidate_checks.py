@@ -76,8 +76,11 @@ class CandidateChecks:
 
     def _classify(self, gate: str, diagnostic: str) -> tuple[ComplianceFinding, ...]:
         if gate == "ruff":
+            blocks = re.split(r"(?m)(?=^[A-Z]+[0-9]{3,4}\b)", diagnostic)
             codes = tuple(dict.fromkeys(re.findall(r"(?m)^([A-Z]+[0-9]{3,4})\b", diagnostic)))
-        else:
-            codes = tuple(dict.fromkeys(re.findall(r"\bENG-[0-9]{3}\b", diagnostic)))
-        return tuple(ComplianceFinding(gate + ":" + code, diagnostic) for code in codes) or (
+            return tuple(ComplianceFinding(gate + ":" + code, "\n".join(
+                block.strip() for block in blocks if block.startswith(code + " "))) for code in codes) or (
+                    ComplianceFinding(gate, diagnostic),)
+        codes = tuple(dict.fromkeys(re.findall(r"\bENG-[0-9]{3}\b", diagnostic)))
+        return tuple(ComplianceFinding(code, diagnostic) for code in codes) or (
             ComplianceFinding(gate, diagnostic),)
