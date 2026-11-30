@@ -20,6 +20,7 @@ from hephaestus.data_classes.verification.process_spec import ProcessSpec
 from hephaestus.enums.role import Role
 from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.services.prompt_renderer import PromptRenderer
+from hephaestus.validators.provider_extension import ProviderExtension
 from tests.adapters.stub_runner import StubRunner
 
 
@@ -27,7 +28,7 @@ class TestAdapters:
     @pytest.mark.parametrize("role", list(Role))
     def test_role_adapter_is_independent(self, tmp_path: Path, role: Role) -> None:
         runner = StubRunner(ProcessOutput(0, '{"blocked":"ok"}', "diagnostic"))
-        agent = PiAgent(PiConfig("pi", "bridge", "maxi", 30, tmp_path, ("isolate",)), PiServices(runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText())))
+        agent = PiAgent(PiConfig("pi", "bridge", "maxi", 30, tmp_path, ("isolate",)), PiServices(runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension()))
         artifact = tmp_path / "result.raw"
         assert agent.execute(Assignment(role, tmp_path, "task", artifact)) == Escalation("operator", "ok", True)
         request = runner.request
@@ -50,7 +51,7 @@ class TestAdapters:
     ])
     def test_bad_pi_output_fails_closed(self, tmp_path: Path, output: ProcessOutput, message: str) -> None:
         agent = PiAgent(PiConfig("pi", "bridge", "maxi", 30, tmp_path), PiServices(
-            StubRunner(output), ReportCodec(PayloadParser()), PromptRenderer(PromptText())))
+            StubRunner(output), ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension()))
         with pytest.raises(EngineeringError, match=message):
             agent.execute(Assignment(Role.DEVELOPER, tmp_path, "task", tmp_path / "result.raw"))
 

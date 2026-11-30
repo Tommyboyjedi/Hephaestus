@@ -522,6 +522,22 @@
         "data_classes.architecture.audit_services.AuditServices.duplication"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "validators.provider_extension.ProviderExtension",
+      "port": "interfaces.validation.provider_extension_port.ProviderExtensionPort",
+      "consumer_module": "adapters.pi_agent",
+      "receiver": "self.services.extension",
+      "annotation_sites": [
+        "data_classes.engineering.pi_services.PiServices.extension",
+        "entrypoints.cli.Cli.__init__.extension"
+      ],
+      "additional_consumers": [
+        {
+          "module": "entrypoints.cli",
+          "receiver": "self.extension"
+        }
+      ]
     }
   ],
   "exceptions": [

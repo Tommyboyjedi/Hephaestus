@@ -10,6 +10,7 @@ from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.reports.escalation import Escalation
 from hephaestus.enums.role import Role
 from hephaestus.services.prompt_renderer import PromptRenderer
+from hephaestus.validators.provider_extension import ProviderExtension
 from tests.adapters.retrying_runner import RetryingRunner
 
 
@@ -17,7 +18,7 @@ class TestPiRetry:
     def test_transient_invocation_failure_retries_once_and_preserves_artifacts(self, tmp_path: Path) -> None:
         runner = RetryingRunner()
         agent = PiAgent(PiConfig("pi", "bridge", "maxi", 30, tmp_path),
-                        PiServices(runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText())))
+                        PiServices(runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension()))
         artifact = tmp_path / "result.raw"
         assert agent.execute(Assignment(Role.DEVELOPER, tmp_path, "task", artifact)) == (
             Escalation("operator", "requires decision", True))

@@ -34,11 +34,12 @@ class PiAgent:
 
     def _execute(self, assignment: Assignment) -> RoleResponse:
         c = self.config
+        extension = self.services.extension.arguments(c)
         system = self.services.prompts.system_prompt(assignment.role, assignment.phase)
         assignment.artifact.with_suffix(".system").write_text(system, encoding="utf-8")
         command = (
             *c.prefix, c.executable, "--print", "--mode", "text", "--no-session",
-            "--no-extensions", "--no-mcp", "--no-skills", "--no-prompt-templates",
+            "--no-extensions", *extension, "--no-mcp", "--no-skills", "--no-prompt-templates",
             "--no-context-files", "--agent-dir", str(c.agent_dir),
             "--provider", c.provider, "--model", c.model,
             "--system-prompt", system, "--tools", "read,grep,find,ls",

@@ -61,6 +61,7 @@ from hephaestus.validators.contract_inspection import ContractInspection
 from hephaestus.validators.duplication_inspector import DuplicationInspector
 from hephaestus.validators.package_dependency_inspector import PackageDependencyInspector
 from hephaestus.validators.package_inspector import PackageInspector
+from hephaestus.validators.provider_extension import ProviderExtension
 from hephaestus.validators.repository_compliance import RepositoryCompliance
 from hephaestus.validators.standards import Standards
 from hephaestus.validators.syntax_inspector import SyntaxInspector
@@ -101,7 +102,7 @@ class Composition:
     def compose(self, config: PiConfig, verification: tuple[tuple[str, ...], int]) -> WorkflowPort:
         runner = SubprocessRunner()
         return self.build_workflow(PiAgent(config, PiServices(
-            runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()))),
+            runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension())),
             LocalVerifier(verification, runner))
 
     def quality_commands(self, root: Path) -> tuple[tuple[str, ...], ...]:
@@ -126,7 +127,7 @@ class Composition:
 
     @staticmethod
     def main() -> int:
-        cli: CliPort = Cli(Composition())
+        cli: CliPort = Cli(Composition(), ProviderExtension())
         return cli.run()
 
 

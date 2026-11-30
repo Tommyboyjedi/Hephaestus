@@ -1,6 +1,8 @@
 # Initial Sidecar deployment and live validation
 
-Status: NOT EXECUTED. This is the deployment working branch, not evidence that installation has succeeded.
+Status: Stage A installed and verified on Sidecar; Stage B initially blocked at provider registration.
+See LIVE_TEST_REPORT.md for original evidence. Resume Stage B using the reviewed explicit extension
+configuration in DEPLOYMENT.md after CI passes; do not repeat already valid host discovery.
 
 Approved starting application revision: ea8dcbe9d787fc228c04ade262739be3bd49d4d7 (v0.9).
 Baseline CI: 236 tests, 94.60% branch-inclusive coverage; 22 engineering rules.
