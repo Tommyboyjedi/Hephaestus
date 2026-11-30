@@ -52,6 +52,15 @@ class CampaignSmokeAgent:
             return self._trace(response, (identifier,))
         if assignment.phase == "test_design":
             proposal = self.tests.propose(assignment, behaviour)
+            if self.mode == "test_lint" and identifier == "BH-001":
+                if count == 1:
+                    file = proposal.files[0]
+                    assert file.content is not None
+                    return self._trace(replace(proposal, files=(replace(file, content=file.content +
+                        "        import math\n"),)), (identifier,))
+                assert raw["prior_rejections"] == 1 and "F401" in raw["report_correction"]
+                assert "Provisional Tester lint failed" in raw["report_correction"]
+                assert not (assignment.workspace / proposal.files[0].path).exists()
             if self.mode in ("recovery", "parent_veto") and identifier == "BH-002":
                 if count == 1:
                     file = proposal.files[0]

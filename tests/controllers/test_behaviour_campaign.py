@@ -17,6 +17,7 @@ class TestBehaviourCampaign:
     @pytest.mark.parametrize(("mode", "status"), [
         ("recovery", "accepted"),
         ("implementation", "accepted"),
+        ("test_lint", "accepted"),
         ("parent_veto", "blocked"),
         ("integrated_veto", "blocked"),
     ])
@@ -55,6 +56,15 @@ class TestBehaviourCampaign:
         if mode == "implementation":
             assert agent.calls.count(("developer", "implementation", "BH-001")) == 2
             assert not list(output.glob("*-behaviour-subdivided.json"))
+        if mode == "test_lint":
+            first = [call for call in agent.calls if call[2] == "BH-001"]
+            assert first == [("architect", "design", "BH-001"), ("tester", "test_design", "BH-001"),
+                             ("tester", "test_design", "BH-001"), ("reviewer", "preflight", "BH-001"),
+                             ("developer", "implementation", "BH-001"), ("tester", "test_review", "BH-001"),
+                             ("reviewer", "final_review", "BH-001")]
+            failures = [json.loads(p.read_text()) for p in output.glob("*-role-failure.json")]
+            assert len(failures) == 1 and failures[0]["kind"] == "invalid_test_artifact"
+            assert "F401" in failures[0]["diagnostic"]
         if status == "accepted":
             assert {f"BH-{i:03d}" for i in range(1, 6)} <= set(identifiers)
             assert Composition().compliance().inspect(output / "candidate") == ()

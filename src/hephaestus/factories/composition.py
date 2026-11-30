@@ -160,7 +160,7 @@ class Composition:
             assessment = BehaviourVerification(team, BehaviourVerificationServices(
                 standards, compliance, repository, reports, quality))
             preparation = FocusedPreparation(team, FocusedPreparationServices(
-                authority, registry, focused_tests, standards, checkpoints))
+                authority, registry, focused_tests, standards, checkpoints, quality))
             focused_delivery = FocusedDelivery(team, FocusedDeliveryServices(
                 assessment, reports, checkpoints, repository))
             campaign = BehaviourCampaign(BehaviourCampaignServices(

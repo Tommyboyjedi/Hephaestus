@@ -616,7 +616,8 @@
         "data_classes.engineering.delivery_services.DeliveryServices.quality",
         "data_classes.engineering.normalization_services.NormalizationServices.quality",
         "data_classes.engineering.intake_services.IntakeServices.quality",
-        "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.quality"
+        "data_classes.engineering.behaviour_verification_services.BehaviourVerificationServices.quality",
+        "data_classes.engineering.focused_preparation_services.FocusedPreparationServices.quality"
       ],
       "additional_consumers": [
         {
@@ -633,6 +634,10 @@
         },
         {
           "module": "controllers.behaviour_verification",
+          "receiver": "self.services.quality"
+        },
+        {
+          "module": "controllers.focused_preparation",
           "receiver": "self.services.quality"
         }
       ]

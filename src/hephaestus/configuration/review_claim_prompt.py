@@ -36,7 +36,8 @@ Do not demand final green tests, implementation source, or final implementation 
 Evaluate every engineering criterion at this lifecycle stage: existing code, proposed design,
 actual tests and readiness. Approval means ready to implement, not final product acceptance.
 Reject genuine test-oracle errors, missing behaviours, invalid tests and design defects.
-An accepted mechanical red gate is not proof of correct test expectations.
+For focused commissions test_lint_evidence records the mandatory Ruff check on the provisional
+candidate before tests are frozen. An accepted mechanical red gate is not proof of correct test expectations.
 A preflight TDD audit_discrepancy must identify an actual contradiction:
 subject red_exit_code (actual exit outside expected codes), red_report_defects (recorded
 structured defects), or red_gate_integrity (specific evidence that the controller's recorded

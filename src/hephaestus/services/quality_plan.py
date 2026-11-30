@@ -7,6 +7,9 @@ class QualityPlan:
     def __init__(self, requirements: VerificationRequirements) -> None:
         self.requirements = requirements
 
+    def lint_command(self) -> tuple[str, ...]:
+        return self.requirements.lint
+
     def commands(self, root: Path) -> tuple[tuple[str, ...], ...]:
         sources = tuple(path.name for path in sorted(root.iterdir()) if path.is_dir()
                         and path.name not in ("tests", "scripts", "examples")
@@ -19,8 +22,8 @@ class QualityPlan:
                        for path in (root / name).rglob("*.py")}
         coverage = tuple("--cov=" + name for name in sorted({*sources, *directories}))
         if not sources:
-            return (self.requirements.lint, self.requirements.secrets)
-        return (self.requirements.lint, (*self.requirements.typing, *typing),
+            return (self.lint_command(), self.requirements.secrets)
+        return (self.lint_command(), (*self.requirements.typing, *typing),
                 (*self.requirements.tests, *coverage,
                  "--cov-fail-under=" + str(self.requirements.minimum_coverage), "tests"),
                 self.requirements.secrets)

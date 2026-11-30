@@ -78,6 +78,10 @@ class FocusedPreparation:
             logs: tuple[str, ...] = ()
             try:
                 self.services.standards.check_tests(StandardsRequest(request.baseline, request.root, paths, (), (), request.scope))
+                lint = self.team.verify(VerificationRequest(request.root, request.journal, self.services.quality.lint_command()))
+                lint_evidence = request.journal.verification_logs(1)
+                if lint:
+                    raise EngineeringError("Provisional Tester lint failed: " + lint_evidence[0])
             except (EngineeringError, SyntaxError) as error:
                 diagnostic = str(error)
             else:
@@ -88,7 +92,8 @@ class FocusedPreparation:
                 if assessment.structured and not assessment.defects and assessment.code in expected:
                     gate = RedGateEvidence(assessment, expected, True)
                     context = replace(request.context, test_selectors=selectors, test_rationale=tests.description,
-                        test_trace=tests.trace, red_evidence=logs, red_gate=gate, already_satisfied=assessment.code == 0)
+                        test_trace=tests.trace, red_evidence=logs, red_gate=gate, already_satisfied=assessment.code == 0,
+                        test_lint_evidence=lint_evidence)
                     policy = request.job.policy
                     frozen = Manifest(tuple(item for item in request.workspace.current_manifest().entries
                         if not policy.matches(item.path, policy.source) or policy.matches(item.path, policy.tests)
