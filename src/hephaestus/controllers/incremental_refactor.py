@@ -8,6 +8,7 @@ from hephaestus.data_classes.engineering.refactor_state import RefactorState
 from hephaestus.data_classes.engineering.role_request import RoleRequest
 from hephaestus.data_classes.reports.compliance_report import ComplianceReport
 from hephaestus.data_classes.reports.file_proposal import FileProposal
+from hephaestus.data_classes.reports.test_assessment import TestAssessment
 from hephaestus.data_classes.repository.checkpoint import Checkpoint
 from hephaestus.enums.role import Role
 from hephaestus.exceptions.engineering_error import EngineeringError
@@ -55,6 +56,8 @@ class IncrementalRefactor:
                     revised = replace(delivery, context=trial.evidence)
                     report = self.services.candidate.assess(replace(original, delivery=revised, proposal=proposal))
                     if self._progress(state.report, report):
+                        if role == Role.TESTER:
+                            revised = self._oracle(revised)
                         checkpoint = self._capture(revised, role.value + "-refactor")
                         delivery.journal.record("refactor-accepted", json.dumps({
                             "rule": target.rule, "manifest": checkpoint.manifest.fingerprint,
@@ -71,6 +74,14 @@ class IncrementalRefactor:
         except Exception:
             self.services.checkpoints.restore(delivery.root, state.checkpoint)
             raise
+
+    def _oracle(self, request: DeliveryRequest) -> DeliveryRequest:
+        evidence = replace(request.context, phase="oracle_review", oracle_assessment=None)
+        assessment = self.team.role(RoleRequest(Role.REVIEWER, request.root, request.journal,
+            evidence, request.job.policy, request.workspace))
+        if not isinstance(assessment, TestAssessment) or assessment.verdict != "pass":
+            raise EngineeringError("Refactored test oracle rejected; previous checkpoint restored")
+        return replace(request, context=replace(request.context, oracle_assessment=assessment))
 
     def _progress(self, before: ComplianceReport, after: ComplianceReport) -> bool:
         previous = {item.rule for item in before.findings}

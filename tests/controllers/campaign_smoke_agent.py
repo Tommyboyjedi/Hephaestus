@@ -63,6 +63,10 @@ class CampaignSmokeAgent:
                     consumer="services.report." + contract.consumer),))
             return self._trace(response, (identifier,))
         if assignment.phase == "oracle_review":
+            if self.mode == "refactored_oracle_veto" and identifier == "BH-001" and count == 2:
+                assert raw["oracle_assessment"] is None
+                return self._trace(FunctionalAssessment("fail", ("Refactored oracle rejected",),
+                    "actual refactored test"), (identifier,))
             if self.mode == "oracle_repair" and identifier == "BH-001" and count == 1:
                 return FunctionalAssessment("fail", ("Wrong expected result",), "actual assertion")
             return self._trace(FunctionalAssessment("pass", (), "Independent oracle checked"), (identifier,))

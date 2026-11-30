@@ -178,3 +178,15 @@ are rejected as Architect-owned design artifacts, using the existing correction 
 mechanism. The raw Architect report is retained; subsequent commissions receive the validated
 canonical plan. Pending classes in approved source scope still require actual structural,
 consumer and whole-repository verification after implementation. No contract or gate is waived.
+
+### Functionality-first staged compliance
+
+The default focused campaign now separates provisional functional test design and independent
+oracle assessment, minimal object-oriented functional implementation, and bounded same-role
+refactoring against one compliance rule at a time. Full mandatory checks and requester
+verification remain binding at acceptance. A test refactor must preserve test identities,
+assertion expressions, previous accepted bytes and per-test baseline outcomes. Those mechanical
+witnesses are not semantic equivalence: each otherwise admissible test refactor must receive
+fresh independent oracle approval on its actual candidate before checkpoint promotion. A veto
+restores the last verified checkpoint and blocks; no second vote on the unchanged candidate.
+No extra role or unrestricted PI tools are introduced. Live qualification remains required.

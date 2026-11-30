@@ -20,6 +20,7 @@ class TestBehaviourCampaign:
         ("implementation", "accepted"),
         ("test_lint", "accepted"),
         ("test_lint_exhausted", "blocked"),
+        ("refactored_oracle_veto", "blocked"),
         ("test_refactor_regression", "accepted"),
         ("source_lint", "accepted"),
         ("source_regression", "accepted"),
@@ -94,5 +95,5 @@ class TestBehaviourCampaign:
             assert ("tester", "test_review", "") not in agent.calls
         if mode == "integrated_veto":
             assert len(identifiers) == 5
-        if mode in ("source_exhausted", "test_lint_exhausted"):
+        if mode in ("source_exhausted", "test_lint_exhausted", "refactored_oracle_veto"):
             assert not identifiers

@@ -46,7 +46,7 @@ class CampaignSmokeTests:
         file = proposal.files[0]
         assert file.content is not None
         raw, _ = json.JSONDecoder().raw_decode(assignment.prompt.split("Assignment evidence:\n", 1)[1])
-        if mode in ("test_lint", "test_lint_exhausted", "test_refactor_regression"):
+        if mode in ("test_lint", "test_lint_exhausted", "test_refactor_regression", "refactored_oracle_veto"):
             if assignment.phase == "test_functional" or mode == "test_lint_exhausted":
                 return replace(proposal, files=(replace(file, content=file.content + "        import math\n"),))
             assert "F401" in raw["refactor_target"] and raw["provisional_tests"]
