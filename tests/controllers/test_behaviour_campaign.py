@@ -26,6 +26,7 @@ class TestBehaviourCampaign:
         ("source_regression", "accepted"),
         ("source_exhausted", "blocked"),
         ("oracle_repair", "accepted"),
+        ("oracle_exhausted", "blocked"),
         ("test_dispute", "accepted"),
         ("dispute_unsupported", "blocked"),
         ("qualified_contract", "accepted"),
@@ -58,13 +59,18 @@ class TestBehaviourCampaign:
         if mode in ("recovery", "parent_veto"):
             assert agent.calls.count(("developer", "source_functional", "BH-001")) == 2
             assert ("specificator", "behaviour_split", "BH-001") in agent.calls
-            assert "BH-001.1" in identifiers and "BH-001" in identifiers
+            assert "BH-001.1" in identifiers and "BH-001.2" in identifiers
+            assert ("BH-001" in identifiers) == (mode == "recovery")
+            assert ("specificator", "behaviour_split", "BH-002") not in agent.calls
+            assert len(list(output.glob("*-behaviour-rollback.json"))) == 1
+        if mode == "oracle_exhausted":
             assert agent.calls.count(("tester", "test_functional", "BH-002")) == 2
-            assert ("specificator", "behaviour_split", "BH-002") in agent.calls
-            assert len(list(output.glob("*-behaviour-rollback.json"))) == 2
-            assert "BH-002.1" in identifiers and "BH-002.2" in identifiers
-            assert (output / "candidate/tests/services/test_lower_formatter.py").read_bytes().startswith(
-                (output / "BH-002-baseline/tests/services/test_lower_formatter.py").read_bytes())
+            assert agent.calls.count(("reviewer", "oracle_review", "BH-002")) == 2
+            assert not any(call[1] == "behaviour_split" for call in agent.calls)
+            assert ("developer", "source_functional", "BH-002") not in agent.calls
+            assert identifiers == ["BH-001"]
+            assert (output / "candidate/tests/services/test_lower_formatter.py").read_bytes() == (
+                output / "BH-002-baseline/tests/services/test_lower_formatter.py").read_bytes()
         if mode == "implementation":
             assert agent.calls.count(("developer", "source_functional", "BH-001")) == 2
             assert not list(output.glob("*-behaviour-subdivided.json"))

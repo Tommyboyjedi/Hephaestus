@@ -27,7 +27,8 @@ class FunctionalPreparation:
         self.services = services
 
     def prepare(self, request: DeliveryRequest, checkpoint: Checkpoint) -> DeliveryRequest | BehaviourSubdivision:
-        role = self._role(request, (Role.TESTER, "test_functional"))
+        phase = "test_dispute_repair" if request.context.test_dispute is not None else "test_functional"
+        role = self._role(request, (Role.TESTER, phase))
         while True:
             result = self.team.commission(role)
             tests = result.response
@@ -45,7 +46,13 @@ class FunctionalPreparation:
             check = self.services.functional.red(candidate, tests)
             kind = FailureKind.MECHANICAL if check.diagnostic else FailureKind.TEST_ARTIFACT
             if not check.diagnostic:
-                check = self._oracle(replace(candidate, context=check.evidence))
+                try:
+                    check = self._oracle(replace(candidate, context=check.evidence))
+                except Exception:
+                    self.services.checkpoints.restore(request.root, checkpoint)
+                    if request.workspace.current_manifest() != checkpoint.manifest:
+                        raise EngineeringError("Oracle failure checkpoint was not restored")
+                    raise
             if not check.diagnostic:
                 revised = self.services.refactor.run(RefactorRequest(
                     replace(candidate, context=check.evidence), Role.TESTER, checkpoint, tests))
@@ -56,7 +63,7 @@ class FunctionalPreparation:
                 return replace(revised, frozen=frozen, test_baseline=checkpoint)
             correction = self.services.recovery.correct(replace(role, evidence=replace(role.evidence, rejected_tests=tests,
                 red_evidence=check.evidence.red_evidence)),
-                (RoleFailure(kind, Role.TESTER, "test_functional",
+                (RoleFailure(kind, Role.TESTER, phase,
                              check.diagnostic, result.rejections), checkpoint))
             if isinstance(correction, BehaviourSubdivision):
                 return correction
@@ -83,7 +90,7 @@ class FunctionalPreparation:
         if request.workspace.current_manifest() != checkpoint.manifest:
             raise EngineeringError("Pretest checkpoint not restored for dispute recovery")
         evidence = replace(request.context, test_dispute=dispute, rejected_tests=request.test_proposal,
-            test_selectors=(), test_trace=(), red_gate=None, red_evidence=(), test_rationale="",
+            test_selectors=(), test_trace=(), red_gate=None, red_evidence=(), test_rationale="", oracle_facts=None,
             test_lint_evidence=(), oracle_assessment=None, preflight=None, already_satisfied=False,
             green_assessment=None, verification_codes=(), verification_logs=(), feedback=dispute.feedback,
             report_correction="Correct the independently established test oracle defect: "

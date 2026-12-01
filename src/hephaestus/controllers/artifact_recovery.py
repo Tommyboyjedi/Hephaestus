@@ -25,7 +25,7 @@ class ArtifactRecovery:
         if failure.correction >= role.policy.limits.report_corrections:
             if role.evidence.test_dispute is not None:
                 raise EngineeringError("Disputed test correction exhausted: " + failure.diagnostic)
-            if failure.kind in (FailureKind.MECHANICAL, FailureKind.DESIGN_ARTIFACT):
+            if failure.kind in (FailureKind.MECHANICAL, FailureKind.DESIGN_ARTIFACT, FailureKind.TEST_ARTIFACT):
                 raise EngineeringError("Artifact correction exhausted: " + failure.diagnostic)
             return self.team.subdivide(role, failure)
         return replace(role, evidence=replace(role.evidence, prior_rejections=failure.correction + 1,

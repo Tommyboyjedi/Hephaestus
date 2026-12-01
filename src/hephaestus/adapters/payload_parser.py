@@ -39,8 +39,7 @@ class PayloadParser:
         if len({(item.implementation_file, item.implementation) for item in contracts}) != len(contracts):
             raise EngineeringError("Duplicate implementation contract")
         return ArchitectPlan(self._text(raw["design"]), tuple(contracts),
-                             self._texts(raw.get("source_paths", [])), self._texts(raw["invariants"]),
-                             self._texts(raw["acceptance"]),
+                             self._texts(raw.get("source_paths", [])), self._texts(raw["invariants"]), self._texts(raw["acceptance"]),
                              self._text(raw["architecture_manifest"]) if "architecture_manifest" in raw else "",
                              self._steps(record), source_paths_omitted="source_paths" not in raw)
 
@@ -54,8 +53,7 @@ class PayloadParser:
 
     def diagnosis(self, record: JsonRecord) -> RecoveryDiagnosis:
         raw = json.loads(record.text)
-        return RecoveryDiagnosis(self._text(raw["owner"]), self._text(raw["reason"]),
-                                 self._texts(raw["evidence"]), self._text(raw["recommendation"]))
+        return RecoveryDiagnosis(self._text(raw["owner"]), self._text(raw["reason"]), self._texts(raw["evidence"]), self._text(raw["recommendation"]))
 
     def proposal(self, record: JsonRecord) -> FileProposal:
         raw = json.loads(record.text)
@@ -105,8 +103,7 @@ class PayloadParser:
             return Escalation("operator", self._text(raw["blocked"]), True)
         if not isinstance(raw["escalation"], dict) or set(raw["escalation"]) != {"target", "reason"}:
             raise EngineeringError("Invalid escalation schema")
-        return Escalation(self._text(raw["escalation"]["target"]),
-                          self._text(raw["escalation"]["reason"]))
+        return Escalation(self._text(raw["escalation"]["target"]), self._text(raw["escalation"]["reason"]))
 
     def _text(self, value: object) -> str:
         if not isinstance(value, str) or not value.strip():

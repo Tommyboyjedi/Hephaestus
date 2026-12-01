@@ -36,7 +36,8 @@ class CampaignRefactorAssertions:
             assert agent.calls.count(("reviewer", "oracle_dispute", "BH-001")) == 1
             assert not list(output.glob("*-behaviour-subdivided.json"))
             if mode == "test_dispute":
-                assert agent.calls.count(("tester", "test_functional", "BH-001")) == 2
+                assert agent.calls.count(("tester", "test_functional", "BH-001")) == 1
+                assert agent.calls.count(("tester", "test_dispute_repair", "BH-001")) == 1
                 assert agent.calls.count(("reviewer", "preflight", "BH-001")) == 2
                 assert agent.calls.count(("developer", "source_functional", "BH-001")) == 3
                 assert len(list(output.glob("*-test-dispute-authorized.json"))) == 1

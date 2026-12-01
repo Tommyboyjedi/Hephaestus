@@ -10,7 +10,7 @@ from hephaestus.exceptions.engineering_error import EngineeringError
 class FocusedTests:
     def validate(self, request: RoleRequest, proposal: FileProposal) -> tuple[str, ...]:
         if (request.role != Role.TESTER or request.evidence.active_behaviour is None
-                or request.evidence.phase not in ("test_design", "test_functional", "test_refactor")):
+                or request.evidence.phase not in ("test_design", "test_functional", "test_refactor", "test_dispute_repair")):
             raise EngineeringError("Focused test additions require an authorized Tester commission")
         files = proposal.files
         if not files or len(files) > request.policy.limits.proposal_files:
@@ -43,6 +43,8 @@ class FocusedTests:
                 or path.is_symlink() or any(parent.is_symlink() for parent in path.parents)):
             raise EngineeringError("Unauthorized focused test addition: " + name)
         tree = ast.parse(content)
+        if request.evidence.phase != "test_design":
+            self._reject_loading(tree)
         new_class = self._test_class(tree)
         count = 0
         if path.exists():
@@ -63,6 +65,18 @@ class FocusedTests:
             raise EngineeringError("Duplicate test method identity")
         return tuple(name + "::" + new_class.name + "::" + node.name
                      for node in members if isinstance(node, ast.FunctionDef))
+
+    def _reject_loading(self, tree: ast.Module) -> None:
+        unsupported = {"spec_from_file_location", "spec_from_loader", "module_from_spec",
+                       "exec_module", "load_module", "import_module", "SourceFileLoader",
+                       "SourcelessFileLoader", "__import__", "exec", "eval", "run_path", "run_module"}
+        for node in ast.walk(tree):
+            name = node.id if isinstance(node, ast.Name) else (
+                node.attr if isinstance(node, ast.Attribute) else (
+                    node.name.rsplit(".", 1)[-1] if isinstance(node, ast.alias) else ""))
+            if name in unsupported:
+                raise EngineeringError("Unsupported dynamic module loading in focused tests: " + name
+                                       + "; use ordinary imports and controller guards")
 
     def _test_class(self, tree: ast.Module) -> ast.ClassDef:
         classes = [node for node in tree.body if isinstance(node, ast.ClassDef)]

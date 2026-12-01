@@ -64,18 +64,18 @@ class CampaignSmokeAgent:
             return self._trace(response, (identifier,))
         if assignment.phase in ("oracle_review", "oracle_dispute"):
             return self._trace(CampaignOracle().assess(assignment, (self.mode, identifier, count)), (identifier,))
-        if assignment.phase in ("test_functional", "test_refactor"):
+        if assignment.phase in ("test_functional", "test_refactor", "test_dispute_repair"):
             proposal = self.tests.propose(assignment, behaviour)
             if identifier == "BH-001":
                 proposal = self.tests.inject_fault(assignment, (proposal, self.mode, count))
-            if self.mode in ("recovery", "parent_veto") and identifier == "BH-002":
+            if self.mode == "oracle_exhausted" and identifier == "BH-002":
                 if count == 2:
                     assert raw["prior_rejections"] == 1 and raw["report_correction"]
                 file = proposal.files[0]
                 assert file.content is not None
                 proposal = replace(proposal, files=(replace(file, content=file.content.replace(
                     "== ''", f"== 'wrong-{count}'")),))
-            if assignment.phase == "test_functional" and not raw["test_dispute"]:
+            if assignment.phase == "test_functional":
                 return self.tests.logic(proposal)
             return self._trace(proposal, (identifier,))
         if assignment.role == Role.DEVELOPER:
@@ -99,7 +99,7 @@ class CampaignSmokeAgent:
                 assert file.content is not None
                 proposal = replace(proposal, files=(replace(file, content=file.content.replace(".lower()", ".upper()")),))
             return self._trace(proposal, (identifier,))
-        if self.mode == "parent_veto" and identifier == "BH-002" and raw["parent_closure"] and assignment.phase == "test_review":
+        if self.mode == "parent_veto" and identifier == "BH-001" and raw["parent_closure"] and assignment.phase == "test_review":
             return FunctionalAssessment("fail", ("Original parent remains unmet",), "actual combined tests")
         return self._trace(self.base.execute(assignment), (identifier,))
 
