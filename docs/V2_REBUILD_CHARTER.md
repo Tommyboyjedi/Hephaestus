@@ -283,3 +283,23 @@ a trusted transport implementation, not a sandbox; isolated verification and ext
 controls remain required. Scripted regression scenarios exercise real baseline/red/green pytest,
 checkpoint recovery, oracle veto, implementation failure, final veto, malformed responses and
 attempted mutation. No legacy CLI route or deployment changes.
+
+## Eighth implementation slice: grounded Specificator and specification review
+
+`Composition.specify_v2` commissions semantic Given/When/Then proposals referring to exact,
+controller-allocated requirement span IDs. It partitions the original task into nonblank
+paragraphs with character offsets, preserves every nonwhitespace character and records the
+original task digest. The framework allocates behaviour IDs, resolves exact excerpts, rejects
+unknown or duplicate references, empty/duplicated scenarios, conflicting context classification
+and uncovered paragraphs. Constraints may overlap behaviour references when the same paragraph
+contains both. Context-only classification is explicit. An independently commissioned Reviewer
+assesses completeness, fidelity and minimality before the specification may freeze. Negative
+review blocks; the controller does not infer that syntactic paragraph coverage proves semantic
+coverage. The original smoke task is used unchanged in scripted specification regressions.
+
+This does not yet allocate approved work packages, schedule multiple behaviours, close parent
+requirements or support behaviour subdivision within a shared artifact. Paragraph spans are
+not atomic requirements; semantic interpretation and the review remain model responsibilities.
+The scripted review is a test of authority and orchestration, not a proof of model competence.
+The current response array limit is six items per collection, and larger specifications block
+until bounded partitioned commissioning is implemented. No live model or deployment changes.

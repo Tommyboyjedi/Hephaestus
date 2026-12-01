@@ -1,0 +1,51 @@
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from hephaestus.data_classes.engineering.v2_specification_request import V2SpecificationRequest
+from hephaestus.enums.v2_reasoning_kind import V2ReasoningKind
+from hephaestus.exceptions.engineering_error import EngineeringError
+from hephaestus.factories.composition import Composition
+from tests.controllers.v2_specification_fixture import V2SpecificationFixture
+
+
+class TestV2Specificator:
+    def _request(self, tmp_path: Path) -> V2SpecificationRequest:
+        task = (Path(__file__).resolve().parents[2] / "examples/smoke/task.md").read_text()
+        return V2SpecificationRequest(task, Composition().journal_factory(tmp_path))
+
+    def test_exact_task_grounding_and_independent_review(self, tmp_path: Path) -> None:
+        request = self._request(tmp_path)
+        provider = V2SpecificationFixture()
+        specification = Composition().specify_v2(request, provider.reply)
+        assert specification.task_digest == hashlib.sha256(request.task.encode()).hexdigest()
+        assert tuple(item.behaviour.id for item in specification.behaviours) == ("BH-001", "BH-002", "BH-003")
+        assert all(request.task[span.start:span.end] == span.text for span in specification.spans)
+        assert "".join("".join(span.text.split()) for span in specification.spans) == "".join(request.task.split())
+        assert specification.behaviours[0].behaviour.request_excerpt == specification.spans[1].text
+        assert specification.behaviours[2].requirements == ("REQ-002", "REQ-003")
+        assert [item.kind for item in provider.calls] == [
+            V2ReasoningKind.SPECIFICATION, V2ReasoningKind.SPECIFICATION_REVIEW]
+        assert all(item.behaviour is None for item in provider.calls)
+        review = dict(provider.calls[1].facts)
+        assert review["original_task"] == request.task
+        assert json.loads(review["grounded_specification"])["task_digest"] == specification.task_digest
+        assert len(list(tmp_path.glob("*-v2-frozen-specification.json"))) == 1
+
+    @pytest.mark.parametrize("mode", ["missing", "foreign", "duplicate", "overlap", "invented_id", "ungrounded", "veto"])
+    def test_bad_specification_never_freezes(self, tmp_path: Path, mode: str) -> None:
+        request = self._request(tmp_path)
+        provider = V2SpecificationFixture(mode)
+        with pytest.raises(EngineeringError):
+            Composition().specify_v2(request, provider.reply)
+        assert not list(tmp_path.glob("*-v2-frozen-specification.json"))
+        assert len(provider.calls) == (2 if mode == "veto" else 1)
+
+    def test_blank_task_cannot_be_commissioned(self, tmp_path: Path) -> None:
+        provider = V2SpecificationFixture()
+        request = V2SpecificationRequest(" \n\t", Composition().journal_factory(tmp_path))
+        with pytest.raises(EngineeringError, match="nonempty"):
+            Composition().specify_v2(request, provider.reply)
+        assert not provider.calls
