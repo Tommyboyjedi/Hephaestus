@@ -43,9 +43,12 @@ class V2LeafRunner:
                 or any(path.is_symlink() for path in (root, journal, *root.parents, *journal.parents))
                 or (root / ".git").exists() or self.services.inventory.scan(root) != request.baseline):
             raise EngineeringError("V2 requires a pinned disposable candidate and fresh external journal")
-        if (not re.fullmatch(r"BH-[0-9]+(?:\.[0-9]+)*", request.behaviour.id)
-                or not all((request.behaviour.given.strip(), request.behaviour.when.strip(),
-                            request.behaviour.then.strip(), request.behaviour.request_excerpt.strip()))
+        behaviours = (request.behaviour, *request.related_behaviours)
+        if (len(behaviours) > request.policy.limits.behaviour_steps
+                or len({item.id for item in behaviours}) != len(behaviours)
+                or any(not re.fullmatch(r"BH-[0-9]+(?:\.[0-9]+)*", item.id)
+                       or not all((item.given.strip(), item.when.strip(), item.then.strip(), item.request_excerpt.strip()))
+                       for item in behaviours)
                 or request.source_path == request.test_path
                 or any((root / request.policy.safe_path(path)).exists() for path in (request.source_path, request.test_path))):
             raise EngineeringError("V2 requires a grounded leaf and absent distinct target paths")

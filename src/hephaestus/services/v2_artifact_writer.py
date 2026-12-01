@@ -32,6 +32,12 @@ class V2ArtifactWriter:
             if (not path.is_file() or policy.matches(change.path, policy.immutable)
                     or change.path in policy.authority or not request.expected.contains(change.path)):
                 raise EngineeringError("V2 registry replacement is not authorized")
+        elif request.append_test:
+            if (request.kind != V2ArtifactKind.TEST or policy.is_protected(change.path)
+                    or not policy.matches(change.path, policy.tests) or leaf.baseline.contains(change.path)
+                    or not request.expected.contains(change.path) or not path.is_file()
+                    or not content.startswith(path.read_bytes()) or content == path.read_bytes()):
+                raise EngineeringError("V2 test append must preserve exact provisional test bytes")
         else:
             scope = policy.tests if request.kind == V2ArtifactKind.TEST else policy.source
             if (policy.is_protected(change.path) or not policy.matches(change.path, scope)
@@ -39,7 +45,7 @@ class V2ArtifactWriter:
                 raise EngineeringError("V2 new artifact is unauthorized or already exists")
         if not path.parent.is_dir():
             raise EngineeringError("V2 artifact parent must already exist")
-        with path.open("wb" if request.kind == V2ArtifactKind.REGISTRY else "xb") as stream:
+        with path.open("wb" if request.kind == V2ArtifactKind.REGISTRY or request.append_test else "xb") as stream:
             stream.write(content)
         digest = FileDigest(change.path, hashlib.sha256(content).hexdigest())
         entries = tuple(item for item in request.expected.entries if item.path != change.path)

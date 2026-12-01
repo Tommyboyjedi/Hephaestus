@@ -23,3 +23,4 @@ class V2LeafRequest:
     test_path: str
     existing_symbols: tuple[V2SymbolDeclaration, ...]
     require_find_spec: bool = True
+    related_behaviours: tuple[Behaviour, ...] = ()

@@ -261,7 +261,8 @@
         "data_classes.verification.v2_verification_services.V2VerificationServices.inventory",
         "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.inventory",
         "services.v2_artifact_writer.V2ArtifactWriter.__init__.inventory",
-        "data_classes.engineering.v2_leaf_run_services.V2LeafRunServices.inventory"
+        "data_classes.engineering.v2_leaf_run_services.V2LeafRunServices.inventory",
+        "data_classes.engineering.v2_package_test_services.V2PackageTestServices.inventory"
       ],
       "additional_consumers": [
         {
@@ -294,6 +295,10 @@
         },
         {
           "module": "controllers.v2_leaf_runner",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_package_tests",
           "receiver": "self.services.inventory"
         }
       ]
@@ -751,7 +756,7 @@
       "annotation_sites": [
         "services.v2_test_compiler.V2TestCompiler.__init__.catalog",
         "factories.composition.Composition.v2_symbols.catalog",
-        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.symbols"
+        "data_classes.engineering.v2_package_test_services.V2PackageTestServices.symbols"
       ],
       "additional_consumers": [
         {
@@ -759,7 +764,7 @@
           "receiver": "catalog"
         },
         {
-          "module": "controllers.v2_leaf_artifact_stages",
+          "module": "controllers.v2_package_tests",
           "receiver": "self.services.symbols"
         }
       ]
@@ -781,12 +786,12 @@
       "receiver": "compiler",
       "annotation_sites": [
         "factories.composition.Composition.compile_v2_tests.compiler",
-        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.tests"
+        "data_classes.engineering.v2_package_test_services.V2PackageTestServices.compiler"
       ],
       "additional_consumers": [
         {
-          "module": "controllers.v2_leaf_artifact_stages",
-          "receiver": "self.services.tests"
+          "module": "controllers.v2_package_tests",
+          "receiver": "self.services.compiler"
         }
       ]
     },
@@ -907,16 +912,21 @@
       "receiver": "self.services.reasoning",
       "annotation_sites": [
         "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.reasoning",
-        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.reasoning",
-        "controllers.v2_specificator.V2Specificator.__init__.reasoning"
+        "controllers.v2_specificator.V2Specificator.__init__.reasoning",
+        "data_classes.engineering.v2_package_test_services.V2PackageTestServices.reasoning",
+        "controllers.v2_package_review.V2PackageReview.__init__.reasoning"
       ],
       "additional_consumers": [
         {
-          "module": "controllers.v2_leaf_gate_stages",
+          "module": "controllers.v2_specificator",
+          "receiver": "self.reasoning"
+        },
+        {
+          "module": "controllers.v2_package_tests",
           "receiver": "self.services.reasoning"
         },
         {
-          "module": "controllers.v2_specificator",
+          "module": "controllers.v2_package_review",
           "receiver": "self.reasoning"
         }
       ]
@@ -927,9 +937,15 @@
       "consumer_module": "controllers.v2_leaf_artifact_stages",
       "receiver": "self.services.writer",
       "annotation_sites": [
-        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.writer"
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.writer",
+        "data_classes.engineering.v2_package_test_services.V2PackageTestServices.writer"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_package_tests",
+          "receiver": "self.services.writer"
+        }
+      ]
     },
     {
       "implementation": "controllers.v2_leaf_artifact_stages.V2LeafArtifactStages",
@@ -1008,6 +1024,26 @@
       "receiver": "planner",
       "annotation_sites": [
         "factories.composition.Composition.plan_v2_campaign.planner"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_package_tests.V2PackageTests",
+      "port": "interfaces.engineering.v2_package_tests_port.V2PackageTestsPort",
+      "consumer_module": "controllers.v2_leaf_artifact_stages",
+      "receiver": "self.services.package_tests",
+      "annotation_sites": [
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.package_tests"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_package_review.V2PackageReview",
+      "port": "interfaces.engineering.v2_package_review_port.V2PackageReviewPort",
+      "consumer_module": "controllers.v2_leaf_gate_stages",
+      "receiver": "self.services.package_review",
+      "annotation_sites": [
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.package_review"
       ],
       "additional_consumers": []
     }
@@ -1752,6 +1788,16 @@
     {
       "name": "data_classes.engineering.v2_campaign_plan_request.V2CampaignPlanRequest",
       "reason": "Immutable V2 campaign planning and operator authority record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_behaviour_tests.V2BehaviourTests",
+      "reason": "Immutable V2 behaviour evidence or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_package_test_services.V2PackageTestServices",
+      "reason": "Immutable V2 behaviour evidence or dependency record.",
       "methods": []
     }
   ]

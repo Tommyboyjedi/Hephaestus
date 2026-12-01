@@ -10,3 +10,4 @@ class V2ArtifactRequest:
     leaf: V2LeafRequest
     expected: Manifest
     kind: V2ArtifactKind
+    append_test: bool = False

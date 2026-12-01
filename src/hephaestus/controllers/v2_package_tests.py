@@ -1,0 +1,66 @@
+import hashlib
+import json
+from dataclasses import asdict, replace
+
+from hephaestus.data_classes.architecture.v2_symbol_request import V2SymbolRequest
+from hephaestus.data_classes.engineering.v2_artifact_request import V2ArtifactRequest
+from hephaestus.data_classes.engineering.v2_behaviour_tests import V2BehaviourTests
+from hephaestus.data_classes.engineering.v2_commission import V2Commission
+from hephaestus.data_classes.engineering.v2_leaf_context import V2LeafContext
+from hephaestus.data_classes.engineering.v2_leaf_step import V2LeafStep
+from hephaestus.data_classes.engineering.v2_package_test_services import V2PackageTestServices
+from hephaestus.data_classes.engineering.v2_rendered_tests import V2RenderedTests
+from hephaestus.data_classes.engineering.v2_test_decision import V2TestDecision
+from hephaestus.data_classes.engineering.v2_test_render_request import V2TestRenderRequest
+from hephaestus.enums.v2_artifact_kind import V2ArtifactKind
+from hephaestus.enums.v2_gate_outcome import V2GateOutcome
+from hephaestus.enums.v2_reasoning_kind import V2ReasoningKind
+from hephaestus.exceptions.engineering_error import EngineeringError
+
+
+class V2PackageTests:
+    def __init__(self, services: V2PackageTestServices) -> None:
+        self.services = services
+
+    def render(self, context: V2LeafContext) -> V2LeafStep:
+        request, design = context.request, context.design
+        before = self.services.inventory.scan(request.root)
+        if design is None or before.fingerprint != context.state.candidate or before.contains(request.test_path):
+            raise EngineeringError("V2 package tests require design and clean test target")
+        symbols = V2SymbolRequest(request.root, request.policy, (*request.existing_symbols, design.symbol),
+                                  (request.source_path,), request.import_root, before)
+        catalog = self.services.symbols.build(symbols)
+        facts = (("approved_symbols", json.dumps([asdict(symbol) for symbol in catalog])),
+                 ("approved_scaffold", design.deferred_scaffold.content or ""),
+                 ("implementation_absent", "true"))
+        groups: list[V2BehaviourTests] = []
+        rendered: V2RenderedTests | None = None
+        previous = ""
+        for behaviour in (request.behaviour, *request.related_behaviours):
+            decision = self.services.reasoning.decide(V2Commission(
+                V2ReasoningKind.TESTS, behaviour, facts, context.state.diagnostic))
+            if not isinstance(decision, V2TestDecision):
+                raise EngineeringError("V2 Tester returned a foreign decision")
+            if self.services.inventory.scan(request.root) != before:
+                raise EngineeringError("V2 package test candidate changed during commission")
+            rendered = self.services.compiler.compile(V2TestRenderRequest(
+                replace(symbols, source_manifest=before), request.baseline, behaviour.id, request.test_path,
+                decision.scenarios, request.require_find_spec, before))
+            content = rendered.file.content or ""
+            if not content.startswith(previous):
+                raise EngineeringError("V2 package compiler changed previously rendered methods")
+            fingerprint = hashlib.sha256(content[len(previous):].strip().encode()).hexdigest()
+            group = V2BehaviourTests(behaviour, rendered.selectors, fingerprint)
+            if group in context.rejected_oracles:
+                raise EngineeringError("V2 unchanged vetoed behaviour test cannot be resubmitted")
+            self.services.writer.apply(V2ArtifactRequest(request, before, V2ArtifactKind.TEST, bool(groups)),
+                                       rendered.file)
+            request.journal.record("v2-behaviour-tests", json.dumps(asdict(group)))
+            groups.append(group)
+            previous = content
+            before = self.services.inventory.scan(request.root)
+        if rendered is None:
+            raise EngineeringError("V2 package rendered no tests")
+        combined = replace(rendered, selectors=tuple(selector for group in groups for selector in group.selectors))
+        return V2LeafStep(replace(context, tests=combined, behaviour_tests=tuple(groups), latest_run=None),
+                          V2GateOutcome.PASS)

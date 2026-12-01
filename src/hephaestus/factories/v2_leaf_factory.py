@@ -7,6 +7,8 @@ from hephaestus.controllers.v2_leaf_artifact_stages import V2LeafArtifactStages
 from hephaestus.controllers.v2_leaf_dispatch import V2LeafDispatch
 from hephaestus.controllers.v2_leaf_gate_stages import V2LeafGateStages
 from hephaestus.controllers.v2_leaf_runner import V2LeafRunner
+from hephaestus.controllers.v2_package_review import V2PackageReview
+from hephaestus.controllers.v2_package_tests import V2PackageTests
 from hephaestus.controllers.v2_verification import V2Verification
 from hephaestus.data_classes.engineering.v2_leaf_artifact_services import V2LeafArtifactServices
 from hephaestus.data_classes.engineering.v2_leaf_factory_settings import V2LeafFactorySettings
@@ -15,6 +17,7 @@ from hephaestus.data_classes.engineering.v2_leaf_inputs import V2LeafInputs
 from hephaestus.data_classes.engineering.v2_leaf_request import V2LeafRequest
 from hephaestus.data_classes.engineering.v2_leaf_result import V2LeafResult
 from hephaestus.data_classes.engineering.v2_leaf_run_services import V2LeafRunServices
+from hephaestus.data_classes.engineering.v2_package_test_services import V2PackageTestServices
 from hephaestus.data_classes.engineering.v2_reasoning_settings import V2ReasoningSettings
 from hephaestus.data_classes.verification.v2_verification_services import V2VerificationServices
 from hephaestus.interfaces.engineering.v2_leaf_runner_port import V2LeafRunnerPort
@@ -41,13 +44,15 @@ class V2LeafFactory:
         registry, symbols = RegistryReader(), V2SymbolCatalog()
         reasoning = V2ReasoningGateway(V2ReasoningCodec(V2WireReader(limits)),
                                        V2ReasoningSettings(inputs.transport, request.journal, limits))
+        writer = V2ArtifactWriter(inventory)
+        package_tests = V2PackageTests(V2PackageTestServices(
+            inventory, reasoning, symbols, V2TestCompiler(symbols, V2TestBody()), writer))
         artifacts = V2LeafArtifactStages(V2LeafArtifactServices(
             inventory, registry, reasoning, V2DesignCompiler(registry, V2ProtocolShapeReader()),
-            symbols, V2TestCompiler(symbols, V2TestBody()), V2ImplementationCompiler(),
-            V2ArtifactWriter(inventory)))
+            package_tests, V2ImplementationCompiler(), writer))
         verification = V2Verification(V2VerificationServices(inputs.verifier, inventory, V2PytestReport(limits)))
         gates = V2LeafGateStages(V2LeafGateServices(
-            reasoning, verification, V2TestJudgment(), self.settings.syntax, self.settings.compliance))
+            V2PackageReview(reasoning), verification, V2TestJudgment(), self.settings.syntax, self.settings.compliance))
         recovery = V2RecoveryPolicy()
         runner: V2LeafRunnerPort = V2LeafRunner(V2LeafRunServices(
             inventory, CheckpointStore(inventory), V2LeafTransition(V2LeafRecovery(recovery)),
