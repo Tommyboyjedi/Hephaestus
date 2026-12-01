@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from hephaestus.data_classes.architecture.v2_composition_authority import V2CompositionAuthority
+
 
 @dataclass(frozen=True)
 class V2WorkTarget:
@@ -7,3 +9,10 @@ class V2WorkTarget:
 
     source_path: str
     test_path: str
+    composition: V2CompositionAuthority | None = None
+
+    @property
+    def source_paths(self) -> tuple[str, ...]:
+        if self.composition is None:
+            return (self.source_path,)
+        return (self.source_path, self.composition.protocol_path, self.composition.implementation_path)

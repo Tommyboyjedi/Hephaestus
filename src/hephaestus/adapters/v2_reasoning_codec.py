@@ -1,4 +1,6 @@
 from hephaestus.data_classes.architecture.v2_binding_choice import V2BindingChoice
+from hephaestus.data_classes.architecture.v2_composition_decision import V2CompositionDecision
+from hephaestus.data_classes.architecture.v2_composition_intent import V2CompositionIntent
 from hephaestus.data_classes.engineering.v2_behaviour_intent import V2BehaviourIntent
 from hephaestus.data_classes.engineering.v2_call_scenario import V2CallScenario
 from hephaestus.data_classes.engineering.v2_campaign_review import V2CampaignReview
@@ -35,6 +37,12 @@ class V2ReasoningCodec:
             complete, faithful, minimal, reason = self.reader.fields(value, ("complete", "faithful", "minimal", "reason"))
             return V2SpecificationReview(self.reader.boolean(complete), self.reader.boolean(faithful),
                                          self.reader.boolean(minimal), self.reader.text(reason))
+        if reply.kind == V2ReasoningKind.COMPOSITION_DESIGN:
+            binding, name, port, implementation, methods = self.reader.fields(
+                value, ("existing_implementation", "class_name", "protocol_name", "implementation_name", "method_names"))
+            return V2CompositionDecision(V2BindingChoice(self.reader.text(binding), self.reader.text(name)),
+                V2CompositionIntent(self.reader.text(port), self.reader.text(implementation),
+                                    tuple(self.reader.text(item) for item in self.reader.array(methods))))
         if reply.kind == V2ReasoningKind.DESIGN:
             binding, name = self.reader.fields(value, ("existing_implementation", "class_name"))
             return V2BindingChoice(self.reader.text(binding), self.reader.text(name))

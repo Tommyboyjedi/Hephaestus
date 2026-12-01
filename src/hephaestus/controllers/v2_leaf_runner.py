@@ -50,8 +50,8 @@ class V2LeafRunner:
                 or any(not re.fullmatch(r"BH-[0-9]+(?:\.[0-9]+)*", item.id)
                        or not all((item.given.strip(), item.when.strip(), item.then.strip(), item.request_excerpt.strip()))
                        for item in behaviours)
-                or request.source_path == request.test_path
-                or any((root / request.policy.safe_path(path)).exists() for path in (request.source_path, request.test_path))):
+                or len(set((*request.source_paths, request.test_path))) != len(request.source_paths) + 1
+                or any((root / request.policy.safe_path(path)).exists() for path in (*request.source_paths, request.test_path))):
             raise EngineeringError("V2 requires a grounded leaf and absent distinct target paths")
 
     def _loop(self, context: V2LeafContext, baseline: Checkpoint) -> V2LeafResult:
@@ -77,7 +77,7 @@ class V2LeafRunner:
             events.append(event)
             failed = context.failed_sources
             if state.phase == V2LeafPhase.GREEN and step.outcome == V2GateOutcome.REJECT:
-                digest = self.services.inventory.scan(request.root).get(request.source_path)
+                digest = self.services.inventory.scan(request.root).get(request.implementation_path)
                 if digest is None:
                     raise EngineeringError("V2 rejected implementation lacks source evidence")
                 failed = (*failed, digest)
@@ -103,7 +103,7 @@ class V2LeafRunner:
     def _observe(self, context: V2LeafContext, step: V2LeafStep) -> V2GateEvent:
         request, state = context.request, context.state
         after = self.services.inventory.scan(request.root)
-        frozen = Manifest(tuple(item for item in after.entries if item.path != request.source_path))
+        frozen = Manifest(tuple(item for item in after.entries if item.path != request.implementation_path))
         observation = request.journal.record("v2-observation", json.dumps({
             "phase": state.phase, "outcome": step.outcome, "detail": step.evidence,
             "diagnostic": step.diagnostic, "candidate": after.fingerprint}))

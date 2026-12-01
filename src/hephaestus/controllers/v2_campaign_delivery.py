@@ -32,7 +32,8 @@ class V2CampaignDelivery:
             leaf = V2LeafRequest(request.root, journal, request.policy, current, behaviours[0],
                                  request.package_root, request.import_root, package.target.source_path,
                                  package.target.test_path, request.existing_symbols, request.require_find_spec,
-                                 behaviours[1:], json.dumps(asdict(context.plan.specification)))
+                                 behaviours[1:], json.dumps(asdict(context.plan.specification)),
+                                 composition=package.target.composition)
             result = self.services.factory.run(leaf, self.services.inputs)
             if result.state.phase == V2LeafPhase.SUBDIVISION_REQUIRED and len(package.behaviours) == 1:
                 result = self._recover(package, V2SubdivisionRequest(leaf, package.behaviours[0], result))
@@ -48,7 +49,7 @@ class V2CampaignDelivery:
                     or result.state.baseline != current.fingerprint):
                 raise EngineeringError("V2 package result does not match commissioned behaviour or manifest")
             retained = Manifest(tuple(item for item in current.entries if item.path != "architecture.json"))
-            allowed = {package.target.source_path, package.target.test_path}
+            allowed = {*package.target.source_paths, package.target.test_path}
             added = {item.path for item in after.entries if not current.contains(item.path)}
             if not after.includes(retained) or added != allowed:
                 raise EngineeringError("V2 package changed previous delivery or exceeded authority")

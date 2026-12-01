@@ -79,6 +79,6 @@ class V2Campaign:
                 or (root / ".git").exists() or self.services.inventory.scan(root) != request.baseline):
             raise EngineeringError("V2 campaign requires a pinned disposable candidate and fresh external journal")
         for target in request.targets:
-            for name in (target.source_path, target.test_path):
+            for name in (*target.source_paths, target.test_path):
                 if (root / request.policy.safe_path(name)).exists():
                     raise EngineeringError("V2 campaign supports only absent new-class target pairs")

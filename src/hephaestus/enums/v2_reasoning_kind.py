@@ -5,6 +5,7 @@ class V2ReasoningKind(StrEnum):
     SPECIFICATION = "specification"
     SPECIFICATION_REVIEW = "specification_review"
     DESIGN = "design"
+    COMPOSITION_DESIGN = "composition_design"
     TESTS = "tests"
     IMPLEMENTATION = "implementation"
     ORACLE = "oracle"

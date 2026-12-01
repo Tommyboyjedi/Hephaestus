@@ -18,7 +18,10 @@ class V2ArtifactWriter:
         leaf, policy = request.leaf, request.leaf.policy
         relative = policy.safe_path(change.path)
         allowed = {V2ArtifactKind.REGISTRY: "architecture.json",
-                   V2ArtifactKind.TEST: leaf.test_path, V2ArtifactKind.SOURCE: leaf.source_path}
+                   V2ArtifactKind.TEST: leaf.test_path, V2ArtifactKind.SOURCE: leaf.implementation_path}
+        composition = leaf.composition
+        if composition is not None and change.path in (leaf.source_path, composition.protocol_path):
+            allowed[V2ArtifactKind.COMPOSITION] = change.path
         if (allowed.get(request.kind) != change.path or change.content is None
                 or (request.append_test and request.kind != V2ArtifactKind.TEST)
                 or (request.replace_source and request.kind != V2ArtifactKind.SOURCE)

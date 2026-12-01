@@ -2003,7 +2003,10 @@
     {
       "name": "data_classes.engineering.v2_leaf_request.V2LeafRequest",
       "reason": "Immutable V2 leaf authority, commission or semantic decision record.",
-      "methods": []
+      "methods": [
+        "source_paths",
+        "implementation_path"
+      ]
     },
     {
       "name": "data_classes.engineering.v2_artifact_request.V2ArtifactRequest",
@@ -2088,7 +2091,9 @@
     {
       "name": "data_classes.engineering.v2_work_target.V2WorkTarget",
       "reason": "Immutable V2 campaign planning and operator authority record.",
-      "methods": []
+      "methods": [
+        "source_paths"
+      ]
     },
     {
       "name": "data_classes.engineering.v2_work_assignment.V2WorkAssignment",
@@ -2223,6 +2228,16 @@
     {
       "name": "data_classes.architecture.v2_design_services.V2DesignServices",
       "reason": "Immutable V2 composition authority, semantic intent or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_composition_authority.V2CompositionAuthority",
+      "reason": "Immutable V2 composition authority or typed semantic decision.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_composition_decision.V2CompositionDecision",
+      "reason": "Immutable V2 composition authority or typed semantic decision.",
       "methods": []
     }
   ]

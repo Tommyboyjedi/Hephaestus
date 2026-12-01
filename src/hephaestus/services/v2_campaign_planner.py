@@ -17,7 +17,7 @@ class V2CampaignPlanner:
         targets = request.targets
         if not targets or len(targets) > request.policy.limits.behaviour_steps:
             raise EngineeringError("V2 campaign requires bounded approved targets")
-        paths = tuple(path for target in targets for path in (target.source_path, target.test_path))
+        paths = tuple(path for target in targets for path in (*target.source_paths, target.test_path))
         if len(set(paths)) != len(paths):
             raise EngineeringError("V2 work targets must have distinct artifact paths")
         for target in targets:
@@ -39,6 +39,10 @@ class V2CampaignPlanner:
                 or not policy.matches(target.test_path, policy.tests)
                 or policy.is_protected(target.source_path) or policy.is_protected(target.test_path)):
             raise EngineeringError("V2 campaign target exceeds approved artifact authority")
+        for name in target.source_paths[1:]:
+            path = policy.safe_path(name)
+            if path.suffix != ".py" or not policy.matches(name, policy.source) or policy.is_protected(name):
+                raise EngineeringError("V2 composition target exceeds approved artifact authority")
         if test.name != "test_" + source.name or self._ancestor(source, test):
             raise EngineeringError("V2 campaign test target must mirror source module identity")
 
