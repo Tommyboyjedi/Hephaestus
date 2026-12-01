@@ -746,6 +746,16 @@
         "factories.composition.Composition.compile_v2_design.compiler"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_implementation_compiler.V2ImplementationCompiler",
+      "port": "interfaces.engineering.v2_implementation_compiler_port.V2ImplementationCompilerPort",
+      "consumer_module": "factories.composition",
+      "receiver": "compiler",
+      "annotation_sites": [
+        "factories.composition.Composition.compile_v2_implementation.compiler"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -1288,6 +1298,16 @@
     {
       "name": "data_classes.architecture.v2_protocol_shape.V2ProtocolShape",
       "reason": "Immutable V2 design choice, evidence or artifact record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_method_logic.V2MethodLogic",
+      "reason": "Immutable V2 method logic and implementation commission records.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_implementation_request.V2ImplementationRequest",
+      "reason": "Immutable V2 method logic and implementation commission records.",
       "methods": []
     }
   ]

@@ -37,17 +37,20 @@ from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.engineering.recovery_services import RecoveryServices
 from hephaestus.data_classes.engineering.step_services import StepServices
 from hephaestus.data_classes.engineering.team_services import TeamServices
+from hephaestus.data_classes.engineering.v2_implementation_request import V2ImplementationRequest
 from hephaestus.data_classes.engineering.v2_leaf_replay_request import V2LeafReplayRequest
 from hephaestus.data_classes.engineering.v2_leaf_state import V2LeafState
 from hephaestus.data_classes.engineering.v2_rendered_tests import V2RenderedTests
 from hephaestus.data_classes.engineering.v2_test_render_request import V2TestRenderRequest
 from hephaestus.data_classes.engineering.workflow_services import WorkflowServices
 from hephaestus.data_classes.engineering.workspace_settings import WorkspaceSettings
+from hephaestus.data_classes.reports.file_change import FileChange
 from hephaestus.data_classes.repository.context_settings import ContextSettings
 from hephaestus.entrypoints.cli import Cli
 from hephaestus.interfaces.engineering.agent import Agent
 from hephaestus.interfaces.engineering.cli_port import CliPort
 from hephaestus.interfaces.engineering.v2_design_compiler_port import V2DesignCompilerPort
+from hephaestus.interfaces.engineering.v2_implementation_compiler_port import V2ImplementationCompilerPort
 from hephaestus.interfaces.engineering.v2_leaf_replay_port import V2LeafReplayPort
 from hephaestus.interfaces.engineering.v2_symbol_catalog_port import V2SymbolCatalogPort
 from hephaestus.interfaces.engineering.v2_test_compiler_port import V2TestCompilerPort
@@ -75,6 +78,7 @@ from hephaestus.services.review_facts import ReviewFacts
 from hephaestus.services.role_authority import RoleAuthority
 from hephaestus.services.role_reports import RoleReports
 from hephaestus.services.v2_design_compiler import V2DesignCompiler
+from hephaestus.services.v2_implementation_compiler import V2ImplementationCompiler
 from hephaestus.services.v2_leaf_recovery import V2LeafRecovery
 from hephaestus.services.v2_leaf_transition import V2LeafTransition
 from hephaestus.services.v2_protocol_shape_reader import V2ProtocolShapeReader
@@ -144,6 +148,10 @@ class Composition:
 
     def compile_v2_design(self, request: V2DesignRequest) -> V2DesignArtifacts:
         compiler: V2DesignCompilerPort = V2DesignCompiler(RegistryReader(), V2ProtocolShapeReader())
+        return compiler.compile(request)
+
+    def compile_v2_implementation(self, request: V2ImplementationRequest) -> FileChange:
+        compiler: V2ImplementationCompilerPort = V2ImplementationCompiler()
         return compiler.compile(request)
 
     def v2_symbols(self, request: V2SymbolRequest) -> tuple[V2Symbol, ...]:
