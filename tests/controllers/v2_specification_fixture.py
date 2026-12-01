@@ -20,11 +20,11 @@ class V2SpecificationFixture:
             {"given": "Empty text", "when": "Format text", "then": "Return empty string",
              "requirements": ["REQ-002"]},
             {"given": "Report and either formatter", "when": "Render text", "then": "Use the same abstraction",
-             "requirements": ["REQ-002", "REQ-003"]},
+             "requirements": ["REQ-002"]},
         ]
-        constraints, context = ["REQ-002", "REQ-003", "REQ-004"], ["REQ-001"]
+        constraints, context = ["REQ-002", "REQ-003"], ["REQ-001"]
         if self.mode == "missing":
-            constraints.remove("REQ-004")
+            constraints.remove("REQ-003")
         if self.mode == "foreign":
             behaviours[0]["requirements"] = ["REQ-999"]
         if self.mode == "duplicate":

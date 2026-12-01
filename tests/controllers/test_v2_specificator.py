@@ -25,7 +25,8 @@ class TestV2Specificator:
         assert all(request.task[span.start:span.end] == span.text for span in specification.spans)
         assert "".join("".join(span.text.split()) for span in specification.spans) == "".join(request.task.split())
         assert specification.behaviours[0].behaviour.request_excerpt == specification.spans[1].text
-        assert specification.behaviours[2].requirements == ("REQ-002", "REQ-003")
+        assert len(specification.spans) == 3
+        assert specification.behaviours[2].requirements == ("REQ-002",)
         assert [item.kind for item in provider.calls] == [
             V2ReasoningKind.SPECIFICATION, V2ReasoningKind.SPECIFICATION_REVIEW]
         assert all(item.behaviour is None for item in provider.calls)

@@ -9,7 +9,9 @@ from hephaestus.data_classes.engineering.v2_specification_review import V2Specif
 from hephaestus.enums.v2_reasoning_kind import V2ReasoningKind
 from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.interfaces.engineering.v2_reasoning_port import V2ReasoningPort
-from hephaestus.interfaces.engineering.v2_specification_builder_port import V2SpecificationBuilderPort
+from hephaestus.interfaces.engineering.v2_specification_builder_port import (
+    V2SpecificationBuilderPort,
+)
 
 
 class V2Specificator:
