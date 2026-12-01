@@ -22,6 +22,7 @@ from hephaestus.controllers.repository_intake import RepositoryIntake
 from hephaestus.controllers.role_invocation import RoleInvocation
 from hephaestus.controllers.step_delivery import StepDelivery
 from hephaestus.controllers.v2_leaf_replay import V2LeafReplay
+from hephaestus.controllers.v2_verification import V2Verification
 from hephaestus.controllers.workflow import Workflow
 from hephaestus.data_classes.architecture.audit_services import AuditServices
 from hephaestus.data_classes.architecture.syntax_services import SyntaxServices
@@ -46,6 +47,11 @@ from hephaestus.data_classes.engineering.workflow_services import WorkflowServic
 from hephaestus.data_classes.engineering.workspace_settings import WorkspaceSettings
 from hephaestus.data_classes.reports.file_change import FileChange
 from hephaestus.data_classes.repository.context_settings import ContextSettings
+from hephaestus.data_classes.verification.v2_test_expectation import V2TestExpectation
+from hephaestus.data_classes.verification.v2_test_run import V2TestRun
+from hephaestus.data_classes.verification.v2_test_verdict import V2TestVerdict
+from hephaestus.data_classes.verification.v2_verification_request import V2VerificationRequest
+from hephaestus.data_classes.verification.v2_verification_services import V2VerificationServices
 from hephaestus.entrypoints.cli import Cli
 from hephaestus.interfaces.engineering.agent import Agent
 from hephaestus.interfaces.engineering.cli_port import CliPort
@@ -65,6 +71,8 @@ from hephaestus.interfaces.validation.contract_inspection_port import ContractIn
 from hephaestus.interfaces.validation.quality_plan_port import QualityPlanPort
 from hephaestus.interfaces.validation.repository_compliance_port import RepositoryCompliancePort
 from hephaestus.interfaces.validation.syntax_port import SyntaxPort
+from hephaestus.interfaces.verification.v2_test_judgment_port import V2TestJudgmentPort
+from hephaestus.interfaces.verification.v2_verification_port import V2VerificationPort
 from hephaestus.interfaces.verification.verifier import Verifier
 from hephaestus.repositories.git_repository import GitRepository
 from hephaestus.services.behaviour_traceability import BehaviourTraceability
@@ -84,9 +92,11 @@ from hephaestus.services.v2_implementation_compiler import V2ImplementationCompi
 from hephaestus.services.v2_leaf_recovery import V2LeafRecovery
 from hephaestus.services.v2_leaf_transition import V2LeafTransition
 from hephaestus.services.v2_protocol_shape_reader import V2ProtocolShapeReader
+from hephaestus.services.v2_pytest_report import V2PytestReport
 from hephaestus.services.v2_symbol_catalog import V2SymbolCatalog
 from hephaestus.services.v2_test_body import V2TestBody
 from hephaestus.services.v2_test_compiler import V2TestCompiler
+from hephaestus.services.v2_test_judgment import V2TestJudgment
 from hephaestus.services.veto_ledger import VetoLedger
 from hephaestus.services.workspace import Workspace
 from hephaestus.validators.architecture_audit import ArchitectureAudit
@@ -163,6 +173,15 @@ class Composition:
     def compile_v2_tests(self, request: V2TestRenderRequest) -> V2RenderedTests:
         compiler: V2TestCompilerPort = V2TestCompiler(V2SymbolCatalog(), V2TestBody())
         return compiler.compile(request)
+
+    def verify_v2_tests(self, request: V2VerificationRequest, verifier: Verifier) -> V2TestRun:
+        verification: V2VerificationPort = V2Verification(V2VerificationServices(
+            verifier, self.inventory, V2PytestReport(self.limits)))
+        return verification.pytest(request)
+
+    def assess_v2_tests(self, run: V2TestRun, expectation: V2TestExpectation) -> V2TestVerdict:
+        judgment: V2TestJudgmentPort = V2TestJudgment()
+        return judgment.assess(run, expectation)
 
     def quality_commands(self, root: Path) -> tuple[tuple[str, ...], ...]:
         plan: QualityPlanPort = QualityPlan(VerificationRequirements())

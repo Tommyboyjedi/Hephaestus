@@ -16,9 +16,15 @@
       "consumer_module": "controllers.engineering_team",
       "receiver": "self.services.verifier",
       "annotation_sites": [
-        "data_classes.engineering.team_services.TeamServices.verifier"
+        "data_classes.engineering.team_services.TeamServices.verifier",
+        "data_classes.verification.v2_verification_services.V2VerificationServices.verifier"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_verification",
+          "receiver": "self.services.verifier"
+        }
+      ]
     },
     {
       "implementation": "adapters.subprocess_runner.SubprocessRunner",
@@ -251,7 +257,8 @@
         "data_classes.repository.context_settings.ContextSettings.inventory",
         "data_classes.engineering.invocation_services.InvocationServices.inventory",
         "services.checkpoint_store.CheckpointStore.__init__.inventory",
-        "services.veto_ledger.VetoLedger.__init__.inventory"
+        "services.veto_ledger.VetoLedger.__init__.inventory",
+        "data_classes.verification.v2_verification_services.V2VerificationServices.inventory"
       ],
       "additional_consumers": [
         {
@@ -269,6 +276,10 @@
         {
           "module": "services.veto_ledger",
           "receiver": "self.inventory"
+        },
+        {
+          "module": "controllers.v2_verification",
+          "receiver": "self.services.inventory"
         }
       ]
     },
@@ -754,6 +765,36 @@
       "receiver": "compiler",
       "annotation_sites": [
         "factories.composition.Composition.compile_v2_implementation.compiler"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_pytest_report.V2PytestReport",
+      "port": "interfaces.verification.v2_pytest_report_port.V2PytestReportPort",
+      "consumer_module": "controllers.v2_verification",
+      "receiver": "self.services.reports",
+      "annotation_sites": [
+        "data_classes.verification.v2_verification_services.V2VerificationServices.reports"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_verification.V2Verification",
+      "port": "interfaces.verification.v2_verification_port.V2VerificationPort",
+      "consumer_module": "factories.composition",
+      "receiver": "verification",
+      "annotation_sites": [
+        "factories.composition.Composition.verify_v2_tests.verification"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_test_judgment.V2TestJudgment",
+      "port": "interfaces.verification.v2_test_judgment_port.V2TestJudgmentPort",
+      "consumer_module": "factories.composition",
+      "receiver": "judgment",
+      "annotation_sites": [
+        "factories.composition.Composition.assess_v2_tests.judgment"
       ],
       "additional_consumers": []
     }
@@ -1308,6 +1349,36 @@
     {
       "name": "data_classes.engineering.v2_implementation_request.V2ImplementationRequest",
       "reason": "Immutable V2 method logic and implementation commission records.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_test_case_evidence.V2TestCaseEvidence",
+      "reason": "Immutable V2 structured test evidence and verification boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_test_run.V2TestRun",
+      "reason": "Immutable V2 structured test evidence and verification boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_test_expectation.V2TestExpectation",
+      "reason": "Immutable V2 structured test evidence and verification boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_test_verdict.V2TestVerdict",
+      "reason": "Immutable V2 structured test evidence and verification boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_verification_request.V2VerificationRequest",
+      "reason": "Immutable V2 structured test evidence and verification boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_verification_services.V2VerificationServices",
+      "reason": "Immutable V2 structured test evidence and verification boundary record.",
       "methods": []
     }
   ]
