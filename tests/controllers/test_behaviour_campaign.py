@@ -27,6 +27,7 @@ class TestBehaviourCampaign:
         ("source_exhausted", "blocked"),
         ("oracle_repair", "accepted"),
         ("oracle_exhausted", "blocked"),
+        ("oracle_wire_exhausted", "blocked"),
         ("test_dispute", "accepted"),
         ("dispute_unsupported", "blocked"),
         ("qualified_contract", "accepted"),
@@ -71,6 +72,11 @@ class TestBehaviourCampaign:
             assert identifiers == ["BH-001"]
             assert (output / "candidate/tests/services/test_lower_formatter.py").read_bytes() == (
                 output / "BH-002-baseline/tests/services/test_lower_formatter.py").read_bytes()
+        if mode == "oracle_wire_exhausted":
+            assert agent.calls.count(("reviewer", "oracle_review", "BH-001")) == 2
+            assert not any(call[0] == "developer" or call[1] == "behaviour_split" for call in agent.calls)
+            assert not (output / "candidate/tests/services/test_lower_formatter.py").exists()
+            assert not identifiers
         if mode == "implementation":
             assert agent.calls.count(("developer", "source_functional", "BH-001")) == 2
             assert not list(output.glob("*-behaviour-subdivided.json"))

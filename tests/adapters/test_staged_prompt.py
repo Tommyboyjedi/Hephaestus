@@ -39,3 +39,12 @@ class TestStagedPrompt:
         prompt = PromptRenderer(PromptText()).system_prompt(Role.REVIEWER, "final_review")
         assert "MANDATORY ENGINEERING CHECKLIST" in prompt
         assert "ENG-001" in prompt and "ENG-022" in prompt
+
+    def test_functional_and_dispute_schemas_are_separate(self) -> None:
+        renderer = PromptRenderer(PromptText())
+        functional = renderer.system_prompt(Role.TESTER, "test_functional")
+        repair = renderer.system_prompt(Role.TESTER, "test_dispute_repair")
+        oracle = renderer.system_prompt(Role.REVIEWER, "oracle_review")
+        assert '{"tests":' in functional and '"trace":' not in functional
+        assert '"trace":' in repair and '{"tests":' not in repair
+        assert '"correct_expectations":true' in oracle and '"findings":' not in oracle

@@ -22,6 +22,8 @@ class CampaignOracle:
         facts = raw["oracle_facts"]
         assert facts["red_gate"]["accepted"] and facts["selected_test_source"][0][0] == selector
         assert facts["red_gate"]["assessment"]["structured"]
+        if mode == "oracle_wire_exhausted" and identifier == "BH-001":
+            return TestAssessment("fail", ("Legacy report schema",), "wrong wire contract")
         if mode == "refactored_oracle_veto" and identifier == "BH-001" and count == 2:
             assert raw["oracle_assessment"] is None
             return OracleDecision(False, True, True, selector + ": Refactored oracle rejected")

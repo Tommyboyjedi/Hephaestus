@@ -42,7 +42,8 @@ class FunctionalPreparation:
             request.workspace.assert_frozen(Manifest(tuple(
                 item for item in checkpoint.manifest.entries if item.path not in paths)))
             candidate = replace(request, context=replace(request.context, test_selectors=selectors,
-                report_correction="", prior_rejections=0, rejected_tests=None, oracle_assessment=None))
+                report_correction="", prior_rejections=0, rejected_tests=None, oracle_assessment=None,
+                oracle_facts=None))
             check = self.services.functional.red(candidate, tests)
             kind = FailureKind.MECHANICAL if check.diagnostic else FailureKind.TEST_ARTIFACT
             if not check.diagnostic:

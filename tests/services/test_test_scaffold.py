@@ -88,3 +88,18 @@ class TestTestScaffold:
         method = cls.body[0]
         assert isinstance(method, ast.FunctionDef)
         assert ast.dump(ast.Module(body=method.body, type_ignores=[])) == ast.dump(ast.parse(body))
+
+    @pytest.mark.parametrize("body", [
+        "import importlib.util\nspec = importlib.util.spec_from_file_location('x', 'x.py', loader=None)\nassert spec",
+        "from importlib.util import module_from_spec as make\nassert make(None)",
+        "assert __import__('os')",
+    ])
+    def test_dynamic_loading_rejected_before_application(self, tmp_path: Path, body: str) -> None:
+        request = FocusedRequestFixture().request(tmp_path, EngineeringLimits())
+        request = replace(request, evidence=replace(request.evidence, phase="test_functional",
+            approved_source_paths=("src/demo/data_classes/next_value.py",)))
+        before = request.workspace.current_manifest()
+        proposal = TestScaffold().assemble(request, FunctionalLogic((LogicCase("loader", body),)))
+        with pytest.raises(EngineeringError, match="Unsupported dynamic module loading"):
+            FocusedTests().apply(request, proposal)
+        assert request.workspace.current_manifest() == before
