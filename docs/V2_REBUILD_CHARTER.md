@@ -495,3 +495,18 @@ Later provisional test-body repairs retain the exact canonicalized import/guard 
 The normal full Ruff gate remains in effect; dedicated tests run Ruff on the actual generated
 multi-import artifact and inject assertion/file/tool failures. No lint suppression or policy
 weakening is permitted.
+
+### Slice 15 stable prospective import classification
+
+CI at ca9e9c0 passed 556 tests, including the direct import normalization regression,
+but three shared-package cases still blocked after implementation on I001. The new
+source file can change Ruff's import classification after the tests are frozen. The
+compiler now places verified existing imports before the absence guard, then emits each
+prospective import immediately after its own controller-generated guard. The guard
+separates the prospective import from the ordinary import block, so classification
+changes cannot cause mixed import grouping to change at green. Existing import sorting
+remains deterministic and the I001 normalization stage remains constrained. The actual
+Ruff regression now checks the same immutable test bytes both before and after adding
+the new implementation, with full repository lint after source creation. The compiler
+regression verifies the guard/import ordering. No original task, gate, frozen-test
+policy or acceptance expectation is weakened. Exact-head CI is required to confirm.

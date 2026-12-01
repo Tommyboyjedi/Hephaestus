@@ -55,7 +55,7 @@ class TestV2PackageRunner:
         assert result.state.phase == (V2LeafPhase.BLOCKED if mode == "final_veto" else V2LeafPhase.VERIFIED), result.state.diagnostic
         assert result.verified_behaviours == (() if mode == "final_veto" else ids)
         final_reviews = [item for item in provider.calls if item.kind == V2ReasoningKind.FINAL_REVIEW]
-        assert tuple(item.behaviour.id for item in final_reviews if item.behaviour is not None) == ids
+        assert tuple(item.behaviour.id for item in final_reviews if item.behaviour is not None) == ids, result.state.diagnostic
         oracle = [item for item in provider.calls if item.kind == V2ReasoningKind.ORACLE]
         assert len(oracle) == (5 if mode == "repair" else 3)
         records = [json.loads(path.read_text()) for path in

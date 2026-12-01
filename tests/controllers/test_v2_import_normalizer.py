@@ -61,6 +61,13 @@ class TestV2ImportNormalizer:
         result = verifier.execute((*requirements.lint[:-1], "./" + leaf.test_path), leaf.root)
         assert result.code == 0, result.output
         assert list(leaf.journal.root.glob("*-v2-import-normalization.json"))
+        # The prospective module must not change the import classification of frozen tests.
+        frozen = (leaf.root / leaf.test_path).read_bytes()
+        (leaf.root / leaf.source_path).write_text(
+            "class LowerFormatter:\n    def format(self, value: str) -> str:\n        return value.lower()\n")
+        result = verifier.execute(requirements.lint, leaf.root)
+        assert result.code == 0, result.output
+        assert (leaf.root / leaf.test_path).read_bytes() == frozen
 
     @pytest.mark.parametrize("defect", ["assertion", "foreign", "failed"])
     def test_rejects_non_import_mutations(self, tmp_path: Path, defect: str) -> None:

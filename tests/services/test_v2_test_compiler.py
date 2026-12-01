@@ -1,3 +1,4 @@
+import ast
 import subprocess
 import sys
 from dataclasses import replace
@@ -25,6 +26,18 @@ class TestV2TestCompiler:
         assert "_v2_find_spec('src.demo.services.lower_formatter') is not None" in result.file.content
         assert "from src.demo.services.lower_formatter import LowerFormatter" in result.file.content
         assert "module_from_spec" not in result.file.content
+        tree = ast.parse(result.file.content)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.FunctionDef):
+                imports = [(index, statement) for index, statement in enumerate(node.body)
+                           if isinstance(statement, ast.ImportFrom)]
+                prospective = next(index for index, statement in imports
+                                   if statement.module == "src.demo.services.lower_formatter")
+                guard = node.body[prospective - 1]
+                assert isinstance(guard, ast.Assert)
+                assert "_v2_find_spec" in ast.unparse(guard)
+                assert all(index < prospective - 1 for index, statement in imports
+                           if statement.module != "src.demo.services.lower_formatter")
         assert result.selectors == (
             request.target + "::TestLowerFormatter::test_bh_001",
             request.target + "::TestLowerFormatter::test_bh_001_02",

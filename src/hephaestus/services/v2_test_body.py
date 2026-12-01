@@ -20,9 +20,8 @@ class V2TestBody:
             body = self._call(scenario, symbols[0])
         else:
             body = self._logic(scenario.body, symbols)
-        guards = self._guards(symbols, request.require_find_spec)
-        imports = tuple(sorted(f"from {symbol.module} import {symbol.name}" for symbol in symbols))
-        return "\n".join((*guards, *imports, "", body))
+        bindings = self._bindings(symbols, request.require_find_spec)
+        return "\n".join((*bindings, "", body))
 
     def _resolve(self, catalog: tuple[V2Symbol, ...], ids: tuple[str, ...]) -> tuple[V2Symbol, ...]:
         index = {symbol.id: symbol for symbol in catalog}
@@ -73,12 +72,17 @@ class V2TestBody:
                         "spec_from_loader", "spec_from_file_location", "exec_module", "load_module",
                         "SourceFileLoader", "SourcelessFileLoader", "run_path", "run_module"}
 
-    def _guards(self, symbols: tuple[V2Symbol, ...], find_spec: bool) -> tuple[str, ...]:
+    def _bindings(self, symbols: tuple[V2Symbol, ...], find_spec: bool) -> tuple[str, ...]:
+        existing = tuple(sorted(f"from {symbol.module} import {symbol.name}" for symbol in symbols
+                                if not symbol.prospective))
         missing = tuple(symbol for symbol in symbols if symbol.prospective)
         if not missing:
-            return ()
-        if find_spec:
-            return ("from importlib.util import find_spec as _v2_find_spec", *(
-                f"assert _v2_find_spec({symbol.module!r}) is not None" for symbol in missing))
-        return ("from pathlib import Path as _v2_path", *(
-            f"assert _v2_path({symbol.path!r}).is_file()" for symbol in missing))
+            return existing
+        helper = ("from importlib.util import find_spec as _v2_find_spec" if find_spec else
+                  "from pathlib import Path as _v2_path")
+        bindings = [helper, "", *existing, ""] if existing else [helper]
+        for symbol in missing:
+            guard = (f"assert _v2_find_spec({symbol.module!r}) is not None" if find_spec else
+                     f"assert _v2_path({symbol.path!r}).is_file()")
+            bindings.extend((guard, f"from {symbol.module} import {symbol.name}"))
+        return tuple(bindings)
