@@ -1,0 +1,153 @@
+# Hephaestus V2 — deterministic engineering framework
+
+Status: approved architectural direction, implementation and qualification pending.
+This is the governing rebuild charter, not a statement that the V2 runtime exists.
+Supersedes the autonomous artifact-producing role architecture for the V2 delivery path.
+PR #6 is a failed live qualification experiment, not an accepted implementation.
+
+## 1. Decision
+
+Hephaestus owns the engineering lifecycle. A reasoning provider answers a bounded,
+typed question only when the framework cannot resolve it programmatically.
+A provider never controls workflow transitions, file writes, paths, acceptance,
+verification commands, trace identifiers, registry serialization or retry policy.
+An LLM can propose novel logic and design, but its proposal is not an authoritative artifact.
+Deterministic means identical validated inputs, policy and reasoning decisions yield
+identical framework actions; it does not mean model inference is deterministic.
+
+Keep the five distinct reasoning responsibilities (Specificator, Architect, Tester,
+Developer, Reviewer), with independently commissioned contexts and criteria.
+Retain one configured inference model via RackAI Shared Bridge (Maxi-Brain); no new model,
+host, scheduler, agent or external paid dependency. PI is an adapter, not the architecture.
+All GPU operations remain behind RackAI. No direct writes or tools for reasoning providers.
+
+## 2. Evidence motivating the rebuild
+
+PR #6 final tested revision: 0ab4daa98b1afad9faf307874305f802b8345e52.
+524 tests passed at 93.20% branch-inclusive coverage, but three fresh live campaigns
+all blocked at test design. All five parseable Tester submissions used prohibited
+dynamic module loading; one further submission was malformed JSON. No live Developer
+commission, completed behaviour or accepted manifest resulted in these three runs.
+Across the three latest sets of three runs (491e33e, 48f519e, 0ab4daa), no accepted
+campaign or Developer commission occurred. Earlier scaffolding improvements enabled
+three structured red checks, but the Reviewer then blocked. Prompt refinement
+alone did not solve delivery mechanics. Preserve the PR, its branch and its evidence.
+See https://github.com/Tommyboyjedi/Hephaestus/pull/6#issuecomment-7306168145.
+
+## 3. Responsibility and authority
+
+| Capability | Deterministic framework | Reasoning service |
+| --- | --- | --- |
+| Requirements | Pin task, exact request spans, IDs, hierarchy, coverage and scope | Interpret intent, identify ambiguity, propose minimal observable behaviours |
+| Architecture | Inventory existing symbols and contracts; validate references; render registry, interfaces, signatures, scaffolds | Select patterns, dependencies, responsibilities and design intent |
+| Tests | Bind approved symbols, render imports, guards, test identities and code; execute trusted tests | Select discriminating scenarios, expectations and complex test logic |
+| Implementation | Render approved class/module structure; validate edits; apply typed changes | Supply nontrivial business logic and novel implementation decisions |
+| Review | Supply actual candidate/test source, results and objective policy findings; bind verdict and evidence | Independently assess semantic adequacy, correctness and remaining design risks |
+| Delivery | Checkpoints, budgets, retry classification, state transitions, acceptance and audit | Explain genuine uncertainty or propose smaller behaviours when commissioned |
+
+Use typed Protocol boundaries, immutable dataclasses, dependency injection and composition.
+Providers may be rules, humans or LLMs under identical contracts; only Maxi-Brain is
+authorized for the current live model qualification. Avoid making a second LLM call
+for a deterministic answer. Preserve independent Reviewer vetoes; a green suite is
+necessary but insufficient. Do not equate role separation on one model with statistically
+independent judgments.
+
+## 4. Contracts and artifact construction
+
+Each reasoning commission has one purpose, bounded relevant evidence, a strict typed
+answer, an explicit failure/ambiguity result, and a deterministic validation boundary.
+Use task-specific contracts rather than an unrestricted generic agent envelope.
+Only the framework allocates stable identifiers and binds provenance. Model input never
+grants itself authority. No model-produced registry JSON, source paths, import plumbing,
+test wrappers, trace objects, or full-file replacements where a narrower typed change suffices.
+
+Build a catalog of approved symbols from verified existing source and validated architecture
+plans, using exact module paths, public names, types and binding provenance. Missing
+prospective modules are represented separately, not fabricated as existing source.
+Resolve references deterministically; ambiguous or unauthorized references fail closed.
+
+Test generation has two supported modes:
+1. Structured scenarios: typed values, approved callable/symbol references, actions and
+   expectations. Use a trusted reference operation if the task explicitly specifies one.
+2. General behavioural logic: bounded executable statements for legitimate behaviours
+   beyond structured scenarios, with framework-supplied symbol bindings and imports.
+
+Neither mode delegates import machinery, test path/class/method identity or absence guards
+to the model. Render the original task's required semantics, including a specified
+find_spec existence assertion if required, without hardcoding LowerFormatter or this fixture.
+Validate symbol resolution, syntax, scope, protected paths, unsupported loading and
+preservation of existing tests before execution. Static checks do not prove safety or
+semantic correctness. Do not silently rewrite assertions, choose a guessed expectation,
+or claim unrestricted Python can always be validated. Unsupported cases block explicitly.
+
+## 5. Lifecycle
+
+1. Pin Git revision, authority documents and request; isolate candidate; verify baseline.
+   Audit whole repository; obtain one explicit normalization preapproval when necessary.
+2. Ground and freeze the smallest independently meaningful behaviours by default.
+3. Commission design intent only for one leaf; validate and materialize authorized contracts.
+4. Commission test semantics; render framework-owned executable tests; preserve existing bytes.
+5. Verify structured red outcomes (or legitimately already-satisfied green) in disposable views.
+   Check exact commissioned tests and unchanged baseline; collection/import defects are not red.
+6. Independent oracle judgment on actual test code, requirement and controller-verified facts.
+   Expected missing implementation/red failures alone cannot justify a veto.
+7. Freeze approved tests; commission implementation logic; materialize authorized changes.
+8. Verify green including completed siblings; incrementally repair one compliance finding at
+   a time without weakening functionality. Independently re-review changed test oracles.
+9. Independent final semantic assessment of actual code/diff and complete verification.
+10. Close every parent against its original requirements and combined children; run integrated
+    verification and full mandatory quality gates. Only then record accepted manifest.
+
+A genuine oracle defect returns to test semantics; exhaustion blocks and restores checkpoint.
+Mechanical/schema/authority failures are not evidence of behavioural complexity.
+Two genuine eligible implementation failures can trigger a bounded Specificator subdivision;
+the parent remains binding. A failed gate cannot be converted into approval by retrying an
+unchanged candidate. Escalate ambiguity instead of expanding scope or weakening requirements.
+Never merge, deploy or publish accepted artifacts automatically.
+
+## 6. Engineering requirements
+
+Python 3.14; SOLID and polymorphism; composition over inheritance; one class per file,
+classes <=100 physical lines, methods <=2 substantive parameters, typed interfaces and
+immutable data/config records, no free functions or module-level state, no public dict I/O.
+Keep ENG-001–022, architecture registry and protected policy, mandatory Ruff, strict mypy,
+pytest with >=90% branch-inclusive coverage, Gitleaks and shared architecture/duplication gates.
+Maintain secure execution/isolation assumptions: candidate code executes only in approved
+disposable verification environment; AST restrictions are not a security sandbox.
+Use explicit capability boundaries and negative tests rather than broad exceptions.
+
+## 7. Implementation sequence (each phase has a testable exit)
+
+- [ ] V2-01: Establish typed reasoning ports, deterministic controller state machine,
+  authority and transition tests. Make legacy path explicit; no silent fallback.
+- [ ] V2-02: Inventory and classify reusable PR #6 infrastructure. Selectively transplant
+  verified snapshot, policy, verification, journal, hierarchy, checkpoint and quality
+  components with regression evidence; do not merge the failed PR wholesale.
+- [ ] V2-03: Implement approved symbol catalog and deterministic design/registry rendering.
+  Exercise existing and new symbols, ambiguity, conflicts, unauthorized references.
+- [ ] V2-04: Implement structured scenario and general logic test rendering, import/guard
+  construction, assertion preservation and verified red gates. Test Unicode, empty input,
+  dependency interactions, multiple modules and already-satisfied behaviours. No fixture hacks.
+- [ ] V2-05: Implement independent semantic oracle, typed implementation changes,
+  cumulative green verification, bounded refactoring and recovery.
+- [ ] V2-06: End-to-end scripted qualification including failure injection, rollback,
+  parent closure, final veto, no source changes after test freeze, and no acceptance
+  on failure. Test at least one substantially different fixture.
+- [ ] V2-07: On exact CI-qualified revision, operator-approved live qualification: three
+  fresh independent runs of the original pinned fixture with identical model and runtime,
+  report every result; then a distinct fixture to test generalization.
+  Require 3/3 accepted manifests on original fixture and successful independent checks
+  on distinct fixture before claiming V2 qualified. Report all token/call/time costs,
+  completed behaviours, failures and stage reach; no hidden retries or post-run repairs.
+
+Qualification comparisons must be at equivalent functional progress; lower tokens
+from stopping earlier are not an improvement. The test corpus is not the product
+architecture. Do not change the pinned task to make the benchmark easier.
+
+## 8. Version boundary
+
+New branch starts from main; PR #6 remains closed, unmerged, and available for
+selective reuse. Keep the existing released version and executable path unchanged
+until the replacement is qualified. V2 is a new architectural generation,
+not merely renamed prompts. This charter is the initial rebuild deliverable.
+No deployment or live inference is authorized by opening this PR.

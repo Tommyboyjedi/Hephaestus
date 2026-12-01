@@ -1,5 +1,7 @@
 # Hephaestus
 
+> **V2 rebuild (draft):** the [deterministic engineering framework charter](docs/V2_REBUILD_CHARTER.md) governs the replacement architecture. The workflow below describes the legacy implementation, not a qualified V2 runtime.
+
 Five independent AI roles, one local inference model, controlled engineering delivery.
 
 Hephaestus is an independent product, not a replacement for HappieChappie, Hermes/n8n,
