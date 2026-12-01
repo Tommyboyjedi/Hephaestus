@@ -76,7 +76,11 @@ class V2LeafRunner:
             events.append(event)
             context = replace(step.context, state=revised)
         request.journal.record("v2-leaf-result", json.dumps(asdict(context.state)))
-        return V2LeafResult(context.state, tuple(events))
+        verified = tuple(group.behaviour.id for group in context.behaviour_tests) if (
+            context.state.phase == V2LeafPhase.VERIFIED) else ()
+        request.journal.record("v2-package-verification", json.dumps({
+            "verified_behaviours": verified, "candidate": context.state.candidate}))
+        return V2LeafResult(context.state, tuple(events), verified)
 
     def _observe(self, context: V2LeafContext, step: V2LeafStep) -> V2GateEvent:
         request, state = context.request, context.state

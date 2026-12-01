@@ -262,7 +262,8 @@
         "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.inventory",
         "services.v2_artifact_writer.V2ArtifactWriter.__init__.inventory",
         "data_classes.engineering.v2_leaf_run_services.V2LeafRunServices.inventory",
-        "data_classes.engineering.v2_package_test_services.V2PackageTestServices.inventory"
+        "data_classes.engineering.v2_package_test_services.V2PackageTestServices.inventory",
+        "controllers.v2_package_review.V2PackageReview.__init__.inventory"
       ],
       "additional_consumers": [
         {
@@ -300,6 +301,10 @@
         {
           "module": "controllers.v2_package_tests",
           "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_package_review",
+          "receiver": "self.inventory"
         }
       ]
     },

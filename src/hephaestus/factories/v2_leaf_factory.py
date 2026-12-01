@@ -52,7 +52,7 @@ class V2LeafFactory:
             package_tests, V2ImplementationCompiler(), writer))
         verification = V2Verification(V2VerificationServices(inputs.verifier, inventory, V2PytestReport(limits)))
         gates = V2LeafGateStages(V2LeafGateServices(
-            V2PackageReview(reasoning), verification, V2TestJudgment(), self.settings.syntax, self.settings.compliance))
+            V2PackageReview(reasoning, inventory), verification, V2TestJudgment(), self.settings.syntax, self.settings.compliance))
         recovery = V2RecoveryPolicy()
         runner: V2LeafRunnerPort = V2LeafRunner(V2LeafRunServices(
             inventory, CheckpointStore(inventory), V2LeafTransition(V2LeafRecovery(recovery)),

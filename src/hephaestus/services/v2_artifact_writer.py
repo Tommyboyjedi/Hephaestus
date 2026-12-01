@@ -18,7 +18,8 @@ class V2ArtifactWriter:
         relative = policy.safe_path(change.path)
         allowed = {V2ArtifactKind.REGISTRY: "architecture.json",
                    V2ArtifactKind.TEST: leaf.test_path, V2ArtifactKind.SOURCE: leaf.source_path}
-        if allowed.get(request.kind) != change.path or change.content is None:
+        if (allowed.get(request.kind) != change.path or change.content is None
+                or (request.append_test and request.kind != V2ArtifactKind.TEST)):
             raise EngineeringError("V2 artifact is outside exact commissioned authority")
         content = change.content.encode("utf-8")
         if not content or len(content) > policy.limits.file_bytes:

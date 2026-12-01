@@ -320,3 +320,29 @@ The planner does not prove that a grouping is semantically appropriate, authenti
 specification record, or claim that a package is verified. Shared-artifact execution must preserve
 individual oracle/verification evidence, and later global review must still evaluate constraints.
 The original smoke specification is deliberately grouped under one source/test pair in tests.
+
+## Tenth implementation slice: shared-artifact behaviour execution
+
+The existing transactional leaf controller now accepts a bounded ordered group of related
+behaviours sharing one operator-authorized new class/test pair. It compiles the design once,
+commissions each behaviour separately for test scenarios and appends generated methods only
+against verified provisional bytes. Combined structured red and green runs retain the exact
+baseline identities plus all commissioned selectors. Each behaviour has its own test slice
+fingerprint, selector evidence and separate oracle/final review commission. A rejection remains
+binding for that unchanged slice even if sibling test bytes change. The package freezes all
+tests before the single shared implementation commission; any final veto restores the original
+package baseline. A verified result explicitly lists the behaviour IDs; no global acceptance
+is granted. Tests construct an approved work package from the unchanged smoke request and
+exercise three behaviours, oracle correction, an unchanged veto with changed sibling, and
+final veto against real pytest.
+
+This is grouped execution for one new-class package, not the complete multi-package campaign.
+The caller still translates the trusted plan into a leaf request; full requirement/constraint
+context and global closure are not yet wired. Red/green results share one actual run, and the
+package state machine handles whole-package recovery rather than independent per-behaviour
+implementation retries. Correction currently regenerates the provisional package tests and
+re-reviews them; approved tests are only frozen once all oracles pass. Slice fingerprints are
+exact rendered bytes, not a proof of semantic equivalence. Actual incremental refactoring,
+full quality gates, existing-source modifications, broader design, PI and live qualification
+remain open. The scripted fixture's three behaviours are illustrative, not proof that the
+original full task was semantically decomposed completely.
