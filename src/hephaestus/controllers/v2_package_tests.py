@@ -36,7 +36,19 @@ class V2PackageTests:
         groups: list[V2BehaviourTests] = []
         rendered: V2RenderedTests | None = None
         previous = ""
-        for behaviour in (request.behaviour, *request.related_behaviours):
+        behaviours = (request.behaviour, *request.related_behaviours)
+        seed = request.recovery_seed
+        if seed is not None:
+            if tuple(group.behaviour for group in seed.groups) != (request.behaviour,) or seed.tests.catalog != catalog:
+                raise EngineeringError("V2 subdivision parent or symbol identity changed")
+            self.services.writer.apply(V2ArtifactRequest(request, before, V2ArtifactKind.TEST), seed.tests.file)
+            before = self.services.inventory.scan(request.root)
+            if before.fingerprint != seed.frozen_manifest:
+                raise EngineeringError("V2 subdivision did not restore original frozen parent")
+            groups.extend(seed.groups)
+            previous = seed.tests.file.content or ""
+            behaviours = request.related_behaviours
+        for behaviour in behaviours:
             decision = self.services.reasoning.decide(V2Commission(
                 V2ReasoningKind.TESTS, behaviour, facts, context.state.diagnostic))
             if not isinstance(decision, V2TestDecision):

@@ -5,7 +5,8 @@ from hephaestus.data_classes.engineering.v2_implementation_decision import V2Imp
 from hephaestus.data_classes.engineering.v2_oracle_decision import V2OracleDecision
 from hephaestus.data_classes.engineering.v2_specification_decision import V2SpecificationDecision
 from hephaestus.data_classes.engineering.v2_specification_review import V2SpecificationReview
+from hephaestus.data_classes.engineering.v2_subdivision_decision import V2SubdivisionDecision
 from hephaestus.data_classes.engineering.v2_test_decision import V2TestDecision
 
 type V2ReasoningDecision = (V2BindingChoice | V2TestDecision | V2ImplementationDecision | V2OracleDecision | V2FinalDecision
-                            | V2SpecificationDecision | V2SpecificationReview | V2CampaignReview)
+                            | V2SpecificationDecision | V2SpecificationReview | V2CampaignReview | V2SubdivisionDecision)

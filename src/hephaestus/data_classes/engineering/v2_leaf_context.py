@@ -18,3 +18,4 @@ class V2LeafContext:
     latest_run: V2TestRun | None = None
     behaviour_tests: tuple[V2BehaviourTests, ...] = ()
     rejected_oracles: tuple[V2BehaviourTests, ...] = ()
+    failed_sources: tuple[str, ...] = ()

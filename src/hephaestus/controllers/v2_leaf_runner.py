@@ -9,6 +9,7 @@ from hephaestus.data_classes.engineering.v2_leaf_result import V2LeafResult
 from hephaestus.data_classes.engineering.v2_leaf_run_services import V2LeafRunServices
 from hephaestus.data_classes.engineering.v2_leaf_state import V2LeafState
 from hephaestus.data_classes.engineering.v2_leaf_step import V2LeafStep
+from hephaestus.data_classes.engineering.v2_subdivision_seed import V2SubdivisionSeed
 from hephaestus.data_classes.repository.checkpoint import Checkpoint
 from hephaestus.data_classes.repository.manifest import Manifest
 from hephaestus.enums.v2_gate_outcome import V2GateOutcome
@@ -74,13 +75,30 @@ class V2LeafRunner:
             revised = self.services.transition.advance(state, event)
             request.journal.record("v2-event", json.dumps(asdict(event)))
             events.append(event)
-            context = replace(step.context, state=revised)
+            failed = context.failed_sources
+            if state.phase == V2LeafPhase.GREEN and step.outcome == V2GateOutcome.REJECT:
+                digest = self.services.inventory.scan(request.root).get(request.source_path)
+                if digest is None:
+                    raise EngineeringError("V2 rejected implementation lacks source evidence")
+                failed = (*failed, digest)
+            context = replace(step.context, state=revised, failed_sources=failed)
         request.journal.record("v2-leaf-result", json.dumps(asdict(context.state)))
         verified = tuple(group.behaviour.id for group in context.behaviour_tests) if (
             context.state.phase == V2LeafPhase.VERIFIED) else ()
         request.journal.record("v2-package-verification", json.dumps({
             "verified_behaviours": verified, "candidate": context.state.candidate}))
-        return V2LeafResult(context.state, tuple(events), verified)
+        seed = self._seed(context, tuple(events)) if context.state.phase == V2LeafPhase.SUBDIVISION_REQUIRED else None
+        return V2LeafResult(context.state, tuple(events), verified, seed)
+
+    def _seed(self, context: V2LeafContext, events: tuple[V2GateEvent, ...]) -> V2SubdivisionSeed:
+        if context.design is None or context.tests is None or context.latest_run is None:
+            raise EngineeringError("V2 subdivision lacks verified parent evidence")
+        failures = tuple(event for event in events
+                         if event.phase == V2LeafPhase.GREEN and event.outcome == V2GateOutcome.REJECT)
+        if len(failures) != 2 or len(set(context.failed_sources)) != 2:
+            raise EngineeringError("V2 subdivision requires two distinct rejected source artifacts")
+        return V2SubdivisionSeed(context.design, context.tests, context.behaviour_tests,
+                                 failures[-1].test_manifest, context.failed_sources, context.latest_run)
 
     def _observe(self, context: V2LeafContext, step: V2LeafStep) -> V2GateEvent:
         request, state = context.request, context.state

@@ -1992,6 +1992,16 @@
       "name": "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices",
       "reason": "Immutable V2 source refactor dependency bundle.",
       "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_subdivision_seed.V2SubdivisionSeed",
+      "reason": "Immutable V2 subdivision evidence and semantic intent.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_subdivision_decision.V2SubdivisionDecision",
+      "reason": "Immutable V2 subdivision evidence and semantic intent.",
+      "methods": []
     }
   ]
 }

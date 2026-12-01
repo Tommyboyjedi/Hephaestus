@@ -10,6 +10,7 @@ from hephaestus.data_classes.engineering.v2_oracle_decision import V2OracleDecis
 from hephaestus.data_classes.engineering.v2_reasoning_decision import V2ReasoningDecision
 from hephaestus.data_classes.engineering.v2_specification_decision import V2SpecificationDecision
 from hephaestus.data_classes.engineering.v2_specification_review import V2SpecificationReview
+from hephaestus.data_classes.engineering.v2_subdivision_decision import V2SubdivisionDecision
 from hephaestus.data_classes.engineering.v2_test_decision import V2TestDecision
 from hephaestus.data_classes.engineering.v2_test_scenario import V2TestScenario
 from hephaestus.data_classes.engineering.v2_wire_object import V2WireObject
@@ -27,7 +28,10 @@ class V2ReasoningCodec:
         value = self.reader.parse(reply.text)
         if reply.kind == V2ReasoningKind.SPECIFICATION:
             return self._specification(value)
-        if reply.kind == V2ReasoningKind.SPECIFICATION_REVIEW:
+        if reply.kind == V2ReasoningKind.SUBDIVISION:
+            children, = self.reader.fields(value, ("children",))
+            return V2SubdivisionDecision(tuple(self._intent(item) for item in self.reader.array(children)))
+        if reply.kind in (V2ReasoningKind.SPECIFICATION_REVIEW, V2ReasoningKind.SUBDIVISION_REVIEW):
             complete, faithful, minimal, reason = self.reader.fields(value, ("complete", "faithful", "minimal", "reason"))
             return V2SpecificationReview(self.reader.boolean(complete), self.reader.boolean(faithful),
                                          self.reader.boolean(minimal), self.reader.text(reason))

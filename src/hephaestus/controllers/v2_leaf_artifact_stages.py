@@ -1,3 +1,4 @@
+import hashlib
 import json
 from dataclasses import asdict, replace
 
@@ -23,6 +24,11 @@ class V2LeafArtifactStages:
 
     def design(self, context: V2LeafContext) -> V2LeafStep:
         request, before = context.request, self._manifest(context)
+        if request.recovery_seed is not None:
+            design = request.recovery_seed.design
+            self.services.writer.apply(V2ArtifactRequest(request, before, V2ArtifactKind.REGISTRY),
+                                       design.registry_change)
+            return V2LeafStep(replace(context, design=design), V2GateOutcome.PASS)
         registry = self.services.registry.load(request.root)
         facts = (("campaign_context", request.campaign_context), ("registered_bindings", json.dumps([asdict(item) for item in registry.bindings])),
                  ("approved_target", request.source_path),
@@ -57,6 +63,9 @@ class V2LeafArtifactStages:
             raise EngineeringError("V2 Developer returned a foreign decision")
         self._manifest(context)
         change = self.services.implementation.compile(V2ImplementationRequest(design, decision.methods))
+        if request.recovery_seed is not None and hashlib.sha256((change.content or "").encode()).hexdigest() in (
+                request.recovery_seed.failed_sources):
+            raise EngineeringError("V2 subdivision resubmitted previously rejected source")
         self.services.writer.apply(V2ArtifactRequest(request, before, V2ArtifactKind.SOURCE), change)
         return V2LeafStep(context, V2GateOutcome.PASS)
 
