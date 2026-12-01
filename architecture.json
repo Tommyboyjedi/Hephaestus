@@ -19,7 +19,8 @@
         "data_classes.engineering.team_services.TeamServices.verifier",
         "data_classes.verification.v2_verification_services.V2VerificationServices.verifier",
         "data_classes.verification.v2_quality_services.V2QualityServices.verifier",
-        "data_classes.verification.v2_static_check_services.V2StaticCheckServices.verifier"
+        "data_classes.verification.v2_static_check_services.V2StaticCheckServices.verifier",
+        "data_classes.engineering.v2_import_normalization_services.V2ImportNormalizationServices.verifier"
       ],
       "additional_consumers": [
         {
@@ -32,6 +33,10 @@
         },
         {
           "module": "controllers.v2_static_checks",
+          "receiver": "self.services.verifier"
+        },
+        {
+          "module": "controllers.v2_import_normalizer",
           "receiver": "self.services.verifier"
         }
       ]
@@ -281,7 +286,8 @@
         "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.inventory",
         "controllers.v2_subdivision.V2Subdivision.__init__.inventory",
         "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.inventory",
-        "data_classes.verification.v2_static_check_services.V2StaticCheckServices.inventory"
+        "data_classes.verification.v2_static_check_services.V2StaticCheckServices.inventory",
+        "data_classes.engineering.v2_import_normalization_services.V2ImportNormalizationServices.inventory"
       ],
       "additional_consumers": [
         {
@@ -354,6 +360,10 @@
         },
         {
           "module": "controllers.v2_static_checks",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_import_normalizer",
           "receiver": "self.services.inventory"
         }
       ]
@@ -625,7 +635,8 @@
         "data_classes.engineering.normalization_services.NormalizationServices.quality",
         "data_classes.engineering.intake_services.IntakeServices.quality",
         "data_classes.verification.v2_quality_services.V2QualityServices.quality",
-        "data_classes.verification.v2_static_check_services.V2StaticCheckServices.quality"
+        "data_classes.verification.v2_static_check_services.V2StaticCheckServices.quality",
+        "data_classes.engineering.v2_import_normalization_services.V2ImportNormalizationServices.quality"
       ],
       "additional_consumers": [
         {
@@ -646,6 +657,10 @@
         },
         {
           "module": "controllers.v2_static_checks",
+          "receiver": "self.services.quality"
+        },
+        {
+          "module": "controllers.v2_import_normalizer",
           "receiver": "self.services.quality"
         }
       ]
@@ -1057,7 +1072,8 @@
         "data_classes.engineering.v2_package_test_services.V2PackageTestServices.writer",
         "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.writer",
         "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.writer",
-        "data_classes.engineering.v2_compliance_finding_services.V2ComplianceFindingServices.writer"
+        "data_classes.engineering.v2_compliance_finding_services.V2ComplianceFindingServices.writer",
+        "data_classes.engineering.v2_import_normalization_services.V2ImportNormalizationServices.writer"
       ],
       "additional_consumers": [
         {
@@ -1074,6 +1090,10 @@
         },
         {
           "module": "controllers.v2_compliance_findings",
+          "receiver": "self.services.writer"
+        },
+        {
+          "module": "controllers.v2_import_normalizer",
           "receiver": "self.services.writer"
         }
       ]
@@ -1326,6 +1346,16 @@
           "receiver": "self.services.findings"
         }
       ]
+    },
+    {
+      "implementation": "controllers.v2_import_normalizer.V2ImportNormalizer",
+      "port": "interfaces.engineering.v2_import_normalizer_port.V2ImportNormalizerPort",
+      "consumer_module": "controllers.v2_package_tests",
+      "receiver": "self.services.normalizer",
+      "annotation_sites": [
+        "data_classes.engineering.v2_package_test_services.V2PackageTestServices.normalizer"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -2158,6 +2188,16 @@
     {
       "name": "data_classes.engineering.v2_compliance_finding_services.V2ComplianceFindingServices",
       "reason": "Immutable V2 static diagnostic authority or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_import_normalization_request.V2ImportNormalizationRequest",
+      "reason": "Immutable V2 import normalization request or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_import_normalization_services.V2ImportNormalizationServices",
+      "reason": "Immutable V2 import normalization request or dependency bundle.",
       "methods": []
     }
   ]

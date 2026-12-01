@@ -32,13 +32,26 @@ class V2TestRepairCompiler:
         body = self.body.render(V2TestBodyRequest(
             V2LogicScenario("Compliance repair", ids, logic.body), tests.catalog,
             context.request.require_find_spec))
-        revised = ast.parse(body)
+        lines = original.splitlines(keepends=True)
+        imports = tuple(node for node in method.body if isinstance(node, ast.ImportFrom))
+        generated = ast.parse(body)
+        generated_imports = tuple(node for node in generated.body if isinstance(node, ast.ImportFrom))
+        if not imports or not generated_imports or sorted(map(ast.dump, imports)) != sorted(map(ast.dump, generated_imports)):
+            raise EngineeringError("V2 test repair changed approved imports")
+        end = imports[-1].end_lineno
+        new_end = generated_imports[-1].end_lineno
+        if end is None or new_end is None:
+            raise EngineeringError("V2 test repair requires import boundaries")
+        while end < len(lines) and not lines[end].strip():
+            end += 1
+        prefix = "".join(lines[method.lineno:end])
+        revised_body = prefix + indent("\n".join(body.splitlines()[new_end:]).lstrip("\n"), "        ") + "\n"
+        revised = ast.parse("def _repair():\n" + revised_body).body[0]
         if self._protected(method) != self._protected(revised):
             raise EngineeringError("V2 test repair changed assertions, imports or guards")
         if method.end_lineno is None:
             raise EngineeringError("V2 test repair requires method source boundaries")
-        lines = original.splitlines(keepends=True)
-        content = "".join(lines[:method.lineno]) + indent(body, "        ") + "\n" + "".join(lines[method.end_lineno:])
+        content = "".join(lines[:method.lineno]) + revised_body + "".join(lines[method.end_lineno:])
         compile(content, tests.file.path, "exec")
         if content == original or len(content.encode()) > context.request.policy.limits.file_bytes:
             raise EngineeringError("V2 test repair unchanged or oversized")

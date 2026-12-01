@@ -5,6 +5,7 @@ from hephaestus.adapters.v2_wire_reader import V2WireReader
 from hephaestus.configuration.v2_recovery_policy import V2RecoveryPolicy
 from hephaestus.configuration.verification_requirements import VerificationRequirements
 from hephaestus.controllers.v2_compliance_findings import V2ComplianceFindings
+from hephaestus.controllers.v2_import_normalizer import V2ImportNormalizer
 from hephaestus.controllers.v2_leaf_artifact_stages import V2LeafArtifactStages
 from hephaestus.controllers.v2_leaf_dispatch import V2LeafDispatch
 from hephaestus.controllers.v2_leaf_gate_stages import V2LeafGateStages
@@ -17,6 +18,9 @@ from hephaestus.controllers.v2_test_refactor import V2TestRefactor
 from hephaestus.controllers.v2_verification import V2Verification
 from hephaestus.data_classes.engineering.v2_compliance_finding_services import (
     V2ComplianceFindingServices,
+)
+from hephaestus.data_classes.engineering.v2_import_normalization_services import (
+    V2ImportNormalizationServices,
 )
 from hephaestus.data_classes.engineering.v2_leaf_artifact_services import V2LeafArtifactServices
 from hephaestus.data_classes.engineering.v2_leaf_factory_settings import V2LeafFactorySettings
@@ -59,15 +63,17 @@ class V2LeafFactory:
         reasoning = V2ReasoningGateway(V2ReasoningCodec(V2WireReader(limits)),
                                        V2ReasoningSettings(inputs.transport, request.journal, limits))
         writer = V2ArtifactWriter(inventory)
+        quality = QualityPlan(VerificationRequirements())
+        normalizer = V2ImportNormalizer(V2ImportNormalizationServices(inventory, writer, quality, inputs.verifier))
         package_tests = V2PackageTests(V2PackageTestServices(
-            inventory, reasoning, symbols, V2TestCompiler(symbols, V2TestBody()), writer))
+            inventory, reasoning, symbols, V2TestCompiler(symbols, V2TestBody()), writer, normalizer))
         artifacts = V2LeafArtifactStages(V2LeafArtifactServices(
             inventory, registry, reasoning, V2DesignCompiler(registry, V2ProtocolShapeReader()),
             package_tests, V2ImplementationCompiler(), writer))
         verification = V2Verification(V2VerificationServices(inputs.verifier, inventory, V2PytestReport(limits)))
         recovery = V2RecoveryPolicy()
         static = V2StaticChecks(V2StaticCheckServices(
-            inventory, QualityPlan(VerificationRequirements()), inputs.verifier, V2DiagnosticReader()))
+            inventory, quality, inputs.verifier, V2DiagnosticReader()))
         findings = V2ComplianceFindings(V2ComplianceFindingServices(
             writer, self.settings.syntax, self.settings.compliance, static))
         refactor = V2SourceRefactor(V2SourceRefactorServices(

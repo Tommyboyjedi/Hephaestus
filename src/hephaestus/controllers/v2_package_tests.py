@@ -6,6 +6,9 @@ from hephaestus.data_classes.architecture.v2_symbol_request import V2SymbolReque
 from hephaestus.data_classes.engineering.v2_artifact_request import V2ArtifactRequest
 from hephaestus.data_classes.engineering.v2_behaviour_tests import V2BehaviourTests
 from hephaestus.data_classes.engineering.v2_commission import V2Commission
+from hephaestus.data_classes.engineering.v2_import_normalization_request import (
+    V2ImportNormalizationRequest,
+)
 from hephaestus.data_classes.engineering.v2_leaf_context import V2LeafContext
 from hephaestus.data_classes.engineering.v2_leaf_step import V2LeafStep
 from hephaestus.data_classes.engineering.v2_package_test_services import V2PackageTestServices
@@ -58,6 +61,8 @@ class V2PackageTests:
             rendered = self.services.compiler.compile(V2TestRenderRequest(
                 replace(symbols, source_manifest=before), request.baseline, behaviour.id, request.test_path,
                 decision.scenarios, request.require_find_spec, before))
+            artifact = V2ArtifactRequest(request, before, V2ArtifactKind.TEST, bool(groups))
+            rendered = self.services.normalizer.normalize(V2ImportNormalizationRequest(artifact, rendered))
             content = rendered.file.content or ""
             if not content.startswith(previous):
                 raise EngineeringError("V2 package compiler changed previously rendered methods")
@@ -65,8 +70,7 @@ class V2PackageTests:
             group = V2BehaviourTests(behaviour, rendered.selectors, fingerprint)
             if group in context.rejected_oracles:
                 raise EngineeringError("V2 unchanged vetoed behaviour test cannot be resubmitted")
-            self.services.writer.apply(V2ArtifactRequest(request, before, V2ArtifactKind.TEST, bool(groups)),
-                                       rendered.file)
+            self.services.writer.apply(artifact, rendered.file)
             request.journal.record("v2-behaviour-tests", json.dumps(asdict(group)))
             groups.append(group)
             previous = content
