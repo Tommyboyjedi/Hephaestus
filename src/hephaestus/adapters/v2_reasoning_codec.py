@@ -1,6 +1,7 @@
 from hephaestus.data_classes.architecture.v2_binding_choice import V2BindingChoice
 from hephaestus.data_classes.engineering.v2_behaviour_intent import V2BehaviourIntent
 from hephaestus.data_classes.engineering.v2_call_scenario import V2CallScenario
+from hephaestus.data_classes.engineering.v2_campaign_review import V2CampaignReview
 from hephaestus.data_classes.engineering.v2_final_decision import V2FinalDecision
 from hephaestus.data_classes.engineering.v2_implementation_decision import V2ImplementationDecision
 from hephaestus.data_classes.engineering.v2_logic_scenario import V2LogicScenario
@@ -41,6 +42,11 @@ class V2ReasoningCodec:
             return self._oracle(value)
         if reply.kind == V2ReasoningKind.FINAL_REVIEW:
             return self._final(value)
+        if reply.kind == V2ReasoningKind.CAMPAIGN_REVIEW:
+            complete, constraints, integrated, reason = self.reader.fields(
+                value, ("requirements_complete", "constraints_preserved", "integration_correct", "reason"))
+            return V2CampaignReview(self.reader.boolean(complete), self.reader.boolean(constraints),
+                                    self.reader.boolean(integrated), self.reader.text(reason))
         raise EngineeringError("Unknown V2 reasoning commission")
 
     def _tests(self, value: object) -> V2TestDecision:

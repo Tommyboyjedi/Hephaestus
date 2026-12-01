@@ -9,3 +9,4 @@ class V2ReasoningKind(StrEnum):
     IMPLEMENTATION = "implementation"
     ORACLE = "oracle"
     FINAL_REVIEW = "final_review"
+    CAMPAIGN_REVIEW = "campaign_review"

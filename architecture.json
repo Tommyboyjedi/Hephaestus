@@ -17,11 +17,16 @@
       "receiver": "self.services.verifier",
       "annotation_sites": [
         "data_classes.engineering.team_services.TeamServices.verifier",
-        "data_classes.verification.v2_verification_services.V2VerificationServices.verifier"
+        "data_classes.verification.v2_verification_services.V2VerificationServices.verifier",
+        "data_classes.verification.v2_quality_services.V2QualityServices.verifier"
       ],
       "additional_consumers": [
         {
           "module": "controllers.v2_verification",
+          "receiver": "self.services.verifier"
+        },
+        {
+          "module": "controllers.v2_quality",
           "receiver": "self.services.verifier"
         }
       ]
@@ -263,7 +268,11 @@
         "services.v2_artifact_writer.V2ArtifactWriter.__init__.inventory",
         "data_classes.engineering.v2_leaf_run_services.V2LeafRunServices.inventory",
         "data_classes.engineering.v2_package_test_services.V2PackageTestServices.inventory",
-        "controllers.v2_package_review.V2PackageReview.__init__.inventory"
+        "controllers.v2_package_review.V2PackageReview.__init__.inventory",
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.inventory",
+        "data_classes.engineering.v2_campaign_delivery_services.V2CampaignDeliveryServices.inventory",
+        "data_classes.verification.v2_quality_services.V2QualityServices.inventory",
+        "controllers.v2_campaign_acceptance.V2CampaignAcceptance.__init__.inventory"
       ],
       "additional_consumers": [
         {
@@ -304,6 +313,22 @@
         },
         {
           "module": "controllers.v2_package_review",
+          "receiver": "self.inventory"
+        },
+        {
+          "module": "controllers.v2_campaign",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_campaign_delivery",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_quality",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_campaign_acceptance",
           "receiver": "self.inventory"
         }
       ]
@@ -512,7 +537,8 @@
         "data_classes.engineering.normalization_services.NormalizationServices.compliance",
         "data_classes.engineering.delivery_services.DeliveryServices.compliance",
         "data_classes.engineering.intake_services.IntakeServices.compliance",
-        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.compliance"
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.compliance",
+        "data_classes.verification.v2_quality_services.V2QualityServices.compliance"
       ],
       "additional_consumers": [
         {
@@ -525,6 +551,10 @@
         },
         {
           "module": "controllers.v2_leaf_gate_stages",
+          "receiver": "self.services.compliance"
+        },
+        {
+          "module": "controllers.v2_quality",
           "receiver": "self.services.compliance"
         }
       ]
@@ -558,7 +588,8 @@
       "annotation_sites": [
         "data_classes.engineering.delivery_services.DeliveryServices.quality",
         "data_classes.engineering.normalization_services.NormalizationServices.quality",
-        "data_classes.engineering.intake_services.IntakeServices.quality"
+        "data_classes.engineering.intake_services.IntakeServices.quality",
+        "data_classes.verification.v2_quality_services.V2QualityServices.quality"
       ],
       "additional_consumers": [
         {
@@ -572,6 +603,10 @@
         {
           "module": "factories.composition",
           "receiver": "plan"
+        },
+        {
+          "module": "controllers.v2_quality",
+          "receiver": "self.services.quality"
         }
       ]
     },
@@ -680,7 +715,8 @@
         "data_classes.engineering.delivery_services.DeliveryServices.checkpoints",
         "data_classes.engineering.recovery_services.RecoveryServices.checkpoints",
         "data_classes.engineering.normalization_services.NormalizationServices.checkpoints",
-        "data_classes.engineering.v2_leaf_run_services.V2LeafRunServices.checkpoints"
+        "data_classes.engineering.v2_leaf_run_services.V2LeafRunServices.checkpoints",
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.checkpoints"
       ],
       "additional_consumers": [
         {
@@ -693,6 +729,10 @@
         },
         {
           "module": "controllers.v2_leaf_runner",
+          "receiver": "self.services.checkpoints"
+        },
+        {
+          "module": "controllers.v2_campaign",
           "receiver": "self.services.checkpoints"
         }
       ]
@@ -919,7 +959,8 @@
         "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.reasoning",
         "controllers.v2_specificator.V2Specificator.__init__.reasoning",
         "data_classes.engineering.v2_package_test_services.V2PackageTestServices.reasoning",
-        "controllers.v2_package_review.V2PackageReview.__init__.reasoning"
+        "controllers.v2_package_review.V2PackageReview.__init__.reasoning",
+        "controllers.v2_campaign_acceptance.V2CampaignAcceptance.__init__.reasoning"
       ],
       "additional_consumers": [
         {
@@ -932,6 +973,10 @@
         },
         {
           "module": "controllers.v2_package_review",
+          "receiver": "self.reasoning"
+        },
+        {
+          "module": "controllers.v2_campaign_acceptance",
           "receiver": "self.reasoning"
         }
       ]
@@ -998,9 +1043,15 @@
       "consumer_module": "factories.composition",
       "receiver": "factory",
       "annotation_sites": [
-        "factories.composition.Composition.run_v2_leaf.factory"
+        "factories.composition.Composition.run_v2_leaf.factory",
+        "data_classes.engineering.v2_campaign_delivery_services.V2CampaignDeliveryServices.factory"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_campaign_delivery",
+          "receiver": "self.services.factory"
+        }
+      ]
     },
     {
       "implementation": "services.v2_specification_builder.V2SpecificationBuilder",
@@ -1018,9 +1069,15 @@
       "consumer_module": "factories.composition",
       "receiver": "specificator",
       "annotation_sites": [
-        "factories.composition.Composition.specify_v2.specificator"
+        "factories.composition.Composition.specify_v2.specificator",
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.specificator"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_campaign",
+          "receiver": "self.services.specificator"
+        }
+      ]
     },
     {
       "implementation": "services.v2_campaign_planner.V2CampaignPlanner",
@@ -1028,9 +1085,15 @@
       "consumer_module": "factories.composition",
       "receiver": "planner",
       "annotation_sites": [
-        "factories.composition.Composition.plan_v2_campaign.planner"
+        "factories.composition.Composition.plan_v2_campaign.planner",
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.planner"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_campaign",
+          "receiver": "self.services.planner"
+        }
+      ]
     },
     {
       "implementation": "controllers.v2_package_tests.V2PackageTests",
@@ -1049,6 +1112,36 @@
       "receiver": "self.services.package_review",
       "annotation_sites": [
         "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.package_review"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_campaign_delivery.V2CampaignDelivery",
+      "port": "interfaces.engineering.v2_campaign_delivery_port.V2CampaignDeliveryPort",
+      "consumer_module": "controllers.v2_campaign",
+      "receiver": "self.services.delivery",
+      "annotation_sites": [
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.delivery"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_campaign_acceptance.V2CampaignAcceptance",
+      "port": "interfaces.engineering.v2_campaign_acceptance_port.V2CampaignAcceptancePort",
+      "consumer_module": "controllers.v2_campaign",
+      "receiver": "self.services.acceptance",
+      "annotation_sites": [
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.acceptance"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_quality.V2Quality",
+      "port": "interfaces.verification.v2_quality_port.V2QualityPort",
+      "consumer_module": "controllers.v2_campaign",
+      "receiver": "self.services.quality",
+      "annotation_sites": [
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.quality"
       ],
       "additional_consumers": []
     }
@@ -1803,6 +1896,41 @@
     {
       "name": "data_classes.engineering.v2_package_test_services.V2PackageTestServices",
       "reason": "Immutable V2 behaviour evidence or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_campaign_request.V2CampaignRequest",
+      "reason": "Immutable V2 campaign transaction, result or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_campaign_result.V2CampaignResult",
+      "reason": "Immutable V2 campaign transaction, result or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_campaign_review.V2CampaignReview",
+      "reason": "Immutable V2 campaign transaction, result or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_campaign_context.V2CampaignContext",
+      "reason": "Immutable V2 campaign transaction, result or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_campaign_services.V2CampaignServices",
+      "reason": "Immutable V2 campaign transaction, result or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_campaign_delivery_services.V2CampaignDeliveryServices",
+      "reason": "Immutable V2 campaign transaction, result or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_quality_services.V2QualityServices",
+      "reason": "Immutable V2 campaign transaction, result or dependency record.",
       "methods": []
     }
   ]

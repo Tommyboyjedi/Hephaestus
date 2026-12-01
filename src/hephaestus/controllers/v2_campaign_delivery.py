@@ -1,0 +1,49 @@
+import json
+from dataclasses import asdict, replace
+
+from hephaestus.data_classes.engineering.v2_campaign_context import V2CampaignContext
+from hephaestus.data_classes.engineering.v2_campaign_delivery_services import V2CampaignDeliveryServices
+from hephaestus.data_classes.engineering.v2_leaf_request import V2LeafRequest
+from hephaestus.data_classes.repository.manifest import Manifest
+from hephaestus.enums.v2_leaf_phase import V2LeafPhase
+from hephaestus.exceptions.engineering_error import EngineeringError
+
+
+class V2CampaignDelivery:
+    def __init__(self, services: V2CampaignDeliveryServices) -> None:
+        self.services = services
+
+    def deliver(self, context: V2CampaignContext) -> V2CampaignContext:
+        request = context.request
+        current = context.current
+        results = []
+        for package in context.plan.packages:
+            if self.services.inventory.scan(request.root) != current:
+                raise EngineeringError("V2 campaign candidate changed between packages")
+            directory = request.journal.root / package.id
+            directory.mkdir()
+            journal = self.services.journal_factory(directory)
+            behaviours = tuple(item.behaviour for item in package.behaviours)
+            leaf = V2LeafRequest(request.root, journal, request.policy, current, behaviours[0],
+                                 request.package_root, request.import_root, package.target.source_path,
+                                 package.target.test_path, request.existing_symbols, request.require_find_spec,
+                                 behaviours[1:])
+            result = self.services.factory.run(leaf, self.services.inputs)
+            results.append(result)
+            after = self.services.inventory.scan(request.root)
+            request.journal.record("v2-campaign-package", json.dumps({
+                "package": package.id, "before": current.fingerprint, "after": after.fingerprint,
+                "result": asdict(result)}))
+            if result.state.phase != V2LeafPhase.VERIFIED:
+                return replace(context, current=after, packages=tuple(results))
+            if (result.verified_behaviours != tuple(item.id for item in behaviours)
+                    or result.state.candidate != after.fingerprint
+                    or result.state.baseline != current.fingerprint):
+                raise EngineeringError("V2 package result does not match commissioned behaviour or manifest")
+            retained = Manifest(tuple(item for item in current.entries if item.path != "architecture.json"))
+            allowed = {package.target.source_path, package.target.test_path}
+            added = {item.path for item in after.entries if not current.contains(item.path)}
+            if not after.includes(retained) or added != allowed:
+                raise EngineeringError("V2 package changed previous delivery or exceeded authority")
+            current = after
+        return replace(context, current=current, packages=tuple(results))
