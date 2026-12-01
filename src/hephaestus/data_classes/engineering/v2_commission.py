@@ -7,6 +7,6 @@ from hephaestus.enums.v2_reasoning_kind import V2ReasoningKind
 @dataclass(frozen=True)
 class V2Commission:
     kind: V2ReasoningKind
-    behaviour: Behaviour
+    behaviour: Behaviour | None
     facts: tuple[tuple[str, str], ...]
     correction: str = ""

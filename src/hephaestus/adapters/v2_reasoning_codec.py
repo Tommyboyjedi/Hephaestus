@@ -1,4 +1,5 @@
 from hephaestus.data_classes.architecture.v2_binding_choice import V2BindingChoice
+from hephaestus.data_classes.engineering.v2_behaviour_intent import V2BehaviourIntent
 from hephaestus.data_classes.engineering.v2_call_scenario import V2CallScenario
 from hephaestus.data_classes.engineering.v2_final_decision import V2FinalDecision
 from hephaestus.data_classes.engineering.v2_implementation_decision import V2ImplementationDecision
@@ -6,6 +7,8 @@ from hephaestus.data_classes.engineering.v2_logic_scenario import V2LogicScenari
 from hephaestus.data_classes.engineering.v2_method_logic import V2MethodLogic
 from hephaestus.data_classes.engineering.v2_oracle_decision import V2OracleDecision
 from hephaestus.data_classes.engineering.v2_reasoning_decision import V2ReasoningDecision
+from hephaestus.data_classes.engineering.v2_specification_decision import V2SpecificationDecision
+from hephaestus.data_classes.engineering.v2_specification_review import V2SpecificationReview
 from hephaestus.data_classes.engineering.v2_test_decision import V2TestDecision
 from hephaestus.data_classes.engineering.v2_test_scenario import V2TestScenario
 from hephaestus.data_classes.engineering.v2_wire_object import V2WireObject
@@ -21,6 +24,12 @@ class V2ReasoningCodec:
 
     def decode(self, reply: V2WireReply) -> V2ReasoningDecision:
         value = self.reader.parse(reply.text)
+        if reply.kind == V2ReasoningKind.SPECIFICATION:
+            return self._specification(value)
+        if reply.kind == V2ReasoningKind.SPECIFICATION_REVIEW:
+            complete, faithful, minimal, reason = self.reader.fields(value, ("complete", "faithful", "minimal", "reason"))
+            return V2SpecificationReview(self.reader.boolean(complete), self.reader.boolean(faithful),
+                                         self.reader.boolean(minimal), self.reader.text(reason))
         if reply.kind == V2ReasoningKind.DESIGN:
             binding, name = self.reader.fields(value, ("existing_implementation", "class_name"))
             return V2BindingChoice(self.reader.text(binding), self.reader.text(name))
@@ -81,3 +90,14 @@ class V2ReasoningCodec:
             value, ("correct_behaviour", "preserves_contracts", "tests_adequate", "reason"))
         return V2FinalDecision(self.reader.boolean(correct), self.reader.boolean(contracts),
                                self.reader.boolean(adequate), self.reader.text(reason))
+
+    def _specification(self, value: object) -> V2SpecificationDecision:
+        behaviours, constraints, context = self.reader.fields(value, ("behaviours", "constraints", "context"))
+        return V2SpecificationDecision(tuple(self._intent(item) for item in self.reader.array(behaviours)),
+            tuple(self.reader.text(item) for item in self.reader.array(constraints)),
+            tuple(self.reader.text(item) for item in self.reader.array(context)))
+
+    def _intent(self, value: object) -> V2BehaviourIntent:
+        given, when, then, requirements = self.reader.fields(value, ("given", "when", "then", "requirements"))
+        return V2BehaviourIntent(self.reader.text(given), self.reader.text(when), self.reader.text(then),
+                                 tuple(self.reader.text(item) for item in self.reader.array(requirements)))

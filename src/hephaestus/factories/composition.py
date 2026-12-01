@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from pathlib import Path
 
 from hephaestus.adapters.local_verifier import LocalVerifier
@@ -7,6 +8,7 @@ from hephaestus.adapters.registry_reader import RegistryReader
 from hephaestus.adapters.report_codec import ReportCodec
 from hephaestus.adapters.subprocess_runner import SubprocessRunner
 from hephaestus.adapters.v2_reasoning_codec import V2ReasoningCodec
+from hephaestus.adapters.v2_reasoning_gateway import V2ReasoningGateway
 from hephaestus.adapters.v2_wire_reader import V2WireReader
 from hephaestus.configuration.duplication_rules import DuplicationRules
 from hephaestus.configuration.engineering_limits import EngineeringLimits
@@ -24,6 +26,7 @@ from hephaestus.controllers.repository_intake import RepositoryIntake
 from hephaestus.controllers.role_invocation import RoleInvocation
 from hephaestus.controllers.step_delivery import StepDelivery
 from hephaestus.controllers.v2_leaf_replay import V2LeafReplay
+from hephaestus.controllers.v2_specificator import V2Specificator
 from hephaestus.controllers.v2_verification import V2Verification
 from hephaestus.controllers.workflow import Workflow
 from hephaestus.data_classes.architecture.audit_services import AuditServices
@@ -40,6 +43,7 @@ from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.engineering.recovery_services import RecoveryServices
 from hephaestus.data_classes.engineering.step_services import StepServices
 from hephaestus.data_classes.engineering.team_services import TeamServices
+from hephaestus.data_classes.engineering.v2_commission import V2Commission
 from hephaestus.data_classes.engineering.v2_implementation_request import V2ImplementationRequest
 from hephaestus.data_classes.engineering.v2_leaf_factory_settings import V2LeafFactorySettings
 from hephaestus.data_classes.engineering.v2_leaf_inputs import V2LeafInputs
@@ -48,7 +52,10 @@ from hephaestus.data_classes.engineering.v2_leaf_request import V2LeafRequest
 from hephaestus.data_classes.engineering.v2_leaf_result import V2LeafResult
 from hephaestus.data_classes.engineering.v2_leaf_state import V2LeafState
 from hephaestus.data_classes.engineering.v2_reasoning_decision import V2ReasoningDecision
+from hephaestus.data_classes.engineering.v2_reasoning_settings import V2ReasoningSettings
 from hephaestus.data_classes.engineering.v2_rendered_tests import V2RenderedTests
+from hephaestus.data_classes.engineering.v2_specification import V2Specification
+from hephaestus.data_classes.engineering.v2_specification_request import V2SpecificationRequest
 from hephaestus.data_classes.engineering.v2_test_render_request import V2TestRenderRequest
 from hephaestus.data_classes.engineering.v2_wire_reply import V2WireReply
 from hephaestus.data_classes.engineering.workflow_services import WorkflowServices
@@ -71,6 +78,7 @@ from hephaestus.interfaces.engineering.v2_implementation_compiler_port import (
 from hephaestus.interfaces.engineering.v2_leaf_factory_port import V2LeafFactoryPort
 from hephaestus.interfaces.engineering.v2_leaf_replay_port import V2LeafReplayPort
 from hephaestus.interfaces.engineering.v2_reasoning_codec_port import V2ReasoningCodecPort
+from hephaestus.interfaces.engineering.v2_specificator_port import V2SpecificatorPort
 from hephaestus.interfaces.engineering.v2_symbol_catalog_port import V2SymbolCatalogPort
 from hephaestus.interfaces.engineering.v2_test_compiler_port import V2TestCompilerPort
 from hephaestus.interfaces.engineering.workflow_port import WorkflowPort
@@ -104,6 +112,7 @@ from hephaestus.services.v2_leaf_recovery import V2LeafRecovery
 from hephaestus.services.v2_leaf_transition import V2LeafTransition
 from hephaestus.services.v2_protocol_shape_reader import V2ProtocolShapeReader
 from hephaestus.services.v2_pytest_report import V2PytestReport
+from hephaestus.services.v2_specification_builder import V2SpecificationBuilder
 from hephaestus.services.v2_symbol_catalog import V2SymbolCatalog
 from hephaestus.services.v2_test_body import V2TestBody
 from hephaestus.services.v2_test_compiler import V2TestCompiler
@@ -187,23 +196,23 @@ class Composition:
     def assess_v2_tests(self, run: V2TestRun, expectation: V2TestExpectation) -> V2TestVerdict:
         judgment: V2TestJudgmentPort = V2TestJudgment()
         return judgment.assess(run, expectation)
-
     def decode_v2_reasoning(self, reply: V2WireReply) -> V2ReasoningDecision:
         codec: V2ReasoningCodecPort = V2ReasoningCodec(V2WireReader(self.limits))
         return codec.decode(reply)
-
     def run_v2_leaf(self, request: V2LeafRequest, inputs: V2LeafInputs) -> V2LeafResult:
         factory: V2LeafFactoryPort = V2LeafFactory(V2LeafFactorySettings(
             self.limits, self.inventory, self.syntax(), self.compliance()))
         return factory.run(request, inputs)
-
+    def specify_v2(self, request: V2SpecificationRequest, transport: Callable[[V2Commission], str]) -> V2Specification:
+        specificator: V2SpecificatorPort = V2Specificator(V2ReasoningGateway(
+            V2ReasoningCodec(V2WireReader(self.limits)), V2ReasoningSettings(transport, request.journal, self.limits)),
+            V2SpecificationBuilder(self.limits))
+        return specificator.specify(request)
     def quality_commands(self, root: Path) -> tuple[tuple[str, ...], ...]:
         plan: QualityPlanPort = QualityPlan(VerificationRequirements())
         return plan.commands(root)
-
     def contracts(self) -> ContractInspectionPort:
         return ContractInspection(RegistryReader(), BindingAudit())
-
     def syntax(self) -> SyntaxPort:
         rules = PackageRules()
         return SyntaxInspector(self.limits, SyntaxServices(BoundaryInspector(),

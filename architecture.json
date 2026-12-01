@@ -907,12 +907,17 @@
       "receiver": "self.services.reasoning",
       "annotation_sites": [
         "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.reasoning",
-        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.reasoning"
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.reasoning",
+        "controllers.v2_specificator.V2Specificator.__init__.reasoning"
       ],
       "additional_consumers": [
         {
           "module": "controllers.v2_leaf_gate_stages",
           "receiver": "self.services.reasoning"
+        },
+        {
+          "module": "controllers.v2_specificator",
+          "receiver": "self.reasoning"
         }
       ]
     },
@@ -973,6 +978,26 @@
       "receiver": "factory",
       "annotation_sites": [
         "factories.composition.Composition.run_v2_leaf.factory"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_specification_builder.V2SpecificationBuilder",
+      "port": "interfaces.engineering.v2_specification_builder_port.V2SpecificationBuilderPort",
+      "consumer_module": "controllers.v2_specificator",
+      "receiver": "self.builder",
+      "annotation_sites": [
+        "controllers.v2_specificator.V2Specificator.__init__.builder"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_specificator.V2Specificator",
+      "port": "interfaces.engineering.v2_specificator_port.V2SpecificatorPort",
+      "consumer_module": "factories.composition",
+      "receiver": "specificator",
+      "annotation_sites": [
+        "factories.composition.Composition.specify_v2.specificator"
       ],
       "additional_consumers": []
     }
@@ -1657,6 +1682,41 @@
     {
       "name": "data_classes.engineering.v2_leaf_factory_settings.V2LeafFactorySettings",
       "reason": "Immutable V2 leaf result or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_requirement_span.V2RequirementSpan",
+      "reason": "Immutable V2 requirement and specification record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_behaviour_intent.V2BehaviourIntent",
+      "reason": "Immutable V2 requirement and specification record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_specification_decision.V2SpecificationDecision",
+      "reason": "Immutable V2 requirement and specification record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_grounded_behaviour.V2GroundedBehaviour",
+      "reason": "Immutable V2 requirement and specification record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_specification.V2Specification",
+      "reason": "Immutable V2 requirement and specification record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_specification_review.V2SpecificationReview",
+      "reason": "Immutable V2 requirement and specification record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_specification_request.V2SpecificationRequest",
+      "reason": "Immutable V2 requirement and specification record.",
       "methods": []
     }
   ]

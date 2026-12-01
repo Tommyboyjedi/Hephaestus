@@ -2,6 +2,8 @@ from enum import StrEnum
 
 
 class V2ReasoningKind(StrEnum):
+    SPECIFICATION = "specification"
+    SPECIFICATION_REVIEW = "specification_review"
     DESIGN = "design"
     TESTS = "tests"
     IMPLEMENTATION = "implementation"
