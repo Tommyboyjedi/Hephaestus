@@ -21,6 +21,7 @@ from hephaestus.controllers.recovery import Recovery
 from hephaestus.controllers.repository_intake import RepositoryIntake
 from hephaestus.controllers.role_invocation import RoleInvocation
 from hephaestus.controllers.step_delivery import StepDelivery
+from hephaestus.controllers.v2_leaf_replay import V2LeafReplay
 from hephaestus.controllers.workflow import Workflow
 from hephaestus.data_classes.architecture.audit_services import AuditServices
 from hephaestus.data_classes.architecture.syntax_services import SyntaxServices
@@ -32,6 +33,8 @@ from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.engineering.recovery_services import RecoveryServices
 from hephaestus.data_classes.engineering.step_services import StepServices
 from hephaestus.data_classes.engineering.team_services import TeamServices
+from hephaestus.data_classes.engineering.v2_leaf_replay_request import V2LeafReplayRequest
+from hephaestus.data_classes.engineering.v2_leaf_state import V2LeafState
 from hephaestus.data_classes.engineering.workflow_services import WorkflowServices
 from hephaestus.data_classes.engineering.workspace_settings import WorkspaceSettings
 from hephaestus.data_classes.repository.context_settings import ContextSettings
@@ -62,6 +65,8 @@ from hephaestus.services.review_facts import ReviewFacts
 from hephaestus.services.role_authority import RoleAuthority
 from hephaestus.services.role_reports import RoleReports
 from hephaestus.services.veto_ledger import VetoLedger
+from hephaestus.services.v2_leaf_recovery import V2LeafRecovery
+from hephaestus.services.v2_leaf_transition import V2LeafTransition
 from hephaestus.services.workspace import Workspace
 from hephaestus.validators.architecture_audit import ArchitectureAudit
 from hephaestus.validators.binding_audit import BindingAudit
@@ -117,6 +122,10 @@ class Composition:
             runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension(),
             RepositoryContextBuilder(ContextSettings(self.limits, self.inventory, RepositoryIndex(self.limits))))),
             LocalVerifier(verification, runner))
+
+    def replay_v2_leaf(self, request: V2LeafReplayRequest) -> tuple[V2LeafState, ...]:
+        replay: V2LeafReplayPort = V2LeafReplay(V2LeafTransition(V2LeafRecovery(request.policy)))
+        return replay.replay(request)
 
     def quality_commands(self, root: Path) -> tuple[tuple[str, ...], ...]:
         plan: QualityPlanPort = QualityPlan(VerificationRequirements())

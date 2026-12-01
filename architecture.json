@@ -655,6 +655,36 @@
         "data_classes.engineering.team_services.TeamServices.traceability"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_leaf_recovery.V2LeafRecovery",
+      "port": "interfaces.engineering.v2_leaf_recovery_port.V2LeafRecoveryPort",
+      "consumer_module": "services.v2_leaf_transition",
+      "receiver": "self.recovery",
+      "annotation_sites": [
+        "services.v2_leaf_transition.V2LeafTransition.__init__.recovery"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_leaf_transition.V2LeafTransition",
+      "port": "interfaces.engineering.v2_leaf_transition_port.V2LeafTransitionPort",
+      "consumer_module": "controllers.v2_leaf_replay",
+      "receiver": "self.transition",
+      "annotation_sites": [
+        "controllers.v2_leaf_replay.V2LeafReplay.__init__.transition"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_leaf_replay.V2LeafReplay",
+      "port": "interfaces.engineering.v2_leaf_replay_port.V2LeafReplayPort",
+      "consumer_module": "factories.composition",
+      "receiver": "replay",
+      "annotation_sites": [
+        "factories.composition.Composition.replay_v2_leaf.replay"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -1107,6 +1137,36 @@
     {
       "name": "data_classes.reports.implementation_result.ImplementationResult",
       "reason": "Immutable delivery evidence record.",
+      "methods": []
+    },
+    {
+      "name": "enums.v2_leaf_phase.V2LeafPhase",
+      "reason": "Immutable V2 controller evidence, lifecycle state, policy or classification.",
+      "methods": []
+    },
+    {
+      "name": "enums.v2_gate_outcome.V2GateOutcome",
+      "reason": "Immutable V2 controller evidence, lifecycle state, policy or classification.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_gate_event.V2GateEvent",
+      "reason": "Immutable V2 controller evidence, lifecycle state, policy or classification.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_state.V2LeafState",
+      "reason": "Immutable V2 controller evidence, lifecycle state, policy or classification.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_replay_request.V2LeafReplayRequest",
+      "reason": "Immutable V2 controller evidence, lifecycle state, policy or classification.",
+      "methods": []
+    },
+    {
+      "name": "configuration.v2_recovery_policy.V2RecoveryPolicy",
+      "reason": "Immutable V2 controller evidence, lifecycle state, policy or classification.",
       "methods": []
     }
   ]

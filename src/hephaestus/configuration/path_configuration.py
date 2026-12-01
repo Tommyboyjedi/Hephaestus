@@ -6,7 +6,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class PathConfiguration:
     protected_patterns: tuple[str, ...] = (".git", ".github", ".pi", ".gitignore", "AGENTS.md", "CLAUDE.md",
-                 "architecture.json", "check_architecture.py", "syntax_rules.py", "syntax_inspector.py", "package_inspector.py",
+                 "architecture.json", "v2_*.py", "V2_REBUILD_CHARTER.md", "check_architecture.py", "syntax_rules.py", "syntax_inspector.py", "package_inspector.py",
                  "package_dependency_inspector.py", "package_rules.py", "boundary_inspector.py", "duplication_inspector.py", "duplication_rules.py",
                  "architecture_audit.py", "binding_audit.py", "registry_reader.py",
                  "repository_compliance.py", "repository_context_builder.py", "repository_index.py", "invocation_prompt.py", "registry_update.py", "quality_plan.py", "verification_requirements.py", "check_quality.py", "normalization_prompt.py", "intake_prompt.py", "repository_intake.py", "role_invocation.py", "engineering_team.py", "review_facts.py", "review_claim_prompt.py", "specification_prompt.py", "behaviour_traceability.py", "recovery_prompt.py", "recovery.py", "step_delivery.py", "ENGINEERING_STANDARDS.md",

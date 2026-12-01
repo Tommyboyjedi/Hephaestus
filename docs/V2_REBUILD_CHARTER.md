@@ -151,3 +151,7 @@ selective reuse. Keep the existing released version and executable path unchange
 until the replacement is qualified. V2 is a new architectural generation,
 not merely renamed prompts. This charter is the initial rebuild deliverable.
 No deployment or live inference is authorized by opening this PR.
+
+## First implementation slice: deterministic leaf replay
+
+`Composition.replay_v2_leaf` consumes immutable, controller-originated gate observations and returns the complete lifecycle state history. It is a pure replay kernel, not a live workflow or a verifier. Its inputs are not model outputs, are not yet authenticated against a journal, and must eventually be constructed by trusted operations. A leaf_verified result is not global acceptance. No CLI path invokes V2 yet; legacy execution is unchanged. The kernel requires exact ordered gate identities, preserves test freeze identity, requires explicit checkpoint restoration, distinguishes oracle correction exhaustion from genuine functional implementation failure, and rechecks red/oracle and green after compliance. Invalid/mechanical events currently fail closed after rollback; bounded mechanical correction and integrated multi-leaf orchestration will be implemented in later slices. This slice does not yet introduce model adapters or generate artifacts.
