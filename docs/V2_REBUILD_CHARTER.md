@@ -200,3 +200,21 @@ Protocol, ordinary synchronous public methods, builtin type annotations and no d
 variadic or keyword-only arguments. It does not yet support new Protocol/consumer design,
 custom annotation imports, arbitrary dependency graphs, or a live design provider. Unsupported
 cases fail closed; no hardcoded fixture names. The original smoke task remains unchanged.
+
+## Fourth implementation slice: deterministic implementation compilation
+
+`Composition.compile_v2_implementation` accepts the controller-owned deferred design artifact
+and one typed method-body proposal per approved method. The compiler preserves the exact class,
+path, methods and signatures, normalizes and compiles the AST, rejects missing, duplicate or
+foreign method identities, and does not permit imports, helper definitions or known dynamic
+execution constructs in this initial subset. It does not write or run code. A combined regression
+exercise constructs a registry, compiles tests, runs real red pytest, fills the scaffold, then
+runs real green pytest and the full architecture audit without changing the test bytes.
+
+This is not yet a running V2 campaign: callers still supply approved manifests, design choices
+and semantic decisions, and the combined regression uses scripted method logic. Actual workspace
+application, journal-bound gate events, role-specific reasoning providers, trusted-reference
+expectations, independent review, incremental refactoring and global acceptance remain to be
+integrated. The implementation compiler is currently restricted to a new approved class with
+existing Protocol signatures; imported dependencies, constructor design and changes to existing
+source are not implemented. AST validation is not a security sandbox or semantic proof.
