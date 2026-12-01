@@ -256,3 +256,30 @@ to actual selectors and manifests, apply generated artifacts, persist gate obser
 manage recovery. No provider invocation, approval of an oracle decision, global acceptance or
 model capability claim follows from successful decoding. Specificator and final review contracts,
 new-interface design, trusted reference expectations and integrated qualification remain open.
+
+## Seventh implementation slice: integrated single-leaf controller
+
+`Composition.run_v2_leaf` connects the typed reasoning gateway, design/test/implementation
+compilers, manifest-bound artifact writer, real structured pytest verification, independent
+oracle and final-review decisions, structural compliance and deterministic lifecycle kernel.
+The caller supplies a pre-approved leaf, exact absent source/test targets, pinned manifest,
+existing symbol declarations, disposable candidate, fresh external journal, trusted verifier
+and typed transport callback. The callback receives only a bounded commission and returns raw
+JSON; controller-owned phase identity determines decoding. The controller journals commissions,
+raw replies, actual gate observations and events; the resulting state can be replayed independently.
+Only exact approved artifacts may be written. The controller freezes all candidate bytes except
+the prospective source target after test approval. Correction restores a verified checkpoint;
+unchanged oracle vetoes and unchanged rejected implementations cannot be re-commissioned or
+reverified. Two distinct genuine implementation failures request subdivision, not acceptance.
+Ordinary semantic oracle exhaustion blocks. Exceptions abort and restore the pinned baseline.
+
+This is a restricted single-leaf integration, not the complete campaign. It supports the existing
+Protocol substitution compiler only; the Specificator, new-interface design, trusted reference
+expectations, bounded mechanical correction, actual incremental refactoring, parent closure,
+mandatory integrated quality gates, global accepted manifest and live PI transport are not wired.
+Structural compliance here means the existing syntax/package/architecture validators, not the
+full final quality gate. Leaf verification is explicitly not global acceptance. The callback is
+a trusted transport implementation, not a sandbox; isolated verification and external process
+controls remain required. Scripted regression scenarios exercise real baseline/red/green pytest,
+checkpoint recovery, oracle veto, implementation failure, final veto, malformed responses and
+attempted mutation. No legacy CLI route or deployment changes.
