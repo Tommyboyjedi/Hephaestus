@@ -1,4 +1,5 @@
 import hashlib
+from pathlib import Path
 
 from hephaestus.data_classes.engineering.v2_artifact_request import V2ArtifactRequest
 from hephaestus.data_classes.reports.file_change import FileChange
@@ -30,26 +31,7 @@ class V2ArtifactWriter:
             raise EngineeringError("V2 artifact path traverses a symlink")
         if self.inventory.scan(leaf.root) != request.expected:
             raise EngineeringError("V2 artifact application has stale candidate evidence")
-        if request.kind == V2ArtifactKind.REGISTRY:
-            if (not path.is_file() or policy.matches(change.path, policy.immutable)
-                    or change.path in policy.authority or not request.expected.contains(change.path)):
-                raise EngineeringError("V2 registry replacement is not authorized")
-        elif request.append_test:
-            if (request.kind != V2ArtifactKind.TEST or policy.is_protected(change.path)
-                    or not policy.matches(change.path, policy.tests) or leaf.baseline.contains(change.path)
-                    or not request.expected.contains(change.path) or not path.is_file()
-                    or not content.startswith(path.read_bytes()) or content == path.read_bytes()):
-                raise EngineeringError("V2 test append must preserve exact provisional test bytes")
-        elif request.replace_source:
-            if (policy.is_protected(change.path) or not policy.matches(change.path, policy.source)
-                    or leaf.baseline.contains(change.path) or not request.expected.contains(change.path)
-                    or not path.is_file() or content == path.read_bytes()):
-                raise EngineeringError("V2 refactor requires a changed, authorized new source artifact")
-        else:
-            scope = policy.tests if request.kind == V2ArtifactKind.TEST else policy.source
-            if (policy.is_protected(change.path) or not policy.matches(change.path, scope)
-                    or path.exists() or request.expected.contains(change.path)):
-                raise EngineeringError("V2 new artifact is unauthorized or already exists")
+        self._authorize_write(request, (path, content))
         if not path.parent.is_dir():
             raise EngineeringError("V2 artifact parent must already exist")
         replacing = request.kind == V2ArtifactKind.REGISTRY or request.append_test or request.replace_source
@@ -60,3 +42,30 @@ class V2ArtifactWriter:
         expected = Manifest(tuple(sorted((*entries, digest), key=lambda item: item.path)))
         if self.inventory.scan(leaf.root) != expected:
             raise EngineeringError("V2 artifact application modified uncommissioned files")
+
+    def _authorize_write(self, request: V2ArtifactRequest, artifact: tuple[Path, bytes]) -> None:
+        leaf, policy = request.leaf, request.leaf.policy
+        path, content = artifact
+        name = path.relative_to(leaf.root).as_posix()
+        if request.kind == V2ArtifactKind.REGISTRY:
+            if (not path.is_file() or policy.matches(name, policy.immutable)
+                    or name in policy.authority or not request.expected.contains(name)):
+                raise EngineeringError("V2 registry replacement is not authorized")
+            return
+        if request.append_test:
+            if (request.kind != V2ArtifactKind.TEST or policy.is_protected(name)
+                    or not policy.matches(name, policy.tests) or leaf.baseline.contains(name)
+                    or not request.expected.contains(name) or not path.is_file()
+                    or not content.startswith(path.read_bytes()) or content == path.read_bytes()):
+                raise EngineeringError("V2 test append must preserve exact provisional test bytes")
+            return
+        if request.replace_source:
+            if (policy.is_protected(name) or not policy.matches(name, policy.source)
+                    or leaf.baseline.contains(name) or not request.expected.contains(name)
+                    or not path.is_file() or content == path.read_bytes()):
+                raise EngineeringError("V2 refactor requires a changed, authorized new source artifact")
+            return
+        scope = policy.tests if request.kind == V2ArtifactKind.TEST else policy.source
+        if (policy.is_protected(name) or not policy.matches(name, scope)
+                or path.exists() or request.expected.contains(name)):
+            raise EngineeringError("V2 new artifact is unauthorized or already exists")
