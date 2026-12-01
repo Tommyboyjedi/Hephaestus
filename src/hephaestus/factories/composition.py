@@ -66,6 +66,7 @@ from hephaestus.services.review_facts import ReviewFacts
 from hephaestus.services.role_authority import RoleAuthority
 from hephaestus.services.role_reports import RoleReports
 from hephaestus.services.role_submission import RoleSubmission
+from hephaestus.services.test_scaffold import TestScaffold
 from hephaestus.services.trace_repair import TraceRepair
 from hephaestus.services.veto_ledger import VetoLedger
 from hephaestus.services.workspace import Workspace
@@ -110,7 +111,7 @@ class Composition:
         verification = VerificationRunner(VerificationServices(verifier, self.inventory, PytestRedEvidence(self.limits), self.limits))
         focused_tests = FocusedTests()
         submission = RoleSubmission(SubmissionServices(reports, authority, ReviewFacts(RegistryReader(), ReviewAuditFacts()),
-                                                       traceability, hierarchy, focused_tests))
+                                                       traceability, hierarchy, focused_tests, TestScaffold()))
         team = EngineeringTeam(invocation, TeamServices(
             verification, reports, authority, self.limits, VetoLedger(self.inventory),
             TraceRepair(), hierarchy, submission))

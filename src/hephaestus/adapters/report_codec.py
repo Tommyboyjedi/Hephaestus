@@ -12,6 +12,8 @@ from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.review_claim import ReviewClaim
 from hephaestus.data_classes.reports.role_response import RoleResponse
 from hephaestus.data_classes.reports.test_assessment import TestAssessment
+from hephaestus.data_classes.reports.test_case import TestCase
+from hephaestus.data_classes.reports.test_logic import TestLogic
 from hephaestus.data_classes.reports.trace_correction import TraceCorrection
 from hephaestus.enums.claim_kind import ClaimKind
 from hephaestus.exceptions.engineering_error import EngineeringError
@@ -32,6 +34,9 @@ class ReportCodec:
                 return self._context_request(text)
             if keys == {"behaviours", "constraint_refs"}:
                 return self._specification(text)
+            if keys == {"tests"}:
+                return TestLogic(tuple(TestCase(*item) for item in
+                    self._records(raw["tests"], ("description", "body"))))
             if keys == {"trace_additions"}:
                 return TraceCorrection(tuple(BehaviourTrace(*item) for item in self._records(raw["trace_additions"], ("id", "evidence"))))
             keys = keys - {"trace"}

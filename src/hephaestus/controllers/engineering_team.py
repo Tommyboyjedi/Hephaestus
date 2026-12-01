@@ -35,7 +35,10 @@ class EngineeringTeam:
         corrections, consultations = evidence.prior_rejections, 0
         while True:
             current = replace(request, evidence=handover)
-            response = self.services.trace_repair.resolve(current, self.invocation.invoke(current))
+            raw = self.invocation.invoke(current)
+            response = self.services.submission.prepare(current, self.services.trace_repair.resolve(current, raw))
+            if response is not raw:
+                journal.record("controller-assembled-report", json.dumps(asdict(response)))
             if (role == Role.ARCHITECT and isinstance(response, ArchitectPlan)
                     and response.source_paths_omitted and not response.source_paths
                     and handover.commissioned_source_paths):
@@ -54,7 +57,7 @@ class EngineeringTeam:
                     journal.record_escalation(Blocker(role.value, diagnostic))
                     raise EngineeringError(diagnostic)
                 if corrections >= self.services.limits.report_corrections:
-                    if (evidence.active_behaviour is not None and not evidence.parent_closure and evidence.phase not in ("behaviour_split", "test_refactor", "source_refactor", "oracle_review", "oracle_dispute")
+                    if (evidence.active_behaviour is not None and not evidence.parent_closure and evidence.phase == "test_design"
                             and (kind in (FailureKind.REPORT, FailureKind.FACT)
                                  or kind == FailureKind.AUTHORITY and isinstance(response, (FileProposal, ArchitectPlan)))):
                         return RoleCommission(self.subdivide(current, event), corrections + 1)
@@ -62,7 +65,10 @@ class EngineeringTeam:
                     journal.record_escalation(Blocker(role.value, label + " correction exhausted: " + diagnostic))
                     raise EngineeringError(diagnostic)
                 corrections += 1
-                handover = self.services.trace_repair.prepare(replace(handover, report_correction=diagnostic), response)
+                handover = self.services.trace_repair.prepare(replace(handover, report_correction=diagnostic,
+                    prior_rejections=corrections), response)
+                if kind == FailureKind.MECHANICAL:
+                    handover = replace(handover, rejected_report=raw)
                 continue
             route = self.services.authority.escalation(role, response)
             if route is None:

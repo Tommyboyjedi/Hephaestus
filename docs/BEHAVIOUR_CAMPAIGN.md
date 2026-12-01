@@ -212,3 +212,18 @@ The earlier sections describe the historical progression; staged compliance supe
 old rule that a lint rejection consumes the functional submission budget and causes subdivision.
 Final semantic vetoes remain binding. The staged loop addresses detected mechanical rule groups;
 it does not automatically rewrite architecture or resolve every qualitative SOLID judgement.
+
+### Controller-owned functional test structure
+
+Ordinary functional Tester reports now contain typed test descriptions and Python statement
+bodies, not complete files or self-reported trace metadata. The controller resolves one
+authorized test target (an explicit unique path or unique source-mirrored path), generates
+class and method names, preserves existing test bytes, adds guards for direct imports of
+missing approved implementation modules, and records the actual commissioned selectors.
+Association is not proof of semantic coverage: existing structured red, independent oracle,
+refactoring and full acceptance controls are unchanged. Test disputes and refactoring retain
+their existing constrained replacement contract. Ambiguous test targets fail closed.
+Malformed or unauthorized role submissions in the current focused lifecycle receive the
+existing bounded correction and then block without subdivision. Actual functional failures
+retain the existing recovery path. Historical test_design regression controls are unchanged.
+No live qualification is claimed.

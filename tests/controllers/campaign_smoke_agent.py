@@ -6,7 +6,6 @@ from hephaestus.data_classes.reports.architect_plan import ArchitectPlan
 from hephaestus.data_classes.reports.behaviour import Behaviour
 from hephaestus.data_classes.reports.behaviour_specification import BehaviourSpecification
 from hephaestus.data_classes.reports.behaviour_trace import BehaviourTrace
-from hephaestus.data_classes.reports.file_change import FileChange
 from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_response import RoleResponse
@@ -70,22 +69,24 @@ class CampaignSmokeAgent:
             if identifier == "BH-001":
                 proposal = self.tests.inject_fault(assignment, (proposal, self.mode, count))
             if self.mode in ("recovery", "parent_veto") and identifier == "BH-002":
-                if count == 1:
-                    file = proposal.files[0]
-                    assert file.content is not None
-                    return self._trace(replace(proposal, files=(replace(file, content=file.content +
-                        "        raise ValueError('invalid provisional test')\n"),)), (identifier,))
-                assert raw["prior_rejections"] == 1 and raw["report_correction"]
-                return proposal
+                if count == 2:
+                    assert raw["prior_rejections"] == 1 and raw["report_correction"]
+                file = proposal.files[0]
+                assert file.content is not None
+                proposal = replace(proposal, files=(replace(file, content=file.content +
+                    "        raise ValueError('invalid provisional test')\n"),))
+            if assignment.phase == "test_functional" and not raw["test_dispute"]:
+                return self.tests.logic(proposal)
             return self._trace(proposal, (identifier,))
         if assignment.role == Role.DEVELOPER:
             proposal = self.base.execute(assignment)
             assert isinstance(proposal, FileProposal)
             if self.mode in ("recovery", "parent_veto") and identifier == "BH-001":
                 if count == 2:
-                    assert raw["report_correction"] and "outside approved" in raw["report_correction"]
-                proposal = replace(proposal, files=(*proposal.files,
-                    FileChange("tests/services/test_lower_formatter.py", "forbidden")))
+                    assert raw["report_correction"]
+                file = proposal.files[0]
+                assert file.content is not None
+                proposal = replace(proposal, files=(replace(file, content=file.content.replace(".lower()", ".upper()")),))
             if identifier == "BH-001" and self.mode in ("source_lint", "source_regression", "source_exhausted"):
                 file = proposal.files[0]
                 assert file.content is not None

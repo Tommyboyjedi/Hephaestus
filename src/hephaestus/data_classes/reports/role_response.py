@@ -9,6 +9,7 @@ from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.rejected_report import RejectedReport
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.test_assessment import TestAssessment
+from hephaestus.data_classes.reports.test_logic import TestLogic
 from hephaestus.data_classes.reports.trace_correction import TraceCorrection
 
-type RoleResponse = BehaviourSpecification | ArchitectPlan | FileProposal | Review | TestAssessment | Advice | Escalation | RecoveryDiagnosis | ContextRequest | TraceCorrection | BehaviourSubdivision | RejectedReport
+type RoleResponse = BehaviourSpecification | ArchitectPlan | FileProposal | Review | TestAssessment | Advice | Escalation | RecoveryDiagnosis | ContextRequest | TraceCorrection | BehaviourSubdivision | RejectedReport | TestLogic

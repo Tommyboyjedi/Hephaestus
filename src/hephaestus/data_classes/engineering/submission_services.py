@@ -6,6 +6,7 @@ from hephaestus.interfaces.engineering.focused_tests_port import FocusedTestsPor
 from hephaestus.interfaces.engineering.review_facts_port import ReviewFactsPort
 from hephaestus.interfaces.engineering.role_authority_port import RoleAuthorityPort
 from hephaestus.interfaces.engineering.role_reports_port import RoleReportsPort
+from hephaestus.interfaces.engineering.test_scaffold_port import TestScaffoldPort
 
 
 @dataclass(frozen=True)
@@ -16,3 +17,4 @@ class SubmissionServices:
     traceability: BehaviourTraceabilityPort
     hierarchy: BehaviourHierarchyPort
     focused_tests: FocusedTestsPort
+    scaffold: TestScaffoldPort

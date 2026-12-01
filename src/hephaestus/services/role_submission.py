@@ -7,6 +7,7 @@ from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.rejected_report import RejectedReport
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_response import RoleResponse
+from hephaestus.data_classes.reports.test_logic import TestLogic
 from hephaestus.enums.failure_kind import FailureKind
 from hephaestus.enums.role import Role
 from hephaestus.exceptions.engineering_error import EngineeringError
@@ -16,9 +17,23 @@ class RoleSubmission:
     def __init__(self, services: SubmissionServices) -> None:
         self.services = services
 
+    def prepare(self, request: RoleRequest, response: RoleResponse) -> RoleResponse:
+        functional = request.role == Role.TESTER and request.evidence.phase == "test_functional"
+        if isinstance(response, TestLogic):
+            if not functional or request.evidence.test_dispute is not None:
+                return RejectedReport("Test logic is only authorized for ordinary functional test design")
+            try:
+                return self.services.scaffold.assemble(request, response)
+            except (EngineeringError, SyntaxError, UnicodeError) as error:
+                return RejectedReport(str(error))
+        if functional and request.evidence.test_dispute is None and isinstance(response, FileProposal):
+            return RejectedReport("Return test bodies using the tests schema, not complete files")
+        return response
+
     def validate(self, request: RoleRequest, response: RoleResponse) -> tuple[FailureKind, str] | None:
         if isinstance(response, RejectedReport):
-            return FailureKind.REPORT, response.diagnostic
+            kind = FailureKind.MECHANICAL if request.evidence.phase == "test_functional" else FailureKind.REPORT
+            return kind, response.diagnostic
         try:
             if not isinstance(response, Escalation):
                 self.services.reports.validate_report((request.role, request.evidence.phase), response)

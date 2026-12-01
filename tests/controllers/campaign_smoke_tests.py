@@ -1,15 +1,24 @@
+import ast
 import json
 from dataclasses import replace
+from textwrap import dedent
 
 from hephaestus.data_classes.engineering.assignment import Assignment
 from hephaestus.data_classes.reports.behaviour import Behaviour
 from hephaestus.data_classes.reports.file_change import FileChange
 from hephaestus.data_classes.reports.file_proposal import FileProposal
+from hephaestus.data_classes.reports.test_case import TestCase as LogicCase
+from hephaestus.data_classes.reports.test_logic import TestLogic as FunctionalLogic
 
 
 class CampaignSmokeTests:
     def propose(self, assignment: Assignment, behaviour: Behaviour) -> FileProposal:
         name = "tests/services/test_lower_formatter.py"
+        if assignment.phase == "test_refactor":
+            raw, _ = json.JSONDecoder().raw_decode(assignment.prompt.split("Assignment evidence:\\n", 1)[1])
+            file = raw["provisional_tests"]["files"][0]
+            content = file["content"].replace("        import math\\n", "")
+            return FileProposal("Refactored focused behaviour", (FileChange(name, content),), "rationale")
         path = assignment.workspace / name
         before = path.read_text() if path.exists() else "class TestLowerFormatter:\n"
         identifier = behaviour.id.lower().replace("-", "_").replace(".", "_")
@@ -17,6 +26,17 @@ class CampaignSmokeTests:
         method = f"    def test_{identifier}(self) -> None:\n" + body
         code = before + ("\n" if path.exists() else "") + method
         return FileProposal("Independent focused behaviour", (FileChange(name, code),), "rationale")
+
+    def logic(self, proposal: FileProposal) -> FunctionalLogic:
+        content = proposal.files[0].content
+        assert content is not None
+        tree = ast.parse(content)
+        method = tree.body[-1]
+        assert isinstance(method, ast.ClassDef)
+        node = method.body[-1]
+        assert isinstance(node, ast.FunctionDef)
+        body = dedent("".join(content.splitlines(keepends=True)[node.lineno:node.end_lineno]))
+        return FunctionalLogic((LogicCase(proposal.description, body),))
 
     def _body(self, identifier: str) -> str:
         root = identifier.split(".")[0]

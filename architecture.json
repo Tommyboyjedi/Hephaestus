@@ -1159,6 +1159,16 @@
         "data_classes.engineering.focused_delivery_services.FocusedDeliveryServices.disputes"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "services.test_scaffold.TestScaffold",
+      "port": "interfaces.engineering.test_scaffold_port.TestScaffoldPort",
+      "consumer_module": "services.role_submission",
+      "receiver": "self.services.scaffold",
+      "annotation_sites": [
+        "data_classes.engineering.submission_services.SubmissionServices.scaffold"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -1771,6 +1781,16 @@
     {
       "name": "data_classes.engineering.functional_preparation_services.FunctionalPreparationServices",
       "reason": "Immutable controller-owned test dispute or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.test_logic.TestLogic",
+      "reason": "Immutable typed functional test logic report data",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.test_case.TestCase",
+      "reason": "Immutable typed functional test logic report data",
       "methods": []
     }
   ]
