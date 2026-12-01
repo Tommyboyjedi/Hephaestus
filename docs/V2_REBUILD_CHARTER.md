@@ -481,3 +481,17 @@ output remains journaled. Generated imports are sorted deterministically and sep
 scenario statements. Scripted branch-repair examples now use distinct branch bodies rather
 than artificial repeated/constant statements, preserving the intended ENG-006 test without
 incidental lint defects. Failed repair diagnostics include actual before/after findings.
+
+### Slice 15 import canonicalization correction
+
+After fixing mypy's known configuration warning, CI passed 552 tests and 93.13% branch
+coverage; three shared-package scenarios still failed on Ruff I001 in the compiler-generated
+multi-import block. Import ordering belongs to deterministic tooling, not a model commission.
+The package compiler now normalizes only generated test imports using Ruff I001 safe fixes
+in a disposable, manifest-checked copy, before fingerprinting or red/oracle verification.
+The Controller rejects any change outside the commissioned test, changes to prior appended
+bytes, or changes to the AST other than permutation of contiguous import statements.
+Later provisional test-body repairs retain the exact canonicalized import/guard prefix.
+The normal full Ruff gate remains in effect; dedicated tests run Ruff on the actual generated
+multi-import artifact and inject assertion/file/tool failures. No lint suppression or policy
+weakening is permitted.
