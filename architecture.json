@@ -258,7 +258,9 @@
         "data_classes.engineering.invocation_services.InvocationServices.inventory",
         "services.checkpoint_store.CheckpointStore.__init__.inventory",
         "services.veto_ledger.VetoLedger.__init__.inventory",
-        "data_classes.verification.v2_verification_services.V2VerificationServices.inventory"
+        "data_classes.verification.v2_verification_services.V2VerificationServices.inventory",
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.inventory",
+        "services.v2_artifact_writer.V2ArtifactWriter.__init__.inventory"
       ],
       "additional_consumers": [
         {
@@ -280,6 +282,14 @@
         {
           "module": "controllers.v2_verification",
           "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_leaf_artifact_stages",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "services.v2_artifact_writer",
+          "receiver": "self.inventory"
         }
       ]
     },
@@ -332,11 +342,16 @@
       "receiver": "self.syntax",
       "annotation_sites": [
         "validators.standards.Standards.__init__.syntax",
-        "data_classes.architecture.audit_services.AuditServices.syntax"
+        "data_classes.architecture.audit_services.AuditServices.syntax",
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.syntax"
       ],
       "additional_consumers": [
         {
           "module": "validators.architecture_audit",
+          "receiver": "self.services.syntax"
+        },
+        {
+          "module": "controllers.v2_leaf_gate_stages",
           "receiver": "self.services.syntax"
         }
       ]
@@ -407,7 +422,8 @@
         "services.registry_update.RegistryUpdate.__init__.registry",
         "validators.contract_inspection.ContractInspection.__init__.registry",
         "services.review_facts.ReviewFacts.__init__.registry",
-        "services.v2_design_compiler.V2DesignCompiler.__init__.registry"
+        "services.v2_design_compiler.V2DesignCompiler.__init__.registry",
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.registry"
       ],
       "additional_consumers": [
         {
@@ -425,6 +441,10 @@
         {
           "module": "services.v2_design_compiler",
           "receiver": "self.registry"
+        },
+        {
+          "module": "controllers.v2_leaf_artifact_stages",
+          "receiver": "self.services.registry"
         }
       ]
     },
@@ -476,7 +496,8 @@
       "annotation_sites": [
         "data_classes.engineering.normalization_services.NormalizationServices.compliance",
         "data_classes.engineering.delivery_services.DeliveryServices.compliance",
-        "data_classes.engineering.intake_services.IntakeServices.compliance"
+        "data_classes.engineering.intake_services.IntakeServices.compliance",
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.compliance"
       ],
       "additional_consumers": [
         {
@@ -485,6 +506,10 @@
         },
         {
           "module": "controllers.repository_intake",
+          "receiver": "self.services.compliance"
+        },
+        {
+          "module": "controllers.v2_leaf_gate_stages",
           "receiver": "self.services.compliance"
         }
       ]
@@ -709,12 +734,17 @@
       "receiver": "self.catalog",
       "annotation_sites": [
         "services.v2_test_compiler.V2TestCompiler.__init__.catalog",
-        "factories.composition.Composition.v2_symbols.catalog"
+        "factories.composition.Composition.v2_symbols.catalog",
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.symbols"
       ],
       "additional_consumers": [
         {
           "module": "factories.composition",
           "receiver": "catalog"
+        },
+        {
+          "module": "controllers.v2_leaf_artifact_stages",
+          "receiver": "self.services.symbols"
         }
       ]
     },
@@ -734,9 +764,15 @@
       "consumer_module": "factories.composition",
       "receiver": "compiler",
       "annotation_sites": [
-        "factories.composition.Composition.compile_v2_tests.compiler"
+        "factories.composition.Composition.compile_v2_tests.compiler",
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.tests"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_leaf_artifact_stages",
+          "receiver": "self.services.tests"
+        }
+      ]
     },
     {
       "implementation": "services.v2_protocol_shape_reader.V2ProtocolShapeReader",
@@ -754,9 +790,15 @@
       "consumer_module": "factories.composition",
       "receiver": "compiler",
       "annotation_sites": [
-        "factories.composition.Composition.compile_v2_design.compiler"
+        "factories.composition.Composition.compile_v2_design.compiler",
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.design"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_leaf_artifact_stages",
+          "receiver": "self.services.design"
+        }
+      ]
     },
     {
       "implementation": "services.v2_implementation_compiler.V2ImplementationCompiler",
@@ -764,9 +806,15 @@
       "consumer_module": "factories.composition",
       "receiver": "compiler",
       "annotation_sites": [
-        "factories.composition.Composition.compile_v2_implementation.compiler"
+        "factories.composition.Composition.compile_v2_implementation.compiler",
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.implementation"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_leaf_artifact_stages",
+          "receiver": "self.services.implementation"
+        }
+      ]
     },
     {
       "implementation": "services.v2_pytest_report.V2PytestReport",
@@ -784,9 +832,15 @@
       "consumer_module": "factories.composition",
       "receiver": "verification",
       "annotation_sites": [
-        "factories.composition.Composition.verify_v2_tests.verification"
+        "factories.composition.Composition.verify_v2_tests.verification",
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.verification"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_leaf_gate_stages",
+          "receiver": "self.services.verification"
+        }
+      ]
     },
     {
       "implementation": "services.v2_test_judgment.V2TestJudgment",
@@ -794,9 +848,15 @@
       "consumer_module": "factories.composition",
       "receiver": "judgment",
       "annotation_sites": [
-        "factories.composition.Composition.assess_v2_tests.judgment"
+        "factories.composition.Composition.assess_v2_tests.judgment",
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.judgment"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_leaf_gate_stages",
+          "receiver": "self.services.judgment"
+        }
+      ]
     },
     {
       "implementation": "adapters.v2_wire_reader.V2WireReader",
@@ -814,7 +874,39 @@
       "consumer_module": "factories.composition",
       "receiver": "codec",
       "annotation_sites": [
-        "factories.composition.Composition.decode_v2_reasoning.codec"
+        "factories.composition.Composition.decode_v2_reasoning.codec",
+        "adapters.v2_reasoning_gateway.V2ReasoningGateway.__init__.codec"
+      ],
+      "additional_consumers": [
+        {
+          "module": "adapters.v2_reasoning_gateway",
+          "receiver": "self.codec"
+        }
+      ]
+    },
+    {
+      "implementation": "adapters.v2_reasoning_gateway.V2ReasoningGateway",
+      "port": "interfaces.engineering.v2_reasoning_port.V2ReasoningPort",
+      "consumer_module": "controllers.v2_leaf_artifact_stages",
+      "receiver": "self.services.reasoning",
+      "annotation_sites": [
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.reasoning",
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.reasoning"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_leaf_gate_stages",
+          "receiver": "self.services.reasoning"
+        }
+      ]
+    },
+    {
+      "implementation": "services.v2_artifact_writer.V2ArtifactWriter",
+      "port": "interfaces.engineering.v2_artifact_writer_port.V2ArtifactWriterPort",
+      "consumer_module": "controllers.v2_leaf_artifact_stages",
+      "receiver": "self.services.writer",
+      "annotation_sites": [
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.writer"
       ],
       "additional_consumers": []
     }
@@ -1469,6 +1561,16 @@
     {
       "name": "data_classes.engineering.v2_leaf_step.V2LeafStep",
       "reason": "Immutable V2 leaf authority, commission or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices",
+      "reason": "Immutable V2 leaf stage dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices",
+      "reason": "Immutable V2 leaf stage dependency bundle.",
       "methods": []
     }
   ]
