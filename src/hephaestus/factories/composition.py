@@ -50,7 +50,9 @@ from hephaestus.entrypoints.cli import Cli
 from hephaestus.interfaces.engineering.agent import Agent
 from hephaestus.interfaces.engineering.cli_port import CliPort
 from hephaestus.interfaces.engineering.v2_design_compiler_port import V2DesignCompilerPort
-from hephaestus.interfaces.engineering.v2_implementation_compiler_port import V2ImplementationCompilerPort
+from hephaestus.interfaces.engineering.v2_implementation_compiler_port import (
+    V2ImplementationCompilerPort,
+)
 from hephaestus.interfaces.engineering.v2_leaf_replay_port import V2LeafReplayPort
 from hephaestus.interfaces.engineering.v2_symbol_catalog_port import V2SymbolCatalogPort
 from hephaestus.interfaces.engineering.v2_test_compiler_port import V2TestCompilerPort
