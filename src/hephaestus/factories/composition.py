@@ -35,6 +35,8 @@ from hephaestus.data_classes.engineering.step_services import StepServices
 from hephaestus.data_classes.engineering.team_services import TeamServices
 from hephaestus.data_classes.engineering.v2_leaf_replay_request import V2LeafReplayRequest
 from hephaestus.data_classes.engineering.v2_leaf_state import V2LeafState
+from hephaestus.data_classes.engineering.v2_rendered_tests import V2RenderedTests
+from hephaestus.data_classes.engineering.v2_test_render_request import V2TestRenderRequest
 from hephaestus.data_classes.engineering.workflow_services import WorkflowServices
 from hephaestus.data_classes.engineering.workspace_settings import WorkspaceSettings
 from hephaestus.data_classes.repository.context_settings import ContextSettings
@@ -64,9 +66,12 @@ from hephaestus.services.repository_index import RepositoryIndex
 from hephaestus.services.review_facts import ReviewFacts
 from hephaestus.services.role_authority import RoleAuthority
 from hephaestus.services.role_reports import RoleReports
-from hephaestus.services.veto_ledger import VetoLedger
 from hephaestus.services.v2_leaf_recovery import V2LeafRecovery
 from hephaestus.services.v2_leaf_transition import V2LeafTransition
+from hephaestus.services.v2_symbol_catalog import V2SymbolCatalog
+from hephaestus.services.v2_test_body import V2TestBody
+from hephaestus.services.v2_test_compiler import V2TestCompiler
+from hephaestus.services.veto_ledger import VetoLedger
 from hephaestus.services.workspace import Workspace
 from hephaestus.validators.architecture_audit import ArchitectureAudit
 from hephaestus.validators.binding_audit import BindingAudit
@@ -126,6 +131,10 @@ class Composition:
     def replay_v2_leaf(self, request: V2LeafReplayRequest) -> tuple[V2LeafState, ...]:
         replay: V2LeafReplayPort = V2LeafReplay(V2LeafTransition(V2LeafRecovery(request.policy)))
         return replay.replay(request)
+
+    def compile_v2_tests(self, request: V2TestRenderRequest) -> V2RenderedTests:
+        compiler: V2TestCompilerPort = V2TestCompiler(V2SymbolCatalog(), V2TestBody())
+        return compiler.compile(request)
 
     def quality_commands(self, root: Path) -> tuple[tuple[str, ...], ...]:
         plan: QualityPlanPort = QualityPlan(VerificationRequirements())

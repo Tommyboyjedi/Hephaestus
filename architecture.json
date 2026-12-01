@@ -685,6 +685,36 @@
         "factories.composition.Composition.replay_v2_leaf.replay"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_symbol_catalog.V2SymbolCatalog",
+      "port": "interfaces.engineering.v2_symbol_catalog_port.V2SymbolCatalogPort",
+      "consumer_module": "services.v2_test_compiler",
+      "receiver": "self.catalog",
+      "annotation_sites": [
+        "services.v2_test_compiler.V2TestCompiler.__init__.catalog"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_test_body.V2TestBody",
+      "port": "interfaces.engineering.v2_test_body_port.V2TestBodyPort",
+      "consumer_module": "services.v2_test_compiler",
+      "receiver": "self.body",
+      "annotation_sites": [
+        "services.v2_test_compiler.V2TestCompiler.__init__.body"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_test_compiler.V2TestCompiler",
+      "port": "interfaces.engineering.v2_test_compiler_port.V2TestCompilerPort",
+      "consumer_module": "factories.composition",
+      "receiver": "compiler",
+      "annotation_sites": [
+        "factories.composition.Composition.compile_v2_tests.compiler"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -1167,6 +1197,46 @@
     {
       "name": "configuration.v2_recovery_policy.V2RecoveryPolicy",
       "reason": "Immutable V2 controller evidence, lifecycle state, policy or classification.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_symbol_declaration.V2SymbolDeclaration",
+      "reason": "Immutable V2 symbol, test scenario or rendering boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_symbol.V2Symbol",
+      "reason": "Immutable V2 symbol, test scenario or rendering boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_symbol_request.V2SymbolRequest",
+      "reason": "Immutable V2 symbol, test scenario or rendering boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_call_scenario.V2CallScenario",
+      "reason": "Immutable V2 symbol, test scenario or rendering boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_logic_scenario.V2LogicScenario",
+      "reason": "Immutable V2 symbol, test scenario or rendering boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_test_render_request.V2TestRenderRequest",
+      "reason": "Immutable V2 symbol, test scenario or rendering boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_rendered_tests.V2RenderedTests",
+      "reason": "Immutable V2 symbol, test scenario or rendering boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_test_body_request.V2TestBodyRequest",
+      "reason": "Immutable V2 symbol, test scenario or rendering boundary record.",
       "methods": []
     }
   ]
