@@ -39,7 +39,8 @@ class V2CompositionRenderer:
             raise EngineeringError("V2 composition requires unique public mapped methods")
         prefix = request.policy.safe_path(plan.import_root) if plan.import_root != "." else None
         relative = request.policy.safe_path(plan.protocol_path)
-        if prefix is not None and not relative.is_relative_to(prefix):
+        package = request.policy.safe_path(request.package_root)
+        if prefix is not None and (not relative.is_relative_to(prefix) or not package.is_relative_to(prefix)):
             raise EngineeringError("V2 composition import root does not contain Protocol")
         module = ".".join((relative.relative_to(prefix) if prefix is not None else relative).with_suffix("").parts)
         protocol_methods, scaffold_methods, consumer_methods = [], [], []
@@ -49,7 +50,9 @@ class V2CompositionRenderer:
             arguments = ", ".join(arg.arg for arg in method.args.args[1:])
             protocol_methods.append("    " + signature + " ...")
             scaffold_methods.append("    " + signature + "\n        raise NotImplementedError")
-            consumer_methods.append("    " + original + "\n        return self._dependency." + name + "(" + arguments + ")")
+            call = "self._dependency." + name + "(" + arguments + ")"
+            statement = call if isinstance(method.returns, ast.Constant) and method.returns.value is None else "return " + call
+            consumer_methods.append("    " + original + "\n        " + statement)
         protocol = FileChange(plan.protocol_path, "from typing import Protocol\n\n\nclass " +
                               intent.protocol_name + "(Protocol):\n" + "\n\n".join(protocol_methods) + "\n")
         scaffold = FileChange(plan.implementation_path, "class " + intent.implementation_name + ":\n" +
@@ -94,7 +97,8 @@ class V2CompositionRenderer:
         return f"def {name}({ast.unparse(method.args)}) -> {ast.unparse(method.returns)}:"
 
     def _validate_file(self, request: V2DesignRequest, file: FileChange) -> None:
-        if file.content is None or len(file.content.encode()) > request.policy.limits.file_bytes:
+        if (file.content is None or len(file.content.encode()) > request.policy.limits.file_bytes
+                or not (request.root / file.path).parent.is_dir()):
             raise EngineeringError("V2 composition artifact exceeds configured size")
         tree = ast.parse(file.content)
         classes = tuple(node for node in tree.body if isinstance(node, ast.ClassDef))

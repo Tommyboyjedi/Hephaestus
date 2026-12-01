@@ -510,3 +510,32 @@ Ruff regression now checks the same immutable test bytes both before and after a
 the new implementation, with full repository lint after source creation. The compiler
 regression verifies the guard/import ordering. No original task, gate, frozen-test
 policy or acceptance expectation is weakened. Exact-head CI is required to confirm.
+
+## Sixteenth implementation slice: new Protocol and constructor-injected composition compiler
+
+The existing V2 design entry point now accepts an optional typed composition plan. The
+operator-approved target remains a new implementation of an existing verified contract;
+two additional explicitly approved absent files authorize a new structural Protocol and
+its concrete implementation. The semantic intent provides distinct new class names and
+one public dependency operation name per inherited contract method. The compiler derives
+the method signatures from the verified existing Protocol, constructs the new Protocol,
+deferred implementation scaffold, and a deterministic constructor-injected consumer whose
+methods delegate through the new abstraction. Both registry bindings are generated from
+verified identities and real typed consumer sites. Existing bindings, source and tests remain
+unchanged. All names, package classifications, paths, policy scopes, absence, import roots,
+method mappings and file/class limits are validated before returning artifacts; no files
+are written by the compiler. Existing method-body implementation compilation can fill the
+new service scaffold without providing the consumer or Protocol source to the Developer.
+The regression test compiles a composed LowerFormatter/UnicodeNormalizer/TextNormalizer
+fixture, demonstrates assertion-based red with both new classes absent, applies the compiled
+artifacts in a disposable candidate, checks real architecture/Ruff/mypy/pytest and frozen
+test bytes, and exercises unauthorized plans without writes.
+
+This is a deliberately bounded compiler capability: it derives a new dependency contract
+from an existing verified public method shape, rather than inventing arbitrary signatures,
+constructors, multiple dependencies or existing-consumer modifications. It is not yet a
+multi-artifact leaf/campaign transaction or a new Architect wire schema; the composition
+plan is explicit typed input, and only the isolated compiler integration test applies its
+artifacts. Next: integrate exact multi-file authority, semantic design commission and
+transactional delivery with red/oracle/green, then broaden the contract type language and
+existing-source normalization. No Rack/Sidecar/model calls or deployment changes.
