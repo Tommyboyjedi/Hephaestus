@@ -6,6 +6,8 @@ from hephaestus.adapters.pi_agent import PiAgent
 from hephaestus.adapters.registry_reader import RegistryReader
 from hephaestus.adapters.report_codec import ReportCodec
 from hephaestus.adapters.subprocess_runner import SubprocessRunner
+from hephaestus.adapters.v2_reasoning_codec import V2ReasoningCodec
+from hephaestus.adapters.v2_wire_reader import V2WireReader
 from hephaestus.configuration.duplication_rules import DuplicationRules
 from hephaestus.configuration.engineering_limits import EngineeringLimits
 from hephaestus.configuration.package_rules import PackageRules
@@ -41,8 +43,10 @@ from hephaestus.data_classes.engineering.team_services import TeamServices
 from hephaestus.data_classes.engineering.v2_implementation_request import V2ImplementationRequest
 from hephaestus.data_classes.engineering.v2_leaf_replay_request import V2LeafReplayRequest
 from hephaestus.data_classes.engineering.v2_leaf_state import V2LeafState
+from hephaestus.data_classes.engineering.v2_reasoning_decision import V2ReasoningDecision
 from hephaestus.data_classes.engineering.v2_rendered_tests import V2RenderedTests
 from hephaestus.data_classes.engineering.v2_test_render_request import V2TestRenderRequest
+from hephaestus.data_classes.engineering.v2_wire_reply import V2WireReply
 from hephaestus.data_classes.engineering.workflow_services import WorkflowServices
 from hephaestus.data_classes.engineering.workspace_settings import WorkspaceSettings
 from hephaestus.data_classes.reports.file_change import FileChange
@@ -60,6 +64,7 @@ from hephaestus.interfaces.engineering.v2_implementation_compiler_port import (
     V2ImplementationCompilerPort,
 )
 from hephaestus.interfaces.engineering.v2_leaf_replay_port import V2LeafReplayPort
+from hephaestus.interfaces.engineering.v2_reasoning_codec_port import V2ReasoningCodecPort
 from hephaestus.interfaces.engineering.v2_symbol_catalog_port import V2SymbolCatalogPort
 from hephaestus.interfaces.engineering.v2_test_compiler_port import V2TestCompilerPort
 from hephaestus.interfaces.engineering.workflow_port import WorkflowPort
@@ -182,6 +187,10 @@ class Composition:
     def assess_v2_tests(self, run: V2TestRun, expectation: V2TestExpectation) -> V2TestVerdict:
         judgment: V2TestJudgmentPort = V2TestJudgment()
         return judgment.assess(run, expectation)
+
+    def decode_v2_reasoning(self, reply: V2WireReply) -> V2ReasoningDecision:
+        codec: V2ReasoningCodecPort = V2ReasoningCodec(V2WireReader(self.limits))
+        return codec.decode(reply)
 
     def quality_commands(self, root: Path) -> tuple[tuple[str, ...], ...]:
         plan: QualityPlanPort = QualityPlan(VerificationRequirements())

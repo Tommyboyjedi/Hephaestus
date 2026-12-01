@@ -1,0 +1,6 @@
+from hephaestus.data_classes.architecture.v2_binding_choice import V2BindingChoice
+from hephaestus.data_classes.engineering.v2_implementation_decision import V2ImplementationDecision
+from hephaestus.data_classes.engineering.v2_oracle_decision import V2OracleDecision
+from hephaestus.data_classes.engineering.v2_test_decision import V2TestDecision
+
+type V2ReasoningDecision = V2BindingChoice | V2TestDecision | V2ImplementationDecision | V2OracleDecision

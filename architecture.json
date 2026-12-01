@@ -797,6 +797,26 @@
         "factories.composition.Composition.assess_v2_tests.judgment"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "adapters.v2_wire_reader.V2WireReader",
+      "port": "interfaces.engineering.v2_wire_reader_port.V2WireReaderPort",
+      "consumer_module": "adapters.v2_reasoning_codec",
+      "receiver": "self.reader",
+      "annotation_sites": [
+        "adapters.v2_reasoning_codec.V2ReasoningCodec.__init__.reader"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "adapters.v2_reasoning_codec.V2ReasoningCodec",
+      "port": "interfaces.engineering.v2_reasoning_codec_port.V2ReasoningCodecPort",
+      "consumer_module": "factories.composition",
+      "receiver": "codec",
+      "annotation_sites": [
+        "factories.composition.Composition.decode_v2_reasoning.codec"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -1379,6 +1399,36 @@
     {
       "name": "data_classes.verification.v2_verification_services.V2VerificationServices",
       "reason": "Immutable V2 structured test evidence and verification boundary record.",
+      "methods": []
+    },
+    {
+      "name": "enums.v2_reasoning_kind.V2ReasoningKind",
+      "reason": "Immutable V2 reasoning wire or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_wire_reply.V2WireReply",
+      "reason": "Immutable V2 reasoning wire or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_wire_object.V2WireObject",
+      "reason": "Immutable V2 reasoning wire or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_test_decision.V2TestDecision",
+      "reason": "Immutable V2 reasoning wire or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_implementation_decision.V2ImplementationDecision",
+      "reason": "Immutable V2 reasoning wire or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_oracle_decision.V2OracleDecision",
+      "reason": "Immutable V2 reasoning wire or semantic decision record.",
       "methods": []
     }
   ]
