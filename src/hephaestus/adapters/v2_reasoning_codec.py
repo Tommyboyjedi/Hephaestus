@@ -40,7 +40,8 @@ class V2ReasoningCodec:
             return V2BindingChoice(self.reader.text(binding), self.reader.text(name))
         if reply.kind == V2ReasoningKind.TESTS:
             return self._tests(value)
-        if reply.kind in (V2ReasoningKind.IMPLEMENTATION, V2ReasoningKind.SOURCE_REFACTOR):
+        if reply.kind in (V2ReasoningKind.IMPLEMENTATION, V2ReasoningKind.SOURCE_REFACTOR,
+                          V2ReasoningKind.TEST_REFACTOR):
             return self._implementation(value)
         if reply.kind == V2ReasoningKind.ORACLE:
             return self._oracle(value)

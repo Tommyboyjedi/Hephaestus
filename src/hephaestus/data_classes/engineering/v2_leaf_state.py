@@ -22,5 +22,6 @@ class V2LeafState:
     rollback_target: str = ""
     resume_phase: V2LeafPhase | None = None
     diagnostic: str = ""
+    test_refactors: int = 0
     source_refactors: int = 0
     source_recheck_pending: bool = False

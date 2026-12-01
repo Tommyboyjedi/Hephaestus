@@ -12,3 +12,4 @@ class V2ArtifactRequest:
     kind: V2ArtifactKind
     append_test: bool = False
     replace_source: bool = False
+    replace_test: bool = False

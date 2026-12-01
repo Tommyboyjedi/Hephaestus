@@ -9,6 +9,7 @@ from hephaestus.data_classes.verification.v2_test_expectation import V2TestExpec
 from hephaestus.data_classes.verification.v2_test_run import V2TestRun
 from hephaestus.data_classes.verification.v2_verification_request import V2VerificationRequest
 from hephaestus.enums.v2_gate_outcome import V2GateOutcome
+from hephaestus.enums.v2_leaf_phase import V2LeafPhase
 from hephaestus.exceptions.engineering_error import EngineeringError
 
 
@@ -34,6 +35,11 @@ class V2LeafGateStages:
             request.root, request.journal, request.policy.red))
         verdict = self.services.judgment.assess(run, V2TestExpectation(
             context.state.phase, context.baseline_run, context.tests.selectors, request.policy.red_codes))
+        if context.state.phase == V2LeafPhase.RECHECK_RED and context.latest_run is not None:
+            previous = tuple((case.selector, case.status) for case in context.latest_run.cases)
+            observed = tuple((case.selector, case.status) for case in run.cases)
+            if previous != observed:
+                return V2LeafStep(context, V2GateOutcome.INVALID, "V2 test repair changed individual red outcomes", run.evidence)
         self.services.package_review.record_tests(replace(context, latest_run=run))
         return V2LeafStep(replace(context, latest_run=run), verdict.outcome, verdict.diagnostic, run.evidence)
 
@@ -46,7 +52,9 @@ class V2LeafGateStages:
         issues = (*self.services.syntax.inspect(tree, "test"),
                   *self.services.syntax.inspect_package(request.test_path, tree),
                   *self.services.syntax.inspect_mirror(request.test_path, (request.source_path,)))
-        return self._compliance(context, issues)
+        if issues:
+            return self.services.test_refactor.repair(context, issues)
+        return V2LeafStep(context, V2GateOutcome.PASS)
 
     def source_compliance(self, context: V2LeafContext) -> V2LeafStep:
         issues = self.services.compliance.inspect(context.request.root)
@@ -57,7 +65,3 @@ class V2LeafGateStages:
     def final_review(self, context: V2LeafContext) -> V2LeafStep:
         return self.services.package_review.final_review(context)
 
-    def _compliance(self, context: V2LeafContext, issues: tuple[str, ...]) -> V2LeafStep:
-        if issues:
-            return V2LeafStep(context, V2GateOutcome.INVALID, "; ".join(issues))
-        return V2LeafStep(context, V2GateOutcome.PASS)

@@ -274,7 +274,8 @@
         "data_classes.verification.v2_quality_services.V2QualityServices.inventory",
         "controllers.v2_campaign_acceptance.V2CampaignAcceptance.__init__.inventory",
         "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.inventory",
-        "controllers.v2_subdivision.V2Subdivision.__init__.inventory"
+        "controllers.v2_subdivision.V2Subdivision.__init__.inventory",
+        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.inventory"
       ],
       "additional_consumers": [
         {
@@ -340,6 +341,10 @@
         {
           "module": "controllers.v2_subdivision",
           "receiver": "self.inventory"
+        },
+        {
+          "module": "controllers.v2_test_refactor",
+          "receiver": "self.services.inventory"
         }
       ]
     },
@@ -393,7 +398,8 @@
       "annotation_sites": [
         "validators.standards.Standards.__init__.syntax",
         "data_classes.architecture.audit_services.AuditServices.syntax",
-        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.syntax"
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.syntax",
+        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.syntax"
       ],
       "additional_consumers": [
         {
@@ -402,6 +408,10 @@
         },
         {
           "module": "controllers.v2_leaf_gate_stages",
+          "receiver": "self.services.syntax"
+        },
+        {
+          "module": "controllers.v2_test_refactor",
           "receiver": "self.services.syntax"
         }
       ]
@@ -835,9 +845,15 @@
       "consumer_module": "services.v2_test_compiler",
       "receiver": "self.body",
       "annotation_sites": [
-        "services.v2_test_compiler.V2TestCompiler.__init__.body"
+        "services.v2_test_compiler.V2TestCompiler.__init__.body",
+        "services.v2_test_repair_compiler.V2TestRepairCompiler.__init__.body"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "services.v2_test_repair_compiler",
+          "receiver": "self.body"
+        }
+      ]
     },
     {
       "implementation": "services.v2_test_compiler.V2TestCompiler",
@@ -982,7 +998,8 @@
         "controllers.v2_package_review.V2PackageReview.__init__.reasoning",
         "controllers.v2_campaign_acceptance.V2CampaignAcceptance.__init__.reasoning",
         "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.reasoning",
-        "controllers.v2_subdivision.V2Subdivision.__init__.reasoning"
+        "controllers.v2_subdivision.V2Subdivision.__init__.reasoning",
+        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.reasoning"
       ],
       "additional_consumers": [
         {
@@ -1008,6 +1025,10 @@
         {
           "module": "controllers.v2_subdivision",
           "receiver": "self.reasoning"
+        },
+        {
+          "module": "controllers.v2_test_refactor",
+          "receiver": "self.services.reasoning"
         }
       ]
     },
@@ -1019,7 +1040,8 @@
       "annotation_sites": [
         "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.writer",
         "data_classes.engineering.v2_package_test_services.V2PackageTestServices.writer",
-        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.writer"
+        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.writer",
+        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.writer"
       ],
       "additional_consumers": [
         {
@@ -1028,6 +1050,10 @@
         },
         {
           "module": "controllers.v2_source_refactor",
+          "receiver": "self.services.writer"
+        },
+        {
+          "module": "controllers.v2_test_refactor",
           "receiver": "self.services.writer"
         }
       ]
@@ -1217,6 +1243,26 @@
       "receiver": "self.services.subdivision",
       "annotation_sites": [
         "data_classes.engineering.v2_campaign_delivery_services.V2CampaignDeliveryServices.subdivision"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_test_repair_compiler.V2TestRepairCompiler",
+      "port": "interfaces.engineering.v2_test_repair_compiler_port.V2TestRepairCompilerPort",
+      "consumer_module": "controllers.v2_test_refactor",
+      "receiver": "self.services.compiler",
+      "annotation_sites": [
+        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.compiler"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_test_refactor.V2TestRefactor",
+      "port": "interfaces.engineering.v2_test_refactor_port.V2TestRefactorPort",
+      "consumer_module": "controllers.v2_leaf_gate_stages",
+      "receiver": "self.services.test_refactor",
+      "annotation_sites": [
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.test_refactor"
       ],
       "additional_consumers": []
     }
@@ -2026,6 +2072,16 @@
     {
       "name": "data_classes.engineering.v2_subdivision_request.V2SubdivisionRequest",
       "reason": "Immutable V2 subdivision commission authority.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_test_repair_request.V2TestRepairRequest",
+      "reason": "Immutable V2 test repair commission or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices",
+      "reason": "Immutable V2 test repair commission or dependency bundle.",
       "methods": []
     }
   ]

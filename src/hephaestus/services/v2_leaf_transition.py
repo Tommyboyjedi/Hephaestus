@@ -68,7 +68,7 @@ class V2LeafTransition:
         if phase == V2LeafPhase.TEST_COMPLIANCE:
             return self._test_compliance(state, event)
         if phase == V2LeafPhase.RECHECK_ORACLE:
-            return self._freeze(state, event)
+            return replace(state, phase=V2LeafPhase.TEST_COMPLIANCE)
         if phase == V2LeafPhase.SOURCE_COMPLIANCE:
             changed = event.before != event.after
             return replace(state, phase=V2LeafPhase.RECHECK_GREEN, source_recheck_pending=changed,
@@ -95,7 +95,8 @@ class V2LeafTransition:
 
     def _test_compliance(self, state: V2LeafState, event: V2GateEvent) -> V2LeafState:
         if event.before != event.after:
-            return replace(state, phase=V2LeafPhase.RECHECK_RED, observed_tests=event.test_manifest)
+            return replace(state, phase=V2LeafPhase.RECHECK_RED, observed_tests=event.test_manifest,
+                           test_refactors=state.test_refactors + 1)
         return self._freeze(state, event)
 
     def _freeze(self, state: V2LeafState, event: V2GateEvent) -> V2LeafState:

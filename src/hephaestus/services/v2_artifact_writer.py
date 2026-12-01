@@ -21,7 +21,9 @@ class V2ArtifactWriter:
                    V2ArtifactKind.TEST: leaf.test_path, V2ArtifactKind.SOURCE: leaf.source_path}
         if (allowed.get(request.kind) != change.path or change.content is None
                 or (request.append_test and request.kind != V2ArtifactKind.TEST)
-                or (request.replace_source and request.kind != V2ArtifactKind.SOURCE)):
+                or (request.replace_source and request.kind != V2ArtifactKind.SOURCE)
+                or (request.replace_test and request.kind != V2ArtifactKind.TEST)
+                or (request.replace_test and request.append_test)):
             raise EngineeringError("V2 artifact is outside exact commissioned authority")
         content = change.content.encode("utf-8")
         if not content or len(content) > policy.limits.file_bytes:
@@ -34,7 +36,8 @@ class V2ArtifactWriter:
         self._authorize_write(request, (path, content))
         if not path.parent.is_dir():
             raise EngineeringError("V2 artifact parent must already exist")
-        replacing = request.kind == V2ArtifactKind.REGISTRY or request.append_test or request.replace_source
+        replacing = (request.kind == V2ArtifactKind.REGISTRY or request.append_test
+                     or request.replace_source or request.replace_test)
         with path.open("wb" if replacing else "xb") as stream:
             stream.write(content)
         digest = FileDigest(change.path, hashlib.sha256(content).hexdigest())
@@ -59,11 +62,12 @@ class V2ArtifactWriter:
                     or not content.startswith(path.read_bytes()) or content == path.read_bytes()):
                 raise EngineeringError("V2 test append must preserve exact provisional test bytes")
             return
-        if request.replace_source:
-            if (policy.is_protected(name) or not policy.matches(name, policy.source)
+        if request.replace_source or request.replace_test:
+            scope = policy.tests if request.replace_test else policy.source
+            if (policy.is_protected(name) or not policy.matches(name, scope)
                     or leaf.baseline.contains(name) or not request.expected.contains(name)
                     or not path.is_file() or content == path.read_bytes()):
-                raise EngineeringError("V2 refactor requires a changed, authorized new source artifact")
+                raise EngineeringError("V2 refactor requires a changed, authorized new artifact")
             return
         scope = policy.tests if request.kind == V2ArtifactKind.TEST else policy.source
         if (policy.is_protected(name) or not policy.matches(name, scope)

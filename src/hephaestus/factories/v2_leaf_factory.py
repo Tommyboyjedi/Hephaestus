@@ -10,6 +10,7 @@ from hephaestus.controllers.v2_leaf_runner import V2LeafRunner
 from hephaestus.controllers.v2_package_review import V2PackageReview
 from hephaestus.controllers.v2_package_tests import V2PackageTests
 from hephaestus.controllers.v2_source_refactor import V2SourceRefactor
+from hephaestus.controllers.v2_test_refactor import V2TestRefactor
 from hephaestus.controllers.v2_verification import V2Verification
 from hephaestus.data_classes.engineering.v2_leaf_artifact_services import V2LeafArtifactServices
 from hephaestus.data_classes.engineering.v2_leaf_factory_settings import V2LeafFactorySettings
@@ -21,6 +22,7 @@ from hephaestus.data_classes.engineering.v2_leaf_run_services import V2LeafRunSe
 from hephaestus.data_classes.engineering.v2_package_test_services import V2PackageTestServices
 from hephaestus.data_classes.engineering.v2_reasoning_settings import V2ReasoningSettings
 from hephaestus.data_classes.engineering.v2_source_refactor_services import V2SourceRefactorServices
+from hephaestus.data_classes.engineering.v2_test_refactor_services import V2TestRefactorServices
 from hephaestus.data_classes.verification.v2_verification_services import V2VerificationServices
 from hephaestus.interfaces.engineering.v2_leaf_runner_port import V2LeafRunnerPort
 from hephaestus.services.checkpoint_store import CheckpointStore
@@ -35,6 +37,7 @@ from hephaestus.services.v2_symbol_catalog import V2SymbolCatalog
 from hephaestus.services.v2_test_body import V2TestBody
 from hephaestus.services.v2_test_compiler import V2TestCompiler
 from hephaestus.services.v2_test_judgment import V2TestJudgment
+from hephaestus.services.v2_test_repair_compiler import V2TestRepairCompiler
 
 
 class V2LeafFactory:
@@ -56,9 +59,11 @@ class V2LeafFactory:
         recovery = V2RecoveryPolicy()
         refactor = V2SourceRefactor(V2SourceRefactorServices(
             inventory, reasoning, V2ImplementationCompiler(), writer, self.settings.compliance, recovery))
+        test_refactor = V2TestRefactor(V2TestRefactorServices(
+            inventory, reasoning, V2TestRepairCompiler(V2TestBody()), writer, self.settings.syntax, recovery))
         gates = V2LeafGateStages(V2LeafGateServices(
             V2PackageReview(reasoning, inventory), verification, V2TestJudgment(),
-            self.settings.syntax, self.settings.compliance, refactor))
+            self.settings.syntax, self.settings.compliance, refactor, test_refactor))
         runner: V2LeafRunnerPort = V2LeafRunner(V2LeafRunServices(
             inventory, CheckpointStore(inventory), V2LeafTransition(V2LeafRecovery(recovery)),
             V2LeafDispatch(artifacts, gates), recovery))

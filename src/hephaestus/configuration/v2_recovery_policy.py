@@ -7,3 +7,4 @@ class V2RecoveryPolicy:
     implementation_failures: int = 2
     events: int = 128
     source_refactors: int = 6
+    test_refactors: int = 6

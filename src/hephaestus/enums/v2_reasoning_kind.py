@@ -11,5 +11,6 @@ class V2ReasoningKind(StrEnum):
     FINAL_REVIEW = "final_review"
     CAMPAIGN_REVIEW = "campaign_review"
     SOURCE_REFACTOR = "source_refactor"
+    TEST_REFACTOR = "test_refactor"
     SUBDIVISION = "subdivision"
     SUBDIVISION_REVIEW = "subdivision_review"
