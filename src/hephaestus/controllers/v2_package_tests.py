@@ -30,7 +30,7 @@ class V2PackageTests:
         symbols = V2SymbolRequest(request.root, request.policy, (*request.existing_symbols, design.symbol),
                                   (request.source_path,), request.import_root, before)
         catalog = self.services.symbols.build(symbols)
-        facts = (("approved_symbols", json.dumps([asdict(symbol) for symbol in catalog])),
+        facts = (("campaign_context", request.campaign_context), ("approved_symbols", json.dumps([asdict(symbol) for symbol in catalog])),
                  ("approved_scaffold", design.deferred_scaffold.content or ""),
                  ("implementation_absent", "true"))
         groups: list[V2BehaviourTests] = []

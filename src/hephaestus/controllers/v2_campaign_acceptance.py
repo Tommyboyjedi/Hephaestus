@@ -25,7 +25,9 @@ class V2CampaignAcceptance:
         facts = (("original_task", request.task), ("frozen_plan", json.dumps(asdict(context.plan))),
                  ("changed_artifacts", json.dumps(changed)),
                  ("package_results", json.dumps([asdict(item) for item in context.packages])),
-                 ("quality_evidence", json.dumps(context.quality_evidence)),
+                 ("quality_evidence", json.dumps(tuple(
+                     (name, (request.journal.root / name).read_text(encoding="utf-8"))
+                     for name in context.quality_evidence))),
                  ("candidate", context.current.fingerprint))
         decision = self.reasoning.decide(V2Commission(V2ReasoningKind.CAMPAIGN_REVIEW, None, facts))
         if self.inventory.scan(request.root) != context.current:

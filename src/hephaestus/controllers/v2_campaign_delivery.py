@@ -27,7 +27,7 @@ class V2CampaignDelivery:
             leaf = V2LeafRequest(request.root, journal, request.policy, current, behaviours[0],
                                  request.package_root, request.import_root, package.target.source_path,
                                  package.target.test_path, request.existing_symbols, request.require_find_spec,
-                                 behaviours[1:])
+                                 behaviours[1:], json.dumps(asdict(context.plan.specification)))
             result = self.services.factory.run(leaf, self.services.inputs)
             results.append(result)
             after = self.services.inventory.scan(request.root)

@@ -24,7 +24,7 @@ class V2LeafArtifactStages:
     def design(self, context: V2LeafContext) -> V2LeafStep:
         request, before = context.request, self._manifest(context)
         registry = self.services.registry.load(request.root)
-        facts = (("registered_bindings", json.dumps([asdict(item) for item in registry.bindings])),
+        facts = (("campaign_context", request.campaign_context), ("registered_bindings", json.dumps([asdict(item) for item in registry.bindings])),
                  ("approved_target", request.source_path),
                  ("related_behaviours", json.dumps([asdict(item) for item in request.related_behaviours])))
         choice = self.services.reasoning.decide(V2Commission(
@@ -47,7 +47,7 @@ class V2LeafArtifactStages:
         request, before, design = context.request, self._manifest(context), context.design
         if design is None or context.tests is None or context.latest_run is None or not context.state.frozen_tests:
             raise EngineeringError("V2 Developer requires frozen, verified tests and design")
-        facts = (("approved_scaffold", design.deferred_scaffold.content or ""),
+        facts = (("campaign_context", request.campaign_context), ("approved_scaffold", design.deferred_scaffold.content or ""),
                  ("frozen_tests", (request.root / request.test_path).read_text(encoding="utf-8")),
                  ("test_evidence", json.dumps(asdict(context.latest_run))),
                  ("related_behaviours", json.dumps([asdict(item) for item in request.related_behaviours])))

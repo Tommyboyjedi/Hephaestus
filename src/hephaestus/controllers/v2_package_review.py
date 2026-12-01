@@ -24,7 +24,7 @@ class V2PackageReview:
         self._verify_candidate(context)
         if not context.behaviour_tests or context.latest_run is None or context.design is None:
             raise EngineeringError("V2 oracle requires actual rendered tests and structured red")
-        facts = (("actual_tests", (request.root / request.test_path).read_text(encoding="utf-8")),
+        facts = (("campaign_context", request.campaign_context), ("actual_tests", (request.root / request.test_path).read_text(encoding="utf-8")),
                  ("red_evidence", json.dumps(asdict(context.latest_run))),
                  ("approved_scaffold", context.design.deferred_scaffold.content or ""),
                  ("implementation_absent", str(not (request.root / request.source_path).exists()).lower()))
@@ -55,7 +55,7 @@ class V2PackageReview:
         self._verify_candidate(context)
         if context.latest_run is None or not context.state.frozen_tests or not context.behaviour_tests:
             raise EngineeringError("V2 final review requires frozen tests and verified green")
-        facts = (("actual_tests", (request.root / request.test_path).read_text(encoding="utf-8")),
+        facts = (("campaign_context", request.campaign_context), ("actual_tests", (request.root / request.test_path).read_text(encoding="utf-8")),
                  ("actual_implementation", (request.root / request.source_path).read_text(encoding="utf-8")),
                  ("green_evidence", json.dumps(asdict(context.latest_run))),
                  ("architecture_registry", (request.root / "architecture.json").read_text(encoding="utf-8")))

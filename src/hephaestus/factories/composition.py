@@ -45,6 +45,8 @@ from hephaestus.data_classes.engineering.step_services import StepServices
 from hephaestus.data_classes.engineering.team_services import TeamServices
 from hephaestus.data_classes.engineering.v2_campaign_plan import V2CampaignPlan
 from hephaestus.data_classes.engineering.v2_campaign_plan_request import V2CampaignPlanRequest
+from hephaestus.data_classes.engineering.v2_campaign_request import V2CampaignRequest
+from hephaestus.data_classes.engineering.v2_campaign_result import V2CampaignResult
 from hephaestus.data_classes.engineering.v2_commission import V2Commission
 from hephaestus.data_classes.engineering.v2_implementation_request import V2ImplementationRequest
 from hephaestus.data_classes.engineering.v2_leaf_factory_settings import V2LeafFactorySettings
@@ -70,9 +72,11 @@ from hephaestus.data_classes.verification.v2_test_verdict import V2TestVerdict
 from hephaestus.data_classes.verification.v2_verification_request import V2VerificationRequest
 from hephaestus.data_classes.verification.v2_verification_services import V2VerificationServices
 from hephaestus.entrypoints.cli import Cli
+from hephaestus.factories.v2_campaign_factory import V2CampaignFactory
 from hephaestus.factories.v2_leaf_factory import V2LeafFactory
 from hephaestus.interfaces.engineering.agent import Agent
 from hephaestus.interfaces.engineering.cli_port import CliPort
+from hephaestus.interfaces.engineering.v2_campaign_factory_port import V2CampaignFactoryPort
 from hephaestus.interfaces.engineering.v2_campaign_planner_port import V2CampaignPlannerPort
 from hephaestus.interfaces.engineering.v2_design_compiler_port import V2DesignCompilerPort
 from hephaestus.interfaces.engineering.v2_implementation_compiler_port import (
@@ -144,7 +148,6 @@ class Composition:
         return Journal(root, self.limits)
     def workspace_factory(self, root: Path, policy: Policy) -> WorkspacePort:
         return Workspace(root, WorkspaceSettings(policy, self.inventory))
-
     def build_workflow(self, agent: Agent, verifier: Verifier) -> WorkflowPort:
         reports, authority = RoleReports(ReviewCriteria()), RoleAuthority()
         codec, prompts = ReportCodec(PayloadParser()), PromptRenderer(PromptText())
@@ -168,14 +171,12 @@ class Composition:
         services = WorkflowServices(self.journal_factory, self.workspace_factory, repository,
                                     delivery, reports, authority, standards, normalization, registry)
         return Workflow(team, services)
-
     def compose(self, config: PiConfig, verification: tuple[tuple[str, ...], int]) -> WorkflowPort:
         runner = SubprocessRunner()
         return self.build_workflow(PiAgent(config, PiServices(
             runner, ReportCodec(PayloadParser()), PromptRenderer(PromptText()), ProviderExtension(),
             RepositoryContextBuilder(ContextSettings(self.limits, self.inventory, RepositoryIndex(self.limits))))),
             LocalVerifier(verification, runner))
-
     def replay_v2_leaf(self, request: V2LeafReplayRequest) -> tuple[V2LeafState, ...]:
         replay: V2LeafReplayPort = V2LeafReplay(V2LeafTransition(V2LeafRecovery(request.policy)))
         return replay.replay(request)
@@ -203,6 +204,10 @@ class Composition:
         return codec.decode(reply)
     def run_v2_leaf(self, request: V2LeafRequest, inputs: V2LeafInputs) -> V2LeafResult:
         factory: V2LeafFactoryPort = V2LeafFactory(V2LeafFactorySettings(
+            self.limits, self.inventory, self.syntax(), self.compliance()))
+        return factory.run(request, inputs)
+    def run_v2_campaign(self, request: V2CampaignRequest, inputs: V2LeafInputs) -> V2CampaignResult:
+        factory: V2CampaignFactoryPort = V2CampaignFactory(V2LeafFactorySettings(
             self.limits, self.inventory, self.syntax(), self.compliance()))
         return factory.run(request, inputs)
     def plan_v2_campaign(self, request: V2CampaignPlanRequest) -> V2CampaignPlan:

@@ -1144,6 +1144,26 @@
         "data_classes.engineering.v2_campaign_services.V2CampaignServices.quality"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_campaign.V2Campaign",
+      "port": "interfaces.engineering.v2_campaign_port.V2CampaignPort",
+      "consumer_module": "factories.v2_campaign_factory",
+      "receiver": "campaign",
+      "annotation_sites": [
+        "factories.v2_campaign_factory.V2CampaignFactory.run.campaign"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "factories.v2_campaign_factory.V2CampaignFactory",
+      "port": "interfaces.engineering.v2_campaign_factory_port.V2CampaignFactoryPort",
+      "consumer_module": "factories.composition",
+      "receiver": "factory",
+      "annotation_sites": [
+        "factories.composition.Composition.run_v2_campaign.factory"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [

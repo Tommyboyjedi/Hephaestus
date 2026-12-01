@@ -24,3 +24,4 @@ class V2LeafRequest:
     existing_symbols: tuple[V2SymbolDeclaration, ...]
     require_find_spec: bool = True
     related_behaviours: tuple[Behaviour, ...] = ()
+    campaign_context: str = ""
