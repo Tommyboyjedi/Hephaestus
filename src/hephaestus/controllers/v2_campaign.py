@@ -42,7 +42,9 @@ class V2Campaign:
             return self._blocked(context, (checkpoint, "V2 package not verified"))
         verified = tuple(identifier for item in context.packages for identifier in item.verified_behaviours)
         required = tuple(item.behaviour.id for item in specification.behaviours)
-        if len(verified) != len(required) or set(verified) != set(required):
+        children = tuple(identifier for item in context.packages for identifier in item.subdivision_children)
+        if (len(verified) != len(set(verified)) or len(children) != len(set(children))
+                or set(required) & set(children) or set(verified) != set(required) | set(children)):
             raise EngineeringError("V2 global behaviour closure is incomplete")
         context = replace(context, quality_evidence=self.services.quality.verify(context))
         veto = self.services.acceptance.assess(context)
@@ -54,6 +56,7 @@ class V2Campaign:
         request.journal.record("v2-accepted-manifest", json.dumps({
             "task_digest": specification.task_digest, "manifest": asdict(context.current),
             "fingerprint": context.current.fingerprint, "verified_behaviours": verified,
+            "closed_root_behaviours": required, "subdivision_children": children,
             "quality_evidence": context.quality_evidence}))
         return result
 

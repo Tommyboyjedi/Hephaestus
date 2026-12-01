@@ -6,6 +6,9 @@ from hephaestus.data_classes.engineering.v2_campaign_delivery_services import (
     V2CampaignDeliveryServices,
 )
 from hephaestus.data_classes.engineering.v2_leaf_request import V2LeafRequest
+from hephaestus.data_classes.engineering.v2_leaf_result import V2LeafResult
+from hephaestus.data_classes.engineering.v2_subdivision_request import V2SubdivisionRequest
+from hephaestus.data_classes.engineering.v2_work_package import V2WorkPackage
 from hephaestus.data_classes.repository.manifest import Manifest
 from hephaestus.enums.v2_leaf_phase import V2LeafPhase
 from hephaestus.exceptions.engineering_error import EngineeringError
@@ -31,6 +34,8 @@ class V2CampaignDelivery:
                                  package.target.test_path, request.existing_symbols, request.require_find_spec,
                                  behaviours[1:], json.dumps(asdict(context.plan.specification)))
             result = self.services.factory.run(leaf, self.services.inputs)
+            if result.state.phase == V2LeafPhase.SUBDIVISION_REQUIRED and len(package.behaviours) == 1:
+                result = self._recover(package, V2SubdivisionRequest(leaf, package.behaviours[0], result))
             results.append(result)
             after = self.services.inventory.scan(request.root)
             request.journal.record("v2-campaign-package", json.dumps({
@@ -38,7 +43,7 @@ class V2CampaignDelivery:
                 "result": asdict(result)}))
             if result.state.phase != V2LeafPhase.VERIFIED:
                 return replace(context, current=after, packages=tuple(results))
-            if (result.verified_behaviours != tuple(item.id for item in behaviours)
+            if (result.verified_behaviours != (*tuple(item.id for item in behaviours), *result.subdivision_children)
                     or result.state.candidate != after.fingerprint
                     or result.state.baseline != current.fingerprint):
                 raise EngineeringError("V2 package result does not match commissioned behaviour or manifest")
@@ -49,3 +54,22 @@ class V2CampaignDelivery:
                 raise EngineeringError("V2 package changed previous delivery or exceeded authority")
             current = after
         return replace(context, current=current, packages=tuple(results))
+
+    def _recover(self, package: V2WorkPackage, request: V2SubdivisionRequest) -> V2LeafResult:
+        leaf, failed = request.leaf, request.failed
+        leaf.journal.record("v2-subdivision-trigger", json.dumps(asdict(failed)))
+        children = self.services.subdivision.plan(request)
+        if not children:
+            return failed
+        directory = leaf.journal.root.parent / (package.id + "-subdivision")
+        directory.mkdir()
+        retry = replace(leaf, journal=self.services.journal_factory(directory),
+                        related_behaviours=children, recovery_seed=failed.recovery_seed)
+        result = self.services.factory.run(retry, self.services.inputs)
+        identifiers = tuple(child.id for child in children)
+        if result.state.phase == V2LeafPhase.VERIFIED:
+            if result.verified_behaviours != (leaf.behaviour.id, *identifiers):
+                raise EngineeringError("V2 subdivision did not independently verify parent and children")
+            leaf.journal.record("v2-subdivision-closed", json.dumps({
+                "parent": leaf.behaviour.id, "children": identifiers, "candidate": result.state.candidate}))
+        return replace(result, subdivision_children=identifiers)

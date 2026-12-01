@@ -9,6 +9,7 @@ from hephaestus.controllers.v2_campaign_acceptance import V2CampaignAcceptance
 from hephaestus.controllers.v2_campaign_delivery import V2CampaignDelivery
 from hephaestus.controllers.v2_quality import V2Quality
 from hephaestus.controllers.v2_specificator import V2Specificator
+from hephaestus.controllers.v2_subdivision import V2Subdivision
 from hephaestus.data_classes.engineering.v2_campaign_delivery_services import (
     V2CampaignDeliveryServices,
 )
@@ -39,7 +40,7 @@ class V2CampaignFactory:
                                        V2ReasoningSettings(inputs.transport, request.journal, limits))
         specificator = V2Specificator(reasoning, V2SpecificationBuilder(limits))
         delivery = V2CampaignDelivery(V2CampaignDeliveryServices(
-            inventory, V2LeafFactory(self.settings), inputs, self._journal))
+            inventory, V2LeafFactory(self.settings), inputs, self._journal, V2Subdivision(reasoning, inventory)))
         quality = V2Quality(V2QualityServices(
             inventory, QualityPlan(VerificationRequirements()), self.settings.compliance, inputs.verifier))
         campaign: V2CampaignPort = V2Campaign(V2CampaignServices(

@@ -273,7 +273,8 @@
         "data_classes.engineering.v2_campaign_delivery_services.V2CampaignDeliveryServices.inventory",
         "data_classes.verification.v2_quality_services.V2QualityServices.inventory",
         "controllers.v2_campaign_acceptance.V2CampaignAcceptance.__init__.inventory",
-        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.inventory"
+        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.inventory",
+        "controllers.v2_subdivision.V2Subdivision.__init__.inventory"
       ],
       "additional_consumers": [
         {
@@ -335,6 +336,10 @@
         {
           "module": "controllers.v2_source_refactor",
           "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_subdivision",
+          "receiver": "self.inventory"
         }
       ]
     },
@@ -976,7 +981,8 @@
         "data_classes.engineering.v2_package_test_services.V2PackageTestServices.reasoning",
         "controllers.v2_package_review.V2PackageReview.__init__.reasoning",
         "controllers.v2_campaign_acceptance.V2CampaignAcceptance.__init__.reasoning",
-        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.reasoning"
+        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.reasoning",
+        "controllers.v2_subdivision.V2Subdivision.__init__.reasoning"
       ],
       "additional_consumers": [
         {
@@ -998,6 +1004,10 @@
         {
           "module": "controllers.v2_source_refactor",
           "receiver": "self.services.reasoning"
+        },
+        {
+          "module": "controllers.v2_subdivision",
+          "receiver": "self.reasoning"
         }
       ]
     },
@@ -1197,6 +1207,16 @@
       "receiver": "self.services.refactor",
       "annotation_sites": [
         "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.refactor"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_subdivision.V2Subdivision",
+      "port": "interfaces.engineering.v2_subdivision_port.V2SubdivisionPort",
+      "consumer_module": "controllers.v2_campaign_delivery",
+      "receiver": "self.services.subdivision",
+      "annotation_sites": [
+        "data_classes.engineering.v2_campaign_delivery_services.V2CampaignDeliveryServices.subdivision"
       ],
       "additional_consumers": []
     }
@@ -2001,6 +2021,11 @@
     {
       "name": "data_classes.engineering.v2_subdivision_decision.V2SubdivisionDecision",
       "reason": "Immutable V2 subdivision evidence and semantic intent.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_subdivision_request.V2SubdivisionRequest",
+      "reason": "Immutable V2 subdivision commission authority.",
       "methods": []
     }
   ]
