@@ -445,3 +445,29 @@ preservation does not establish that local values/control flow remain semantical
 independent oracle is still binding. Subdivision recovery tests remain byte-preserved and cannot be
 repaired by this capability. Existing tests, frozen tests, unsupported structural findings, actual
 Ruff/mypy-driven repairs, new-interface design and live PI qualification remain outstanding.
+
+## Fifteenth implementation slice: structured Ruff and mypy compliance repair
+
+The provisional test compliance stage now runs the mandatory Ruff configuration on the
+commissioned test file; the source compliance stage runs the repository-wide mandatory Ruff
+and strict mypy commands. Machine-readable diagnostic outputs are collected in disposable
+manifest-checked views, journaled with the exact command and candidate fingerprint, and parsed
+with bounded, fail-closed validation of exit codes, paths, locations and diagnostic records.
+Findings are keyed by tool, pinned file, enclosing method, rule and normalized message, so
+line movement does not disguise a remaining issue. Module-level or external findings cannot
+authorize generated method-body edits. Both structural and static findings participate in the
+same exact multiset decrement check for a staged repair. Test repair retains assertions and
+imports/guards and repeats red/oracle; source repair preserves frozen tests and scaffold and
+repeats green. Both remain subject to the existing repair budgets and independent review.
+Tests exercise real Ruff unused-variable findings and mypy assignment findings individually
+and together, provisional test lint, a repair that introduces a different finding, and a
+repair-induced functional regression. Diagnostic-reader tests reject invalid output, foreign
+paths, contradictory exits, unsupported severity and oversized evidence.
+
+This supports only method-body-repairable diagnostics in authorized generated artifacts.
+Mypy is not run before implementation because prospective imports cannot yet resolve; tests
+are linted before freeze and the final campaign still runs all mandatory quality commands.
+The normalized finding identity is not proof of semantic equivalence, and raw locations remain
+in the journal. Unsupported analyzer output/diagnostics block. Existing source or test edits,
+import and signature repair, new interface construction, coverage-driven repair, general
+normalization and live PI qualification remain outstanding. No live model or deployment changes.
