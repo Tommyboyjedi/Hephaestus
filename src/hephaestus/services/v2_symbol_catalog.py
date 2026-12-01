@@ -1,4 +1,5 @@
 import ast
+import hashlib
 import keyword
 from pathlib import PurePosixPath
 
@@ -25,8 +26,7 @@ class V2SymbolCatalog:
     def _symbol(self, request: V2SymbolRequest, declaration: V2SymbolDeclaration) -> tuple[str, str, str, tuple[str, ...], bool]:
         policy = request.policy
         relative = policy.safe_path(declaration.path)
-        if (relative.suffix != ".py" or relative.name == "__init__.py"
-                or not policy.matches(declaration.path, policy.source)):
+        if relative.suffix != ".py" or relative.name == "__init__.py":
             raise EngineeringError("V2 symbol path is not approved Python source")
         root = PurePosixPath(".") if request.import_root == "." else policy.safe_path(request.import_root)
         if not relative.is_relative_to(root):
@@ -45,18 +45,23 @@ class V2SymbolCatalog:
                 raise EngineeringError("V2 source is not a regular file")
             methods = self._existing(request, declaration)
             return declaration.path, ".".join(parts), declaration.name, methods, False
-        if declaration.path not in request.approved_source_paths or policy.is_protected(declaration.path):
+        if (declaration.path not in request.approved_source_paths
+                or not policy.matches(declaration.path, policy.source) or policy.is_protected(declaration.path)
+                or request.source_manifest.contains(declaration.path)):
             raise EngineeringError("Prospective V2 symbol lacks exact approved source authority")
         if not declaration.methods:
             raise EngineeringError("Prospective V2 class requires approved method declarations")
         return declaration.path, ".".join(parts), declaration.name, declaration.methods, True
 
     def _existing(self, request: V2SymbolRequest, declaration: V2SymbolDeclaration) -> tuple[str, ...]:
-        tree = ast.parse((request.root / declaration.path).read_text(encoding="utf-8"))
+        data = (request.root / declaration.path).read_bytes()
+        if request.source_manifest.get(declaration.path) != hashlib.sha256(data).hexdigest():
+            raise EngineeringError("Existing V2 symbol does not match verified source manifest")
+        tree = ast.parse(data.decode("utf-8"))
         classes = [node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == declaration.name]
         if len(classes) != 1:
             raise EngineeringError("V2 class is absent or ambiguous in existing source")
-        methods = tuple(node.name for node in classes[0].body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)))
+        methods = tuple(node.name for node in classes[0].body if isinstance(node, ast.FunctionDef))
         if not set(declaration.methods) <= set(methods):
             raise EngineeringError("V2 declared method is absent in existing class")
         return declaration.methods or methods

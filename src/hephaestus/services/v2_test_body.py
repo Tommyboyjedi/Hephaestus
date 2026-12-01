@@ -51,7 +51,7 @@ class V2TestBody:
         names = {symbol.name for symbol in symbols}
         reserved = {"_v2_path", "_v2_find_spec"}
         prohibited = (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef,
-                      ast.ClassDef, ast.Return, ast.Yield, ast.YieldFrom, ast.Global, ast.Nonlocal)
+                      ast.ClassDef, ast.Lambda, ast.Return, ast.Yield, ast.YieldFrom, ast.Global, ast.Nonlocal)
         if not any(isinstance(node, ast.Assert) for node in ast.walk(tree)):
             raise EngineeringError("V2 test logic requires an assertion")
         for node in ast.walk(tree):
@@ -62,7 +62,10 @@ class V2TestBody:
                 raise EngineeringError("V2 test logic cannot shadow controller bindings")
             if isinstance(node, (ast.Name, ast.Attribute)) and self._forbidden(node):
                 raise EngineeringError("V2 test logic contains unsupported dynamic loading")
-        return ast.unparse(tree)
+        body = ast.unparse(tree)
+        if ast.dump(tree) != ast.dump(ast.parse(body)):
+            raise EngineeringError("V2 test logic normalization changed meaning")
+        return body
 
     def _forbidden(self, node: ast.Name | ast.Attribute) -> bool:
         name = node.id if isinstance(node, ast.Name) else node.attr
@@ -74,9 +77,8 @@ class V2TestBody:
         missing = tuple(symbol for symbol in symbols if symbol.prospective)
         if not missing:
             return ()
-        guards = ["from pathlib import Path as _v2_path"]
-        guards.extend(f"assert _v2_path({symbol.path!r}).is_file()" for symbol in missing)
         if find_spec:
-            guards.append("from importlib.util import find_spec as _v2_find_spec")
-            guards.extend(f"assert _v2_find_spec({symbol.module!r}) is not None" for symbol in missing)
-        return tuple(guards)
+            return ("from importlib.util import find_spec as _v2_find_spec", *(
+                f"assert _v2_find_spec({symbol.module!r}) is not None" for symbol in missing))
+        return ("from pathlib import Path as _v2_path", *(
+            f"assert _v2_path({symbol.path!r}).is_file()" for symbol in missing))

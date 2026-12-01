@@ -25,6 +25,8 @@ from hephaestus.controllers.v2_leaf_replay import V2LeafReplay
 from hephaestus.controllers.workflow import Workflow
 from hephaestus.data_classes.architecture.audit_services import AuditServices
 from hephaestus.data_classes.architecture.syntax_services import SyntaxServices
+from hephaestus.data_classes.architecture.v2_symbol import V2Symbol
+from hephaestus.data_classes.architecture.v2_symbol_request import V2SymbolRequest
 from hephaestus.data_classes.engineering.delivery_services import DeliveryServices
 from hephaestus.data_classes.engineering.intake_services import IntakeServices
 from hephaestus.data_classes.engineering.invocation_services import InvocationServices
@@ -43,6 +45,9 @@ from hephaestus.data_classes.repository.context_settings import ContextSettings
 from hephaestus.entrypoints.cli import Cli
 from hephaestus.interfaces.engineering.agent import Agent
 from hephaestus.interfaces.engineering.cli_port import CliPort
+from hephaestus.interfaces.engineering.v2_leaf_replay_port import V2LeafReplayPort
+from hephaestus.interfaces.engineering.v2_symbol_catalog_port import V2SymbolCatalogPort
+from hephaestus.interfaces.engineering.v2_test_compiler_port import V2TestCompilerPort
 from hephaestus.interfaces.engineering.workflow_port import WorkflowPort
 from hephaestus.interfaces.repository.inventory_port import InventoryPort
 from hephaestus.interfaces.repository.journal_port import JournalPort
@@ -131,6 +136,10 @@ class Composition:
     def replay_v2_leaf(self, request: V2LeafReplayRequest) -> tuple[V2LeafState, ...]:
         replay: V2LeafReplayPort = V2LeafReplay(V2LeafTransition(V2LeafRecovery(request.policy)))
         return replay.replay(request)
+
+    def v2_symbols(self, request: V2SymbolRequest) -> tuple[V2Symbol, ...]:
+        catalog: V2SymbolCatalogPort = V2SymbolCatalog()
+        return catalog.build(request)
 
     def compile_v2_tests(self, request: V2TestRenderRequest) -> V2RenderedTests:
         compiler: V2TestCompilerPort = V2TestCompiler(V2SymbolCatalog(), V2TestBody())

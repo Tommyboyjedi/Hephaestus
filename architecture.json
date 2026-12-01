@@ -692,9 +692,15 @@
       "consumer_module": "services.v2_test_compiler",
       "receiver": "self.catalog",
       "annotation_sites": [
-        "services.v2_test_compiler.V2TestCompiler.__init__.catalog"
+        "services.v2_test_compiler.V2TestCompiler.__init__.catalog",
+        "factories.composition.Composition.v2_symbols.catalog"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "factories.composition",
+          "receiver": "catalog"
+        }
+      ]
     },
     {
       "implementation": "services.v2_test_body.V2TestBody",

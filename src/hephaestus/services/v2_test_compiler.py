@@ -1,4 +1,5 @@
 import ast
+import hashlib
 import re
 from textwrap import indent
 
@@ -55,9 +56,16 @@ class V2TestCompiler:
                 or request.baseline.contains(name) or not re.fullmatch(r"test_[a-z0-9_]+\.py", relative.name)
                 or path.is_symlink() or any(parent.is_symlink() for parent in path.parents)):
             raise EngineeringError("V2 test target is unauthorized or original")
-        if path.exists() and not path.is_file():
-            raise EngineeringError("V2 test target is not a regular file")
-        return name, path.read_bytes().decode("utf-8") if path.exists() else ""
+        if path.exists():
+            if not path.is_file():
+                raise EngineeringError("V2 test target is not a regular file")
+            data = path.read_bytes()
+            if not data or hashlib.sha256(data).hexdigest() != request.accepted_tests.get(name):
+                raise EngineeringError("V2 existing test is not a verified accepted campaign artifact")
+            return name, data.decode("utf-8")
+        if request.accepted_tests.contains(name):
+            raise EngineeringError("V2 accepted test artifact is missing")
+        return name, ""
 
     def _existing(self, previous: str, name: str) -> ast.ClassDef:
         tree = ast.parse(previous)

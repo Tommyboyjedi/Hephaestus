@@ -13,3 +13,4 @@ class V2TestRenderRequest:
     target: str
     scenarios: tuple[V2TestScenario, ...]
     require_find_spec: bool = True
+    accepted_tests: Manifest = Manifest(())
