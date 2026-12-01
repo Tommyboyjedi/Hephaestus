@@ -6,3 +6,4 @@ class V2ReasoningKind(StrEnum):
     TESTS = "tests"
     IMPLEMENTATION = "implementation"
     ORACLE = "oracle"
+    FINAL_REVIEW = "final_review"

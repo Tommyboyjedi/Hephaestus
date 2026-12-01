@@ -1,5 +1,6 @@
 from hephaestus.data_classes.architecture.v2_binding_choice import V2BindingChoice
 from hephaestus.data_classes.engineering.v2_call_scenario import V2CallScenario
+from hephaestus.data_classes.engineering.v2_final_decision import V2FinalDecision
 from hephaestus.data_classes.engineering.v2_implementation_decision import V2ImplementationDecision
 from hephaestus.data_classes.engineering.v2_logic_scenario import V2LogicScenario
 from hephaestus.data_classes.engineering.v2_method_logic import V2MethodLogic
@@ -29,6 +30,8 @@ class V2ReasoningCodec:
             return self._implementation(value)
         if reply.kind == V2ReasoningKind.ORACLE:
             return self._oracle(value)
+        if reply.kind == V2ReasoningKind.FINAL_REVIEW:
+            return self._final(value)
         raise EngineeringError("Unknown V2 reasoning commission")
 
     def _tests(self, value: object) -> V2TestDecision:
@@ -72,3 +75,9 @@ class V2ReasoningCodec:
             value, ("correct_expectations", "relevant_to_behaviour", "can_execute_after_implementation", "reason"))
         return V2OracleDecision(self.reader.boolean(correct), self.reader.boolean(relevant),
                                 self.reader.boolean(executable), self.reader.text(reason))
+
+    def _final(self, value: object) -> V2FinalDecision:
+        correct, contracts, adequate, reason = self.reader.fields(
+            value, ("correct_behaviour", "preserves_contracts", "tests_adequate", "reason"))
+        return V2FinalDecision(self.reader.boolean(correct), self.reader.boolean(contracts),
+                               self.reader.boolean(adequate), self.reader.text(reason))

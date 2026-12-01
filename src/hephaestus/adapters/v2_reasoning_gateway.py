@@ -1,0 +1,20 @@
+import json
+from dataclasses import asdict
+
+from hephaestus.data_classes.engineering.v2_commission import V2Commission
+from hephaestus.data_classes.engineering.v2_reasoning_decision import V2ReasoningDecision
+from hephaestus.data_classes.engineering.v2_reasoning_settings import V2ReasoningSettings
+from hephaestus.data_classes.engineering.v2_wire_reply import V2WireReply
+from hephaestus.interfaces.engineering.v2_reasoning_codec_port import V2ReasoningCodecPort
+
+
+class V2ReasoningGateway:
+    def __init__(self, codec: V2ReasoningCodecPort, settings: V2ReasoningSettings) -> None:
+        self.codec = codec
+        self.settings = settings
+
+    def decide(self, commission: V2Commission) -> V2ReasoningDecision:
+        self.settings.journal.record("v2-commission", json.dumps(asdict(commission)))
+        raw = self.settings.transport(commission)
+        self.settings.journal.record("v2-reply", json.dumps({"kind": commission.kind, "text": raw}))
+        return self.codec.decode(V2WireReply(commission.kind, raw))

@@ -1430,6 +1430,46 @@
       "name": "data_classes.engineering.v2_oracle_decision.V2OracleDecision",
       "reason": "Immutable V2 reasoning wire or semantic decision record.",
       "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_commission.V2Commission",
+      "reason": "Immutable V2 leaf authority, commission or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_reasoning_settings.V2ReasoningSettings",
+      "reason": "Immutable V2 leaf authority, commission or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_final_decision.V2FinalDecision",
+      "reason": "Immutable V2 leaf authority, commission or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "enums.v2_artifact_kind.V2ArtifactKind",
+      "reason": "Immutable V2 leaf authority, commission or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_request.V2LeafRequest",
+      "reason": "Immutable V2 leaf authority, commission or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_artifact_request.V2ArtifactRequest",
+      "reason": "Immutable V2 leaf authority, commission or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_context.V2LeafContext",
+      "reason": "Immutable V2 leaf authority, commission or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_step.V2LeafStep",
+      "reason": "Immutable V2 leaf authority, commission or semantic decision record.",
+      "methods": []
     }
   ]
 }

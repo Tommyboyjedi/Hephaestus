@@ -1,0 +1,48 @@
+import hashlib
+
+from hephaestus.data_classes.engineering.v2_artifact_request import V2ArtifactRequest
+from hephaestus.data_classes.reports.file_change import FileChange
+from hephaestus.data_classes.repository.file_digest import FileDigest
+from hephaestus.data_classes.repository.manifest import Manifest
+from hephaestus.enums.v2_artifact_kind import V2ArtifactKind
+from hephaestus.exceptions.engineering_error import EngineeringError
+from hephaestus.interfaces.repository.inventory_port import InventoryPort
+
+
+class V2ArtifactWriter:
+    def __init__(self, inventory: InventoryPort) -> None:
+        self.inventory = inventory
+
+    def apply(self, request: V2ArtifactRequest, change: FileChange) -> None:
+        leaf, policy = request.leaf, request.leaf.policy
+        relative = policy.safe_path(change.path)
+        allowed = {V2ArtifactKind.REGISTRY: "architecture.json",
+                   V2ArtifactKind.TEST: leaf.test_path, V2ArtifactKind.SOURCE: leaf.source_path}
+        if allowed.get(request.kind) != change.path or change.content is None:
+            raise EngineeringError("V2 artifact is outside exact commissioned authority")
+        content = change.content.encode("utf-8")
+        if not content or len(content) > policy.limits.file_bytes:
+            raise EngineeringError("Invalid V2 artifact size")
+        path = leaf.root / relative
+        if path.is_symlink() or any(parent.is_symlink() for parent in path.parents):
+            raise EngineeringError("V2 artifact path traverses a symlink")
+        if self.inventory.scan(leaf.root) != request.expected:
+            raise EngineeringError("V2 artifact application has stale candidate evidence")
+        if request.kind == V2ArtifactKind.REGISTRY:
+            if (not path.is_file() or policy.matches(change.path, policy.immutable)
+                    or change.path in policy.authority or not request.expected.contains(change.path)):
+                raise EngineeringError("V2 registry replacement is not authorized")
+        else:
+            scope = policy.tests if request.kind == V2ArtifactKind.TEST else policy.source
+            if (policy.is_protected(change.path) or not policy.matches(change.path, scope)
+                    or path.exists() or request.expected.contains(change.path)):
+                raise EngineeringError("V2 new artifact is unauthorized or already exists")
+        if not path.parent.is_dir():
+            raise EngineeringError("V2 artifact parent must already exist")
+        with path.open("wb" if request.kind == V2ArtifactKind.REGISTRY else "xb") as stream:
+            stream.write(content)
+        digest = FileDigest(change.path, hashlib.sha256(content).hexdigest())
+        entries = tuple(item for item in request.expected.entries if item.path != change.path)
+        expected = Manifest(tuple(sorted((*entries, digest), key=lambda item: item.path)))
+        if self.inventory.scan(leaf.root) != expected:
+            raise EngineeringError("V2 artifact application modified uncommissioned files")
