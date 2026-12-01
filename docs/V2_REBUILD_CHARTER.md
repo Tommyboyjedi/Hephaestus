@@ -218,3 +218,21 @@ expectations, independent review, incremental refactoring and global acceptance 
 integrated. The implementation compiler is currently restricted to a new approved class with
 existing Protocol signatures; imported dependencies, constructor design and changes to existing
 source are not implemented. AST validation is not a security sandbox or semantic proof.
+
+## Fifth implementation slice: structured verification evidence
+
+The new V2 verification controller runs trusted pytest commands in disposable, manifest-checked
+execution views and journals actual command results, parsed test identities and candidate hashes.
+The canonical candidate must remain unchanged. V2 parses a bounded JUnit report without executing
+model-provided parsing logic. The deterministic judgment compares the exact baseline identities
+plus commissioned selectors against observed outcomes. Missing, unexpected, duplicate, skipped,
+collection-failing or non-assertion cases are invalid; baseline regressions cannot constitute valid
+red evidence. A genuine assertion failure in structured green verification is a rejection rather
+than an invalid delivery. Zero exit with all expected tests passing supports already-satisfied red.
+
+This selectively reimplements the verified PR #6 pytest evidence mechanism with stricter
+baseline completeness and conservative skip handling. It assumes trusted pytest configuration,
+operator-approved verifier isolation and class-method identities; parametrized scenario generation
+and pre-existing skipped tests are not supported in this initial subset. The evidence record
+is not an OS sandbox or a cryptographic attestation from an untrusted runner. No role may
+supply a gate outcome or a pytest result. Live reasoning and lifecycle integration remain pending.
