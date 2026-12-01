@@ -396,3 +396,31 @@ tests, existing source, interfaces, signatures, or the registry. Test compliance
 Ruff/mypy/coverage-driven repair, decomposition and broader architectural normalization
 remain outstanding; unsupported defects block without bypassing a gate. The source repair
 checks structural findings and actual test outcomes, not full semantic equivalence.
+
+## Thirteenth implementation slice: automatic bounded subdivision recovery
+
+A campaign can recover a single-parent package after exactly two distinct eligible structured
+green assertion failures and verified rollback to its package baseline. The Controller retains
+the actual original approved registry/scaffold, test bytes and selectors, frozen manifest hash,
+last structured failure, and both rejected implementation source hashes. A bounded Specificator
+commission proposes two or three children referring only to the parent's requirement IDs;
+the Controller allocates hierarchical child IDs and rejects duplicate or restated scenarios,
+foreign references and incomplete requirement coverage. A separate semantic review must approve
+completeness, fidelity and minimality before the package can retry. The retry restores the exact
+original registry and parent test bytes, appends separately commissioned child tests, verifies
+red and oracle evidence for all, and requires cumulative green and independent final review
+of the parent and every child. Prior rejected source bytes are forbidden, even though adding
+child tests changes the full candidate hash. Only a verified parent and all children may close
+subdivision; the accepted manifest explicitly records root behaviours and child IDs. Failure
+or veto restores the campaign baseline. Previously delivered packages remain intact during
+recovery. Tests exercise second-package recovery, preserved parent tests and earlier test
+results, review veto, exhausted children, scope expansion, parent restatement and repeated
+rejected source.
+
+This is deliberately one subdivision round for an unambiguous single-parent package, not
+recursive autonomous decomposition or independently implemented child artifacts. The children
+still share the original class and one combined implementation commission; recovery adds
+smaller semantic objectives and tests but does not expand source authority. Multi-parent
+failure attribution, broader architectural decomposition, semantic equivalence detection,
+mechanical correction, full refactoring and live PI qualification remain open. The scripted
+review tests validate the control path rather than proving the model will propose sound splits.

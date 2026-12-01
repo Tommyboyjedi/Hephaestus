@@ -1,45 +1,24 @@
 import json
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from hephaestus.adapters.local_verifier import LocalVerifier
 from hephaestus.adapters.subprocess_runner import SubprocessRunner
-from hephaestus.data_classes.engineering.v2_campaign_request import V2CampaignRequest
 from hephaestus.data_classes.engineering.v2_leaf_inputs import V2LeafInputs
-from hephaestus.data_classes.engineering.v2_work_assignment import V2WorkAssignment
-from hephaestus.data_classes.engineering.v2_work_target import V2WorkTarget
 from hephaestus.enums.v2_leaf_phase import V2LeafPhase
 from hephaestus.enums.v2_reasoning_kind import V2ReasoningKind
 from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.factories.composition import Composition
 from hephaestus.services.file_inventory import FileInventory
+from tests.controllers.v2_campaign_fixture import V2CampaignFixture
 from tests.controllers.v2_campaign_reasoning import V2CampaignReasoning
-from tests.services.v2_compiler_fixture import V2CompilerFixture
 
 
 class TestV2Campaign:
-    def _request(self, tmp_path: Path) -> V2CampaignRequest:
-        tests = V2CompilerFixture().request(tmp_path)
-        symbols = tests.symbols
-        output = tmp_path / "campaign"
-        output.mkdir()
-        target = V2WorkTarget(symbols.approved_source_paths[0], tests.target)
-        second = V2WorkTarget("src/demo/services/title_formatter.py", "tests/services/test_title_formatter.py")
-        policy = replace(symbols.policy, source=(*symbols.policy.source, second.source_path),
-                         tests=(*symbols.policy.tests, second.test_path))
-        task = ("Add LowerFormatter implementing Formatter; uppercase Unicode becomes lowercase.\n\n"
-                "Add TitleFormatter implementing Formatter; mixed case words become title case. "
-                "Retain the original interfaces, registry entries and tests.")
-        return V2CampaignRequest(symbols.root, Composition().journal_factory(output), policy,
-            tests.baseline, task, "src/demo", symbols.import_root, (target, second),
-            (V2WorkAssignment("BH-001", "WP-001"), V2WorkAssignment("BH-002", "WP-002")),
-            tuple(item for item in symbols.declarations if item.path != target.source_path))
-
     @pytest.mark.parametrize("mode", ["success", "second_veto", "global_veto"])
     def test_real_two_package_campaign_and_global_acceptance(self, tmp_path: Path, mode: str) -> None:
-        request = self._request(tmp_path)
+        request = V2CampaignFixture().request(tmp_path)
         provider = V2CampaignReasoning(mode)
         composition = Composition()
         result = composition.run_v2_campaign(request, V2LeafInputs(
@@ -83,7 +62,7 @@ class TestV2Campaign:
             assert "--cov-fail-under=90" in facts["quality_evidence"]
 
     def test_stale_candidate_cannot_be_accepted(self, tmp_path: Path) -> None:
-        request = self._request(tmp_path)
+        request = V2CampaignFixture().request(tmp_path)
         provider = V2CampaignReasoning("success")
         (request.root / "stale.txt").write_text("stale")
         with pytest.raises(EngineeringError, match="pinned disposable"):

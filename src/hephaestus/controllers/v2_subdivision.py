@@ -56,7 +56,8 @@ class V2Subdivision:
             return ()
         leaf.journal.record("v2-subdivision-plan", json.dumps({
             "parent": asdict(parent), "children": [asdict(child) for child in children],
-            "requirements": parent.requirements, "frozen_manifest": seed.frozen_manifest}))
+            "requirements": parent.requirements, "child_intents": [asdict(intent) for intent in decision.children],
+            "frozen_manifest": seed.frozen_manifest}))
         return children
 
     def _children(self, request: V2SubdivisionRequest, decision: V2SubdivisionDecision) -> tuple[Behaviour, ...]:
