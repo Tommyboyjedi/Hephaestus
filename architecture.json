@@ -1000,6 +1000,16 @@
         "factories.composition.Composition.specify_v2.specificator"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_campaign_planner.V2CampaignPlanner",
+      "port": "interfaces.engineering.v2_campaign_planner_port.V2CampaignPlannerPort",
+      "consumer_module": "factories.composition",
+      "receiver": "planner",
+      "annotation_sites": [
+        "factories.composition.Composition.plan_v2_campaign.planner"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -1717,6 +1727,31 @@
     {
       "name": "data_classes.engineering.v2_specification_request.V2SpecificationRequest",
       "reason": "Immutable V2 requirement and specification record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_work_target.V2WorkTarget",
+      "reason": "Immutable V2 campaign planning and operator authority record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_work_assignment.V2WorkAssignment",
+      "reason": "Immutable V2 campaign planning and operator authority record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_work_package.V2WorkPackage",
+      "reason": "Immutable V2 campaign planning and operator authority record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_campaign_plan.V2CampaignPlan",
+      "reason": "Immutable V2 campaign planning and operator authority record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_campaign_plan_request.V2CampaignPlanRequest",
+      "reason": "Immutable V2 campaign planning and operator authority record.",
       "methods": []
     }
   ]

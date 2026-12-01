@@ -43,6 +43,8 @@ from hephaestus.data_classes.engineering.pi_services import PiServices
 from hephaestus.data_classes.engineering.recovery_services import RecoveryServices
 from hephaestus.data_classes.engineering.step_services import StepServices
 from hephaestus.data_classes.engineering.team_services import TeamServices
+from hephaestus.data_classes.engineering.v2_campaign_plan import V2CampaignPlan
+from hephaestus.data_classes.engineering.v2_campaign_plan_request import V2CampaignPlanRequest
 from hephaestus.data_classes.engineering.v2_commission import V2Commission
 from hephaestus.data_classes.engineering.v2_implementation_request import V2ImplementationRequest
 from hephaestus.data_classes.engineering.v2_leaf_factory_settings import V2LeafFactorySettings
@@ -71,6 +73,7 @@ from hephaestus.entrypoints.cli import Cli
 from hephaestus.factories.v2_leaf_factory import V2LeafFactory
 from hephaestus.interfaces.engineering.agent import Agent
 from hephaestus.interfaces.engineering.cli_port import CliPort
+from hephaestus.interfaces.engineering.v2_campaign_planner_port import V2CampaignPlannerPort
 from hephaestus.interfaces.engineering.v2_design_compiler_port import V2DesignCompilerPort
 from hephaestus.interfaces.engineering.v2_implementation_compiler_port import (
     V2ImplementationCompilerPort,
@@ -106,6 +109,7 @@ from hephaestus.services.repository_index import RepositoryIndex
 from hephaestus.services.review_facts import ReviewFacts
 from hephaestus.services.role_authority import RoleAuthority
 from hephaestus.services.role_reports import RoleReports
+from hephaestus.services.v2_campaign_planner import V2CampaignPlanner
 from hephaestus.services.v2_design_compiler import V2DesignCompiler
 from hephaestus.services.v2_implementation_compiler import V2ImplementationCompiler
 from hephaestus.services.v2_leaf_recovery import V2LeafRecovery
@@ -136,10 +140,8 @@ class Composition:
     def __init__(self, limits: EngineeringLimits | None = None) -> None:
         self.limits = limits if limits is not None else EngineeringLimits()
         self.inventory: InventoryPort = FileInventory()
-
     def journal_factory(self, root: Path) -> JournalPort:
         return Journal(root, self.limits)
-
     def workspace_factory(self, root: Path, policy: Policy) -> WorkspacePort:
         return Workspace(root, WorkspaceSettings(policy, self.inventory))
 
@@ -203,6 +205,9 @@ class Composition:
         factory: V2LeafFactoryPort = V2LeafFactory(V2LeafFactorySettings(
             self.limits, self.inventory, self.syntax(), self.compliance()))
         return factory.run(request, inputs)
+    def plan_v2_campaign(self, request: V2CampaignPlanRequest) -> V2CampaignPlan:
+        planner: V2CampaignPlannerPort = V2CampaignPlanner()
+        return planner.plan(request)
     def specify_v2(self, request: V2SpecificationRequest, transport: Callable[[V2Commission], str]) -> V2Specification:
         specificator: V2SpecificatorPort = V2Specificator(V2ReasoningGateway(
             V2ReasoningCodec(V2WireReader(self.limits)), V2ReasoningSettings(transport, request.journal, self.limits)),
@@ -222,7 +227,6 @@ class Composition:
         auditor: ArchitectureAuditPort = ArchitectureAudit(AuditServices(
             RegistryReader(), BindingAudit(), self.syntax(), DuplicationInspector(DuplicationRules())))
         return RepositoryCompliance(auditor)
-
     def audit(self, root: Path) -> tuple[str, ...]:
         return self.compliance().inspect(root)
 

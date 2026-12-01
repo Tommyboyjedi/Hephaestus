@@ -303,3 +303,20 @@ not atomic requirements; semantic interpretation and the review remain model res
 The scripted review is a test of authority and orchestration, not a proof of model competence.
 The current response array limit is six items per collection, and larger specifications block
 until bounded partitioned commissioning is implemented. No live model or deployment changes.
+
+## Ninth implementation slice: campaign work packages
+
+`Composition.plan_v2_campaign` accepts a frozen specification, operator-approved ordered
+source/test pairs and typed behaviour-to-target assignments. It allocates work-package IDs,
+validates exact path authority, rejects overlapping targets, missing/duplicate/foreign
+behaviours and unused targets, and preserves each original behaviour and requirement reference
+inside the assigned package. Multiple behaviours may share one class and test file without
+being collapsed into a single behavioural identity. Multiple distinct target pairs are supported
+by the planner. The planner is pure; it performs no file writes or reasoning calls.
+
+Assignments and exact path pairs are currently trusted operator inputs; no live architectural
+assignment commission, dependency scheduler or multi-behaviour executor is connected yet.
+The planner does not prove that a grouping is semantically appropriate, authenticate the frozen
+specification record, or claim that a package is verified. Shared-artifact execution must preserve
+individual oracle/verification evidence, and later global review must still evaluate constraints.
+The original smoke specification is deliberately grouped under one source/test pair in tests.
