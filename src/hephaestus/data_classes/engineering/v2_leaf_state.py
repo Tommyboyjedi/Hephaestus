@@ -12,11 +12,13 @@ class V2LeafState:
     sequence: int = 0
     design_checkpoint: str = ""
     implementation_checkpoint: str = ""
+    observed_tests: str = ""
     frozen_tests: str = ""
     test_failures: int = 0
     implementation_failures: int = 0
     already_satisfied: bool = False
     vetoed_tests: tuple[str, ...] = ()
+    rejected_implementations: tuple[str, ...] = ()
     rollback_target: str = ""
     resume_phase: V2LeafPhase | None = None
     diagnostic: str = ""

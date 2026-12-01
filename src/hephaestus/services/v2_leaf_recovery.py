@@ -30,7 +30,8 @@ class V2LeafRecovery:
         if resume == V2LeafPhase.IMPLEMENTATION and event.test_manifest != state.frozen_tests:
             raise EngineeringError("V2 implementation rollback changed frozen tests")
         return replace(state, candidate=event.after, phase=resume, rollback_target="", resume_phase=None,
-                       frozen_tests=state.frozen_tests if resume == V2LeafPhase.IMPLEMENTATION else "")
+                       frozen_tests=state.frozen_tests if resume == V2LeafPhase.IMPLEMENTATION else "",
+                       observed_tests=state.observed_tests if resume == V2LeafPhase.IMPLEMENTATION else "")
 
     def _test(self, state: V2LeafState, event: V2GateEvent) -> V2LeafState:
         failures = state.test_failures + 1
@@ -41,8 +42,11 @@ class V2LeafRecovery:
         return self._rollback(revised, (state.design_checkpoint, V2LeafPhase.TEST_RENDER))
 
     def _implementation(self, state: V2LeafState, event: V2GateEvent) -> V2LeafState:
+        if event.after == state.implementation_checkpoint or event.after in state.rejected_implementations:
+            return self._rollback(state, (state.baseline, V2LeafPhase.BLOCKED))
         failures = state.implementation_failures + 1
-        revised = replace(state, implementation_failures=failures)
+        revised = replace(state, implementation_failures=failures,
+                          rejected_implementations=(*state.rejected_implementations, event.after))
         if failures >= self.policy.implementation_failures:
             return self._rollback(revised, (state.baseline, V2LeafPhase.SUBDIVISION_REQUIRED))
         return self._rollback(revised, (state.implementation_checkpoint, V2LeafPhase.IMPLEMENTATION))

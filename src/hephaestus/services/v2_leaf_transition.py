@@ -1,3 +1,4 @@
+import re
 from dataclasses import replace
 
 from hephaestus.data_classes.engineering.v2_gate_event import V2GateEvent
@@ -27,7 +28,7 @@ class V2LeafTransition:
             raise EngineeringError("V2 terminal leaf cannot transition")
         if event.sequence != state.sequence + 1 or event.phase != phase or event.before != state.candidate:
             raise EngineeringError("V2 gate event is stale or out of sequence")
-        if not event.evidence.strip() or not event.after.strip():
+        if not event.evidence.strip() or not re.fullmatch(r"[a-f0-9]{64}", event.after):
             raise EngineeringError("V2 gate requires controller evidence and candidate identity")
         mutations = (V2LeafPhase.DESIGN, V2LeafPhase.TEST_RENDER, V2LeafPhase.TEST_COMPLIANCE,
                      V2LeafPhase.IMPLEMENTATION, V2LeafPhase.SOURCE_COMPLIANCE, V2LeafPhase.ROLLBACK)
@@ -40,11 +41,27 @@ class V2LeafTransition:
                 raise EngineeringError("V2 oracle cannot reconsider missing or unchanged vetoed tests")
         if state.frozen_tests and phase != V2LeafPhase.ROLLBACK and event.test_manifest != state.frozen_tests:
             raise EngineeringError("V2 gate changed frozen tests")
+        self._validate_tests(state, event)
+
+    def _validate_tests(self, state: V2LeafState, event: V2GateEvent) -> None:
+        phase = state.phase
+        if phase in (V2LeafPhase.TEST_RENDER, V2LeafPhase.TEST_COMPLIANCE):
+            if event.outcome == V2GateOutcome.PASS and not re.fullmatch(r"[a-f0-9]{64}", event.test_manifest):
+                raise EngineeringError("V2 rendered tests require a manifest fingerprint")
+            if phase == V2LeafPhase.TEST_RENDER and event.outcome == V2GateOutcome.PASS and event.before == event.after:
+                raise EngineeringError("V2 test rendering did not add tests")
+            if phase == V2LeafPhase.TEST_COMPLIANCE and event.before == event.after and event.test_manifest != state.observed_tests:
+                raise EngineeringError("Unchanged candidate has inconsistent test fingerprint")
+        if phase in (V2LeafPhase.RED, V2LeafPhase.ORACLE, V2LeafPhase.RECHECK_RED, V2LeafPhase.RECHECK_ORACLE):
+            if event.test_manifest != state.observed_tests:
+                raise EngineeringError("V2 gate does not refer to observed tests")
 
     def _pass(self, state: V2LeafState, event: V2GateEvent) -> V2LeafState:
         phase = state.phase
         if phase == V2LeafPhase.DESIGN:
             return replace(state, design_checkpoint=event.after, phase=V2LeafPhase.TEST_RENDER)
+        if phase == V2LeafPhase.TEST_RENDER:
+            return replace(state, phase=V2LeafPhase.RED, observed_tests=event.test_manifest)
         if phase in (V2LeafPhase.RED, V2LeafPhase.RECHECK_RED):
             return self._red(state, event)
         if phase == V2LeafPhase.TEST_COMPLIANCE:
@@ -54,7 +71,6 @@ class V2LeafTransition:
         if phase == V2LeafPhase.SOURCE_COMPLIANCE:
             return replace(state, phase=V2LeafPhase.RECHECK_GREEN)
         next_phase = {
-            V2LeafPhase.TEST_RENDER: V2LeafPhase.RED,
             V2LeafPhase.ORACLE: V2LeafPhase.TEST_COMPLIANCE,
             V2LeafPhase.IMPLEMENTATION: V2LeafPhase.GREEN,
             V2LeafPhase.GREEN: V2LeafPhase.SOURCE_COMPLIANCE,
@@ -74,7 +90,7 @@ class V2LeafTransition:
 
     def _test_compliance(self, state: V2LeafState, event: V2GateEvent) -> V2LeafState:
         if event.before != event.after:
-            return replace(state, phase=V2LeafPhase.RECHECK_RED)
+            return replace(state, phase=V2LeafPhase.RECHECK_RED, observed_tests=event.test_manifest)
         return self._freeze(state, event)
 
     def _freeze(self, state: V2LeafState, event: V2GateEvent) -> V2LeafState:
