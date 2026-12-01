@@ -74,7 +74,7 @@ class CampaignSmokeAgent:
                 file = proposal.files[0]
                 assert file.content is not None
                 proposal = replace(proposal, files=(replace(file, content=file.content.replace(
-                    "== ''", "== 'wrong'")),))
+                    "== ''", f"== 'wrong-{count}'")),))
             if assignment.phase == "test_functional" and not raw["test_dispute"]:
                 return self.tests.logic(proposal)
             return self._trace(proposal, (identifier,))
