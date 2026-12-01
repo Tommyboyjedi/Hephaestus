@@ -31,13 +31,13 @@ class TestV2TestCompiler:
         )
         target = root / result.file.path
         target.write_text(result.file.content)
-        red = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=root,
+        red = subprocess.run([sys.executable, "-m", "pytest", "-q"], check=False, cwd=root,
                              capture_output=True, text=True, timeout=60)
         assert red.returncode == 1, red.stdout + red.stderr
         assert "2 failed, 2 passed" in red.stdout and "AssertionError" in red.stdout
         (root / "src/demo/services/lower_formatter.py").write_text(
             "class LowerFormatter:\n    def format(self, value: str) -> str:\n        return value.lower()\n")
-        green = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=root,
+        green = subprocess.run([sys.executable, "-m", "pytest", "-q"], check=False, cwd=root,
                                capture_output=True, text=True, timeout=60)
         assert green.returncode == 0, green.stdout + green.stderr
         assert "4 passed" in green.stdout

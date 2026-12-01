@@ -36,9 +36,9 @@ class V2LeafTransition:
             raise EngineeringError("V2 read-only gate changed candidate")
         if event.outcome == V2GateOutcome.SATISFIED and phase not in (V2LeafPhase.RED, V2LeafPhase.RECHECK_RED):
             raise EngineeringError("Only structured red may report an already-satisfied behaviour")
-        if phase in (V2LeafPhase.ORACLE, V2LeafPhase.RECHECK_ORACLE):
-            if not event.test_manifest or event.test_manifest in state.vetoed_tests:
-                raise EngineeringError("V2 oracle cannot reconsider missing or unchanged vetoed tests")
+        if (phase in (V2LeafPhase.ORACLE, V2LeafPhase.RECHECK_ORACLE)
+                and (not event.test_manifest or event.test_manifest in state.vetoed_tests)):
+            raise EngineeringError("V2 oracle cannot reconsider missing or unchanged vetoed tests")
         if state.frozen_tests and phase != V2LeafPhase.ROLLBACK and event.test_manifest != state.frozen_tests:
             raise EngineeringError("V2 gate changed frozen tests")
         self._validate_tests(state, event)
@@ -52,9 +52,9 @@ class V2LeafTransition:
                 raise EngineeringError("V2 test rendering did not add tests")
             if phase == V2LeafPhase.TEST_COMPLIANCE and event.before == event.after and event.test_manifest != state.observed_tests:
                 raise EngineeringError("Unchanged candidate has inconsistent test fingerprint")
-        if phase in (V2LeafPhase.RED, V2LeafPhase.ORACLE, V2LeafPhase.RECHECK_RED, V2LeafPhase.RECHECK_ORACLE):
-            if event.test_manifest != state.observed_tests:
-                raise EngineeringError("V2 gate does not refer to observed tests")
+        if (phase in (V2LeafPhase.RED, V2LeafPhase.ORACLE, V2LeafPhase.RECHECK_RED, V2LeafPhase.RECHECK_ORACLE)
+                and event.test_manifest != state.observed_tests):
+            raise EngineeringError("V2 gate does not refer to observed tests")
 
     def _pass(self, state: V2LeafState, event: V2GateEvent) -> V2LeafState:
         phase = state.phase

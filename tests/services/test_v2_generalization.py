@@ -38,7 +38,7 @@ class TestV2Generalization:
         assert "assert Accumulator(7).add(-3) == 4" in compiled.file.content
         assert compiled.selectors == (target + "::TestAccumulator::test_bh_007_2",)
         (root / target).write_text(compiled.file.content)
-        red = subprocess.run(command, cwd=root, capture_output=True, text=True, timeout=60)
+        red = subprocess.run(command, check=False, cwd=root, capture_output=True, text=True, timeout=60)
         assert red.returncode == 1 and "AssertionError" in red.stdout, red.stdout + red.stderr
         (root / source).write_text(
             "class Accumulator:\n"
@@ -46,5 +46,5 @@ class TestV2Generalization:
             "        self.value = value\n"
             "    def add(self, amount: int) -> int:\n"
             "        return self.value + amount\n")
-        green = subprocess.run(command, cwd=root, capture_output=True, text=True, timeout=60)
+        green = subprocess.run(command, check=False, cwd=root, capture_output=True, text=True, timeout=60)
         assert green.returncode == 0 and "1 passed" in green.stdout, green.stdout + green.stderr
