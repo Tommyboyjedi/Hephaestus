@@ -25,6 +25,8 @@ from hephaestus.controllers.v2_leaf_replay import V2LeafReplay
 from hephaestus.controllers.workflow import Workflow
 from hephaestus.data_classes.architecture.audit_services import AuditServices
 from hephaestus.data_classes.architecture.syntax_services import SyntaxServices
+from hephaestus.data_classes.architecture.v2_design_artifacts import V2DesignArtifacts
+from hephaestus.data_classes.architecture.v2_design_request import V2DesignRequest
 from hephaestus.data_classes.architecture.v2_symbol import V2Symbol
 from hephaestus.data_classes.architecture.v2_symbol_request import V2SymbolRequest
 from hephaestus.data_classes.engineering.delivery_services import DeliveryServices
@@ -45,6 +47,7 @@ from hephaestus.data_classes.repository.context_settings import ContextSettings
 from hephaestus.entrypoints.cli import Cli
 from hephaestus.interfaces.engineering.agent import Agent
 from hephaestus.interfaces.engineering.cli_port import CliPort
+from hephaestus.interfaces.engineering.v2_design_compiler_port import V2DesignCompilerPort
 from hephaestus.interfaces.engineering.v2_leaf_replay_port import V2LeafReplayPort
 from hephaestus.interfaces.engineering.v2_symbol_catalog_port import V2SymbolCatalogPort
 from hephaestus.interfaces.engineering.v2_test_compiler_port import V2TestCompilerPort
@@ -71,8 +74,10 @@ from hephaestus.services.repository_index import RepositoryIndex
 from hephaestus.services.review_facts import ReviewFacts
 from hephaestus.services.role_authority import RoleAuthority
 from hephaestus.services.role_reports import RoleReports
+from hephaestus.services.v2_design_compiler import V2DesignCompiler
 from hephaestus.services.v2_leaf_recovery import V2LeafRecovery
 from hephaestus.services.v2_leaf_transition import V2LeafTransition
+from hephaestus.services.v2_protocol_shape_reader import V2ProtocolShapeReader
 from hephaestus.services.v2_symbol_catalog import V2SymbolCatalog
 from hephaestus.services.v2_test_body import V2TestBody
 from hephaestus.services.v2_test_compiler import V2TestCompiler
@@ -136,6 +141,10 @@ class Composition:
     def replay_v2_leaf(self, request: V2LeafReplayRequest) -> tuple[V2LeafState, ...]:
         replay: V2LeafReplayPort = V2LeafReplay(V2LeafTransition(V2LeafRecovery(request.policy)))
         return replay.replay(request)
+
+    def compile_v2_design(self, request: V2DesignRequest) -> V2DesignArtifacts:
+        compiler: V2DesignCompilerPort = V2DesignCompiler(RegistryReader(), V2ProtocolShapeReader())
+        return compiler.compile(request)
 
     def v2_symbols(self, request: V2SymbolRequest) -> tuple[V2Symbol, ...]:
         catalog: V2SymbolCatalogPort = V2SymbolCatalog()

@@ -395,7 +395,8 @@
         "data_classes.architecture.audit_services.AuditServices.registry",
         "services.registry_update.RegistryUpdate.__init__.registry",
         "validators.contract_inspection.ContractInspection.__init__.registry",
-        "services.review_facts.ReviewFacts.__init__.registry"
+        "services.review_facts.ReviewFacts.__init__.registry",
+        "services.v2_design_compiler.V2DesignCompiler.__init__.registry"
       ],
       "additional_consumers": [
         {
@@ -408,6 +409,10 @@
         },
         {
           "module": "services.review_facts",
+          "receiver": "self.registry"
+        },
+        {
+          "module": "services.v2_design_compiler",
           "receiver": "self.registry"
         }
       ]
@@ -719,6 +724,26 @@
       "receiver": "compiler",
       "annotation_sites": [
         "factories.composition.Composition.compile_v2_tests.compiler"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_protocol_shape_reader.V2ProtocolShapeReader",
+      "port": "interfaces.engineering.v2_protocol_shape_port.V2ProtocolShapePort",
+      "consumer_module": "services.v2_design_compiler",
+      "receiver": "self.shapes",
+      "annotation_sites": [
+        "services.v2_design_compiler.V2DesignCompiler.__init__.shapes"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_design_compiler.V2DesignCompiler",
+      "port": "interfaces.engineering.v2_design_compiler_port.V2DesignCompilerPort",
+      "consumer_module": "factories.composition",
+      "receiver": "compiler",
+      "annotation_sites": [
+        "factories.composition.Composition.compile_v2_design.compiler"
       ],
       "additional_consumers": []
     }
@@ -1243,6 +1268,26 @@
     {
       "name": "data_classes.engineering.v2_test_body_request.V2TestBodyRequest",
       "reason": "Immutable V2 symbol, test scenario or rendering boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_binding_choice.V2BindingChoice",
+      "reason": "Immutable V2 design choice, evidence or artifact record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_design_request.V2DesignRequest",
+      "reason": "Immutable V2 design choice, evidence or artifact record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_design_artifacts.V2DesignArtifacts",
+      "reason": "Immutable V2 design choice, evidence or artifact record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_protocol_shape.V2ProtocolShape",
+      "reason": "Immutable V2 design choice, evidence or artifact record.",
       "methods": []
     }
   ]
