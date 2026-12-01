@@ -236,3 +236,23 @@ operator-approved verifier isolation and class-method identities; parametrized s
 and pre-existing skipped tests are not supported in this initial subset. The evidence record
 is not an OS sandbox or a cryptographic attestation from an untrusted runner. No role may
 supply a gate outcome or a pytest result. Live reasoning and lifecycle integration remain pending.
+
+## Sixth implementation slice: typed reasoning wire boundary
+
+The V2 reasoning codec accepts an externally selected commission kind and one strict JSON reply.
+Design replies select an existing binding and class name. Test replies carry a bounded scenario
+array with explicit call/logic variants. Implementation replies carry unique method identities
+and their bodies. Oracle replies carry three independent semantic booleans and one reason.
+The decoder rejects duplicate JSON keys, cross-role schemas, extra authority fields, malformed
+JSON, nonfinite scalar values and incorrectly typed booleans. It does not interpret model output
+as a gate event or grant file authority. Each decision must still be validated by its respective
+compiler or semantic acceptance boundary. Automated tests connect decoded design, test and
+implementation decisions to their actual compilers and exercise negative schemas.
+
+This is the wire boundary only, not a PI integration or a complete campaign. The current
+composition exposes the codec and independently callable deterministic components. A later
+controller must issue bounded typed commissions with verified context, bind oracle judgments
+to actual selectors and manifests, apply generated artifacts, persist gate observations and
+manage recovery. No provider invocation, approval of an oracle decision, global acceptance or
+model capability claim follows from successful decoding. Specificator and final review contracts,
+new-interface design, trusted reference expectations and integrated qualification remain open.
