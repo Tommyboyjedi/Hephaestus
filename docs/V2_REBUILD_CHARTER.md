@@ -539,3 +539,31 @@ plan is explicit typed input, and only the isolated compiler integration test ap
 artifacts. Next: integrate exact multi-file authority, semantic design commission and
 transactional delivery with red/oracle/green, then broaden the contract type language and
 existing-source normalization. No Rack/Sidecar/model calls or deployment changes.
+
+## Seventeenth implementation slice: transactional composed work packages
+
+A work target may now carry an explicit operator-approved pair of auxiliary paths for a
+new Protocol and dependency implementation. All four package artifact paths must be unique
+across the campaign, absent at intake and within policy. The typed COMPOSITION_DESIGN wire
+commission supplies only the selected existing binding, consumer name, new Protocol and
+implementation names and public operation mapping; it cannot supply paths or raw files.
+The Controller compiles and journals the design, writes the exact authorized registry,
+Protocol and deterministic consumer during DESIGN, and checkpoints those bytes. The new
+concrete dependency remains absent for red, and only its method bodies may be implemented
+or refactored. The test catalogue exposes the verified consumer and prospective dependency;
+red must establish an actual failing selected test rather than already-satisfied evidence.
+The frozen fingerprint excludes only the commissioned dependency path, so the Protocol,
+consumer, registry, preceding packages and tests remain pinned through implementation,
+repair, rollback and final review. Recovery seeds retain the full composed design. The
+independent oracle receives compiled composition artifacts; final review receives actual
+source of both composition artifacts and dependency. Global delivery requires the exact
+added file set and previous bytes, followed by all mandatory quality and acceptance gates.
+Original baseline test failures on green now fail closed instead of counting as eligible
+behavioural failures. Scripted two-package campaign tests cover success, implementation
+retry, dependency Ruff repair, local/global veto and invalid/foreign Architect output.
+
+This supports a new single-dependency composition derived from an existing verified
+contract, not arbitrary new signatures, existing source changes or multiple dependencies.
+The operator still approves file paths and behaviour-to-package assignment. Composed
+subdivision is wired through the same seed recovery but not independently live-qualified.
+No deployment or model calls; actual model competence remains unverified.

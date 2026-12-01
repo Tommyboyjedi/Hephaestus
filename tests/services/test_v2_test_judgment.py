@@ -45,3 +45,10 @@ class TestV2TestJudgment:
             }
             run = replace(run, cases=cases[defect])
         assert Composition().assess_v2_tests(run, expectation).outcome == V2GateOutcome.INVALID
+
+    def test_green_original_regression_cannot_trigger_behavioural_recovery(self) -> None:
+        old, new = V2TestCaseEvidence("old", "pass"), V2TestCaseEvidence("new", "failure")
+        baseline = V2TestRun(0, (old,))
+        run = V2TestRun(1, (replace(old, status="failure"), new))
+        expectation = V2TestExpectation(V2LeafPhase.GREEN, baseline, ("new",), (1,))
+        assert Composition().assess_v2_tests(run, expectation).outcome == V2GateOutcome.INVALID
