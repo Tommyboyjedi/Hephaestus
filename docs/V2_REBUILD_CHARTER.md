@@ -346,3 +346,29 @@ exact rendered bytes, not a proof of semantic equivalence. Actual incremental re
 full quality gates, existing-source modifications, broader design, PI and live qualification
 remain open. The scripted fixture's three behaviours are illustrative, not proof that the
 original full task was semantically decomposed completely.
+
+## Eleventh implementation slice: campaign-level execution and acceptance
+
+`Composition.run_v2_campaign` freezes a grounded specification, validates operator-supplied
+work assignments, executes sequential new-class packages through the existing transactional
+controller, and verifies that completed source/test bytes are retained. The next package
+starts from the prior verified manifest, so its baseline and cumulative test runs include
+previously delivered behaviours. A separate integrated quality phase executes the mandatory
+quality plan (Ruff, strict mypy, branch coverage and Gitleaks) and requested verification
+commands in disposable manifest-checked views at baseline and after delivery. A final
+campaign review receives the original task, frozen specification/plan, actual changed
+artifacts, package evidence and actual integrated quality results. Only a complete set of
+verified behaviours, passed quality gates and positive campaign review can produce a
+candidate-bound accepted manifest. Negative package/global decisions restore the original
+campaign baseline; exceptions abort and restore it as well. Leaf commissions include the
+frozen campaign context. Tests exercise a distinct two-class task with actual verification
+commands, second-package veto and whole-task veto, plus rejection of a stale candidate.
+
+This is a restricted campaign entry point, not live qualification. Assignments and approved
+paths remain operator inputs. It does not yet support dependency scheduling beyond supplied
+order, new Protocol design, general existing-source edits, automated subdivision, incremental
+compliance repair, complete PI integration or a resumable journal. Baseline quality is checked
+after specification/planning but before artifact delivery. The mandatory quality gate can
+reject structurally correct generated artifacts; it cannot yet repair them. This slice is
+qualified only once its exact-head CI succeeds. Scripted semantic reviews do not establish
+actual model competence. The original smoke task and legacy CLI are unchanged.
