@@ -5,6 +5,7 @@ from hephaestus.data_classes.engineering.v2_commission import V2Commission
 from hephaestus.data_classes.engineering.v2_reasoning_decision import V2ReasoningDecision
 from hephaestus.data_classes.engineering.v2_reasoning_settings import V2ReasoningSettings
 from hephaestus.data_classes.engineering.v2_wire_reply import V2WireReply
+from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.interfaces.engineering.v2_reasoning_codec_port import V2ReasoningCodecPort
 
 
@@ -14,7 +15,12 @@ class V2ReasoningGateway:
         self.settings = settings
 
     def decide(self, commission: V2Commission) -> V2ReasoningDecision:
-        self.settings.journal.record("v2-commission", json.dumps(asdict(commission)))
+        serialized = json.dumps(asdict(commission))
+        if len(serialized.encode()) > self.settings.limits.review_chars:
+            raise EngineeringError("V2 reasoning context exceeds bounded evidence budget")
+        self.settings.journal.record("v2-commission", serialized)
         raw = self.settings.transport(commission)
+        if not isinstance(raw, str) or len(raw.encode()) > self.settings.limits.review_chars:
+            raise EngineeringError("V2 reasoning transport returned an invalid or oversized reply")
         self.settings.journal.record("v2-reply", json.dumps({"kind": commission.kind, "text": raw}))
         return self.codec.decode(V2WireReply(commission.kind, raw))

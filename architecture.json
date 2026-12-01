@@ -260,7 +260,8 @@
         "services.veto_ledger.VetoLedger.__init__.inventory",
         "data_classes.verification.v2_verification_services.V2VerificationServices.inventory",
         "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.inventory",
-        "services.v2_artifact_writer.V2ArtifactWriter.__init__.inventory"
+        "services.v2_artifact_writer.V2ArtifactWriter.__init__.inventory",
+        "data_classes.engineering.v2_leaf_run_services.V2LeafRunServices.inventory"
       ],
       "additional_consumers": [
         {
@@ -290,6 +291,10 @@
         {
           "module": "services.v2_artifact_writer",
           "receiver": "self.inventory"
+        },
+        {
+          "module": "controllers.v2_leaf_runner",
+          "receiver": "self.services.inventory"
         }
       ]
     },
@@ -664,7 +669,8 @@
       "annotation_sites": [
         "data_classes.engineering.delivery_services.DeliveryServices.checkpoints",
         "data_classes.engineering.recovery_services.RecoveryServices.checkpoints",
-        "data_classes.engineering.normalization_services.NormalizationServices.checkpoints"
+        "data_classes.engineering.normalization_services.NormalizationServices.checkpoints",
+        "data_classes.engineering.v2_leaf_run_services.V2LeafRunServices.checkpoints"
       ],
       "additional_consumers": [
         {
@@ -673,6 +679,10 @@
         },
         {
           "module": "controllers.normalization",
+          "receiver": "self.services.checkpoints"
+        },
+        {
+          "module": "controllers.v2_leaf_runner",
           "receiver": "self.services.checkpoints"
         }
       ]
@@ -713,9 +723,15 @@
       "consumer_module": "controllers.v2_leaf_replay",
       "receiver": "self.transition",
       "annotation_sites": [
-        "controllers.v2_leaf_replay.V2LeafReplay.__init__.transition"
+        "controllers.v2_leaf_replay.V2LeafReplay.__init__.transition",
+        "data_classes.engineering.v2_leaf_run_services.V2LeafRunServices.transition"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_leaf_runner",
+          "receiver": "self.services.transition"
+        }
+      ]
     },
     {
       "implementation": "controllers.v2_leaf_replay.V2LeafReplay",
@@ -907,6 +923,56 @@
       "receiver": "self.services.writer",
       "annotation_sites": [
         "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.writer"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_leaf_artifact_stages.V2LeafArtifactStages",
+      "port": "interfaces.engineering.v2_leaf_artifact_stages_port.V2LeafArtifactStagesPort",
+      "consumer_module": "controllers.v2_leaf_dispatch",
+      "receiver": "self.artifacts",
+      "annotation_sites": [
+        "controllers.v2_leaf_dispatch.V2LeafDispatch.__init__.artifacts"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_leaf_gate_stages.V2LeafGateStages",
+      "port": "interfaces.engineering.v2_leaf_gate_stages_port.V2LeafGateStagesPort",
+      "consumer_module": "controllers.v2_leaf_dispatch",
+      "receiver": "self.gates",
+      "annotation_sites": [
+        "controllers.v2_leaf_dispatch.V2LeafDispatch.__init__.gates"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_leaf_dispatch.V2LeafDispatch",
+      "port": "interfaces.engineering.v2_leaf_dispatch_port.V2LeafDispatchPort",
+      "consumer_module": "controllers.v2_leaf_runner",
+      "receiver": "self.services.dispatch",
+      "annotation_sites": [
+        "data_classes.engineering.v2_leaf_run_services.V2LeafRunServices.dispatch"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_leaf_runner.V2LeafRunner",
+      "port": "interfaces.engineering.v2_leaf_runner_port.V2LeafRunnerPort",
+      "consumer_module": "factories.v2_leaf_factory",
+      "receiver": "runner",
+      "annotation_sites": [
+        "factories.v2_leaf_factory.V2LeafFactory.run.runner"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "factories.v2_leaf_factory.V2LeafFactory",
+      "port": "interfaces.engineering.v2_leaf_factory_port.V2LeafFactoryPort",
+      "consumer_module": "factories.composition",
+      "receiver": "factory",
+      "annotation_sites": [
+        "factories.composition.Composition.run_v2_leaf.factory"
       ],
       "additional_consumers": []
     }
@@ -1571,6 +1637,26 @@
     {
       "name": "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices",
       "reason": "Immutable V2 leaf stage dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_result.V2LeafResult",
+      "reason": "Immutable V2 leaf result or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_run_services.V2LeafRunServices",
+      "reason": "Immutable V2 leaf result or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_inputs.V2LeafInputs",
+      "reason": "Immutable V2 leaf result or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_factory_settings.V2LeafFactorySettings",
+      "reason": "Immutable V2 leaf result or dependency bundle.",
       "methods": []
     }
   ]

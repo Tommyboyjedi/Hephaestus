@@ -1,0 +1,55 @@
+from hephaestus.adapters.registry_reader import RegistryReader
+from hephaestus.adapters.v2_reasoning_codec import V2ReasoningCodec
+from hephaestus.adapters.v2_reasoning_gateway import V2ReasoningGateway
+from hephaestus.adapters.v2_wire_reader import V2WireReader
+from hephaestus.configuration.v2_recovery_policy import V2RecoveryPolicy
+from hephaestus.controllers.v2_leaf_artifact_stages import V2LeafArtifactStages
+from hephaestus.controllers.v2_leaf_dispatch import V2LeafDispatch
+from hephaestus.controllers.v2_leaf_gate_stages import V2LeafGateStages
+from hephaestus.controllers.v2_leaf_runner import V2LeafRunner
+from hephaestus.controllers.v2_verification import V2Verification
+from hephaestus.data_classes.engineering.v2_leaf_artifact_services import V2LeafArtifactServices
+from hephaestus.data_classes.engineering.v2_leaf_factory_settings import V2LeafFactorySettings
+from hephaestus.data_classes.engineering.v2_leaf_gate_services import V2LeafGateServices
+from hephaestus.data_classes.engineering.v2_leaf_inputs import V2LeafInputs
+from hephaestus.data_classes.engineering.v2_leaf_request import V2LeafRequest
+from hephaestus.data_classes.engineering.v2_leaf_result import V2LeafResult
+from hephaestus.data_classes.engineering.v2_leaf_run_services import V2LeafRunServices
+from hephaestus.data_classes.engineering.v2_reasoning_settings import V2ReasoningSettings
+from hephaestus.data_classes.verification.v2_verification_services import V2VerificationServices
+from hephaestus.interfaces.engineering.v2_leaf_runner_port import V2LeafRunnerPort
+from hephaestus.services.checkpoint_store import CheckpointStore
+from hephaestus.services.v2_artifact_writer import V2ArtifactWriter
+from hephaestus.services.v2_design_compiler import V2DesignCompiler
+from hephaestus.services.v2_implementation_compiler import V2ImplementationCompiler
+from hephaestus.services.v2_leaf_recovery import V2LeafRecovery
+from hephaestus.services.v2_leaf_transition import V2LeafTransition
+from hephaestus.services.v2_protocol_shape_reader import V2ProtocolShapeReader
+from hephaestus.services.v2_pytest_report import V2PytestReport
+from hephaestus.services.v2_symbol_catalog import V2SymbolCatalog
+from hephaestus.services.v2_test_body import V2TestBody
+from hephaestus.services.v2_test_compiler import V2TestCompiler
+from hephaestus.services.v2_test_judgment import V2TestJudgment
+
+
+class V2LeafFactory:
+    def __init__(self, settings: V2LeafFactorySettings) -> None:
+        self.settings = settings
+
+    def run(self, request: V2LeafRequest, inputs: V2LeafInputs) -> V2LeafResult:
+        inventory, limits = self.settings.inventory, self.settings.limits
+        registry, symbols = RegistryReader(), V2SymbolCatalog()
+        reasoning = V2ReasoningGateway(V2ReasoningCodec(V2WireReader(limits)),
+                                       V2ReasoningSettings(inputs.transport, request.journal, limits))
+        artifacts = V2LeafArtifactStages(V2LeafArtifactServices(
+            inventory, registry, reasoning, V2DesignCompiler(registry, V2ProtocolShapeReader()),
+            symbols, V2TestCompiler(symbols, V2TestBody()), V2ImplementationCompiler(),
+            V2ArtifactWriter(inventory)))
+        verification = V2Verification(V2VerificationServices(inputs.verifier, inventory, V2PytestReport(limits)))
+        gates = V2LeafGateStages(V2LeafGateServices(
+            reasoning, verification, V2TestJudgment(), self.settings.syntax, self.settings.compliance))
+        recovery = V2RecoveryPolicy()
+        runner: V2LeafRunnerPort = V2LeafRunner(V2LeafRunServices(
+            inventory, CheckpointStore(inventory), V2LeafTransition(V2LeafRecovery(recovery)),
+            V2LeafDispatch(artifacts, gates), recovery))
+        return runner.run(request)

@@ -15,7 +15,8 @@ class V2LeafTransition:
 
     def advance(self, state: V2LeafState, event: V2GateEvent) -> V2LeafState:
         self._validate(state, event)
-        revised = replace(state, sequence=event.sequence, candidate=event.after, diagnostic=event.diagnostic)
+        revised = replace(state, sequence=event.sequence, candidate=event.after,
+                          diagnostic=state.diagnostic if state.phase == V2LeafPhase.ROLLBACK else event.diagnostic)
         if state.phase == V2LeafPhase.ROLLBACK:
             return self.recovery.restore(revised, event)
         if event.outcome not in (V2GateOutcome.PASS, V2GateOutcome.SATISFIED):

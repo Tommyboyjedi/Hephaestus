@@ -41,7 +41,11 @@ from hephaestus.data_classes.engineering.recovery_services import RecoveryServic
 from hephaestus.data_classes.engineering.step_services import StepServices
 from hephaestus.data_classes.engineering.team_services import TeamServices
 from hephaestus.data_classes.engineering.v2_implementation_request import V2ImplementationRequest
+from hephaestus.data_classes.engineering.v2_leaf_factory_settings import V2LeafFactorySettings
+from hephaestus.data_classes.engineering.v2_leaf_inputs import V2LeafInputs
 from hephaestus.data_classes.engineering.v2_leaf_replay_request import V2LeafReplayRequest
+from hephaestus.data_classes.engineering.v2_leaf_request import V2LeafRequest
+from hephaestus.data_classes.engineering.v2_leaf_result import V2LeafResult
 from hephaestus.data_classes.engineering.v2_leaf_state import V2LeafState
 from hephaestus.data_classes.engineering.v2_reasoning_decision import V2ReasoningDecision
 from hephaestus.data_classes.engineering.v2_rendered_tests import V2RenderedTests
@@ -57,12 +61,14 @@ from hephaestus.data_classes.verification.v2_test_verdict import V2TestVerdict
 from hephaestus.data_classes.verification.v2_verification_request import V2VerificationRequest
 from hephaestus.data_classes.verification.v2_verification_services import V2VerificationServices
 from hephaestus.entrypoints.cli import Cli
+from hephaestus.factories.v2_leaf_factory import V2LeafFactory
 from hephaestus.interfaces.engineering.agent import Agent
 from hephaestus.interfaces.engineering.cli_port import CliPort
 from hephaestus.interfaces.engineering.v2_design_compiler_port import V2DesignCompilerPort
 from hephaestus.interfaces.engineering.v2_implementation_compiler_port import (
     V2ImplementationCompilerPort,
 )
+from hephaestus.interfaces.engineering.v2_leaf_factory_port import V2LeafFactoryPort
 from hephaestus.interfaces.engineering.v2_leaf_replay_port import V2LeafReplayPort
 from hephaestus.interfaces.engineering.v2_reasoning_codec_port import V2ReasoningCodecPort
 from hephaestus.interfaces.engineering.v2_symbol_catalog_port import V2SymbolCatalogPort
@@ -162,28 +168,22 @@ class Composition:
     def replay_v2_leaf(self, request: V2LeafReplayRequest) -> tuple[V2LeafState, ...]:
         replay: V2LeafReplayPort = V2LeafReplay(V2LeafTransition(V2LeafRecovery(request.policy)))
         return replay.replay(request)
-
     def compile_v2_design(self, request: V2DesignRequest) -> V2DesignArtifacts:
         compiler: V2DesignCompilerPort = V2DesignCompiler(RegistryReader(), V2ProtocolShapeReader())
         return compiler.compile(request)
-
     def compile_v2_implementation(self, request: V2ImplementationRequest) -> FileChange:
         compiler: V2ImplementationCompilerPort = V2ImplementationCompiler()
         return compiler.compile(request)
-
     def v2_symbols(self, request: V2SymbolRequest) -> tuple[V2Symbol, ...]:
         catalog: V2SymbolCatalogPort = V2SymbolCatalog()
         return catalog.build(request)
-
     def compile_v2_tests(self, request: V2TestRenderRequest) -> V2RenderedTests:
         compiler: V2TestCompilerPort = V2TestCompiler(V2SymbolCatalog(), V2TestBody())
         return compiler.compile(request)
-
     def verify_v2_tests(self, request: V2VerificationRequest, verifier: Verifier) -> V2TestRun:
         verification: V2VerificationPort = V2Verification(V2VerificationServices(
             verifier, self.inventory, V2PytestReport(self.limits)))
         return verification.pytest(request)
-
     def assess_v2_tests(self, run: V2TestRun, expectation: V2TestExpectation) -> V2TestVerdict:
         judgment: V2TestJudgmentPort = V2TestJudgment()
         return judgment.assess(run, expectation)
@@ -191,6 +191,11 @@ class Composition:
     def decode_v2_reasoning(self, reply: V2WireReply) -> V2ReasoningDecision:
         codec: V2ReasoningCodecPort = V2ReasoningCodec(V2WireReader(self.limits))
         return codec.decode(reply)
+
+    def run_v2_leaf(self, request: V2LeafRequest, inputs: V2LeafInputs) -> V2LeafResult:
+        factory: V2LeafFactoryPort = V2LeafFactory(V2LeafFactorySettings(
+            self.limits, self.inventory, self.syntax(), self.compliance()))
+        return factory.run(request, inputs)
 
     def quality_commands(self, root: Path) -> tuple[tuple[str, ...], ...]:
         plan: QualityPlanPort = QualityPlan(VerificationRequirements())
