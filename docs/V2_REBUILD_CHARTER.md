@@ -424,3 +424,24 @@ smaller semantic objectives and tests but does not expand source authority. Mult
 failure attribution, broader architectural decomposition, semantic equivalence detection,
 mechanical correction, full refactoring and live PI qualification remain open. The scripted
 review tests validate the control path rather than proving the model will propose sound splits.
+
+## Fourteenth implementation slice: provisional test compliance repair
+
+The Controller can now repair an ENG-006 conditional-branch finding in a generated test method
+before test freeze. It selects the exact finding and method from actual syntax inspection, commissions
+only the method's scenario logic, and reconstructs its approved imports and absence guards using
+its existing symbol catalogue. The compiler preserves assertion expressions and import/guard ASTs,
+method identities and all other source bytes, recalculates behaviour test-slice fingerprints, and
+requires the complete test finding multiset to lose exactly one finding without additions. The
+controller then repeats structured red verification and requires every individual test status to
+match the preceding verified red, not merely the aggregate exit code. Independent oracle review
+runs again before returning to compliance, and the tests freeze only when all findings are cleared.
+A maximum of six repairs is permitted; no-progress, changed assertions, foreign methods, changed
+red outcomes or invalid evidence block or abort and restore the original candidate. The regression
+suite exercises one/two repairs, unchanged findings, changed red outcomes and authority violations.
+
+This is a restricted generated-test method repair, not a proof of semantic equivalence: expression
+preservation does not establish that local values/control flow remain semantically correct, so the
+independent oracle is still binding. Subdivision recovery tests remain byte-preserved and cannot be
+repaired by this capability. Existing tests, frozen tests, unsupported structural findings, actual
+Ruff/mypy-driven repairs, new-interface design and live PI qualification remain outstanding.

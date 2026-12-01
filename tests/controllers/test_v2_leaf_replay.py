@@ -64,6 +64,10 @@ class TestV2LeafReplay:
         assert Composition().replay_v2_leaf(fixture.request(events))[-1].phase == V2LeafPhase.RECHECK_ORACLE
         events += (event(V2LeafPhase.RECHECK_ORACLE, (7, "e", "e", "f", passed)),)
         state = Composition().replay_v2_leaf(fixture.request(events))[-1]
+        assert state.phase == V2LeafPhase.TEST_COMPLIANCE and not state.frozen_tests
+        assert state.test_refactors == 1
+        events += (event(V2LeafPhase.TEST_COMPLIANCE, (8, "e", "e", "f", passed)),)
+        state = Composition().replay_v2_leaf(fixture.request(events))[-1]
         assert state.phase == V2LeafPhase.IMPLEMENTATION and state.frozen_tests == "f" * 64
 
     def test_frozen_tests_cannot_change(self) -> None:
