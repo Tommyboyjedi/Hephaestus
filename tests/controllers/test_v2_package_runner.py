@@ -52,7 +52,7 @@ class TestV2PackageRunner:
         assert sum(item.kind == V2ReasoningKind.DESIGN for item in provider.calls) == 1
         assert sum(item.kind == V2ReasoningKind.IMPLEMENTATION for item in provider.calls) == 1
         ids = ("BH-001", "BH-002", "BH-003")
-        assert result.state.phase == (V2LeafPhase.BLOCKED if mode == "final_veto" else V2LeafPhase.VERIFIED)
+        assert result.state.phase == (V2LeafPhase.BLOCKED if mode == "final_veto" else V2LeafPhase.VERIFIED), result.state.diagnostic
         assert result.verified_behaviours == (() if mode == "final_veto" else ids)
         final_reviews = [item for item in provider.calls if item.kind == V2ReasoningKind.FINAL_REVIEW]
         assert tuple(item.behaviour.id for item in final_reviews if item.behaviour is not None) == ids

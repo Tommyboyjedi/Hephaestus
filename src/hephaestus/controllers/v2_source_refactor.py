@@ -60,7 +60,7 @@ class V2SourceRefactor:
         expected = Counter(issues)
         expected[finding] -= 1
         if Counter(after) != +expected:
-            return V2LeafStep(context, V2GateOutcome.INVALID, "V2 source refactor did not remove exactly one finding",
+            return V2LeafStep(context, V2GateOutcome.INVALID, "V2 source refactor did not remove exactly one finding" + ": " + repr((issues, after)),
                               record.name)
         self.services.writer.apply(artifact, change)
         return V2LeafStep(context, V2GateOutcome.PASS, evidence=record.name)

@@ -24,9 +24,9 @@ class V2TestRefactorReasoning:
         catalog = json.loads(dict(commission.facts)["approved_symbols"])
         lower = next(item["id"] for item in catalog if item["name"] == "LowerFormatter")
         upper = next(item["id"] for item in catalog if item["name"] == "UpperFormatter")
-        branches = ("if 1 == 2:\n    value = 'ÜBER'\n"
-                    "elif 2 == 3:\n    value = 'ÜBER'\n"
-                    "elif 3 == 4:\n    value = 'ÜBER'\n"
+        branches = ("value = 'ÜBER'\nif value == 'a':\n    value = 'A'\n"
+                    "elif value == 'b':\n    value = 'B'\n"
+                    "elif value == 'c':\n    value = 'C'\n"
                     "else:\n    value = 'ÜBER'\n")
         logic = branches + "assert LowerFormatter().format(value) == 'über'"
         scenarios = [{"mode": "logic", "description": "Lowercase", "symbols": [lower], "body": logic}]
@@ -47,9 +47,9 @@ class V2TestRefactorReasoning:
             expected = "other"
         body = f"value = {value!r}\nassert {class_name}().format(value) == {expected!r}"
         if self.mode == "no_progress":
-            body = ("if 1 == 9:\n    value = 'ÜBER'\n"
-                    "elif 2 == 3:\n    value = 'ÜBER'\n"
-                    "elif 3 == 4:\n    value = 'ÜBER'\n"
+            body = ("value = 'ÜBER'\nif value == 'd':\n    value = 'D'\n"
+                    "elif value == 'b':\n    value = 'B'\n"
+                    "elif value == 'c':\n    value = 'C'\n"
                     "else:\n    value = 'ÜBER'\n"
                     "assert LowerFormatter().format(value) == 'über'")
         if self.mode == "foreign_method":

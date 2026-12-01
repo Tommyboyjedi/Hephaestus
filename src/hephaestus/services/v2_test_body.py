@@ -21,8 +21,8 @@ class V2TestBody:
         else:
             body = self._logic(scenario.body, symbols)
         guards = self._guards(symbols, request.require_find_spec)
-        imports = tuple(f"from {symbol.module} import {symbol.name}" for symbol in symbols)
-        return "\n".join((*guards, *imports, body))
+        imports = tuple(sorted(f"from {symbol.module} import {symbol.name}" for symbol in symbols))
+        return "\n".join((*guards, *imports, "", body))
 
     def _resolve(self, catalog: tuple[V2Symbol, ...], ids: tuple[str, ...]) -> tuple[V2Symbol, ...]:
         index = {symbol.id: symbol for symbol in catalog}

@@ -42,8 +42,8 @@ class TestV2TestRefactor:
         composition = Composition()
         result = composition.run_v2_leaf(request, V2LeafInputs(
             provider.reply, LocalVerifier(((), 60), SubprocessRunner())))
-        assert result.state.phase == terminal
-        assert result.state.test_refactors == count
+        assert result.state.phase == terminal, result.state.diagnostic
+        assert result.state.test_refactors == count, result.state.diagnostic
         assert result.state.implementation_failures == 0
         assert composition.replay_v2_leaf(V2LeafReplayRequest(
             request.behaviour.id, request.baseline.fingerprint, result.events))[-1] == result.state

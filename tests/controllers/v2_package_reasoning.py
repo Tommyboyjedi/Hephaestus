@@ -28,7 +28,7 @@ class V2PackageReasoning:
             return json.dumps({"correct_expectations": passed, "relevant_to_behaviour": True,
                                "can_execute_after_implementation": True,
                                "reason": "test_" + behaviour.id.lower().replace("-", "_") + ": expectation"})
-        assert kind == V2ReasoningKind.FINAL_REVIEW
+        assert kind == V2ReasoningKind.FINAL_REVIEW, commission.facts
         return json.dumps({"correct_behaviour": not (self.mode == "final_veto" and behaviour.id == "BH-003"),
                            "preserves_contracts": True, "tests_adequate": True,
                            "reason": "Independent assessment of completed behaviour"})

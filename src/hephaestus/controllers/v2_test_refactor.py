@@ -60,7 +60,7 @@ class V2TestRefactor:
             "selected": finding, "method": method.name, "before": issues, "after": after,
             "original_candidate": before.fingerprint}))
         if Counter(after) != +expected:
-            return V2LeafStep(context, V2GateOutcome.INVALID, "V2 test repair did not remove exactly one finding", record.name)
+            return V2LeafStep(context, V2GateOutcome.INVALID, "V2 test repair did not remove exactly one finding" + ": " + repr((issues, after)), record.name)
         if any(group in context.rejected_oracles for group in revised.behaviour_tests):
             raise EngineeringError("V2 test repair restored previously vetoed tests")
         self.services.writer.apply(artifact, revised.tests.file)

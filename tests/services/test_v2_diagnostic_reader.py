@@ -25,7 +25,7 @@ class TestV2DiagnosticReader:
         mypy = {"file": "sample.py", "line": 3, "code": "assignment", "severity": "error",
                 "message": "Incompatible types"}
         note = {"file": "sample.py", "line": 3, "severity": "note", "message": "Related note"}
-        request = self._request(tmp_path, ("mypy", CommandResult(1, json.dumps(mypy) + "\n" + json.dumps(note))))
+        request = self._request(tmp_path, ("mypy", CommandResult(1, json.dumps(mypy) + "\n" + json.dumps(note) + "\n/dev/null: No [mypy] section in config file")))
         assert reader.read(request) == ("MYPY sample.py::run assignment Incompatible types",)
         ruff["location"] = {"row": 1, "column": 1}
         request = self._request(tmp_path, ("ruff", CommandResult(1, json.dumps([ruff]))))
@@ -34,6 +34,7 @@ class TestV2DiagnosticReader:
     @pytest.mark.parametrize(("tool", "code", "output"), [
         ("ruff", 0, "[]"),
         ("mypy", 0, ""),
+        ("mypy", 0, "\n/dev/null: No [mypy] section in config file\n"),
     ])
     def test_clean_report(self, tmp_path: Path, tool: str, code: int, output: str) -> None:
         assert V2DiagnosticReader().read(self._request(tmp_path, (tool, CommandResult(code, output)))) == ()
@@ -50,6 +51,8 @@ class TestV2DiagnosticReader:
         ("mypy", 0, '{"file":"sample.py","line":3,"code":"assignment","severity":"error","message":"error"}'),
         ("mypy", 1, '{"severity":"warning"}'),
         ("mypy", 0, " " * 10001),
+        ("mypy", 0, "/dev/null: No [mypy] section in config file\nunknown warning"),
+        ("mypy", 1, "/dev/null: No [mypy] section in config file"),
     ])
     def test_invalid_or_unpinned_report_fails_closed(self, tmp_path: Path, tool: str,
                                                     code: int, output: str) -> None:

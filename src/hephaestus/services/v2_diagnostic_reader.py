@@ -16,7 +16,11 @@ class V2DiagnosticReader:
             if request.tool == "ruff":
                 records: object = json.loads(result.output)
             elif request.tool == "mypy":
-                records = [json.loads(line) for line in result.output.splitlines() if line.strip()]
+                lines = [line for line in result.output.splitlines() if line.strip()]
+                warning = "/dev/null: No [mypy] section in config file"
+                if warning in lines:
+                    lines.remove(warning)
+                records = [json.loads(line) for line in lines]
             else:
                 raise EngineeringError("Unknown V2 static analyzer")
         except (ValueError, RecursionError) as error:

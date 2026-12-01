@@ -471,3 +471,13 @@ The normalized finding identity is not proof of semantic equivalence, and raw lo
 in the journal. Unsupported analyzer output/diagnostics block. Existing source or test edits,
 import and signature repair, new interface construction, coverage-driven repair, general
 normalization and live PI qualification remain outstanding. No live model or deployment changes.
+
+### Slice 15 qualification correction
+
+CI exposed the mandatory mypy invocation's exact benign /dev/null configuration warning in
+merged stdout/stderr. The diagnostic reader now accepts that single known line only and
+still requires all other nonblank lines to decode as JSON, with consistent exit status. Raw
+output remains journaled. Generated imports are sorted deterministically and separated from
+scenario statements. Scripted branch-repair examples now use distinct branch bodies rather
+than artificial repeated/constant statements, preserving the intended ENG-006 test without
+incidental lint defects. Failed repair diagnostics include actual before/after findings.

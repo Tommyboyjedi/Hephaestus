@@ -45,9 +45,9 @@ class TestV2StaticRepair:
         composition = Composition()
         result = composition.run_v2_leaf(request, V2LeafInputs(
             provider.reply, LocalVerifier(((), 60), SubprocessRunner())))
-        assert result.state.phase == (V2LeafPhase.VERIFIED if accepted else V2LeafPhase.BLOCKED)
+        assert result.state.phase == (V2LeafPhase.VERIFIED if accepted else V2LeafPhase.BLOCKED), result.state.diagnostic
         assert result.state.source_refactors == source_repairs
-        assert result.state.test_refactors == test_repairs
+        assert result.state.test_refactors == test_repairs, result.state.diagnostic
         assert result.state.implementation_failures == 0
         assert composition.replay_v2_leaf(V2LeafReplayRequest(
             request.behaviour.id, request.baseline.fingerprint, result.events))[-1] == result.state

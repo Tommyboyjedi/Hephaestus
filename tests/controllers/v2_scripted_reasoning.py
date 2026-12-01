@@ -64,15 +64,15 @@ class V2ScriptedReasoning:
                            "reason": "test_bh_001: " + ("Correct expectation" if passed else "Wrong expectation")})
 
     def _refactor_body(self, attempt: int) -> str:
-        branches = ("if value == 'a':\n    return value.lower()\n"
-                    "elif value == 'b':\n    return value.lower()\n"
-                    "elif value == 'c':\n    return value.lower()\n"
+        branches = ("if value == 'a':\n    return 'a'\n"
+                    "elif value == 'b':\n    return 'b'\n"
+                    "elif value == 'c':\n    return 'c'\n"
                     "else:\n    return value.lower()")
         if attempt == 0 and self.mode == "refactor_two":
-            return ("if value == 'x':\n    value = value + ''\n"
-                    "elif value == 'y':\n    value = value + ''\n"
-                    "elif value == 'z':\n    value = value + ''\n"
-                    "else:\n    value = value + ''\n" + branches)
+            return ("if value == 'X':\n    value = 'x'\n"
+                    "elif value == 'Y':\n    value = 'y'\n"
+                    "elif value == 'Z':\n    value = 'z'\n"
+                    "else:\n    value = value.lower()\n" + branches)
         if attempt == 0 or self.mode == "refactor_no_progress":
             return branches
         if self.mode == "refactor_two" and attempt == 1:
