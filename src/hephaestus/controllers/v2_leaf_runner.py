@@ -50,7 +50,7 @@ class V2LeafRunner:
                 or any(not re.fullmatch(r"BH-[0-9]+(?:\.[0-9]+)*", item.id)
                        or not all((item.given.strip(), item.when.strip(), item.then.strip(), item.request_excerpt.strip()))
                        for item in behaviours)
-                or len(set((*request.source_paths, request.test_path))) != len(request.source_paths) + 1
+                or len({*request.source_paths, request.test_path}) != len(request.source_paths) + 1
                 or any((root / request.policy.safe_path(path)).exists() for path in (*request.source_paths, request.test_path))):
             raise EngineeringError("V2 requires a grounded leaf and absent distinct target paths")
 
