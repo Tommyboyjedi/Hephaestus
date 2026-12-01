@@ -38,6 +38,11 @@ class V2DesignCompiler:
             entries = tuple(item for item in index.modules if item.name == module)
             if len(entries) != 1:
                 raise EngineeringError("V2 existing binding references missing or ambiguous source: " + module)
+            relative = request.policy.safe_path(entries[0].path)
+            package = request.policy.safe_path(request.package_root)
+            if not relative.is_relative_to(package) or ".".join(
+                    relative.relative_to(package).with_suffix("").parts) != module:
+                raise EngineeringError("V2 existing binding is outside the verified single package")
             self._verified(request, entries[0].path)
         protocol = next(item for item in index.modules if item.name == protocol_module)
         shape = self.shapes.extract(self._verified(request, protocol.path), name)

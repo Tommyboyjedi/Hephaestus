@@ -182,3 +182,21 @@ checks, not a proof of semantics or a security sandbox. It requires the later is
 execution, independent oracle and mandatory compliance stages. No model adapter is wired yet.
 Automated tests exercise original smoke Unicode/substitution cases and a distinct numeric
 constructor/method fixture with real pytest red and green runs; CI results remain the authority.
+
+## Third implementation slice: deterministic design substitution
+
+`Composition.compile_v2_design` takes a semantic choice of an existing registered implementation
+and a new class name. The controller supplies an exact approved absent source path, explicit
+package root and verified manifest. The compiler checks the registry and selected existing
+implementation, Protocol and consumer source bytes, preserves existing entries and derives
+the new binding by substitution. It extracts the existing Protocol's typed method signatures
+and returns a prospective symbol declaration and a deferred implementation scaffold.
+It does not write or execute files. Do not materialize the scaffold before red verification;
+it is a template for the implementation stage, not a feature implementation. The registry
+proposal retains the existing exception set and cannot override requester protection.
+
+This first design capability is intentionally narrow: single-package, existing structural
+Protocol, ordinary synchronous public methods, builtin type annotations and no default,
+variadic or keyword-only arguments. It does not yet support new Protocol/consumer design,
+custom annotation imports, arbitrary dependency graphs, or a live design provider. Unsupported
+cases fail closed; no hardcoded fixture names. The original smoke task remains unchanged.
