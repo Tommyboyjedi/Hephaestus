@@ -2,6 +2,7 @@ import hashlib
 import json
 from dataclasses import asdict, replace
 
+from hephaestus.data_classes.architecture.v2_symbol_declaration import V2SymbolDeclaration
 from hephaestus.data_classes.architecture.v2_symbol_request import V2SymbolRequest
 from hephaestus.data_classes.engineering.v2_artifact_request import V2ArtifactRequest
 from hephaestus.data_classes.engineering.v2_behaviour_tests import V2BehaviourTests
@@ -30,11 +31,16 @@ class V2PackageTests:
         before = self.services.inventory.scan(request.root)
         if design is None or before.fingerprint != context.state.candidate or before.contains(request.test_path):
             raise EngineeringError("V2 package tests require design and clean test target")
-        symbols = V2SymbolRequest(request.root, request.policy, (*request.existing_symbols, design.symbol),
-                                  (request.source_path,), request.import_root, before)
+        declarations = (*request.existing_symbols, design.symbol)
+        if request.composition is not None:
+            consumer = design.registry.bindings[-2].implementation.rsplit(".", 1)[-1]
+            declarations += (V2SymbolDeclaration(request.source_path, consumer),)
+        symbols = V2SymbolRequest(request.root, request.policy, declarations,
+                                  request.source_paths, request.import_root, before)
         catalog = self.services.symbols.build(symbols)
         facts = (("campaign_context", request.campaign_context), ("approved_symbols", json.dumps([asdict(symbol) for symbol in catalog])),
                  ("approved_scaffold", design.deferred_scaffold.content or ""),
+                 ("approved_composition", json.dumps([asdict(item) for item in design.composition_files])),
                  ("implementation_absent", "true"))
         groups: list[V2BehaviourTests] = []
         rendered: V2RenderedTests | None = None

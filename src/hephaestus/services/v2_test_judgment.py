@@ -29,7 +29,7 @@ class V2TestJudgment:
         if expectation.phase in (V2LeafPhase.GREEN, V2LeafPhase.RECHECK_GREEN):
             if not failed:
                 return V2TestVerdict(V2GateOutcome.PASS)
-            if run.code == 1:
+            if run.code == 1 and failed <= selected:
                 return V2TestVerdict(V2GateOutcome.REJECT, "Behavioural assertion failures: " + ", ".join(sorted(failed)))
         return V2TestVerdict(invalid, "Unexpected verification phase or exit")
 

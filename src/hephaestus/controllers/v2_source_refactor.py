@@ -28,15 +28,15 @@ class V2SourceRefactor:
                 or state.source_refactors >= self.services.recovery.source_refactors):
             return V2LeafStep(context, V2GateOutcome.INVALID, "V2 source refactor unavailable or exhausted")
         # Only violations located in this new source module and repairable through method bodies.
-        module = request.source_path.removeprefix(request.package_root + "/").removesuffix(".py").replace("/", ".")
-        static_prefixes = tuple(tool + " " + request.source_path + "::" for tool in ("RUFF", "MYPY"))
+        module = request.implementation_path.removeprefix(request.package_root + "/").removesuffix(".py").replace("/", ".")
+        static_prefixes = tuple(tool + " " + request.implementation_path + "::" for tool in ("RUFF", "MYPY"))
         finding = next((issue for issue in issues if issue.startswith(module + ": ")
                         and ("ENG-006 " in issue or "ENG-002 " in issue)), "")
         finding = finding or next((issue for issue in issues if issue.startswith(static_prefixes)
                                   and "::@module " not in issue), "")
         if not finding:
             return V2LeafStep(context, V2GateOutcome.INVALID, "; ".join(issues))
-        source = (request.root / request.source_path).read_text(encoding="utf-8")
+        source = (request.root / request.implementation_path).read_text(encoding="utf-8")
         facts = (("selected_finding", finding), ("actual_implementation", source),
                  ("approved_scaffold", design.deferred_scaffold.content or ""),
                  ("frozen_tests", (request.root / request.test_path).read_text(encoding="utf-8")),

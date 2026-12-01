@@ -3,6 +3,9 @@ import json
 from dataclasses import asdict, replace
 
 from hephaestus.data_classes.architecture.v2_binding_choice import V2BindingChoice
+from hephaestus.data_classes.architecture.v2_composition_decision import V2CompositionDecision
+from hephaestus.data_classes.architecture.v2_composition_plan import V2CompositionPlan
+from hephaestus.data_classes.architecture.v2_design_artifacts import V2DesignArtifacts
 from hephaestus.data_classes.architecture.v2_design_request import V2DesignRequest
 from hephaestus.data_classes.engineering.v2_artifact_request import V2ArtifactRequest
 from hephaestus.data_classes.engineering.v2_commission import V2Commission
@@ -26,23 +29,28 @@ class V2LeafArtifactStages:
         request, before = context.request, self._manifest(context)
         if request.recovery_seed is not None:
             design = request.recovery_seed.design
-            self.services.writer.apply(V2ArtifactRequest(request, before, V2ArtifactKind.REGISTRY),
-                                       design.registry_change)
+            self._apply_design(context, design)
             return V2LeafStep(replace(context, design=design), V2GateOutcome.PASS)
         registry = self.services.registry.load(request.root)
         facts = (("campaign_context", request.campaign_context), ("registered_bindings", json.dumps([asdict(item) for item in registry.bindings])),
-                 ("approved_target", request.source_path),
+                 ("approved_target", request.source_path), ("approved_source_paths", json.dumps(request.source_paths)),
                  ("related_behaviours", json.dumps([asdict(item) for item in request.related_behaviours])))
-        choice = self.services.reasoning.decide(V2Commission(
-            V2ReasoningKind.DESIGN, request.behaviour, facts, context.state.diagnostic))
-        if not isinstance(choice, V2BindingChoice):
+        kind = V2ReasoningKind.COMPOSITION_DESIGN if request.composition is not None else V2ReasoningKind.DESIGN
+        decision = self.services.reasoning.decide(V2Commission(kind, request.behaviour, facts, context.state.diagnostic))
+        plan = None
+        if request.composition is not None and isinstance(decision, V2CompositionDecision):
+            plan = V2CompositionPlan(request.composition.protocol_path, request.composition.implementation_path,
+                                     request.import_root, decision.intent)
+            choice = decision.binding
+        elif request.composition is None and isinstance(decision, V2BindingChoice):
+            choice = decision
+        else:
             raise EngineeringError("V2 Architect returned a foreign decision")
         self._manifest(context)
         design = self.services.design.compile(V2DesignRequest(
             request.root, request.policy, before, request.package_root,
-            (request.source_path,), request.source_path, choice))
-        self.services.writer.apply(V2ArtifactRequest(request, before, V2ArtifactKind.REGISTRY),
-                                   design.registry_change)
+            request.source_paths, request.source_path, choice, plan))
+        self._apply_design(context, design)
         return V2LeafStep(replace(context, design=design), V2GateOutcome.PASS)
 
     def tests(self, context: V2LeafContext) -> V2LeafStep:
@@ -54,6 +62,7 @@ class V2LeafArtifactStages:
         if design is None or context.tests is None or context.latest_run is None or not context.state.frozen_tests:
             raise EngineeringError("V2 Developer requires frozen, verified tests and design")
         facts = (("campaign_context", request.campaign_context), ("approved_scaffold", design.deferred_scaffold.content or ""),
+                 ("approved_composition", json.dumps([asdict(item) for item in design.composition_files])),
                  ("frozen_tests", (request.root / request.test_path).read_text(encoding="utf-8")),
                  ("test_evidence", json.dumps(asdict(context.latest_run))),
                  ("related_behaviours", json.dumps([asdict(item) for item in request.related_behaviours])))
@@ -74,3 +83,16 @@ class V2LeafArtifactStages:
         if manifest.fingerprint != context.state.candidate:
             raise EngineeringError("V2 stage has stale or mutated candidate")
         return manifest
+
+    def _apply_design(self, context: V2LeafContext, design: V2DesignArtifacts) -> None:
+        request, before = context.request, self._manifest(context)
+        authority = request.composition
+        paths = tuple(item.path for item in design.composition_files)
+        expected = (authority.protocol_path, request.source_path) if authority is not None else ()
+        if paths != expected or design.symbol.path != request.implementation_path:
+            raise EngineeringError("V2 design exceeded exact composition authority")
+        request.journal.record("v2-compiled-design", json.dumps(asdict(design)))
+        self.services.writer.apply(V2ArtifactRequest(request, before, V2ArtifactKind.REGISTRY), design.registry_change)
+        for change in design.composition_files:
+            current = self.services.inventory.scan(request.root)
+            self.services.writer.apply(V2ArtifactRequest(request, current, V2ArtifactKind.COMPOSITION), change)

@@ -27,7 +27,8 @@ class V2PackageReview:
         facts = (("campaign_context", request.campaign_context), ("actual_tests", (request.root / request.test_path).read_text(encoding="utf-8")),
                  ("red_evidence", json.dumps(asdict(context.latest_run))),
                  ("approved_scaffold", context.design.deferred_scaffold.content or ""),
-                 ("implementation_absent", str(not (request.root / request.source_path).exists()).lower()))
+                 ("approved_composition", json.dumps([asdict(item) for item in context.design.composition_files])),
+                 ("implementation_absent", str(not (request.root / request.implementation_path).exists()).lower()))
         reasons = []
         for group in context.behaviour_tests:
             if group in context.rejected_oracles:
@@ -56,7 +57,9 @@ class V2PackageReview:
         if context.latest_run is None or not context.state.frozen_tests or not context.behaviour_tests:
             raise EngineeringError("V2 final review requires frozen tests and verified green")
         facts = (("campaign_context", request.campaign_context), ("actual_tests", (request.root / request.test_path).read_text(encoding="utf-8")),
-                 ("actual_implementation", (request.root / request.source_path).read_text(encoding="utf-8")),
+                 ("actual_implementation", (request.root / request.implementation_path).read_text(encoding="utf-8")),
+                 ("actual_composition", json.dumps([(path, (request.root / path).read_text(encoding="utf-8"))
+                                                   for path in request.source_paths if path != request.implementation_path])),
                  ("green_evidence", json.dumps(asdict(context.latest_run))),
                  ("architecture_registry", (request.root / "architecture.json").read_text(encoding="utf-8")))
         reasons = []
