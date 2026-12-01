@@ -1169,6 +1169,16 @@
         "data_classes.engineering.submission_services.SubmissionServices.scaffold"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "services.oracle_review.OracleReview",
+      "port": "interfaces.engineering.oracle_review_port.OracleReviewPort",
+      "consumer_module": "services.role_submission",
+      "receiver": "self.services.oracle",
+      "annotation_sites": [
+        "data_classes.engineering.submission_services.SubmissionServices.oracle"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -1791,6 +1801,16 @@
     {
       "name": "data_classes.reports.test_case.TestCase",
       "reason": "Immutable typed functional test logic report data",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.oracle_decision.OracleDecision",
+      "reason": "Immutable controller oracle evidence or typed semantic decision",
+      "methods": []
+    },
+    {
+      "name": "data_classes.reports.oracle_facts.OracleFacts",
+      "reason": "Immutable controller oracle evidence or typed semantic decision",
       "methods": []
     }
   ]

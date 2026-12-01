@@ -10,6 +10,7 @@ from hephaestus.data_classes.reports.evidence_item import EvidenceItem
 from hephaestus.data_classes.reports.file_change import FileChange
 from hephaestus.data_classes.reports.file_proposal import FileProposal
 from hephaestus.data_classes.reports.json_record import JsonRecord
+from hephaestus.data_classes.reports.oracle_decision import OracleDecision
 from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.review import Review
 from hephaestus.data_classes.reports.role_response import RoleResponse
@@ -22,7 +23,7 @@ class PayloadParser:
     def parse(self, record: JsonRecord, kind: str) -> RoleResponse:
         parsers: dict[str, Callable[[JsonRecord], RoleResponse]] = {"plan": self.plan, "proposal": self.proposal, "test": self.test,
                    "review": self.review, "advice": self.advice, "escalation": self.escalation,
-                   "diagnosis": self.diagnosis}
+                   "diagnosis": self.diagnosis, "oracle": self.oracle}
         return parsers[kind](record)
 
     def plan(self, record: JsonRecord) -> ArchitectPlan:
@@ -73,8 +74,12 @@ class PayloadParser:
 
     def test(self, record: JsonRecord) -> TestAssessment:
         raw = json.loads(record.text)
-        return TestAssessment(self._text(raw["verdict"]), self._texts(raw["findings"]),
-                              self._text(raw["evidence"]))
+        return TestAssessment(self._text(raw["verdict"]), self._texts(raw["findings"]), self._text(raw["evidence"]))
+
+    def oracle(self, record: JsonRecord) -> OracleDecision:
+        raw = json.loads(record.text)
+        return OracleDecision(self._boolean(raw["correct_expectations"]), self._boolean(raw["relevant_to_behaviour"]),
+                              self._boolean(raw["can_execute_after_implementation"]), self._text(raw["reason"]))
 
     def review(self, record: JsonRecord) -> Review:
         raw = json.loads(record.text)

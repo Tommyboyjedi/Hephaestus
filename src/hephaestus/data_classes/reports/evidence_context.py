@@ -10,6 +10,7 @@ from hephaestus.data_classes.reports.behaviour_tree import BehaviourTree
 from hephaestus.data_classes.reports.consultation import Consultation
 from hephaestus.data_classes.reports.feedback import Feedback
 from hephaestus.data_classes.reports.file_proposal import FileProposal
+from hephaestus.data_classes.reports.oracle_facts import OracleFacts
 from hephaestus.data_classes.reports.recovery_diagnosis import RecoveryDiagnosis
 from hephaestus.data_classes.reports.request_span import RequestSpan
 from hephaestus.data_classes.reports.review import Review
@@ -78,3 +79,4 @@ class EvidenceContext:
     oracle_assessment: TestAssessment | None = None
     test_dispute: TestDispute | None = None
     disputed_selectors: tuple[str, ...] = ()
+    oracle_facts: OracleFacts | None = None

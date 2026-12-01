@@ -55,6 +55,7 @@ from hephaestus.services.checkpoint_store import CheckpointStore
 from hephaestus.services.file_inventory import FileInventory
 from hephaestus.services.focused_tests import FocusedTests
 from hephaestus.services.journal import Journal
+from hephaestus.services.oracle_review import OracleReview
 from hephaestus.services.prompt_renderer import PromptRenderer
 from hephaestus.services.pytest_red_evidence import PytestRedEvidence
 from hephaestus.services.quality_plan import QualityPlan
@@ -111,7 +112,7 @@ class Composition:
         verification = VerificationRunner(VerificationServices(verifier, self.inventory, PytestRedEvidence(self.limits), self.limits))
         focused_tests = FocusedTests()
         submission = RoleSubmission(SubmissionServices(reports, authority, ReviewFacts(RegistryReader(), ReviewAuditFacts()),
-                                                       traceability, hierarchy, focused_tests, TestScaffold()))
+                                                       traceability, hierarchy, focused_tests, TestScaffold(), OracleReview()))
         team = EngineeringTeam(invocation, TeamServices(
             verification, reports, authority, self.limits, VetoLedger(self.inventory),
             TraceRepair(), hierarchy, submission))

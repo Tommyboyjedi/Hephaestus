@@ -42,14 +42,14 @@ class ReportCodec:
             keys = keys - {"trace"}
             design = ("design", "contracts", "source_paths", "invariants", "acceptance")
             decoders = {
-                frozenset(design): "plan",
-                frozenset((*design, "architecture_manifest")): "plan",
+                frozenset(design): "plan", frozenset((*design, "architecture_manifest")): "plan",
                 frozenset((*design, "steps")): "plan",
                 frozenset((*design, "architecture_manifest", "steps")): "plan",
                 frozenset(("owner", "reason", "evidence", "recommendation")): "diagnosis",
                 frozenset(("summary", "files")): "proposal",
                 frozenset(("rationale", "files")): "proposal",
                 frozenset(("verdict", "findings", "evidence")): "test",
+                frozenset(("correct_expectations", "relevant_to_behaviour", "can_execute_after_implementation", "reason")): "oracle",
                 frozenset(("verdict", "findings", "solid", "polymorphism", "test_adequacy",
                            "engineering_compliant", "evidence")): "review",
                 frozenset(("verdict", "findings", "solid", "polymorphism", "test_adequacy",

@@ -29,7 +29,9 @@ class EngineeringTeam:
         return self.commission(request).response
 
     def commission(self, request: RoleRequest) -> RoleCommission:
-        role, journal, evidence = request.role, request.journal, request.evidence
+        role, journal = request.role, request.journal
+        evidence = self.services.submission.context(request)
+        request = replace(request, evidence=evidence)
         self.services.vetoes.check(request)
         handover = replace(evidence, commissioned_source_paths=self.services.authority.commissioned_scope(request))
         corrections, consultations = evidence.prior_rejections, 0
