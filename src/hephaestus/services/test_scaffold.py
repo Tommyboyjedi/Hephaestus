@@ -13,7 +13,8 @@ from hephaestus.exceptions.engineering_error import EngineeringError
 class TestScaffold:
     def assemble(self, request: RoleRequest, logic: TestLogic) -> FileProposal:
         focus = request.evidence.active_behaviour
-        if focus is None or not logic.tests or len(logic.tests) > request.policy.limits.behaviour_steps:
+        if (focus is None or not logic.tests or len(logic.tests) > request.policy.limits.behaviour_steps
+                or any(not case.description.strip() for case in logic.tests)):
             raise EngineeringError("Expected bounded nonempty test logic for the active behaviour")
         name = self._target(request)
         path = request.root / name
@@ -37,6 +38,7 @@ class TestScaffold:
             selectors.append(name + "::" + class_name + "::" + method)
         separator = ("\n" if before.endswith("\n") else "\n\n") if path.exists() else ""
         content = before + separator + "\n".join(methods)
+        compile(content, name, "exec")
         trace = BehaviourTrace(focus.id, "Controller-commissioned selectors: " + ", ".join(selectors))
         return FileProposal("; ".join(case.description for case in logic.tests),
                             (FileChange(name, content),), "rationale", (trace,))
@@ -51,7 +53,7 @@ class TestScaffold:
             if len(parts) > index and parts[-1].endswith(".py"):
                 mirrored.add(str(PurePosixPath("tests", *parts[index:-1], "test_" + parts[-1])))
         candidates = exact if len(exact) == 1 else exact | mirrored
-        permitted = {name for name in candidates if name.endswith(".py")
+        permitted = {name for name in candidates if PurePosixPath(name).name.startswith("test_") and name.endswith(".py")
                      and policy.matches(name, policy.tests) and not policy.is_protected(name)
                      and not request.workspace.baseline.contains(name)}
         if len(permitted) != 1:
@@ -69,8 +71,14 @@ class TestScaffold:
                                 ast.Return, ast.Yield, ast.YieldFrom)) for node in ast.walk(tree)):
             raise EngineeringError("Return only test statements, without helper definitions or early returns")
         guards = self._guards(request, tree)
+        body = ast.unparse(tree)
         if guards:
             body = "from pathlib import Path as _hephaestus_path\n\n" + "\n".join(guards) + "\n" + body
+        expected = ast.parse(body)
+        wrapper = ast.parse("def _test():\n" + indent(body, "    ")).body[0]
+        assert isinstance(wrapper, ast.FunctionDef)
+        if ast.dump(expected) != ast.dump(ast.Module(body=wrapper.body, type_ignores=[])):
+            raise EngineeringError("Test body meaning would change during scaffolding")
         return body
 
     def _guards(self, request: RoleRequest, tree: ast.Module) -> tuple[str, ...]:

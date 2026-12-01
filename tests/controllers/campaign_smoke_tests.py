@@ -15,9 +15,9 @@ class CampaignSmokeTests:
     def propose(self, assignment: Assignment, behaviour: Behaviour) -> FileProposal:
         name = "tests/services/test_lower_formatter.py"
         if assignment.phase == "test_refactor":
-            raw, _ = json.JSONDecoder().raw_decode(assignment.prompt.split("Assignment evidence:\\n", 1)[1])
+            raw, _ = json.JSONDecoder().raw_decode(assignment.prompt.split("Assignment evidence:\n", 1)[1])
             file = raw["provisional_tests"]["files"][0]
-            content = file["content"].replace("        import math\\n", "")
+            content = file["content"].replace("        import math\n", "")
             return FileProposal("Refactored focused behaviour", (FileChange(name, content),), "rationale")
         path = assignment.workspace / name
         before = path.read_text() if path.exists() else "class TestLowerFormatter:\n"

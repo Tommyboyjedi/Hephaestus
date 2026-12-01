@@ -40,14 +40,12 @@ class ReportCodec:
             if keys == {"trace_additions"}:
                 return TraceCorrection(tuple(BehaviourTrace(*item) for item in self._records(raw["trace_additions"], ("id", "evidence"))))
             keys = keys - {"trace"}
+            design = ("design", "contracts", "source_paths", "invariants", "acceptance")
             decoders = {
-                frozenset(("design", "contracts", "source_paths", "invariants", "acceptance")):
-                    "plan",
-                frozenset(("design", "contracts", "source_paths", "invariants", "acceptance",
-                           "architecture_manifest")): "plan",
-                frozenset(("design", "contracts", "source_paths", "invariants", "acceptance", "steps")): "plan",
-                frozenset(("design", "contracts", "source_paths", "invariants", "acceptance",
-                           "architecture_manifest", "steps")): "plan",
+                frozenset(design): "plan",
+                frozenset((*design, "architecture_manifest")): "plan",
+                frozenset((*design, "steps")): "plan",
+                frozenset((*design, "architecture_manifest", "steps")): "plan",
                 frozenset(("owner", "reason", "evidence", "recommendation")): "diagnosis",
                 frozenset(("summary", "files")): "proposal",
                 frozenset(("rationale", "files")): "proposal",
@@ -60,8 +58,7 @@ class ReportCodec:
                 frozenset(("escalation",)): "escalation",
                 frozenset(("blocked",)): "escalation",
             }
-            # Only the controller may resolve an omitted design scope.
-            if "design" in keys and "source_paths" not in keys:
+            if "design" in keys:
                 keys = keys | {"source_paths"}
             if keys not in decoders:
                 raise EngineeringError("Invalid role report schema")

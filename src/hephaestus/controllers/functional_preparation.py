@@ -43,6 +43,7 @@ class FunctionalPreparation:
             candidate = replace(request, context=replace(request.context, test_selectors=selectors,
                 report_correction="", prior_rejections=0, rejected_tests=None, oracle_assessment=None))
             check = self.services.functional.red(candidate, tests)
+            kind = FailureKind.MECHANICAL if check.diagnostic else FailureKind.TEST_ARTIFACT
             if not check.diagnostic:
                 check = self._oracle(replace(candidate, context=check.evidence))
             if not check.diagnostic:
@@ -55,7 +56,7 @@ class FunctionalPreparation:
                 return replace(revised, frozen=frozen, test_baseline=checkpoint)
             correction = self.services.recovery.correct(replace(role, evidence=replace(role.evidence, rejected_tests=tests,
                 red_evidence=check.evidence.red_evidence)),
-                (RoleFailure(FailureKind.TEST_ARTIFACT, Role.TESTER, "test_functional",
+                (RoleFailure(kind, Role.TESTER, "test_functional",
                              check.diagnostic, result.rejections), checkpoint))
             if isinstance(correction, BehaviourSubdivision):
                 return correction

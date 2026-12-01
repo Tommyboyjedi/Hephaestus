@@ -18,6 +18,8 @@ class CampaignOracle:
         if mode == "refactored_oracle_veto" and identifier == "BH-001" and count == 2:
             assert raw["oracle_assessment"] is None
             return TestAssessment("fail", ("Refactored oracle rejected",), "actual refactored test")
+        if mode in ("recovery", "parent_veto") and identifier == "BH-002":
+            return TestAssessment("fail", ("Wrong expected result for empty input",), "actual assertion")
         if mode == "oracle_repair" and identifier == "BH-001" and count == 1:
             return TestAssessment("fail", ("Wrong expected result",), "actual assertion")
         return TestAssessment("pass", (), "Independent oracle checked")

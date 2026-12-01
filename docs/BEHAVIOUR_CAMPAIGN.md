@@ -227,3 +227,5 @@ Malformed or unauthorized role submissions in the current focused lifecycle rece
 existing bounded correction and then block without subdivision. Actual functional failures
 retain the existing recovery path. Historical test_design regression controls are unchanged.
 No live qualification is claimed.
+
+Invalid structured red evidence (including collection/import errors) and mechanically invalid design artifacts now block on exhaustion rather than asserting behavioural complexity. Independent semantic oracle rejection and actual implementation failure remain eligible for bounded behavioural recovery.
