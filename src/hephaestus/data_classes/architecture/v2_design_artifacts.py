@@ -11,3 +11,4 @@ class V2DesignArtifacts:
     registry_change: FileChange
     symbol: V2SymbolDeclaration
     deferred_scaffold: FileChange
+    composition_files: tuple[FileChange, ...] = ()

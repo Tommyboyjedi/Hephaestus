@@ -8,17 +8,17 @@ from hephaestus.data_classes.architecture.binding import Binding
 from hephaestus.data_classes.architecture.registry import Registry
 from hephaestus.data_classes.architecture.v2_design_artifacts import V2DesignArtifacts
 from hephaestus.data_classes.architecture.v2_design_request import V2DesignRequest
+from hephaestus.data_classes.architecture.v2_design_services import V2DesignServices
 from hephaestus.data_classes.architecture.v2_symbol_declaration import V2SymbolDeclaration
 from hephaestus.data_classes.reports.file_change import FileChange
 from hephaestus.exceptions.engineering_error import EngineeringError
-from hephaestus.interfaces.engineering.v2_protocol_shape_port import V2ProtocolShapePort
 from hephaestus.interfaces.validation.registry_port import RegistryPort
 
 
 class V2DesignCompiler:
-    def __init__(self, registry: RegistryPort, shapes: V2ProtocolShapePort) -> None:
+    def __init__(self, registry: RegistryPort, services: V2DesignServices) -> None:
         self.registry = registry
-        self.shapes = shapes
+        self.services = services
 
     def compile(self, request: V2DesignRequest) -> V2DesignArtifacts:
         policy = request.policy
@@ -45,7 +45,7 @@ class V2DesignCompiler:
                 raise EngineeringError("V2 existing binding is outside the verified single package")
             self._verified(request, entries[0].path)
         protocol = next(item for item in index.modules if item.name == protocol_module)
-        shape = self.shapes.extract(self._verified(request, protocol.path), name)
+        shape = self.services.shapes.extract(self._verified(request, protocol.path), name)
         updated = Registry((*previous.bindings, replace(binding, implementation=identity)), previous.exceptions)
         serialized = json.dumps(asdict(updated), indent=2, ensure_ascii=False) + "\n"
         if len(serialized.encode()) > policy.limits.file_bytes:
@@ -55,8 +55,9 @@ class V2DesignCompiler:
                              for signature in shape.signatures)
         scaffold = f"class {symbol.name}:\n{methods}\n"
         compile(scaffold, request.target, "exec")
-        return V2DesignArtifacts(updated, FileChange("architecture.json", serialized), symbol,
+        base = V2DesignArtifacts(updated, FileChange("architecture.json", serialized), symbol,
                                  FileChange(request.target, scaffold))
+        return self.services.composition.compose(request, base) if request.composition is not None else base
 
     def _binding(self, registry: Registry, identity: str) -> Binding:
         matches = tuple(item for item in registry.bindings if item.implementation == identity)

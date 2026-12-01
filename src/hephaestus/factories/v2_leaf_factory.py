@@ -16,6 +16,7 @@ from hephaestus.controllers.v2_source_refactor import V2SourceRefactor
 from hephaestus.controllers.v2_static_checks import V2StaticChecks
 from hephaestus.controllers.v2_test_refactor import V2TestRefactor
 from hephaestus.controllers.v2_verification import V2Verification
+from hephaestus.data_classes.architecture.v2_design_services import V2DesignServices
 from hephaestus.data_classes.engineering.v2_compliance_finding_services import (
     V2ComplianceFindingServices,
 )
@@ -39,6 +40,7 @@ from hephaestus.interfaces.engineering.v2_leaf_runner_port import V2LeafRunnerPo
 from hephaestus.services.checkpoint_store import CheckpointStore
 from hephaestus.services.quality_plan import QualityPlan
 from hephaestus.services.v2_artifact_writer import V2ArtifactWriter
+from hephaestus.services.v2_composition_renderer import V2CompositionRenderer
 from hephaestus.services.v2_design_compiler import V2DesignCompiler
 from hephaestus.services.v2_diagnostic_reader import V2DiagnosticReader
 from hephaestus.services.v2_implementation_compiler import V2ImplementationCompiler
@@ -68,7 +70,7 @@ class V2LeafFactory:
         package_tests = V2PackageTests(V2PackageTestServices(
             inventory, reasoning, symbols, V2TestCompiler(symbols, V2TestBody()), writer, normalizer))
         artifacts = V2LeafArtifactStages(V2LeafArtifactServices(
-            inventory, registry, reasoning, V2DesignCompiler(registry, V2ProtocolShapeReader()),
+            inventory, registry, reasoning, V2DesignCompiler(registry, V2DesignServices(V2ProtocolShapeReader(), V2CompositionRenderer())),
             package_tests, V2ImplementationCompiler(), writer))
         verification = V2Verification(V2VerificationServices(inputs.verifier, inventory, V2PytestReport(limits)))
         recovery = V2RecoveryPolicy()

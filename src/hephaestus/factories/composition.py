@@ -33,6 +33,7 @@ from hephaestus.data_classes.architecture.audit_services import AuditServices
 from hephaestus.data_classes.architecture.syntax_services import SyntaxServices
 from hephaestus.data_classes.architecture.v2_design_artifacts import V2DesignArtifacts
 from hephaestus.data_classes.architecture.v2_design_request import V2DesignRequest
+from hephaestus.data_classes.architecture.v2_design_services import V2DesignServices
 from hephaestus.data_classes.architecture.v2_symbol import V2Symbol
 from hephaestus.data_classes.architecture.v2_symbol_request import V2SymbolRequest
 from hephaestus.data_classes.engineering.delivery_services import DeliveryServices
@@ -114,6 +115,7 @@ from hephaestus.services.review_facts import ReviewFacts
 from hephaestus.services.role_authority import RoleAuthority
 from hephaestus.services.role_reports import RoleReports
 from hephaestus.services.v2_campaign_planner import V2CampaignPlanner
+from hephaestus.services.v2_composition_renderer import V2CompositionRenderer
 from hephaestus.services.v2_design_compiler import V2DesignCompiler
 from hephaestus.services.v2_implementation_compiler import V2ImplementationCompiler
 from hephaestus.services.v2_leaf_recovery import V2LeafRecovery
@@ -181,7 +183,7 @@ class Composition:
         replay: V2LeafReplayPort = V2LeafReplay(V2LeafTransition(V2LeafRecovery(request.policy)))
         return replay.replay(request)
     def compile_v2_design(self, request: V2DesignRequest) -> V2DesignArtifacts:
-        compiler: V2DesignCompilerPort = V2DesignCompiler(RegistryReader(), V2ProtocolShapeReader())
+        compiler: V2DesignCompilerPort = V2DesignCompiler(RegistryReader(), V2DesignServices(V2ProtocolShapeReader(), V2CompositionRenderer()))
         return compiler.compile(request)
     def compile_v2_implementation(self, request: V2ImplementationRequest) -> FileChange:
         compiler: V2ImplementationCompilerPort = V2ImplementationCompiler()

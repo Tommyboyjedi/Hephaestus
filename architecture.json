@@ -905,9 +905,9 @@
       "implementation": "services.v2_protocol_shape_reader.V2ProtocolShapeReader",
       "port": "interfaces.engineering.v2_protocol_shape_port.V2ProtocolShapePort",
       "consumer_module": "services.v2_design_compiler",
-      "receiver": "self.shapes",
+      "receiver": "self.services.shapes",
       "annotation_sites": [
-        "services.v2_design_compiler.V2DesignCompiler.__init__.shapes"
+        "data_classes.architecture.v2_design_services.V2DesignServices.shapes"
       ],
       "additional_consumers": []
     },
@@ -1354,6 +1354,16 @@
       "receiver": "self.services.normalizer",
       "annotation_sites": [
         "data_classes.engineering.v2_package_test_services.V2PackageTestServices.normalizer"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_composition_renderer.V2CompositionRenderer",
+      "port": "interfaces.engineering.v2_composition_renderer_port.V2CompositionRendererPort",
+      "consumer_module": "services.v2_design_compiler",
+      "receiver": "self.services.composition",
+      "annotation_sites": [
+        "data_classes.architecture.v2_design_services.V2DesignServices.composition"
       ],
       "additional_consumers": []
     }
@@ -2198,6 +2208,21 @@
     {
       "name": "data_classes.engineering.v2_import_normalization_services.V2ImportNormalizationServices",
       "reason": "Immutable V2 import normalization request or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_composition_intent.V2CompositionIntent",
+      "reason": "Immutable V2 composition authority, semantic intent or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_composition_plan.V2CompositionPlan",
+      "reason": "Immutable V2 composition authority, semantic intent or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_design_services.V2DesignServices",
+      "reason": "Immutable V2 composition authority, semantic intent or dependency bundle.",
       "methods": []
     }
   ]

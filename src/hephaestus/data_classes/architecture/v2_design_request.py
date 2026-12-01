@@ -3,6 +3,7 @@ from pathlib import Path
 
 from hephaestus.configuration.policy import Policy
 from hephaestus.data_classes.architecture.v2_binding_choice import V2BindingChoice
+from hephaestus.data_classes.architecture.v2_composition_plan import V2CompositionPlan
 from hephaestus.data_classes.repository.manifest import Manifest
 
 
@@ -15,3 +16,4 @@ class V2DesignRequest:
     approved_source_paths: tuple[str, ...]
     target: str
     choice: V2BindingChoice
+    composition: V2CompositionPlan | None = None
