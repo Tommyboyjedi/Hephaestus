@@ -19,7 +19,8 @@ class V2ArtifactWriter:
         allowed = {V2ArtifactKind.REGISTRY: "architecture.json",
                    V2ArtifactKind.TEST: leaf.test_path, V2ArtifactKind.SOURCE: leaf.source_path}
         if (allowed.get(request.kind) != change.path or change.content is None
-                or (request.append_test and request.kind != V2ArtifactKind.TEST)):
+                or (request.append_test and request.kind != V2ArtifactKind.TEST)
+                or (request.replace_source and request.kind != V2ArtifactKind.SOURCE)):
             raise EngineeringError("V2 artifact is outside exact commissioned authority")
         content = change.content.encode("utf-8")
         if not content or len(content) > policy.limits.file_bytes:
@@ -39,6 +40,11 @@ class V2ArtifactWriter:
                     or not request.expected.contains(change.path) or not path.is_file()
                     or not content.startswith(path.read_bytes()) or content == path.read_bytes()):
                 raise EngineeringError("V2 test append must preserve exact provisional test bytes")
+        elif request.replace_source:
+            if (policy.is_protected(change.path) or not policy.matches(change.path, policy.source)
+                    or leaf.baseline.contains(change.path) or not request.expected.contains(change.path)
+                    or not path.is_file() or content == path.read_bytes()):
+                raise EngineeringError("V2 refactor requires a changed, authorized new source artifact")
         else:
             scope = policy.tests if request.kind == V2ArtifactKind.TEST else policy.source
             if (policy.is_protected(change.path) or not policy.matches(change.path, scope)
@@ -46,7 +52,8 @@ class V2ArtifactWriter:
                 raise EngineeringError("V2 new artifact is unauthorized or already exists")
         if not path.parent.is_dir():
             raise EngineeringError("V2 artifact parent must already exist")
-        with path.open("wb" if request.kind == V2ArtifactKind.REGISTRY or request.append_test else "xb") as stream:
+        replacing = request.kind == V2ArtifactKind.REGISTRY or request.append_test or request.replace_source
+        with path.open("wb" if replacing else "xb") as stream:
             stream.write(content)
         digest = FileDigest(change.path, hashlib.sha256(content).hexdigest())
         entries = tuple(item for item in request.expected.entries if item.path != change.path)

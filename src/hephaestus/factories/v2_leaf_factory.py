@@ -9,6 +9,7 @@ from hephaestus.controllers.v2_leaf_gate_stages import V2LeafGateStages
 from hephaestus.controllers.v2_leaf_runner import V2LeafRunner
 from hephaestus.controllers.v2_package_review import V2PackageReview
 from hephaestus.controllers.v2_package_tests import V2PackageTests
+from hephaestus.controllers.v2_source_refactor import V2SourceRefactor
 from hephaestus.controllers.v2_verification import V2Verification
 from hephaestus.data_classes.engineering.v2_leaf_artifact_services import V2LeafArtifactServices
 from hephaestus.data_classes.engineering.v2_leaf_factory_settings import V2LeafFactorySettings
@@ -19,6 +20,7 @@ from hephaestus.data_classes.engineering.v2_leaf_result import V2LeafResult
 from hephaestus.data_classes.engineering.v2_leaf_run_services import V2LeafRunServices
 from hephaestus.data_classes.engineering.v2_package_test_services import V2PackageTestServices
 from hephaestus.data_classes.engineering.v2_reasoning_settings import V2ReasoningSettings
+from hephaestus.data_classes.engineering.v2_source_refactor_services import V2SourceRefactorServices
 from hephaestus.data_classes.verification.v2_verification_services import V2VerificationServices
 from hephaestus.interfaces.engineering.v2_leaf_runner_port import V2LeafRunnerPort
 from hephaestus.services.checkpoint_store import CheckpointStore
@@ -51,9 +53,12 @@ class V2LeafFactory:
             inventory, registry, reasoning, V2DesignCompiler(registry, V2ProtocolShapeReader()),
             package_tests, V2ImplementationCompiler(), writer))
         verification = V2Verification(V2VerificationServices(inputs.verifier, inventory, V2PytestReport(limits)))
-        gates = V2LeafGateStages(V2LeafGateServices(
-            V2PackageReview(reasoning, inventory), verification, V2TestJudgment(), self.settings.syntax, self.settings.compliance))
         recovery = V2RecoveryPolicy()
+        refactor = V2SourceRefactor(V2SourceRefactorServices(
+            inventory, reasoning, V2ImplementationCompiler(), writer, self.settings.compliance, recovery))
+        gates = V2LeafGateStages(V2LeafGateServices(
+            V2PackageReview(reasoning, inventory), verification, V2TestJudgment(),
+            self.settings.syntax, self.settings.compliance, refactor))
         runner: V2LeafRunnerPort = V2LeafRunner(V2LeafRunServices(
             inventory, CheckpointStore(inventory), V2LeafTransition(V2LeafRecovery(recovery)),
             V2LeafDispatch(artifacts, gates), recovery))

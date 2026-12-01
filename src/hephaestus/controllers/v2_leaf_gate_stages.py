@@ -49,7 +49,10 @@ class V2LeafGateStages:
         return self._compliance(context, issues)
 
     def source_compliance(self, context: V2LeafContext) -> V2LeafStep:
-        return self._compliance(context, self.services.compliance.inspect(context.request.root))
+        issues = self.services.compliance.inspect(context.request.root)
+        if issues:
+            return self.services.refactor.repair(context, issues)
+        return V2LeafStep(context, V2GateOutcome.PASS)
 
     def final_review(self, context: V2LeafContext) -> V2LeafStep:
         return self.services.package_review.final_review(context)

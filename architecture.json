@@ -272,7 +272,8 @@
         "data_classes.engineering.v2_campaign_services.V2CampaignServices.inventory",
         "data_classes.engineering.v2_campaign_delivery_services.V2CampaignDeliveryServices.inventory",
         "data_classes.verification.v2_quality_services.V2QualityServices.inventory",
-        "controllers.v2_campaign_acceptance.V2CampaignAcceptance.__init__.inventory"
+        "controllers.v2_campaign_acceptance.V2CampaignAcceptance.__init__.inventory",
+        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.inventory"
       ],
       "additional_consumers": [
         {
@@ -330,6 +331,10 @@
         {
           "module": "controllers.v2_campaign_acceptance",
           "receiver": "self.inventory"
+        },
+        {
+          "module": "controllers.v2_source_refactor",
+          "receiver": "self.services.inventory"
         }
       ]
     },
@@ -538,7 +543,8 @@
         "data_classes.engineering.delivery_services.DeliveryServices.compliance",
         "data_classes.engineering.intake_services.IntakeServices.compliance",
         "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.compliance",
-        "data_classes.verification.v2_quality_services.V2QualityServices.compliance"
+        "data_classes.verification.v2_quality_services.V2QualityServices.compliance",
+        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.compliance"
       ],
       "additional_consumers": [
         {
@@ -555,6 +561,10 @@
         },
         {
           "module": "controllers.v2_quality",
+          "receiver": "self.services.compliance"
+        },
+        {
+          "module": "controllers.v2_source_refactor",
           "receiver": "self.services.compliance"
         }
       ]
@@ -873,12 +883,17 @@
       "receiver": "compiler",
       "annotation_sites": [
         "factories.composition.Composition.compile_v2_implementation.compiler",
-        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.implementation"
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.implementation",
+        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.compiler"
       ],
       "additional_consumers": [
         {
           "module": "controllers.v2_leaf_artifact_stages",
           "receiver": "self.services.implementation"
+        },
+        {
+          "module": "controllers.v2_source_refactor",
+          "receiver": "self.services.compiler"
         }
       ]
     },
@@ -960,7 +975,8 @@
         "controllers.v2_specificator.V2Specificator.__init__.reasoning",
         "data_classes.engineering.v2_package_test_services.V2PackageTestServices.reasoning",
         "controllers.v2_package_review.V2PackageReview.__init__.reasoning",
-        "controllers.v2_campaign_acceptance.V2CampaignAcceptance.__init__.reasoning"
+        "controllers.v2_campaign_acceptance.V2CampaignAcceptance.__init__.reasoning",
+        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.reasoning"
       ],
       "additional_consumers": [
         {
@@ -978,6 +994,10 @@
         {
           "module": "controllers.v2_campaign_acceptance",
           "receiver": "self.reasoning"
+        },
+        {
+          "module": "controllers.v2_source_refactor",
+          "receiver": "self.services.reasoning"
         }
       ]
     },
@@ -988,11 +1008,16 @@
       "receiver": "self.services.writer",
       "annotation_sites": [
         "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.writer",
-        "data_classes.engineering.v2_package_test_services.V2PackageTestServices.writer"
+        "data_classes.engineering.v2_package_test_services.V2PackageTestServices.writer",
+        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.writer"
       ],
       "additional_consumers": [
         {
           "module": "controllers.v2_package_tests",
+          "receiver": "self.services.writer"
+        },
+        {
+          "module": "controllers.v2_source_refactor",
           "receiver": "self.services.writer"
         }
       ]
@@ -1162,6 +1187,16 @@
       "receiver": "factory",
       "annotation_sites": [
         "factories.composition.Composition.run_v2_campaign.factory"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_source_refactor.V2SourceRefactor",
+      "port": "interfaces.engineering.v2_source_refactor_port.V2SourceRefactorPort",
+      "consumer_module": "controllers.v2_leaf_gate_stages",
+      "receiver": "self.services.refactor",
+      "annotation_sites": [
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.refactor"
       ],
       "additional_consumers": []
     }
@@ -1951,6 +1986,11 @@
     {
       "name": "data_classes.verification.v2_quality_services.V2QualityServices",
       "reason": "Immutable V2 campaign transaction, result or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices",
+      "reason": "Immutable V2 source refactor dependency bundle.",
       "methods": []
     }
   ]

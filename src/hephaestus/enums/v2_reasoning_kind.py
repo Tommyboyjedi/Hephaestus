@@ -10,3 +10,4 @@ class V2ReasoningKind(StrEnum):
     ORACLE = "oracle"
     FINAL_REVIEW = "final_review"
     CAMPAIGN_REVIEW = "campaign_review"
+    SOURCE_REFACTOR = "source_refactor"

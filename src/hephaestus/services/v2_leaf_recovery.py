@@ -18,7 +18,7 @@ class V2LeafRecovery:
         if event.outcome == V2GateOutcome.REJECT:
             if state.phase in (V2LeafPhase.ORACLE, V2LeafPhase.RECHECK_ORACLE):
                 return self._test(state, event)
-            if state.phase in (V2LeafPhase.GREEN, V2LeafPhase.RECHECK_GREEN) and not state.already_satisfied:
+            if state.phase == V2LeafPhase.GREEN and not state.already_satisfied:
                 return self._implementation(state, event)
         return self._rollback(state, (state.baseline, V2LeafPhase.BLOCKED))
 

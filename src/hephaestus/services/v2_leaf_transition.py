@@ -70,7 +70,11 @@ class V2LeafTransition:
         if phase == V2LeafPhase.RECHECK_ORACLE:
             return self._freeze(state, event)
         if phase == V2LeafPhase.SOURCE_COMPLIANCE:
-            return replace(state, phase=V2LeafPhase.RECHECK_GREEN)
+            changed = event.before != event.after
+            return replace(state, phase=V2LeafPhase.RECHECK_GREEN, source_recheck_pending=changed,
+                           source_refactors=state.source_refactors + int(changed))
+        if phase == V2LeafPhase.RECHECK_GREEN and state.source_recheck_pending:
+            return replace(state, phase=V2LeafPhase.SOURCE_COMPLIANCE, source_recheck_pending=False)
         next_phase = {
             V2LeafPhase.ORACLE: V2LeafPhase.TEST_COMPLIANCE,
             V2LeafPhase.IMPLEMENTATION: V2LeafPhase.GREEN,

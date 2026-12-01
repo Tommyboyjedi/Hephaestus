@@ -11,3 +11,4 @@ class V2ArtifactRequest:
     expected: Manifest
     kind: V2ArtifactKind
     append_test: bool = False
+    replace_source: bool = False
