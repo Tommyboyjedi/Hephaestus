@@ -155,3 +155,30 @@ No deployment or live inference is authorized by opening this PR.
 ## First implementation slice: deterministic leaf replay
 
 `Composition.replay_v2_leaf` consumes immutable, controller-originated gate observations and returns the complete lifecycle state history. It is a pure replay kernel, not a live workflow or a verifier. Its inputs are not model outputs, are not yet authenticated against a journal, and must eventually be constructed by trusted operations. A leaf_verified result is not global acceptance. No CLI path invokes V2 yet; legacy execution is unchanged. The kernel requires exact ordered gate identities, preserves test freeze identity, requires explicit checkpoint restoration, distinguishes oracle correction exhaustion from genuine functional implementation failure, and rechecks red/oracle and green after compliance. Invalid/mechanical events currently fail closed after rollback; bounded mechanical correction and integrated multi-leaf orchestration will be implemented in later slices. This slice does not yet introduce model adapters or generate artifacts.
+
+## Second implementation slice: symbol resolution and test compilation
+
+`Composition.v2_symbols` deterministically builds stable, commission-local IDs from a trusted
+set of validated class declarations. Existing symbols must match the verified source manifest,
+including read-only dependencies outside the writable source scope. Prospective symbols must
+be absent from that manifest and have exact approved writable paths and declared methods.
+The import root is explicit, never guessed or chosen by the reasoning model.
+
+`Composition.compile_v2_tests` consumes typed call scenarios (constructor arguments, public
+method, arguments and finite scalar expected result) or general assertion-bearing logic plus
+approved symbol IDs. It generates ordinary local imports and controller-selected find_spec or
+file-existence guards, a typed pytest class/method structure, and exact selectors. It compiles
+without executing or writing the candidate. Existing original test files are forbidden;
+append-only campaign additions require exact previously accepted test bytes, and identity
+collisions are rejected. The controller must apply the result through a later authorized
+workspace adapter and establish structured red and independent oracle evidence before approval.
+
+Current limitations: the test target, declarations, approved import root, expected-guard
+policy and verified manifests are trusted caller inputs, not yet derived by a live design
+or integrated campaign. The compiler does not yet support all Python dependency/import
+layouts, adding a new class to an existing module, async methods, arbitrary fixture injection,
+complex structured values or trusted-reference expectations. General test logic has basic AST
+checks, not a proof of semantics or a security sandbox. It requires the later isolated test
+execution, independent oracle and mandatory compliance stages. No model adapter is wired yet.
+Automated tests exercise original smoke Unicode/substitution cases and a distinct numeric
+constructor/method fixture with real pytest red and green runs; CI results remain the authority.
