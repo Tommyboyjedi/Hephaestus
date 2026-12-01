@@ -372,3 +372,27 @@ after specification/planning but before artifact delivery. The mandatory quality
 reject structurally correct generated artifacts; it cannot yet repair them. This slice is
 qualified only once its exact-head CI succeeds. Scripted semantic reviews do not establish
 actual model competence. The original smoke task and legacy CLI are unchanged.
+
+## Twelfth implementation slice: bounded source compliance repair
+
+The source compliance stage can now commission a dedicated method-body repair for one
+ENG-006 conditional-branch or ENG-002 class-length finding in the current new source module.
+The approved scaffold, actual implementation, selected finding and frozen test bytes are
+provided as evidence. The controller compiles the response, requires exactly one changed
+method, checks it in a disposable copy, and requires the complete architecture finding
+multiset to lose exactly the selected finding with no additions. Only then may the
+controller replace the authorized new source artifact, with all other bytes unchanged.
+Each successful repair returns through structured green verification before another
+compliance check; unchanged/no-progress repairs block, as do functional regressions.
+The latter are not counted as genuine implementation failures for subdivision. A maximum
+of six source repairs is permitted in the default live controller policy; the replay kernel
+records the repair count and requires the recheck ordering. Independent final semantic review
+still applies after all repairs. Regression cases cover one repair, two sequential repairs,
+no progress, and a repair that removes a structural defect but breaks the frozen test.
+
+This is the first restricted refactoring capability, not a general refactoring engine.
+It supports only method-body edits to the newly generated class, not changes to frozen
+tests, existing source, interfaces, signatures, or the registry. Test compliance repair,
+Ruff/mypy/coverage-driven repair, decomposition and broader architectural normalization
+remain outstanding; unsupported defects block without bypassing a gate. The source repair
+checks structural findings and actual test outcomes, not full semantic equivalence.

@@ -9,7 +9,9 @@ from hephaestus.controllers.v2_campaign_acceptance import V2CampaignAcceptance
 from hephaestus.controllers.v2_campaign_delivery import V2CampaignDelivery
 from hephaestus.controllers.v2_quality import V2Quality
 from hephaestus.controllers.v2_specificator import V2Specificator
-from hephaestus.data_classes.engineering.v2_campaign_delivery_services import V2CampaignDeliveryServices
+from hephaestus.data_classes.engineering.v2_campaign_delivery_services import (
+    V2CampaignDeliveryServices,
+)
 from hephaestus.data_classes.engineering.v2_campaign_request import V2CampaignRequest
 from hephaestus.data_classes.engineering.v2_campaign_result import V2CampaignResult
 from hephaestus.data_classes.engineering.v2_campaign_services import V2CampaignServices

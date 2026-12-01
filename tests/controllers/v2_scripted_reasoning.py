@@ -26,7 +26,11 @@ class V2ScriptedReasoning:
                 body = "return value.upper()"
             if self.mode == "implementation_exhaustion" and count == 2:
                 body = "return value"
+            if self.mode.startswith("refactor_"):
+                body = self._refactor_body(0)
             return json.dumps({"methods": [{"method": "format", "body": body}]})
+        if kind == V2ReasoningKind.SOURCE_REFACTOR:
+            return json.dumps({"methods": [{"method": "format", "body": self._refactor_body(count)}]})
         if kind == V2ReasoningKind.ORACLE:
             return self._oracle(count)
         return json.dumps({"correct_behaviour": self.mode != "final_veto",
@@ -58,3 +62,21 @@ class V2ScriptedReasoning:
         return json.dumps({"correct_expectations": passed, "relevant_to_behaviour": True,
                            "can_execute_after_implementation": True,
                            "reason": "test_bh_001: " + ("Correct expectation" if passed else "Wrong expectation")})
+
+    def _refactor_body(self, attempt: int) -> str:
+        branches = ("if value == 'a':\n    return value.lower()\n"
+                    "elif value == 'b':\n    return value.lower()\n"
+                    "elif value == 'c':\n    return value.lower()\n"
+                    "else:\n    return value.lower()")
+        if attempt == 0 and self.mode == "refactor_two":
+            return ("if value == 'x':\n    value = value + ''\n"
+                    "elif value == 'y':\n    value = value + ''\n"
+                    "elif value == 'z':\n    value = value + ''\n"
+                    "else:\n    value = value + ''\n" + branches)
+        if attempt == 0 or self.mode == "refactor_no_progress":
+            return branches
+        if self.mode == "refactor_two" and attempt == 1:
+            return branches
+        if self.mode == "refactor_regression":
+            return "return value.upper()"
+        return "return value.lower()"

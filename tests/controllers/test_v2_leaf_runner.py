@@ -37,6 +37,10 @@ class TestV2LeafRunner:
         ("oracle_exhaustion", V2LeafPhase.BLOCKED),
         ("implementation_exhaustion", V2LeafPhase.SUBDIVISION_REQUIRED),
         ("final_veto", V2LeafPhase.BLOCKED),
+        ("refactor_success", V2LeafPhase.VERIFIED),
+        ("refactor_two", V2LeafPhase.VERIFIED),
+        ("refactor_no_progress", V2LeafPhase.BLOCKED),
+        ("refactor_regression", V2LeafPhase.BLOCKED),
     ])
     def test_real_leaf_lifecycle(self, tmp_path: Path, mode: str, terminal: V2LeafPhase) -> None:
         request = self._request(tmp_path)
@@ -70,6 +74,16 @@ class TestV2LeafRunner:
             assert sum(item.kind == V2ReasoningKind.IMPLEMENTATION for item in provider.calls) == 2
             assert any("Behavioural assertion failures" in item.correction for item in provider.calls
                        if item.kind == V2ReasoningKind.IMPLEMENTATION)
+        if mode.startswith("refactor_"):
+            count = 2 if mode == "refactor_two" else 1
+            assert sum(item.kind == V2ReasoningKind.SOURCE_REFACTOR for item in provider.calls) == count
+            assert result.state.source_refactors == (0 if mode == "refactor_no_progress" else count)
+            assert result.state.implementation_failures == 0
+            assert sum(item.kind == V2ReasoningKind.IMPLEMENTATION for item in provider.calls) == 1
+            repairs = [event for event in result.events if event.phase == V2LeafPhase.SOURCE_COMPLIANCE
+                       and event.before != event.after]
+            assert all(event.test_manifest == repairs[0].test_manifest for event in repairs)
+            assert sum(event.phase == V2LeafPhase.RECHECK_GREEN for event in result.events) >= len(repairs)
         if mode == "oracle_exhaustion":
             assert not any(item.kind == V2ReasoningKind.IMPLEMENTATION for item in provider.calls)
 

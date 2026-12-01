@@ -2,7 +2,9 @@ import json
 from dataclasses import asdict, replace
 
 from hephaestus.data_classes.engineering.v2_campaign_context import V2CampaignContext
-from hephaestus.data_classes.engineering.v2_campaign_delivery_services import V2CampaignDeliveryServices
+from hephaestus.data_classes.engineering.v2_campaign_delivery_services import (
+    V2CampaignDeliveryServices,
+)
 from hephaestus.data_classes.engineering.v2_leaf_request import V2LeafRequest
 from hephaestus.data_classes.repository.manifest import Manifest
 from hephaestus.enums.v2_leaf_phase import V2LeafPhase
