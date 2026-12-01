@@ -1,4 +1,3 @@
-import ast
 from dataclasses import replace
 
 from hephaestus.data_classes.engineering.v2_leaf_context import V2LeafContext
@@ -47,17 +46,13 @@ class V2LeafGateStages:
         return self.services.package_review.oracle(context)
 
     def test_compliance(self, context: V2LeafContext) -> V2LeafStep:
-        request = context.request
-        tree = ast.parse((request.root / request.test_path).read_text(encoding="utf-8"))
-        issues = (*self.services.syntax.inspect(tree, "test"),
-                  *self.services.syntax.inspect_package(request.test_path, tree),
-                  *self.services.syntax.inspect_mirror(request.test_path, (request.source_path,)))
+        issues = self.services.findings.inspect(context.request, True)
         if issues:
             return self.services.test_refactor.repair(context, issues)
         return V2LeafStep(context, V2GateOutcome.PASS)
 
     def source_compliance(self, context: V2LeafContext) -> V2LeafStep:
-        issues = self.services.compliance.inspect(context.request.root)
+        issues = self.services.findings.inspect(context.request, False)
         if issues:
             return self.services.refactor.repair(context, issues)
         return V2LeafStep(context, V2GateOutcome.PASS)

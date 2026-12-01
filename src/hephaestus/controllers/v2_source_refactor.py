@@ -1,10 +1,6 @@
 import ast
 import json
-import shutil
 from collections import Counter
-from dataclasses import replace
-from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from hephaestus.data_classes.engineering.v2_artifact_request import V2ArtifactRequest
 from hephaestus.data_classes.engineering.v2_commission import V2Commission
@@ -33,8 +29,11 @@ class V2SourceRefactor:
             return V2LeafStep(context, V2GateOutcome.INVALID, "V2 source refactor unavailable or exhausted")
         # Only violations located in this new source module and repairable through method bodies.
         module = request.source_path.removeprefix(request.package_root + "/").removesuffix(".py").replace("/", ".")
+        static_prefixes = tuple(tool + " " + request.source_path + "::" for tool in ("RUFF", "MYPY"))
         finding = next((issue for issue in issues if issue.startswith(module + ": ")
                         and ("ENG-006 " in issue or "ENG-002 " in issue)), "")
+        finding = finding or next((issue for issue in issues if issue.startswith(static_prefixes)
+                                  and "::@module " not in issue), "")
         if not finding:
             return V2LeafStep(context, V2GateOutcome.INVALID, "; ".join(issues))
         source = (request.root / request.source_path).read_text(encoding="utf-8")
@@ -49,15 +48,12 @@ class V2SourceRefactor:
         if not isinstance(decision, V2ImplementationDecision):
             raise EngineeringError("V2 source refactor returned foreign decision")
         change = self.services.compiler.compile(V2ImplementationRequest(design, decision.methods))
-        if change.content is None or self._changed_methods(source, change.content) != 1:
+        changed = self._changed_methods(source, change.content or "")
+        selected = finding.split("::", 1)[1].split(" ", 1)[0] if finding.startswith(static_prefixes) else ""
+        if change.content is None or len(changed) != 1 or (selected and changed != (selected,)):
             return V2LeafStep(context, V2GateOutcome.INVALID, "V2 source refactor must change exactly one method")
         artifact = V2ArtifactRequest(request, before, V2ArtifactKind.SOURCE, replace_source=True)
-        with TemporaryDirectory(prefix="v2-refactor-", dir=request.journal.root) as directory:
-            target = Path(directory) / "candidate"
-            shutil.copytree(request.root, target)
-            staged = replace(artifact, leaf=replace(request, root=target))
-            self.services.writer.apply(staged, change)
-            after = self.services.compliance.inspect(target)
+        after = self.services.findings.preview(artifact, change)
         record = request.journal.record("v2-source-refactor", json.dumps({
             "selected": finding, "before": issues, "after": after,
             "original_candidate": before.fingerprint}))
@@ -69,10 +65,11 @@ class V2SourceRefactor:
         self.services.writer.apply(artifact, change)
         return V2LeafStep(context, V2GateOutcome.PASS, evidence=record.name)
 
-    def _changed_methods(self, before: str, after: str) -> int:
+    def _changed_methods(self, before: str, after: str) -> tuple[str, ...]:
         original, revised = ast.parse(before), ast.parse(after)
         first = [node for node in ast.walk(original) if isinstance(node, ast.FunctionDef)]
         second = [node for node in ast.walk(revised) if isinstance(node, ast.FunctionDef)]
         if tuple(node.name for node in first) != tuple(node.name for node in second):
             raise EngineeringError("V2 source refactor changed approved method set")
-        return sum(ast.dump(left) != ast.dump(right) for left, right in zip(first, second, strict=True))
+        return tuple(left.name for left, right in zip(first, second, strict=True)
+                     if ast.dump(left) != ast.dump(right))

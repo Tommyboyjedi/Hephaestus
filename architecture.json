@@ -18,7 +18,8 @@
       "annotation_sites": [
         "data_classes.engineering.team_services.TeamServices.verifier",
         "data_classes.verification.v2_verification_services.V2VerificationServices.verifier",
-        "data_classes.verification.v2_quality_services.V2QualityServices.verifier"
+        "data_classes.verification.v2_quality_services.V2QualityServices.verifier",
+        "data_classes.verification.v2_static_check_services.V2StaticCheckServices.verifier"
       ],
       "additional_consumers": [
         {
@@ -27,6 +28,10 @@
         },
         {
           "module": "controllers.v2_quality",
+          "receiver": "self.services.verifier"
+        },
+        {
+          "module": "controllers.v2_static_checks",
           "receiver": "self.services.verifier"
         }
       ]
@@ -275,7 +280,8 @@
         "controllers.v2_campaign_acceptance.V2CampaignAcceptance.__init__.inventory",
         "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.inventory",
         "controllers.v2_subdivision.V2Subdivision.__init__.inventory",
-        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.inventory"
+        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.inventory",
+        "data_classes.verification.v2_static_check_services.V2StaticCheckServices.inventory"
       ],
       "additional_consumers": [
         {
@@ -345,6 +351,10 @@
         {
           "module": "controllers.v2_test_refactor",
           "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_static_checks",
+          "receiver": "self.services.inventory"
         }
       ]
     },
@@ -398,8 +408,8 @@
       "annotation_sites": [
         "validators.standards.Standards.__init__.syntax",
         "data_classes.architecture.audit_services.AuditServices.syntax",
-        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.syntax",
-        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.syntax"
+        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.syntax",
+        "data_classes.engineering.v2_compliance_finding_services.V2ComplianceFindingServices.syntax"
       ],
       "additional_consumers": [
         {
@@ -407,11 +417,11 @@
           "receiver": "self.services.syntax"
         },
         {
-          "module": "controllers.v2_leaf_gate_stages",
+          "module": "controllers.v2_test_refactor",
           "receiver": "self.services.syntax"
         },
         {
-          "module": "controllers.v2_test_refactor",
+          "module": "controllers.v2_compliance_findings",
           "receiver": "self.services.syntax"
         }
       ]
@@ -559,7 +569,7 @@
         "data_classes.engineering.intake_services.IntakeServices.compliance",
         "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.compliance",
         "data_classes.verification.v2_quality_services.V2QualityServices.compliance",
-        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.compliance"
+        "data_classes.engineering.v2_compliance_finding_services.V2ComplianceFindingServices.compliance"
       ],
       "additional_consumers": [
         {
@@ -579,7 +589,7 @@
           "receiver": "self.services.compliance"
         },
         {
-          "module": "controllers.v2_source_refactor",
+          "module": "controllers.v2_compliance_findings",
           "receiver": "self.services.compliance"
         }
       ]
@@ -614,7 +624,8 @@
         "data_classes.engineering.delivery_services.DeliveryServices.quality",
         "data_classes.engineering.normalization_services.NormalizationServices.quality",
         "data_classes.engineering.intake_services.IntakeServices.quality",
-        "data_classes.verification.v2_quality_services.V2QualityServices.quality"
+        "data_classes.verification.v2_quality_services.V2QualityServices.quality",
+        "data_classes.verification.v2_static_check_services.V2StaticCheckServices.quality"
       ],
       "additional_consumers": [
         {
@@ -631,6 +642,10 @@
         },
         {
           "module": "controllers.v2_quality",
+          "receiver": "self.services.quality"
+        },
+        {
+          "module": "controllers.v2_static_checks",
           "receiver": "self.services.quality"
         }
       ]
@@ -1041,7 +1056,8 @@
         "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.writer",
         "data_classes.engineering.v2_package_test_services.V2PackageTestServices.writer",
         "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.writer",
-        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.writer"
+        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.writer",
+        "data_classes.engineering.v2_compliance_finding_services.V2ComplianceFindingServices.writer"
       ],
       "additional_consumers": [
         {
@@ -1054,6 +1070,10 @@
         },
         {
           "module": "controllers.v2_test_refactor",
+          "receiver": "self.services.writer"
+        },
+        {
+          "module": "controllers.v2_compliance_findings",
           "receiver": "self.services.writer"
         }
       ]
@@ -1265,6 +1285,47 @@
         "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.test_refactor"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_diagnostic_reader.V2DiagnosticReader",
+      "port": "interfaces.verification.v2_diagnostic_reader_port.V2DiagnosticReaderPort",
+      "consumer_module": "controllers.v2_static_checks",
+      "receiver": "self.services.reader",
+      "annotation_sites": [
+        "data_classes.verification.v2_static_check_services.V2StaticCheckServices.reader"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_static_checks.V2StaticChecks",
+      "port": "interfaces.verification.v2_static_checks_port.V2StaticChecksPort",
+      "consumer_module": "controllers.v2_compliance_findings",
+      "receiver": "self.services.static",
+      "annotation_sites": [
+        "data_classes.engineering.v2_compliance_finding_services.V2ComplianceFindingServices.static"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_compliance_findings.V2ComplianceFindings",
+      "port": "interfaces.engineering.v2_compliance_findings_port.V2ComplianceFindingsPort",
+      "consumer_module": "controllers.v2_leaf_gate_stages",
+      "receiver": "self.services.findings",
+      "annotation_sites": [
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.findings",
+        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.findings",
+        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.findings"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_source_refactor",
+          "receiver": "self.services.findings"
+        },
+        {
+          "module": "controllers.v2_test_refactor",
+          "receiver": "self.services.findings"
+        }
+      ]
     }
   ],
   "exceptions": [
@@ -2082,6 +2143,21 @@
     {
       "name": "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices",
       "reason": "Immutable V2 test repair commission or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_diagnostic_request.V2DiagnosticRequest",
+      "reason": "Immutable V2 static diagnostic authority or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_static_check_services.V2StaticCheckServices",
+      "reason": "Immutable V2 static diagnostic authority or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_compliance_finding_services.V2ComplianceFindingServices",
+      "reason": "Immutable V2 static diagnostic authority or dependency bundle.",
       "methods": []
     }
   ]

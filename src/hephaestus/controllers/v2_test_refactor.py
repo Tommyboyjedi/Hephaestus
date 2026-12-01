@@ -31,7 +31,10 @@ class V2TestRefactor:
         source = (request.root / request.test_path).read_text(encoding="utf-8")
         if source != tests.file.content:
             raise EngineeringError("V2 provisional test content differs from verified artifact")
+        prefix = "RUFF " + request.test_path + "::"
         finding = next((issue for issue in issues if issue.startswith("ENG-006 ")), "")
+        finding = finding or next((issue for issue in issues if issue.startswith(prefix)
+                                  and "::@module " not in issue), "")
         method = self._method(source, finding)
         if method is None:
             return V2LeafStep(context, V2GateOutcome.INVALID, "; ".join(issues))
@@ -49,10 +52,8 @@ class V2TestRefactor:
         revised = self.services.compiler.compile(V2TestRepairRequest(context, decision.methods[0]))
         if revised.tests is None or revised.tests.file.content is None:
             raise EngineeringError("V2 test repair lost generated artifact")
-        tree = ast.parse(revised.tests.file.content)
-        after = (*self.services.syntax.inspect(tree, "test"),
-                 *self.services.syntax.inspect_package(request.test_path, tree),
-                 *self.services.syntax.inspect_mirror(request.test_path, (request.source_path,)))
+        artifact = V2ArtifactRequest(request, before, V2ArtifactKind.TEST, replace_test=True)
+        after = self.services.findings.preview(artifact, revised.tests.file)
         expected = Counter(issues)
         expected[finding] -= 1
         record = request.journal.record("v2-test-refactor", json.dumps({
@@ -62,14 +63,17 @@ class V2TestRefactor:
             return V2LeafStep(context, V2GateOutcome.INVALID, "V2 test repair did not remove exactly one finding", record.name)
         if any(group in context.rejected_oracles for group in revised.behaviour_tests):
             raise EngineeringError("V2 test repair restored previously vetoed tests")
-        self.services.writer.apply(V2ArtifactRequest(request, before, V2ArtifactKind.TEST, replace_test=True),
-                                   revised.tests.file)
+        self.services.writer.apply(artifact, revised.tests.file)
         return V2LeafStep(revised, V2GateOutcome.PASS, evidence=record.name)
 
     def _method(self, source: str, finding: str) -> ast.FunctionDef | None:
         if not finding:
             return None
-        for node in ast.walk(ast.parse(source)):
-            if isinstance(node, ast.FunctionDef) and finding in self.services.syntax.inspect(node, "test"):
+        methods = tuple(node for node in ast.walk(ast.parse(source)) if isinstance(node, ast.FunctionDef))
+        if finding.startswith("RUFF "):
+            name = finding.split("::", 1)[1].split(" ", 1)[0]
+            return next((node for node in methods if node.name == name), None)
+        for node in methods:
+            if finding in self.services.syntax.inspect(node, "test"):
                 return node
         return None
