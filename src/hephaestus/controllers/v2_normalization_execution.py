@@ -55,10 +55,16 @@ class V2NormalizationExecution:
             quality = self.services.quality.verify(staged, revised)
             if quality.findings:
                 raise EngineeringError("V2 normalization remains noncompliant: " + "; ".join(quality.findings))
+            original_tests = tuple((item.path, (request.root / item.path).read_text(encoding="utf-8"))
+                                   for item in request.baseline.entries
+                                   if item.path.startswith("tests/") and item.path.endswith(".py"))
+            quality_logs = tuple((name, (request.journal.root / name).read_text(encoding="utf-8"))
+                                 for name in quality.evidence)
             facts = (("purpose", "Independently assess exact behavior and contract preservation; no feature work"),
                      ("original_source", original.decode("utf-8")), ("normalized_source", change.content),
                      ("selected_finding", approval.target.finding), ("original_tests", json.dumps(asdict(fresh.original_tests))),
-                     ("normalized_tests", json.dumps(asdict(run))), ("quality_evidence", json.dumps(quality.evidence)))
+                     ("normalized_tests", json.dumps(asdict(run))), ("quality_evidence", json.dumps(quality_logs)),
+                     ("original_test_sources", json.dumps(original_tests)))
             decision = self.services.reasoning.decide(V2Commission(V2ReasoningKind.NORMALIZATION_REVIEW, None, facts))
             if not isinstance(decision, V2FinalDecision):
                 raise EngineeringError("V2 normalization Reviewer returned foreign decision")
@@ -71,6 +77,8 @@ class V2NormalizationExecution:
             if checkpoint.manifest != revised:
                 raise EngineeringError("V2 normalized checkpoint differs from reviewed candidate")
             self.services.checkpoints.restore(request.root, checkpoint)
+        if self.services.inventory.scan(request.root) != revised:
+            raise EngineeringError("V2 normalized baseline restore differs from approved manifest")
         request.journal.record("v2-normalized-baseline", json.dumps({
             "original": request.baseline.fingerprint, "manifest": asdict(revised),
             "approval": approval.fingerprint, "quality_evidence": quality.evidence}))

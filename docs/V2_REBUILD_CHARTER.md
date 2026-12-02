@@ -618,3 +618,31 @@ no accepted manifest and reproducible evidence fingerprints. This is the approva
 boundary, not yet normalization execution: approved scope, deterministic repair or typed
 migration plans, independent behaviour-preservation review and creation of a qualified
 normalized baseline remain the next slice. No live model or deployment changes.
+
+## Twentieth implementation slice: approved method-level normalization transaction
+
+A fresh campaign may carry a typed operator normalization approval: the prior intake record,
+its external evidence directory and exact approval fingerprint, and an authorized registered
+source path, class, single method and finding. The Controller re-runs intake, requires the
+same candidate, policy, findings and original green test identities, and recomputes the prior
+fingerprint against the actual evidence bytes before any repair commission. Stale, modified,
+foreign or missing evidence cannot authorize a repair. This slice intentionally accepts one
+ENG-006 finding attributable to one approved ordinary registered public method. The reasoning
+provider supplies method logic only, via a separate normalization repair commission; the
+existing pinned-source compiler preserves surrounding bytes, signatures and registry. The
+change is staged in a disposable copy with exact manifest closure. The original tests must
+pass with identical identities/outcomes, full mandatory quality must pass, and an independent
+normalization Reviewer receives original/revised code, original tests and actual quality
+logs. Only then is a normalized checkpoint captured and installed as the delivery baseline.
+The original campaign checkpoint remains binding: a later feature veto or failure restores
+pre-normalization bytes. The accepted manifest records original and delivery baseline hashes.
+Regression scenarios cover accepted delivery, later global veto, fingerprint mismatch,
+evidence tampering, policy drift, unauthorized method, original test regression, residual
+noncompliance and normalization veto. No feature reasoning may precede successful normalization.
+
+This is not general legacy migration. It requires an already registered class, one approved
+method-level structural finding and an original green test baseline; no class extraction,
+new registry entries, arbitrary imports, test migration, multiple findings or automatic
+approval. Approval is trusted operator input, not a cryptographic signature or identity system.
+The tests and independent semantic review do not prove equivalence for all inputs. Further
+normalization strategies and live PI qualification remain outstanding.
