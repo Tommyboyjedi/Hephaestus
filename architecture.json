@@ -2553,6 +2553,11 @@
       "name": "data_classes.engineering.v2_pi_services.V2PiServices",
       "reason": "Immutable V2 PI configuration or typed dependency bundle.",
       "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_verification_view_request.V2VerificationViewRequest",
+      "reason": "Immutable verification view authority and pinned manifest record.",
+      "methods": []
     }
   ]
 }

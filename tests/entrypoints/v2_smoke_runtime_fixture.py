@@ -20,5 +20,11 @@ class V2SmokeRuntimeFixture:
                   "agent_dir": str(agent), "provider_extension": str(extension),
                   "provider_extension_sha256": "0" * 64 if mode == "smoke_bad_digest" else digest,
                   "pi_prefix": prefix, "verify_prefix": verifier, "confirmed_shared_bridge": True}
+        if mode == "smoke_isolated":
+            jobs = root / "jobs"
+            jobs.mkdir()
+            wrapper = Path(__file__).with_name("v2_verify_wrapper_stub.py")
+            values["verification_jobs_root"] = str(jobs)
+            values["verify_prefix"] = [sys.executable, str(wrapper), str(jobs), str(root / "wrapper.jsonl")]
         config.write_text("\n".join(f"{key} = {json.dumps(value)}" for key, value in values.items()))
         return config, working

@@ -829,3 +829,10 @@ canonical external verification_jobs_root. It checks the original manifest befor
 copying, the exact copy, and canonical candidate integrity on exit; each caller
 retains its own result and mutation checks. There is no fallback to another path
 after wrapper rejection. The approved Sidecar wrapper itself is unchanged.
+
+Regression tests cover exact fresh copies and writable disposable output in both layouts,
+exception cleanup, invalid root authority, canonical mutation, and a full original-fixture
+subprocess-stub campaign through a strict path-checking verification wrapper across all
+four view purposes. The wrapper stub exercises real local Ruff/mypy/pytest/Gitleaks but
+does not emulate the Sidecar sandbox. The existing actual wrapper must pass a separate
+offline preflight before model calls. No infrastructure or RackAI change.

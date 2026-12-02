@@ -45,7 +45,7 @@ class TestRunV2Smoke:
         assert not output.exists()
 
     @pytest.mark.parametrize("mode", ["smoke_success", "smoke_veto", "smoke_failure",
-                                      "smoke_malformed", "smoke_bad_digest"])
+                                      "smoke_malformed", "smoke_bad_digest", "smoke_isolated"])
     def test_original_task_through_actual_entrypoint_and_subprocess(self, tmp_path: Path, mode: str) -> None:
         output = tmp_path / "run"
         config, working = V2SmokeRuntimeFixture().create(tmp_path, mode)
@@ -54,7 +54,7 @@ class TestRunV2Smoke:
         result = subprocess.run([sys.executable, str(checkout / "scripts/run_v2_smoke.py"),
             "--revision", revision, "--output", str(output), "--execute-live", "--runtime", str(config),
             "--pi-working-directory", str(working)], cwd=checkout, capture_output=True, text=True, check=False)
-        success, veto = mode == "smoke_success", mode == "smoke_veto"
+        success, veto = mode in ("smoke_success", "smoke_isolated"), mode == "smoke_veto"
         assert result.returncode == (0 if success else 1 if veto else 2), result.stdout + result.stderr
         status = json.loads((output / "status.json").read_text())
         assert status["status"] == ("accepted" if success else "blocked" if veto else "aborted")
@@ -88,3 +88,13 @@ class TestRunV2Smoke:
             assert metrics[-1]["status"] == "execution_failed"
         elif mode == "smoke_malformed":
             assert "JSON" in status["diagnostic"]
+
+        if mode == "smoke_isolated":
+            calls = [json.loads(line) for line in (tmp_path / "wrapper.jsonl").read_text().splitlines()]
+            assert {row["purpose"] for row in calls} == {"quality", "verification", "static", "imports"}
+            assert len({row["directory"] for row in calls}) == len(calls)
+            assert all(Path(row["directory"]).name == "verification-view" for row in calls)
+            assert not list((tmp_path / "jobs").iterdir())
+            cases = [json.loads(path.read_text())["assessment"]["code"] for path in
+                     journal.rglob("*-v2-pytest.json")]
+            assert 0 in cases and 1 in cases

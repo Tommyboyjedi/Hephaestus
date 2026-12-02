@@ -11,6 +11,29 @@ or RackAI to get a passing result. Verify wrapper and extension dependencies, ne
 egress, zero offered tools and synchronized UTC clocks. No direct backend calls.
 Do not start inference until operator permission and the Shared Bridge are available.
 
+### Sidecar verification view contract (slice 26)
+
+The approved Sidecar wrapper accepts only `jobs/<job>/verification-view`. In the
+separate operator runtime TOML explicitly set:
+
+    verification_jobs_root = "/home/tomp/Hephaestus/jobs"
+
+Use the existing canonical directory (not a symlink); do not change the wrapper.
+The allocator creates a fresh private job directory for every quality, structured
+pytest, static analyzer and provisional import-normalization invocation, copies
+the pinned candidate, verifies its manifest, and cleans only its own job directory.
+The canonical candidate and all evidence must remain outside that jobs root.
+The PI working directory may be a separate approved agent-view under the same jobs
+root. Without the explicit setting the existing journal-local CI layout is retained.
+Do not retry in another layout after wrapper rejection.
+
+Before live inference, qualify all four view purposes against the actual unchanged
+wrapper. Verify writable JUnit output, genuine assertion red and subsequent green,
+Ruff import fixing limited to the provisional copy, Ruff/mypy JSON diagnostics,
+mandatory quality commands, protected original bytes, cleanup and denied network
+egress. CI's path-checking subprocess stub tests layout only, not OS isolation.
+Keep these offline probe results separate from the three live benchmark runs.
+
 For each of three sequential attempts, use a unique new external output path:
 
     python scripts/run_v2_smoke.py --revision "$(git rev-parse HEAD)" \
