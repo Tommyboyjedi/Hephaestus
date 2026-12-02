@@ -39,6 +39,7 @@ class V2SourceRefactor:
         source = (request.root / request.implementation_path).read_text(encoding="utf-8")
         facts = (("selected_finding", finding), ("actual_implementation", source),
                  ("approved_scaffold", design.deferred_scaffold.content or ""),
+                 ("approved_methods", json.dumps(design.symbol.methods)),
                  ("frozen_tests", (request.root / request.test_path).read_text(encoding="utf-8")),
                  ("campaign_context", request.campaign_context))
         decision = self.services.reasoning.decide(V2Commission(

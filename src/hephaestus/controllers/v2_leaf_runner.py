@@ -51,7 +51,10 @@ class V2LeafRunner:
                        or not all((item.given.strip(), item.when.strip(), item.then.strip(), item.request_excerpt.strip()))
                        for item in behaviours)
                 or len({*request.source_paths, request.test_path}) != len(request.source_paths) + 1
-                or any((root / request.policy.safe_path(path)).exists() for path in (*request.source_paths, request.test_path))):
+                or (request.existing is not None and request.composition is not None)
+                or any((root / request.policy.safe_path(path)).exists() !=
+                       (request.existing is not None and path == request.source_path)
+                       for path in (*request.source_paths, request.test_path))):
             raise EngineeringError("V2 requires a grounded leaf and absent distinct target paths")
 
     def _loop(self, context: V2LeafContext, baseline: Checkpoint) -> V2LeafResult:

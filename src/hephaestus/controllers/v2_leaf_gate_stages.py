@@ -36,6 +36,8 @@ class V2LeafGateStages:
             context.state.phase, context.baseline_run, context.tests.selectors, request.policy.red_codes))
         if request.composition is not None and verdict.outcome == V2GateOutcome.SATISFIED:
             return V2LeafStep(context, V2GateOutcome.INVALID, "V2 composition must demonstrate missing dependency red", run.evidence)
+        if request.existing is not None and verdict.outcome == V2GateOutcome.SATISFIED:
+            return V2LeafStep(context, V2GateOutcome.INVALID, "V2 existing edit requires genuine failing red", run.evidence)
         if context.state.phase == V2LeafPhase.RECHECK_RED and context.latest_run is not None:
             previous = tuple((case.selector, case.status) for case in context.latest_run.cases)
             observed = tuple((case.selector, case.status) for case in run.cases)

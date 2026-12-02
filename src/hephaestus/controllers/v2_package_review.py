@@ -28,7 +28,8 @@ class V2PackageReview:
                  ("red_evidence", json.dumps(asdict(context.latest_run))),
                  ("approved_scaffold", context.design.deferred_scaffold.content or ""),
                  ("approved_composition", json.dumps([asdict(item) for item in context.design.composition_files])),
-                 ("implementation_absent", str(not (request.root / request.implementation_path).exists()).lower()))
+                 ("implementation_absent", str(not (request.root / request.implementation_path).exists()).lower()),
+                 ("approved_methods", json.dumps(context.design.symbol.methods)))
         reasons = []
         for group in context.behaviour_tests:
             if group in context.rejected_oracles:

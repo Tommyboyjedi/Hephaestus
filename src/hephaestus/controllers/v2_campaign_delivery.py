@@ -33,7 +33,7 @@ class V2CampaignDelivery:
                                  request.package_root, request.import_root, package.target.source_path,
                                  package.target.test_path, request.existing_symbols, request.require_find_spec,
                                  behaviours[1:], json.dumps(asdict(context.plan.specification)),
-                                 composition=package.target.composition)
+                                 composition=package.target.composition, existing=package.target.existing)
             result = self.services.factory.run(leaf, self.services.inputs)
             if result.state.phase == V2LeafPhase.SUBDIVISION_REQUIRED and len(package.behaviours) == 1:
                 result = self._recover(package, V2SubdivisionRequest(leaf, package.behaviours[0], result))
@@ -48,8 +48,12 @@ class V2CampaignDelivery:
                     or result.state.candidate != after.fingerprint
                     or result.state.baseline != current.fingerprint):
                 raise EngineeringError("V2 package result does not match commissioned behaviour or manifest")
-            retained = Manifest(tuple(item for item in current.entries if item.path != "architecture.json"))
-            allowed = {*package.target.source_paths, package.target.test_path}
+            changed = "architecture.json" if leaf.existing is None else leaf.source_path
+            retained = Manifest(tuple(item for item in current.entries if item.path != changed))
+            allowed = {path for path in (*package.target.source_paths, package.target.test_path)
+                       if not current.contains(path)}
+            if leaf.existing is not None and (not after.contains(changed) or after.get(changed) == current.get(changed)):
+                raise EngineeringError("V2 existing source delivery did not change commissioned source")
             added = {item.path for item in after.entries if not current.contains(item.path)}
             if not after.includes(retained) or added != allowed:
                 raise EngineeringError("V2 package changed previous delivery or exceeded authority")

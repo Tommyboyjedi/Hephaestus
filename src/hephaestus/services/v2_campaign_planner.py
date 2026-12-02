@@ -39,6 +39,8 @@ class V2CampaignPlanner:
                 or not policy.matches(target.test_path, policy.tests)
                 or policy.is_protected(target.source_path) or policy.is_protected(target.test_path)):
             raise EngineeringError("V2 campaign target exceeds approved artifact authority")
+        if target.existing is not None and target.composition is not None:
+            raise EngineeringError("V2 existing source and composition authority cannot be combined")
         for name in target.source_paths[1:]:
             path = policy.safe_path(name)
             if path.suffix != ".py" or not policy.matches(name, policy.source) or policy.is_protected(name):

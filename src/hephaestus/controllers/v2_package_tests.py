@@ -16,6 +16,7 @@ from hephaestus.data_classes.engineering.v2_package_test_services import V2Packa
 from hephaestus.data_classes.engineering.v2_rendered_tests import V2RenderedTests
 from hephaestus.data_classes.engineering.v2_test_decision import V2TestDecision
 from hephaestus.data_classes.engineering.v2_test_render_request import V2TestRenderRequest
+from hephaestus.data_classes.repository.manifest import Manifest
 from hephaestus.enums.v2_artifact_kind import V2ArtifactKind
 from hephaestus.enums.v2_gate_outcome import V2GateOutcome
 from hephaestus.enums.v2_reasoning_kind import V2ReasoningKind
@@ -31,7 +32,8 @@ class V2PackageTests:
         before = self.services.inventory.scan(request.root)
         if design is None or before.fingerprint != context.state.candidate or before.contains(request.test_path):
             raise EngineeringError("V2 package tests require design and clean test target")
-        declarations = (*request.existing_symbols, design.symbol)
+        declarations = tuple(item for item in request.existing_symbols
+                             if (item.path, item.name) != (design.symbol.path, design.symbol.name)) + (design.symbol,)
         if request.composition is not None:
             consumer = design.registry.bindings[-2].implementation.rsplit(".", 1)[-1]
             declarations += (V2SymbolDeclaration(request.source_path, consumer),)
@@ -41,7 +43,8 @@ class V2PackageTests:
         facts = (("campaign_context", request.campaign_context), ("approved_symbols", json.dumps([asdict(symbol) for symbol in catalog])),
                  ("approved_scaffold", design.deferred_scaffold.content or ""),
                  ("approved_composition", json.dumps([asdict(item) for item in design.composition_files])),
-                 ("implementation_absent", "true"))
+                 ("implementation_absent", str(not design.existing_source).lower()),
+                 ("approved_methods", json.dumps(design.symbol.methods)))
         groups: list[V2BehaviourTests] = []
         rendered: V2RenderedTests | None = None
         previous = ""
@@ -52,7 +55,8 @@ class V2PackageTests:
                 raise EngineeringError("V2 subdivision parent or symbol identity changed")
             self.services.writer.apply(V2ArtifactRequest(request, before, V2ArtifactKind.TEST), seed.tests.file)
             before = self.services.inventory.scan(request.root)
-            if before.fingerprint != seed.frozen_manifest:
+            frozen = Manifest(tuple(item for item in before.entries if item.path != request.implementation_path))
+            if frozen.fingerprint != seed.frozen_manifest:
                 raise EngineeringError("V2 subdivision did not restore original frozen parent")
             groups.extend(seed.groups)
             previous = seed.tests.file.content or ""
