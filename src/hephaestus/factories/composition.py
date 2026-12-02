@@ -149,6 +149,8 @@ class Composition:
         self.inventory: InventoryPort = FileInventory()
     def journal_factory(self, root: Path) -> JournalPort:
         return Journal(root, self.limits)
+    def v2_verifier(self, verification: tuple[tuple[str, ...], int]) -> Verifier:
+        return LocalVerifier(verification, SubprocessRunner())
     def workspace_factory(self, root: Path, policy: Policy) -> WorkspacePort:
         return Workspace(root, WorkspaceSettings(policy, self.inventory))
     def build_workflow(self, agent: Agent, verifier: Verifier) -> WorkflowPort:
@@ -230,14 +232,12 @@ class Composition:
         rules = PackageRules()
         return SyntaxInspector(self.limits, SyntaxServices(BoundaryInspector(),
             PackageInspector(rules, PackageDependencyInspector(rules))))
-
     def compliance(self) -> RepositoryCompliancePort:
         auditor: ArchitectureAuditPort = ArchitectureAudit(AuditServices(
             RegistryReader(), BindingAudit(), self.syntax(), DuplicationInspector(DuplicationRules())))
         return RepositoryCompliance(auditor)
     def audit(self, root: Path) -> tuple[str, ...]:
         return self.compliance().inspect(root)
-
     @staticmethod
     def main() -> int:
         cli: CliPort = Cli(Composition(), ProviderExtension())

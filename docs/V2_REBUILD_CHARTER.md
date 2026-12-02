@@ -758,3 +758,19 @@ The original smoke tree 9d00fba71b5ce7ae4add3b5efae20208dea12efc is verified
 identical to the final PR #6 revision. Dedicated reproducible smoke entrypoint, live
 runtime validation and independently correlated RackAI telemetry remain outstanding.
 No model invocation or host change was performed.
+
+### Slice 25B: pinned V2 smoke command
+
+scripts/run_v2_smoke.py requires the exact checked-out Git revision and the unchanged
+original smoke tree. It exports the committed fixture into a new external output path,
+records the pinned baseline, policy and task hashes and defaults to preparation only.
+Live execution requires explicit --execute-live, an operator runtime file, external PI
+working directory, nonempty isolation wrappers and confirmed RackAI Maxi-Brain. The
+V2 campaign is invoked directly rather than falling back to the legacy CLI.
+The existing mandatory quality, rollback and acceptance gates remain in force.
+
+Tests exercise offline fixture preparation, wrong revision, missing live runtime and
+output reuse. The live entrypoint still needs dedicated subprocess-stub end-to-end testing
+against the unchanged task, stronger runtime preflight, durable aborted-run summaries,
+independent RackAI telemetry correlation and qualification aggregation. A local accepted
+manifest does not constitute live qualification. No real PI or model invocation was performed.
