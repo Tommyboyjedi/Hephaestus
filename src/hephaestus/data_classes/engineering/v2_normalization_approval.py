@@ -11,3 +11,8 @@ class V2NormalizationApproval:
     evidence_root: Path
     fingerprint: str
     target: V2NormalizationTarget
+    additional_targets: tuple[V2NormalizationTarget, ...] = ()
+
+    @property
+    def targets(self) -> tuple[V2NormalizationTarget, ...]:
+        return (self.target, *self.additional_targets)

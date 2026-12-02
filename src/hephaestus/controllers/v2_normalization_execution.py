@@ -2,6 +2,7 @@ import hashlib
 import json
 import re
 import shutil
+from collections import Counter
 from dataclasses import asdict, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -28,26 +29,14 @@ class V2NormalizationExecution:
         approval = request.normalization_approval
         assert approval is not None
         request.journal.record("v2-normalization-approval", json.dumps({
-            "fingerprint": approval.fingerprint, "target": asdict(approval.target),
+            "fingerprint": approval.fingerprint, "targets": [asdict(target) for target in approval.targets],
             "candidate": fresh.candidate, "policy_digest": fresh.policy_digest}))
-        change = self.services.repair.repair(request)
-        if (change.path != approval.target.path or change.content is None or not change.content
-                or len(change.content.encode()) > request.policy.limits.file_bytes
-                or self.services.inventory.scan(request.root) != request.baseline):
-            raise EngineeringError("V2 normalization exceeded approved source authority")
-        original = (request.root / change.path).read_bytes()
-        if original == change.content.encode():
-            raise EngineeringError("V2 normalization repair did not change source")
         with TemporaryDirectory(prefix="v2-normalize-", dir=request.journal.root) as directory:
             root = Path(directory) / "candidate"
             shutil.copytree(request.root, root)
             if self.services.inventory.scan(root) != request.baseline:
                 raise EngineeringError("V2 normalization staging differs from pinned baseline")
-            (root / change.path).write_bytes(change.content.encode())
-            revised = self.services.inventory.scan(root)
-            retained = Manifest(tuple(item for item in request.baseline.entries if item.path != change.path))
-            if not revised.includes(retained) or len(revised.entries) != len(request.baseline.entries):
-                raise EngineeringError("V2 normalization modified unapproved files")
+            revised = self.services.batch.repair(replace(request, root=root), fresh)
             staged = replace(request, root=root, baseline=revised, normalization_approval=None)
             run = self.services.verification.pytest(V2VerificationRequest(root, request.journal, request.policy.red))
             if run.code or run.defects or run.cases != fresh.original_tests.cases:
@@ -60,9 +49,13 @@ class V2NormalizationExecution:
                                    if item.path.startswith("tests/") and item.path.endswith(".py"))
             quality_logs = tuple((name, (request.journal.root / name).read_text(encoding="utf-8"))
                                  for name in quality.evidence)
+            paths = tuple(dict.fromkeys(target.path for target in approval.targets))
+            original = tuple((path, (request.root / path).read_text(encoding="utf-8")) for path in paths)
+            normalized = tuple((path, (root / path).read_text(encoding="utf-8")) for path in paths)
             facts = (("purpose", "Independently assess exact behavior and contract preservation; no feature work"),
-                     ("original_source", original.decode("utf-8")), ("normalized_source", change.content),
-                     ("selected_finding", approval.target.finding), ("original_tests", json.dumps(asdict(fresh.original_tests))),
+                     ("original_source", json.dumps(original)), ("normalized_source", json.dumps(normalized)),
+                     ("selected_finding", json.dumps(fresh.assessment.findings)),
+                     ("original_tests", json.dumps(asdict(fresh.original_tests))),
                      ("normalized_tests", json.dumps(asdict(run))), ("quality_evidence", json.dumps(quality_logs)),
                      ("original_test_sources", json.dumps(original_tests)))
             decision = self.services.reasoning.decide(V2Commission(V2ReasoningKind.NORMALIZATION_REVIEW, None, facts))
@@ -92,7 +85,10 @@ class V2NormalizationExecution:
         if (not old.baseline_green or not fresh.baseline_green or old.candidate != fresh.candidate
                 or old.policy_digest != fresh.policy_digest or old.original_tests.cases != fresh.original_tests.cases
                 or old.assessment.findings != fresh.assessment.findings
-                or fresh.assessment.findings != (approval.target.finding,)
+                or Counter(fresh.assessment.findings) != Counter(target.finding for target in approval.targets)
+                or len(approval.targets) > request.policy.limits.proposal_files
+                or len({(target.path, target.authority.methods) for target in approval.targets}) != len(approval.targets)
+                or any(len(target.authority.methods) != 1 for target in approval.targets)
                 or root.resolve() == request.journal.root.resolve() or not root.is_dir()
                 or root.resolve().is_relative_to(request.root.resolve())
                 or request.root.resolve().is_relative_to(root.resolve())

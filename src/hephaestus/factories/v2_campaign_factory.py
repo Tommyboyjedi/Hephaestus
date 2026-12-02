@@ -8,6 +8,7 @@ from hephaestus.configuration.verification_requirements import VerificationRequi
 from hephaestus.controllers.v2_campaign import V2Campaign
 from hephaestus.controllers.v2_campaign_acceptance import V2CampaignAcceptance
 from hephaestus.controllers.v2_campaign_delivery import V2CampaignDelivery
+from hephaestus.controllers.v2_normalization_batch import V2NormalizationBatch
 from hephaestus.controllers.v2_normalization_execution import V2NormalizationExecution
 from hephaestus.controllers.v2_normalization_intake import V2NormalizationIntake
 from hephaestus.controllers.v2_normalization_repair import V2NormalizationRepair
@@ -24,6 +25,9 @@ from hephaestus.data_classes.engineering.v2_campaign_result import V2CampaignRes
 from hephaestus.data_classes.engineering.v2_campaign_services import V2CampaignServices
 from hephaestus.data_classes.engineering.v2_leaf_factory_settings import V2LeafFactorySettings
 from hephaestus.data_classes.engineering.v2_leaf_inputs import V2LeafInputs
+from hephaestus.data_classes.engineering.v2_normalization_batch_services import (
+    V2NormalizationBatchServices,
+)
 from hephaestus.data_classes.engineering.v2_normalization_execution_services import (
     V2NormalizationExecutionServices,
 )
@@ -69,8 +73,10 @@ class V2CampaignFactory:
             V2ProtocolShapeReader(), V2CompositionRenderer(), V2ExistingSourceDesign()))
         repair = V2NormalizationRepair(V2NormalizationRepairServices(
             design, V2ImplementationCompiler(), reasoning, self.settings.syntax))
+        batch = V2NormalizationBatch(V2NormalizationBatchServices(
+            inventory, repair, self.settings.compliance, verification))
         normalization = V2NormalizationExecution(V2NormalizationExecutionServices(
-            inventory, checkpoints, repair, verification, quality, reasoning))
+            inventory, checkpoints, batch, verification, quality, reasoning))
         campaign: V2CampaignPort = V2Campaign(V2CampaignServices(
             inventory, checkpoints, specificator, V2CampaignPlanner(),
             delivery, quality, V2CampaignAcceptance(reasoning, inventory), intake, normalization))
