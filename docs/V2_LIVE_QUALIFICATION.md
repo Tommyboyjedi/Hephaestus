@@ -34,6 +34,23 @@ mandatory quality commands, protected original bytes, cleanup and denied network
 egress. CI's path-checking subprocess stub tests layout only, not OS isolation.
 Keep these offline probe results separate from the three live benchmark runs.
 
+Run the test-only probe with the operator runtime containing the unchanged verify
+wrapper and jobs root (no PI configuration or Shared Bridge confirmation required):
+
+    python -m tests.entrypoints.v2_isolation_probe \
+      --revision "$(git rev-parse HEAD)" \
+      --runtime /absolute/operator/runtime.toml \
+      --output /absolute/evidence/offline-wrapper-probe
+
+The probe exports the pinned fixture and drives the actual V2 campaign with the
+existing deterministic in-process test reasoning fixture; it does not invoke PI.
+It exercises all four verification paths, baseline quality, assertion red and green,
+and final acceptance using the real wrapper. The output is deliberately not a live
+benchmark run (no run.json and no PI metrics); review the journal, probe.json,
+original bytes, cleanup, wrapper mount policy and denied egress independently.
+Passing this probe is necessary on Sidecar but not sufficient proof of isolation
+or real-model capability.
+
 For each of three sequential attempts, use a unique new external output path:
 
     python scripts/run_v2_smoke.py --revision "$(git rev-parse HEAD)" \

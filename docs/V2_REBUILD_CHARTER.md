@@ -836,3 +836,9 @@ subprocess-stub campaign through a strict path-checking verification wrapper acr
 four view purposes. The wrapper stub exercises real local Ruff/mypy/pytest/Gitleaks but
 does not emulate the Sidecar sandbox. The existing actual wrapper must pass a separate
 offline preflight before model calls. No infrastructure or RackAI change.
+
+The test-only v2_isolation_probe entrypoint runs the same original pinned fixture
+with deterministic in-process reasoning and the operator's verification prefix.
+No PI transport is composed and no Shared Bridge confirmation is needed. It
+requires all four verification record types, real red/green outcomes and successful
+offline delivery. Its evidence is explicitly separate from live qualification.
