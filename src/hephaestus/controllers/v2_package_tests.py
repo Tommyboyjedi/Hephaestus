@@ -32,8 +32,10 @@ class V2PackageTests:
         before = self.services.inventory.scan(request.root)
         if design is None or before.fingerprint != context.state.candidate or before.contains(request.test_path):
             raise EngineeringError("V2 package tests require design and clean test target")
-        declarations = tuple(item for item in request.existing_symbols
-                             if (item.path, item.name) != (design.symbol.path, design.symbol.name)) + (design.symbol,)
+        declarations = (*request.existing_symbols, design.symbol)
+        if design.existing_source:
+            declarations = tuple(item for item in request.existing_symbols
+                                 if (item.path, item.name) != (design.symbol.path, design.symbol.name)) + (design.symbol,)
         if request.composition is not None:
             consumer = design.registry.bindings[-2].implementation.rsplit(".", 1)[-1]
             declarations += (V2SymbolDeclaration(request.source_path, consumer),)

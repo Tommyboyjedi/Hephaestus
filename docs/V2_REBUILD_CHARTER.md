@@ -567,3 +567,32 @@ contract, not arbitrary new signatures, existing source changes or multiple depe
 The operator still approves file paths and behaviour-to-package assignment. Composed
 subdivision is wired through the same seed recovery but not independently live-qualified.
 No deployment or model calls; actual model competence remains unverified.
+
+## Eighteenth implementation slice: existing registered method delivery
+
+A work target may explicitly authorize an existing registered class and a nonempty set of
+its public synchronous methods, mutually exclusive with new composition authority. The
+operator chooses the exact existing file and method set, so the Controller does not ask
+an Architect to invent a replacement contract. It validates pinned original registry and
+source bytes, existing binding identity and approved policy scope, and journals a read-only
+design. The existing source remains present and unchanged at red. The Tester receives the
+verified class catalogue and exact method authority; the new test file must demonstrate a
+genuine selected assertion failure while all original tests pass. The Developer supplies
+only approved method bodies. The compiler splices each body into its original source span,
+retains all surrounding bytes and verifies the complete resulting AST. The writer also
+independently masks only approved body spans and compares the remaining source bytes before
+accepting an existing-source replacement; registry edits remain prohibited in this mode.
+Frozen tests, prior packages, original contract and registry bytes remain pinned. Actual
+Ruff/mypy/architecture findings may be repaired through the same bounded method-only path.
+Retry restores the original implementation checkpoint; an original regression or independent
+review veto blocks and restores the campaign baseline. Global acceptance verifies exact added
+files and the changed commissioned source while preserving all other prior bytes.
+
+New actual campaign regression cases cover success, retry, Ruff repair, local/global veto,
+original test regression, already-satisfied red and a foreign method. Compiler/write tests
+cover byte preservation, invalid class/method/path authority, stale evidence and independent
+rejection of signature, sibling, comment and registry changes. Existing source mode requires
+an absent approved new test file; no append to original test files, import or signature changes,
+new methods or existing-consumer redesign. Existing-source subdivision is wired but not
+independently qualified. General legacy normalization, broader contract language, PI and live
+qualification remain outstanding. No Rack/Sidecar/deployment or live model operations.

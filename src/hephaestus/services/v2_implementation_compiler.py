@@ -81,6 +81,8 @@ class V2ImplementationCompiler:
                 raise EngineeringError("V2 existing edit requires an ordinary multiline public method")
             body = self._body(proposed[method.name])
             rendered = indent(ast.unparse(ast.Module(body=body, type_ignores=[])), "        ") + "\n"
+            if lines[first.lineno - 1].endswith("\r\n"):
+                rendered = rendered.replace("\n", "\r\n")
             lines[first.lineno - 1:last] = [rendered]
             method.body = body
         revised = "".join(lines)
