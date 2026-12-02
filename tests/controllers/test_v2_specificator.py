@@ -49,10 +49,23 @@ class TestV2Specificator:
     def test_bad_specification_never_freezes(self, tmp_path: Path, mode: str) -> None:
         request = self._request(tmp_path)
         provider = V2SpecificationFixture(mode)
+        composition = Composition()
         with pytest.raises(EngineeringError):
-            Composition().specify_v2(request, provider.reply)
+            composition.specify_v2(request, provider.reply)
         assert not list(tmp_path.glob("*-v2-frozen-specification.json"))
-        assert len(provider.calls) == (2 if mode == "veto" else 1)
+        rejected = sorted(tmp_path.glob("*-v2-response-rejected.json"))
+        if mode == "invented_id":
+            expected = 1 + composition.limits.report_corrections
+            assert len(rejected) == expected
+            assert json.loads(rejected[-1].read_text())["exhausted"]
+            assert [call.kind for call in provider.calls] == [V2ReasoningKind.SPECIFICATION] * expected
+            assert all("Response contract rejection:" in call.correction for call in provider.calls[1:])
+        else:
+            assert not rejected
+            expected_kinds = [V2ReasoningKind.SPECIFICATION]
+            if mode == "veto":
+                expected_kinds.append(V2ReasoningKind.SPECIFICATION_REVIEW)
+            assert [call.kind for call in provider.calls] == expected_kinds
 
     def test_blank_task_cannot_be_commissioned(self, tmp_path: Path) -> None:
         provider = V2SpecificationFixture()
