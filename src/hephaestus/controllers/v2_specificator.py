@@ -1,5 +1,5 @@
 import json
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 from hephaestus.data_classes.engineering.v2_commission import V2Commission
 from hephaestus.data_classes.engineering.v2_specification import V2Specification
@@ -23,10 +23,7 @@ class V2Specificator:
         spans = self.builder.spans(request.task)
         facts = (("original_task", request.task),
                  ("requirement_spans", json.dumps([asdict(span) for span in spans])))
-        decision = self.reasoning.decide(V2Commission(V2ReasoningKind.SPECIFICATION, None, facts))
-        if not isinstance(decision, V2SpecificationDecision):
-            raise EngineeringError("V2 Specificator returned foreign decision")
-        specification = self.builder.build(request.task, decision)
+        specification = self._ground(request, V2Commission(V2ReasoningKind.SPECIFICATION, None, facts))
         review = self.reasoning.decide(V2Commission(V2ReasoningKind.SPECIFICATION_REVIEW, None,
             (*facts, ("grounded_specification", json.dumps(asdict(specification))))))
         if not isinstance(review, V2SpecificationReview):
@@ -36,3 +33,24 @@ class V2Specificator:
             raise EngineeringError("V2 specification veto: " + review.reason)
         request.journal.record("v2-frozen-specification", json.dumps(asdict(specification)))
         return specification
+
+    def _ground(self, request: V2SpecificationRequest, commission: V2Commission) -> V2Specification:
+        budget = request.limits.report_corrections
+        if budget < 0:
+            raise EngineeringError("V2 specification correction budget must be nonnegative")
+        current, corrections = commission, 0
+        while True:
+            decision = self.reasoning.decide(current)
+            if not isinstance(decision, V2SpecificationDecision):
+                raise EngineeringError("V2 Specificator returned foreign decision")
+            try:
+                return self.builder.build(request.task, decision)
+            except EngineeringError as error:
+                exhausted = corrections >= budget
+                request.journal.record("v2-specification-rejected", json.dumps({
+                    "corrections": corrections, "budget": budget, "exhausted": exhausted,
+                    "diagnostic": str(error)}))
+                if exhausted:
+                    raise
+                corrections += 1
+                current = replace(commission, correction="Specification contract rejection: " + str(error))

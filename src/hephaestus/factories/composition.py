@@ -224,7 +224,7 @@ class Composition:
         specificator: V2SpecificatorPort = V2Specificator(V2ReasoningGateway(
             V2ReasoningCodec(V2WireReader(self.limits)), V2ReasoningSettings(transport, request.journal, self.limits)),
             V2SpecificationBuilder(self.limits))
-        return specificator.specify(request)
+        return specificator.specify(V2SpecificationRequest(request.task, request.journal, self.limits))
     def quality_commands(self, root: Path) -> tuple[tuple[str, ...], ...]:
         plan: QualityPlanPort = QualityPlan(VerificationRequirements())
         return plan.commands(root)

@@ -13,7 +13,8 @@ class V2PiPrompt:
             V2ReasoningKind.SPECIFICATION: (
                 ("Specificator: identify the smallest independently meaningful observable behaviours. "
                 "Cover every requirement span using behaviour references, constraints or context; "
-                "do not invent requirements. Return nonempty behaviours with nonempty exact requirement IDs."),
+                "do not invent requirements. Return nonempty behaviours with nonempty exact requirement IDs. "
+                "Both constraints and context contain only exact requirement IDs, never prose."),
                 '{"behaviours":[' + intent + '],"constraints":["REQ-001"],"context":[]}'),
             V2ReasoningKind.SPECIFICATION_REVIEW: (
                 ("Independent specification Reviewer: assess completeness, fidelity and minimality "
@@ -21,10 +22,12 @@ class V2PiPrompt:
                 specification_review),
             V2ReasoningKind.DESIGN: (
                 ("Architect: select one existing registered implementation as the structural contract "
-                "and the class name matching the approved target. Do not write source or paths."),
+                "and the class name matching the approved target. Copy the registry implementation value exactly. "
+                "Do not write source or paths."),
                 '{"existing_implementation":"registered.identity","class_name":"ApprovedClass"}'),
             V2ReasoningKind.COMPOSITION_DESIGN: (
                 ("Architect: select existing contract and approved new class identities. "
+                "Copy the registry implementation value exactly. "
                 "Map one unique public dependency operation name per inherited contract method in order."),
                 ('{"existing_implementation":"registered.identity","class_name":"Consumer",'
                 '"protocol_name":"ApprovedPort","implementation_name":"ApprovedImplementation",'
@@ -34,7 +37,8 @@ class V2PiPrompt:
                 "A call scenario uses finite JSON scalar arguments, constructor arguments and expected value. "
                 "A logic scenario uses approved class names directly and Python statements with assertions. "
                 "Do not include imports, file discovery, dynamic loading, helpers, wrappers or absence guards; "
-                "the framework supplies these. Test observable requirements, not implementation details."),
+                "the framework supplies these. Use the approved class names directly; do not write import statements. "
+                "Test observable requirements, not implementation details."),
                 ('{"scenarios":[{"mode":"call","description":"scenario","symbol_id":"approved ID",'
                 '"method":"approved method","arguments":["value"],"expected":"result","constructor":[]},'
                 '{"mode":"logic","description":"scenario","symbols":["approved ID"],'

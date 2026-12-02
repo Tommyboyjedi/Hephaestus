@@ -59,7 +59,7 @@ class V2LeafArtifactStages:
         self._manifest(context)
         design = self.services.design.compile(V2DesignRequest(
             request.root, request.policy, before, request.package_root,
-            request.source_paths, request.source_path, choice, plan))
+            request.source_paths, request.source_path, choice, plan, import_root=request.import_root))
         self._apply_design(context, design)
         return V2LeafStep(replace(context, design=design), V2GateOutcome.PASS)
 

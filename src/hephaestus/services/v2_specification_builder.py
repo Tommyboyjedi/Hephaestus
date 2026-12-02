@@ -53,5 +53,6 @@ class V2SpecificationBuilder:
 
     def _references(self, values: tuple[str, ...], available: tuple[str, ...]) -> tuple[str, ...]:
         if len(set(values)) != len(values) or not set(values) <= set(available):
-            raise EngineeringError("V2 requirement references must be unique and known")
+            raise EngineeringError("V2 requirement references must be unique and known; permitted IDs: " +
+                                   ", ".join(available))
         return values

@@ -28,6 +28,8 @@ class V2SpecificationFixture:
              "then": f"Return lowercase input {index}", "requirements": ["REQ-002"]}
             for index in range(len(behaviours), self.count))
         constraints, context = ["REQ-002", "REQ-003"], ["REQ-001"]
+        if self.mode == "context_prose" and not commission.correction:
+            context = ["Preserve existing classes and tests"]
         if self.mode == "missing":
             constraints.remove("REQ-003")
         if self.mode == "foreign":

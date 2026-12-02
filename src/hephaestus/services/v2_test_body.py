@@ -47,6 +47,7 @@ class V2TestBody:
 
     def _logic(self, source: str, symbols: tuple[V2Symbol, ...]) -> str:
         tree = ast.parse(dedent(source))
+        self._strip_bound_imports(tree, symbols)
         names = {symbol.name for symbol in symbols}
         reserved = {"_v2_path", "_v2_find_spec"}
         prohibited = (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef,
@@ -65,6 +66,18 @@ class V2TestBody:
         if ast.dump(tree) != ast.dump(ast.parse(body)):
             raise EngineeringError("V2 test logic normalization changed meaning")
         return body
+
+    def _strip_bound_imports(self, tree: ast.Module, symbols: tuple[V2Symbol, ...]) -> None:
+        approved = {(symbol.module, symbol.name) for symbol in symbols}
+        count = 0
+        for statement in tree.body:
+            if not isinstance(statement, ast.ImportFrom):
+                break
+            if statement.level or any(alias.asname is not None or (statement.module, alias.name) not in approved
+                                      for alias in statement.names):
+                raise EngineeringError("V2 test logic imports must exactly match approved symbol bindings")
+            count += 1
+        tree.body = tree.body[count:]
 
     def _forbidden(self, node: ast.Name | ast.Attribute) -> bool:
         name = node.id if isinstance(node, ast.Name) else node.attr

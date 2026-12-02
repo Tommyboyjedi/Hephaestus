@@ -876,3 +876,17 @@ Original evidence, role, behaviour and prior controller feedback are preserved.
 Each physical PI call still consumes the shared invocation budget. Exhaustion,
 transport errors, candidate mutation, semantic vetoes and downstream authority
 violations remain fail-closed; no malformed response is accepted or truncated.
+
+## V2 exact representation normalization and specification correction
+
+An explicitly configured import root permits the design compiler to resolve a full
+Python import identity to exactly one registered implementation, without suffix or
+fuzzy matching. All existing manifest and package checks still apply. The test
+compiler can discard leading, absolute, unaliased `from` imports only when every
+imported name and module exactly matches a selected controller symbol. No other
+imports, loaders, helpers or changes to assertions are permitted. Specificator
+requirement grounding failures now have their own bounded correction loop using
+report_corrections; wire corrections remain separately bounded per commission and
+all physical live calls share the PI invocation budget. The immutable request and
+independent specification review remain binding. Downstream design/test errors
+outside these narrow normalizations are still fail-closed.

@@ -21,3 +21,4 @@ class V2DesignRequest:
     choice: V2BindingChoice
     composition: V2CompositionPlan | None = None
     existing: V2ExistingSourceAuthority | None = None
+    import_root: str | None = None

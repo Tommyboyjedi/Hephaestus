@@ -31,7 +31,7 @@ class V2DesignCompiler:
         if policy.matches("architecture.json", policy.immutable) or "architecture.json" in policy.authority:
             raise EngineeringError("V2 registry is explicitly protected")
         previous = self.registry.decode(self._verified(request, "architecture.json"))
-        binding = self._binding(previous, request.choice.existing_implementation)
+        binding = self._binding(previous, request)
         identity = self._target(request)
         if identity in {item.implementation for item in previous.bindings} | {
                 item.name for item in previous.exceptions} | {item.port for item in previous.bindings}:
@@ -65,8 +65,19 @@ class V2DesignCompiler:
                                  FileChange(request.target, scaffold))
         return self.services.composition.compose(request, base) if request.composition is not None else base
 
-    def _binding(self, registry: Registry, identity: str) -> Binding:
-        matches = tuple(item for item in registry.bindings if item.implementation == identity)
+    def _binding(self, registry: Registry, request: V2DesignRequest) -> Binding:
+        identity, prefix = request.choice.existing_implementation, ""
+        if request.import_root is not None:
+            package = request.policy.safe_path(request.package_root)
+            relative = package
+            if request.import_root != ".":
+                root = request.policy.safe_path(request.import_root)
+                if not package.is_relative_to(root):
+                    raise EngineeringError("V2 import root does not contain approved package")
+                relative = package.relative_to(root)
+            prefix = ".".join(relative.parts)
+        matches = tuple(item for item in registry.bindings if item.implementation == identity
+                        or (prefix and identity == prefix + "." + item.implementation))
         if len(matches) != 1:
             raise EngineeringError("V2 choice must select one existing registered implementation")
         return matches[0]

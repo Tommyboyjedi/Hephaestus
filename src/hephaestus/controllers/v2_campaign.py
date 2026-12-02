@@ -41,7 +41,7 @@ class V2Campaign:
             request = replace(request, baseline=normalized, normalization_approval=None)
         elif request.normalization_approval is not None:
             raise EngineeringError("V2 normalization approval has no current findings")
-        specification = self.services.specificator.specify(V2SpecificationRequest(request.task, request.journal))
+        specification = self.services.specificator.specify(V2SpecificationRequest(request.task, request.journal, request.policy.limits))
         plan = self.services.planner.plan(V2CampaignPlanRequest(
             specification, request.policy, request.targets, request.assignments,
             request.all_behaviours_to_single_target))

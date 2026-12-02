@@ -62,10 +62,16 @@ class TestV2Specificator:
             assert all("Response contract rejection:" in call.correction for call in provider.calls[1:])
         else:
             assert not rejected
-            expected_kinds = [V2ReasoningKind.SPECIFICATION]
+            semantic = sorted(tmp_path.glob("*-v2-specification-rejected.json"))
             if mode == "veto":
-                expected_kinds.append(V2ReasoningKind.SPECIFICATION_REVIEW)
-            assert [call.kind for call in provider.calls] == expected_kinds
+                assert not semantic
+                assert [call.kind for call in provider.calls] == [
+                    V2ReasoningKind.SPECIFICATION, V2ReasoningKind.SPECIFICATION_REVIEW]
+            else:
+                expected_count = 1 + composition.limits.report_corrections
+                assert len(semantic) == expected_count
+                assert json.loads(semantic[-1].read_text())["exhausted"]
+                assert [call.kind for call in provider.calls] == [V2ReasoningKind.SPECIFICATION] * expected_count
 
     def test_blank_task_cannot_be_commissioned(self, tmp_path: Path) -> None:
         provider = V2SpecificationFixture()
