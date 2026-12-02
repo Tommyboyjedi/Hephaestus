@@ -38,6 +38,7 @@ from hephaestus.data_classes.engineering.v2_source_refactor_services import (
 from hephaestus.data_classes.engineering.v2_test_refactor_services import V2TestRefactorServices
 from hephaestus.data_classes.verification.v2_static_check_services import V2StaticCheckServices
 from hephaestus.data_classes.verification.v2_verification_services import V2VerificationServices
+from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.interfaces.engineering.v2_leaf_runner_port import V2LeafRunnerPort
 from hephaestus.services.checkpoint_store import CheckpointStore
 from hephaestus.services.quality_plan import QualityPlan
@@ -63,6 +64,8 @@ class V2LeafFactory:
         self.settings = settings
 
     def run(self, request: V2LeafRequest, inputs: V2LeafInputs) -> V2LeafResult:
+        if inputs.pi_settings is not None:
+            raise EngineeringError("V2 PI settings must be initialized at the campaign boundary")
         inventory, limits = self.settings.inventory, self.settings.limits
         registry, symbols = RegistryReader(), V2SymbolCatalog()
         reasoning = V2ReasoningGateway(V2ReasoningCodec(V2WireReader(limits)),

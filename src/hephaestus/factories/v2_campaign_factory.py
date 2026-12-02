@@ -74,9 +74,12 @@ class V2CampaignFactory:
         limits, inventory = self.settings.limits, self.settings.inventory
         if inputs.pi_settings is not None:
             settings = inputs.pi_settings
+            paths = (settings.working_directory.resolve(), settings.config.agent_dir.resolve(),
+                     Path(settings.config.provider_extension).resolve())
+            roots = (request.root.resolve(), request.journal.root.resolve())
             if (inputs.pi is not None or settings.journal is not request.journal or settings.limits != limits
-                    or settings.working_directory.is_relative_to(request.root.resolve())
-                    or request.root.resolve().is_relative_to(settings.working_directory)):
+                    or any(path.is_relative_to(root) or root.is_relative_to(path)
+                           for path in paths for root in roots)):
                 raise EngineeringError("V2 PI campaign requires isolated working directory and matching journal")
             inputs = replace(inputs, pi=V2PiTransport(settings, V2PiServices(
                 SubprocessRunner(), ProviderExtension(), V2PiPrompt())), pi_settings=None)

@@ -22,7 +22,7 @@ class V2PiTransport:
         directory = settings.working_directory
         if (not settings.confirmed_shared_bridge or config.provider != "rackai" or not config.model.strip()
                 or not config.executable.strip() or not 1 <= config.timeout <= settings.limits.max_timeout
-                or not 1 <= config.total_calls or not config.prefix or not directory.is_dir()
+                or config.total_calls < 1 or not config.prefix or not directory.is_dir()
                 or directory.resolve() != directory or not config.agent_dir.is_dir()
                 or config.agent_dir.resolve() != config.agent_dir
                 or directory.is_relative_to(settings.journal.root.resolve())

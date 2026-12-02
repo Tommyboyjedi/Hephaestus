@@ -1563,9 +1563,9 @@
       "implementation": "adapters.v2_pi_transport.V2PiTransport",
       "port": "interfaces.engineering.v2_pi_transport_port.V2PiTransportPort",
       "consumer_module": "adapters.v2_reasoning_gateway",
-      "receiver": "self.settings.pi",
+      "receiver": "transport",
       "annotation_sites": [
-        "data_classes.engineering.v2_reasoning_settings.V2ReasoningSettings.pi"
+        "adapters.v2_reasoning_gateway.V2ReasoningGateway.decide.transport"
       ],
       "additional_consumers": []
     }
