@@ -1,5 +1,5 @@
 import ast
-from textwrap import dedent
+from textwrap import dedent, indent
 
 from hephaestus.data_classes.engineering.v2_implementation_request import V2ImplementationRequest
 from hephaestus.data_classes.reports.file_change import FileChange
@@ -12,6 +12,8 @@ class V2ImplementationCompiler:
         template = design.deferred_scaffold
         if template.content is None or template.path != design.symbol.path:
             raise EngineeringError("V2 implementation requires an approved deferred scaffold")
+        if design.existing_source:
+            return self._existing(request)
         tree = ast.parse(template.content)
         if (len(tree.body) != 1 or not isinstance(tree.body[0], ast.ClassDef)
                 or tree.body[0].name != design.symbol.name or tree.body[0].bases
@@ -55,3 +57,34 @@ class V2ImplementationCompiler:
         return name in {"__import__", "exec", "eval", "import_module", "module_from_spec",
                         "spec_from_loader", "spec_from_file_location", "exec_module",
                         "load_module", "run_path", "run_module"}
+
+    def _existing(self, request: V2ImplementationRequest) -> FileChange:
+        design = request.design
+        source = design.deferred_scaffold.content
+        if source is None:
+            raise EngineeringError("V2 existing edit requires pinned source")
+        tree = ast.parse(source)
+        classes = tuple(node for node in tree.body if isinstance(node, ast.ClassDef))
+        if len(classes) != 1 or classes[0].name != design.symbol.name:
+            raise EngineeringError("V2 existing edit class identity differs")
+        names = design.symbol.methods
+        proposed = {method.method: method.body for method in request.methods}
+        methods = tuple(node for node in classes[0].body if isinstance(node, ast.FunctionDef) and node.name in names)
+        if (not names or len(set(names)) != len(names) or len(methods) != len(names)
+                or len(proposed) != len(request.methods) or set(proposed) != set(names)):
+            raise EngineeringError("V2 Developer must supply exactly one body per approved existing method")
+        lines = source.splitlines(keepends=True)
+        for method in reversed(methods):
+            first, last = method.body[0], method.end_lineno
+            if (method.decorator_list or method.name.startswith("_") or last is None
+                    or first.lineno <= method.lineno or first.col_offset != 8):
+                raise EngineeringError("V2 existing edit requires an ordinary multiline public method")
+            body = self._body(proposed[method.name])
+            rendered = indent(ast.unparse(ast.Module(body=body, type_ignores=[])), "        ") + "\n"
+            lines[first.lineno - 1:last] = [rendered]
+            method.body = body
+        revised = "".join(lines)
+        if ast.dump(tree) != ast.dump(ast.parse(revised)):
+            raise EngineeringError("V2 existing edit changed protected syntax")
+        compile(revised, design.symbol.path, "exec")
+        return FileChange(design.symbol.path, revised)

@@ -9,6 +9,7 @@ from hephaestus.data_classes.architecture.registry import Registry
 from hephaestus.data_classes.architecture.v2_design_artifacts import V2DesignArtifacts
 from hephaestus.data_classes.architecture.v2_design_request import V2DesignRequest
 from hephaestus.data_classes.architecture.v2_design_services import V2DesignServices
+from hephaestus.data_classes.architecture.v2_existing_source_files import V2ExistingSourceFiles
 from hephaestus.data_classes.architecture.v2_symbol_declaration import V2SymbolDeclaration
 from hephaestus.data_classes.reports.file_change import FileChange
 from hephaestus.exceptions.engineering_error import EngineeringError
@@ -22,6 +23,11 @@ class V2DesignCompiler:
 
     def compile(self, request: V2DesignRequest) -> V2DesignArtifacts:
         policy = request.policy
+        if request.existing is not None:
+            registry_text = self._verified(request, "architecture.json")
+            pinned = V2ExistingSourceFiles(self.registry.decode(registry_text), registry_text,
+                                           self._verified(request, request.target))
+            return self.services.existing.prepare(request, pinned)
         if policy.matches("architecture.json", policy.immutable) or "architecture.json" in policy.authority:
             raise EngineeringError("V2 registry is explicitly protected")
         previous = self.registry.decode(self._verified(request, "architecture.json"))
@@ -93,3 +99,4 @@ class V2DesignCompiler:
         if request.manifest.get(name) != hashlib.sha256(content).hexdigest():
             raise EngineeringError("V2 design source differs from verified manifest: " + name)
         return content.decode("utf-8")
+

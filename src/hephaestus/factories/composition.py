@@ -117,6 +117,7 @@ from hephaestus.services.role_reports import RoleReports
 from hephaestus.services.v2_campaign_planner import V2CampaignPlanner
 from hephaestus.services.v2_composition_renderer import V2CompositionRenderer
 from hephaestus.services.v2_design_compiler import V2DesignCompiler
+from hephaestus.services.v2_existing_source_design import V2ExistingSourceDesign
 from hephaestus.services.v2_implementation_compiler import V2ImplementationCompiler
 from hephaestus.services.v2_leaf_recovery import V2LeafRecovery
 from hephaestus.services.v2_leaf_transition import V2LeafTransition
@@ -183,7 +184,7 @@ class Composition:
         replay: V2LeafReplayPort = V2LeafReplay(V2LeafTransition(V2LeafRecovery(request.policy)))
         return replay.replay(request)
     def compile_v2_design(self, request: V2DesignRequest) -> V2DesignArtifacts:
-        compiler: V2DesignCompilerPort = V2DesignCompiler(RegistryReader(), V2DesignServices(V2ProtocolShapeReader(), V2CompositionRenderer()))
+        compiler: V2DesignCompilerPort = V2DesignCompiler(RegistryReader(), V2DesignServices(V2ProtocolShapeReader(), V2CompositionRenderer(), V2ExistingSourceDesign()))
         return compiler.compile(request)
     def compile_v2_implementation(self, request: V2ImplementationRequest) -> FileChange:
         compiler: V2ImplementationCompilerPort = V2ImplementationCompiler()

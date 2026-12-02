@@ -12,3 +12,4 @@ class V2DesignArtifacts:
     symbol: V2SymbolDeclaration
     deferred_scaffold: FileChange
     composition_files: tuple[FileChange, ...] = ()
+    existing_source: bool = False

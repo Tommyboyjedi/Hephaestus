@@ -1366,6 +1366,16 @@
         "data_classes.architecture.v2_design_services.V2DesignServices.composition"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_existing_source_design.V2ExistingSourceDesign",
+      "port": "interfaces.engineering.v2_existing_source_design_port.V2ExistingSourceDesignPort",
+      "consumer_module": "services.v2_design_compiler",
+      "receiver": "self.services.existing",
+      "annotation_sites": [
+        "data_classes.architecture.v2_design_services.V2DesignServices.existing"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -2238,6 +2248,16 @@
     {
       "name": "data_classes.architecture.v2_composition_decision.V2CompositionDecision",
       "reason": "Immutable V2 composition authority or typed semantic decision.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_existing_source_authority.V2ExistingSourceAuthority",
+      "reason": "Immutable existing source authority or pinned source evidence.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_existing_source_files.V2ExistingSourceFiles",
+      "reason": "Immutable existing source authority or pinned source evidence.",
       "methods": []
     }
   ]
