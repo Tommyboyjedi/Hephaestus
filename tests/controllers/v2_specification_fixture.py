@@ -30,7 +30,8 @@ class V2SpecificationFixture:
             {"given": f"Distinct uppercase input {index}", "when": "Format text",
              "then": f"Return lowercase input {index}", "requirements": [functional]}
             for index in range(len(behaviours), self.count))
-        constraints = self._constraints()
+        constraints = [{"requirement": identifier, "kind": kind, "excerpt": excerpt}
+                       for identifier, kind, excerpt in self._constraints()]
         context = ["REQ-001"]
         if self.mode == "context_prose" and not commission.correction:
             context = ["Preserve existing classes and tests"]
@@ -56,8 +57,8 @@ class V2SpecificationFixture:
             constraints[0]["kind"] = "tester"
         return json.dumps({"behaviours": behaviours, "constraints": constraints, "context": context})
 
-    def _constraints(self) -> list[dict[str, str]]:
-        clauses = (
+    def _constraints(self) -> tuple[tuple[str, str, str], ...]:
+        return (
             ("REQ-002", "architecture", "Add LowerFormatter in src/demo/services/lower_formatter.py implementing the existing Formatter Protocol in src/demo/interfaces/formatter.py."),
             ("REQ-002", "preservation", "Existing UpperFormatter and Report behaviour must remain unchanged."),
             ("REQ-002", "architecture", "Report in src/demo/services/report.py must consume the same abstraction."),
@@ -69,4 +70,3 @@ class V2SpecificationFixture:
             ("REQ-003", "preservation", "The original bindings and tests must be retained."),
             ("REQ-003", "architecture", "Do not list architecture.json in source_paths: the controller applies the architect's proposed manifest after commissioning."),
         )
-        return [{"requirement": identifier, "kind": kind, "excerpt": excerpt} for identifier, kind, excerpt in clauses]

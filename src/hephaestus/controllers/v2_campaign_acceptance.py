@@ -90,7 +90,7 @@ class V2CampaignAcceptance:
 
     def _verification(self, context: V2CampaignContext) -> str:
         journal = context.request.journal.root
-        evidence = []
+        evidence: list[tuple[str, str]] = []
         for package in context.plan.packages:
             records = tuple(path for directory in (journal / package.id, journal / (package.id + "-subdivision"))
                             for path in sorted(directory.glob("*-v2-behaviour-verification.json")))
