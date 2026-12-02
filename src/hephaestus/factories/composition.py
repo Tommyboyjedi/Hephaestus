@@ -128,9 +128,9 @@ from hephaestus.services.v2_symbol_catalog import V2SymbolCatalog
 from hephaestus.services.v2_test_body import V2TestBody
 from hephaestus.services.v2_test_compiler import V2TestCompiler
 from hephaestus.services.v2_test_judgment import V2TestJudgment
+from hephaestus.services.verification_view import VerificationView
 from hephaestus.services.veto_ledger import VetoLedger
 from hephaestus.services.workspace import Workspace
-from hephaestus.services.verification_view import VerificationView
 from hephaestus.validators.architecture_audit import ArchitectureAudit
 from hephaestus.validators.binding_audit import BindingAudit
 from hephaestus.validators.boundary_inspector import BoundaryInspector
