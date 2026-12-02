@@ -3,6 +3,7 @@ from pathlib import Path
 
 from hephaestus.adapters.local_verifier import LocalVerifier
 from hephaestus.adapters.subprocess_runner import SubprocessRunner
+from hephaestus.configuration.verification_requirements import VerificationRequirements
 from hephaestus.data_classes.architecture.v2_existing_source_authority import (
     V2ExistingSourceAuthority,
 )
@@ -25,15 +26,21 @@ class V2RegistryAdoptionFixture:
             source = source.replace("value: str", "value: object").replace("value.upper()", "str(value).upper()")
         (request.root / path).write_text(source)
         factory = request.root / "src/demo/factories/demo_factory.py"
-        factory.write_text(factory.read_text().replace("upper_formatter import UpperFormatter",
-            "legacy_formatter import LegacyFormatter").replace("Report(UpperFormatter())", "Report(LegacyFormatter())"))
+        factory.write_text(factory.read_text().replace(
+            "from src.demo.services.report import Report\nfrom src.demo.services.upper_formatter import UpperFormatter",
+            "from src.demo.services.legacy_formatter import LegacyFormatter\nfrom src.demo.services.report import Report"
+        ).replace("Report(UpperFormatter())", "Report(LegacyFormatter())"))
+        verifier = LocalVerifier(((), 60), SubprocessRunner())
+        lint = VerificationRequirements().lint
+        result = verifier.execute((*lint[:-1], "--no-cache", lint[-1]), request.root)
+        assert result.code == 0, result.output
         policy = replace(request.policy, source=(*request.policy.source, path))
         if mode == "protected_registry":
             policy = replace(policy, immutable=(*policy.immutable, "architecture.json"))
         request = replace(request, policy=policy, baseline=FileInventory().scan(request.root))
         provider = V2CampaignReasoning("success")
         result = Composition().run_v2_campaign(request, V2LeafInputs(
-            provider.reply, LocalVerifier(((), 60), SubprocessRunner())))
+            provider.reply, verifier))
         need = result.normalization
         assert need is not None and need.baseline_green and not provider.calls
         assert need.assessment.findings == ("Unregistered class: services.legacy_formatter.LegacyFormatter",)
