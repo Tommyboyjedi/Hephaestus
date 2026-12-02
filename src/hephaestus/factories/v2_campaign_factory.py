@@ -25,6 +25,9 @@ from hephaestus.data_classes.engineering.v2_campaign_result import V2CampaignRes
 from hephaestus.data_classes.engineering.v2_campaign_services import V2CampaignServices
 from hephaestus.data_classes.engineering.v2_leaf_factory_settings import V2LeafFactorySettings
 from hephaestus.data_classes.engineering.v2_leaf_inputs import V2LeafInputs
+from hephaestus.data_classes.engineering.v2_legacy_migration_services import (
+    V2LegacyMigrationServices,
+)
 from hephaestus.data_classes.engineering.v2_normalization_batch_services import (
     V2NormalizationBatchServices,
 )
@@ -48,6 +51,8 @@ from hephaestus.services.v2_composition_renderer import V2CompositionRenderer
 from hephaestus.services.v2_design_compiler import V2DesignCompiler
 from hephaestus.services.v2_existing_source_design import V2ExistingSourceDesign
 from hephaestus.services.v2_implementation_compiler import V2ImplementationCompiler
+from hephaestus.services.v2_legacy_consumer import V2LegacyConsumer
+from hephaestus.services.v2_legacy_migration import V2LegacyMigration
 from hephaestus.services.v2_protocol_shape_reader import V2ProtocolShapeReader
 from hephaestus.services.v2_pytest_report import V2PytestReport
 from hephaestus.services.v2_registry_adoption import V2RegistryAdoption
@@ -76,7 +81,9 @@ class V2CampaignFactory:
             design, V2ImplementationCompiler(), reasoning, self.settings.syntax))
         batch = V2NormalizationBatch(V2NormalizationBatchServices(
             inventory, repair, self.settings.compliance, verification,
-            V2RegistryAdoption(RegistryReader(), V2ProtocolShapeReader())))
+            V2RegistryAdoption(RegistryReader(), V2ProtocolShapeReader()),
+            V2LegacyMigration(V2LegacyMigrationServices(
+                RegistryReader(), V2ProtocolShapeReader(), V2LegacyConsumer()))))
         normalization = V2NormalizationExecution(V2NormalizationExecutionServices(
             inventory, checkpoints, batch, verification, quality, reasoning))
         campaign: V2CampaignPort = V2Campaign(V2CampaignServices(

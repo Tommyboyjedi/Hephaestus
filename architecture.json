@@ -524,7 +524,8 @@
         "services.review_facts.ReviewFacts.__init__.registry",
         "services.v2_design_compiler.V2DesignCompiler.__init__.registry",
         "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.registry",
-        "services.v2_registry_adoption.V2RegistryAdoption.__init__.registry"
+        "services.v2_registry_adoption.V2RegistryAdoption.__init__.registry",
+        "data_classes.engineering.v2_legacy_migration_services.V2LegacyMigrationServices.registry"
       ],
       "additional_consumers": [
         {
@@ -550,6 +551,10 @@
         {
           "module": "services.v2_registry_adoption",
           "receiver": "self.registry"
+        },
+        {
+          "module": "services.v2_legacy_migration",
+          "receiver": "self.services.registry"
         }
       ]
     },
@@ -943,12 +948,17 @@
       "receiver": "self.services.shapes",
       "annotation_sites": [
         "data_classes.architecture.v2_design_services.V2DesignServices.shapes",
-        "services.v2_registry_adoption.V2RegistryAdoption.__init__.shapes"
+        "services.v2_registry_adoption.V2RegistryAdoption.__init__.shapes",
+        "data_classes.engineering.v2_legacy_migration_services.V2LegacyMigrationServices.shapes"
       ],
       "additional_consumers": [
         {
           "module": "services.v2_registry_adoption",
           "receiver": "self.shapes"
+        },
+        {
+          "module": "services.v2_legacy_migration",
+          "receiver": "self.services.shapes"
         }
       ]
     },
@@ -1506,6 +1516,26 @@
       "receiver": "self.services.adoption",
       "annotation_sites": [
         "data_classes.engineering.v2_normalization_batch_services.V2NormalizationBatchServices.adoption"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_legacy_consumer.V2LegacyConsumer",
+      "port": "interfaces.engineering.v2_legacy_consumer_port.V2LegacyConsumerPort",
+      "consumer_module": "services.v2_legacy_migration",
+      "receiver": "self.services.consumer",
+      "annotation_sites": [
+        "data_classes.engineering.v2_legacy_migration_services.V2LegacyMigrationServices.consumer"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_legacy_migration.V2LegacyMigration",
+      "port": "interfaces.engineering.v2_legacy_migration_port.V2LegacyMigrationPort",
+      "consumer_module": "controllers.v2_normalization_batch",
+      "receiver": "self.services.migration",
+      "annotation_sites": [
+        "data_classes.engineering.v2_normalization_batch_services.V2NormalizationBatchServices.migration"
       ],
       "additional_consumers": []
     }
@@ -2406,7 +2436,9 @@
       "name": "data_classes.engineering.v2_normalization_target.V2NormalizationTarget",
       "reason": "Immutable normalization approval, authority or dependency record.",
       "methods": [
-        "write_path"
+        "write_path",
+        "write_paths",
+        "findings"
       ]
     },
     {
@@ -2429,6 +2461,26 @@
     {
       "name": "data_classes.engineering.v2_normalization_batch_services.V2NormalizationBatchServices",
       "reason": "Immutable normalization batch dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_legacy_dependency_plan.V2LegacyDependencyPlan",
+      "reason": "Immutable legacy migration authority, artifact or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_legacy_consumer_request.V2LegacyConsumerRequest",
+      "reason": "Immutable legacy migration authority, artifact or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_legacy_consumer_artifact.V2LegacyConsumerArtifact",
+      "reason": "Immutable legacy migration authority, artifact or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_legacy_migration_services.V2LegacyMigrationServices",
+      "reason": "Immutable legacy migration authority, artifact or dependency record.",
       "methods": []
     }
   ]

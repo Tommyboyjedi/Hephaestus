@@ -50,8 +50,9 @@ class V2NormalizationExecution:
             quality_logs = tuple((name, (request.journal.root / name).read_text(encoding="utf-8"))
                                  for name in quality.evidence)
             paths = tuple(dict.fromkeys(path for target in approval.targets
-                                        for path in (target.path, target.write_path)))
-            original = tuple((path, (request.root / path).read_text(encoding="utf-8")) for path in paths)
+                                        for path in (target.path, *target.write_paths)))
+            original = tuple((path, (request.root / path).read_text(encoding="utf-8")
+                              if request.baseline.contains(path) else None) for path in paths)
             normalized = tuple((path, (root / path).read_text(encoding="utf-8")) for path in paths)
             facts = (("purpose", "Independently assess exact behavior and contract preservation; no feature work"),
                      ("original_source", json.dumps(original)), ("normalized_source", json.dumps(normalized)),
@@ -86,11 +87,13 @@ class V2NormalizationExecution:
         if (not old.baseline_green or not fresh.baseline_green or old.candidate != fresh.candidate
                 or old.policy_digest != fresh.policy_digest or old.original_tests.cases != fresh.original_tests.cases
                 or old.assessment.findings != fresh.assessment.findings
-                or Counter(fresh.assessment.findings) != Counter(target.finding for target in approval.targets)
-                or len(approval.targets) > request.policy.limits.proposal_files
+                or Counter(fresh.assessment.findings) != Counter(finding for target in approval.targets for finding in target.findings)
+                or sum(len(target.write_paths) for target in approval.targets) > request.policy.limits.proposal_files
+                or any(target.additional_findings and target.migration is None for target in approval.targets)
+                or any(target.existing_binding is not None and target.migration is not None for target in approval.targets)
                 or len({(target.path, target.authority.methods) for target in approval.targets}) != len(approval.targets)
                 or any(len(target.authority.methods) != 1 for target in approval.targets
-                       if target.existing_binding is None)
+                       if target.existing_binding is None and target.migration is None)
                 or root.resolve() == request.journal.root.resolve() or not root.is_dir()
                 or root.resolve().is_relative_to(request.root.resolve())
                 or request.root.resolve().is_relative_to(root.resolve())

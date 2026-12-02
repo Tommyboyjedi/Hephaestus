@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from hephaestus.interfaces.engineering.v2_legacy_migration_port import V2LegacyMigrationPort
 from hephaestus.interfaces.engineering.v2_normalization_repair_port import (
     V2NormalizationRepairPort,
 )
@@ -16,3 +17,4 @@ class V2NormalizationBatchServices:
     compliance: RepositoryCompliancePort
     verification: V2VerificationPort
     adoption: V2RegistryAdoptionPort
+    migration: V2LegacyMigrationPort
