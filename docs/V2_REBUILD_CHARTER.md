@@ -774,3 +774,19 @@ output reuse. The live entrypoint still needs dedicated subprocess-stub end-to-e
 against the unchanged task, stronger runtime preflight, durable aborted-run summaries,
 independent RackAI telemetry correlation and qualification aggregation. A local accepted
 manifest does not constitute live qualification. No real PI or model invocation was performed.
+
+### Slice 25C: executable original benchmark and durable failure evidence
+
+The actual smoke CLI now runs the unchanged fixture with the V2 subprocess adapter and
+a test-only deterministic PI stub. Three frozen behaviours cover Unicode/ordinary/empty
+lowercase and Report substitution. Five cases exercise accepted delivery, independent
+global veto, late PI process failure, malformed late PI response and preflight extension
+digest rejection. All failures must restore the original manifest and must not emit an
+accepted manifest. Runtime preflight checks canonical external mutually isolated paths,
+explicit wrappers, approved extension digest and the configured Maxi-Brain identity.
+An atomic status.json records campaign return or exception, actual candidate fingerprint,
+rollback verification, call counts and wall-clock bounds; no token count or actual
+model is invented. Per-call metrics now record UTC start/end for external correlation.
+The subprocess stub is not live PI or independent model reasoning. Isolation wrappers
+remain operator-trusted and an abrupt process/host kill cannot guarantee status.json.
+Independent RackAI telemetry correlation and multi-run qualification remain outstanding.

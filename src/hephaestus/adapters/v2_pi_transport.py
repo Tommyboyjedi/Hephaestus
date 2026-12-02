@@ -1,6 +1,7 @@
 import hashlib
 import json
 from dataclasses import asdict
+from datetime import UTC, datetime
 from subprocess import TimeoutExpired
 from time import monotonic
 
@@ -43,6 +44,7 @@ class V2PiTransport:
                    "Answer the bounded engineering commission supplied through stdin.")
         self.calls += 1
         metadata = {"call": self.calls, "kind": commission.kind, "provider": config.provider,
+                    "started_at_utc": datetime.now(UTC).isoformat(),
                     "configured_model": config.model, "actual_model": None, "tokens": None,
                     "input_bytes": len(prompt.encode()), "system_sha256": hashlib.sha256(system.encode()).hexdigest(),
                     "commission_sha256": hashlib.sha256(prompt.encode()).hexdigest()}
@@ -65,4 +67,5 @@ class V2PiTransport:
         finally:
             settings.journal.record("v2-pi-metrics", json.dumps({
                 **metadata, "status": status, "exit_code": code, "output_bytes": output_bytes,
+                "finished_at_utc": datetime.now(UTC).isoformat(),
                 "elapsed_seconds": monotonic() - started}))

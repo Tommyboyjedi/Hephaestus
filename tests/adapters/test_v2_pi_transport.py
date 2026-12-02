@@ -1,5 +1,6 @@
 import json
 from dataclasses import replace
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -53,6 +54,9 @@ class TestV2PiTransport:
         assert metrics["status"] == ("timeout" if mode == "timeout" else
             "process_returned" if mode == "malformed" else "execution_failed")
         assert len(list(directory.glob("*-v2-reply.json"))) == int(mode == "malformed")
+        assert datetime.fromisoformat(metrics["started_at_utc"]) <= datetime.fromisoformat(
+            metrics["finished_at_utc"])
+        assert metrics["elapsed_seconds"] >= 0
 
     @pytest.mark.parametrize("mode", ["unconfirmed", "foreign_provider", "extension_tampered", "no_prefix", "budget"])
     def test_configuration_and_budget_fail_closed(self, tmp_path: Path, mode: str) -> None:

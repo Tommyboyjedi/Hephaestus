@@ -149,7 +149,8 @@ class Composition:
         self.inventory: InventoryPort = FileInventory()
     def journal_factory(self, root: Path) -> JournalPort:
         return Journal(root, self.limits)
-    def v2_verifier(self, verification: tuple[tuple[str, ...], int]) -> Verifier:
+    def v2_smoke_verifier(self, config: PiConfig, verification: tuple[tuple[str, ...], int]) -> Verifier:
+        ProviderExtension().arguments(config)
         return LocalVerifier(verification, SubprocessRunner())
     def workspace_factory(self, root: Path, policy: Policy) -> WorkspacePort:
         return Workspace(root, WorkspaceSettings(policy, self.inventory))

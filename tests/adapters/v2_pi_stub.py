@@ -36,11 +36,20 @@ class V2PiStub:
             return 0
         sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
         from tests.controllers.v2_campaign_reasoning import V2CampaignReasoning
+        from tests.controllers.v2_smoke_reasoning import V2SmokeReasoning
 
         behaviour = Behaviour(**raw["behaviour"]) if raw["behaviour"] else None
         commission = V2Commission(V2ReasoningKind(raw["kind"]), behaviour,
                                   tuple(tuple(pair) for pair in raw["facts"]), raw["correction"])
-        print(V2CampaignReasoning("success").reply(commission))
+        if mode.startswith("smoke_"):
+            if mode == "smoke_failure" and commission.kind == V2ReasoningKind.IMPLEMENTATION:
+                return 7
+            if mode == "smoke_malformed" and commission.kind == V2ReasoningKind.IMPLEMENTATION:
+                print("not JSON")
+                return 0
+            print(V2SmokeReasoning(mode).reply(commission))
+        else:
+            print(V2CampaignReasoning("success").reply(commission))
         return 0
 
 
