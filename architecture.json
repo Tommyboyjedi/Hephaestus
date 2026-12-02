@@ -523,7 +523,8 @@
         "validators.contract_inspection.ContractInspection.__init__.registry",
         "services.review_facts.ReviewFacts.__init__.registry",
         "services.v2_design_compiler.V2DesignCompiler.__init__.registry",
-        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.registry"
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.registry",
+        "services.v2_registry_adoption.V2RegistryAdoption.__init__.registry"
       ],
       "additional_consumers": [
         {
@@ -545,6 +546,10 @@
         {
           "module": "controllers.v2_leaf_artifact_stages",
           "receiver": "self.services.registry"
+        },
+        {
+          "module": "services.v2_registry_adoption",
+          "receiver": "self.registry"
         }
       ]
     },
@@ -937,9 +942,15 @@
       "consumer_module": "services.v2_design_compiler",
       "receiver": "self.services.shapes",
       "annotation_sites": [
-        "data_classes.architecture.v2_design_services.V2DesignServices.shapes"
+        "data_classes.architecture.v2_design_services.V2DesignServices.shapes",
+        "services.v2_registry_adoption.V2RegistryAdoption.__init__.shapes"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "services.v2_registry_adoption",
+          "receiver": "self.shapes"
+        }
+      ]
     },
     {
       "implementation": "services.v2_design_compiler.V2DesignCompiler",
@@ -1485,6 +1496,16 @@
       "receiver": "self.services.batch",
       "annotation_sites": [
         "data_classes.engineering.v2_normalization_execution_services.V2NormalizationExecutionServices.batch"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_registry_adoption.V2RegistryAdoption",
+      "port": "interfaces.engineering.v2_registry_adoption_port.V2RegistryAdoptionPort",
+      "consumer_module": "controllers.v2_normalization_batch",
+      "receiver": "self.services.adoption",
+      "annotation_sites": [
+        "data_classes.engineering.v2_normalization_batch_services.V2NormalizationBatchServices.adoption"
       ],
       "additional_consumers": []
     }
@@ -2384,7 +2405,9 @@
     {
       "name": "data_classes.engineering.v2_normalization_target.V2NormalizationTarget",
       "reason": "Immutable normalization approval, authority or dependency record.",
-      "methods": []
+      "methods": [
+        "write_path"
+      ]
     },
     {
       "name": "data_classes.engineering.v2_normalization_approval.V2NormalizationApproval",

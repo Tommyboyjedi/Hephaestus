@@ -49,7 +49,8 @@ class V2NormalizationExecution:
                                    if item.path.startswith("tests/") and item.path.endswith(".py"))
             quality_logs = tuple((name, (request.journal.root / name).read_text(encoding="utf-8"))
                                  for name in quality.evidence)
-            paths = tuple(dict.fromkeys(target.path for target in approval.targets))
+            paths = tuple(dict.fromkeys(path for target in approval.targets
+                                        for path in (target.path, target.write_path)))
             original = tuple((path, (request.root / path).read_text(encoding="utf-8")) for path in paths)
             normalized = tuple((path, (root / path).read_text(encoding="utf-8")) for path in paths)
             facts = (("purpose", "Independently assess exact behavior and contract preservation; no feature work"),
@@ -88,7 +89,8 @@ class V2NormalizationExecution:
                 or Counter(fresh.assessment.findings) != Counter(target.finding for target in approval.targets)
                 or len(approval.targets) > request.policy.limits.proposal_files
                 or len({(target.path, target.authority.methods) for target in approval.targets}) != len(approval.targets)
-                or any(len(target.authority.methods) != 1 for target in approval.targets)
+                or any(len(target.authority.methods) != 1 for target in approval.targets
+                       if target.existing_binding is None)
                 or root.resolve() == request.journal.root.resolve() or not root.is_dir()
                 or root.resolve().is_relative_to(request.root.resolve())
                 or request.root.resolve().is_relative_to(root.resolve())

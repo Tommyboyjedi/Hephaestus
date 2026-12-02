@@ -39,7 +39,8 @@ class V2NormalizationBatch:
             if self.services.inventory.scan(request.root) != revised:
                 raise EngineeringError("V2 normalization staged candidate changed during verification")
             request.journal.record("v2-normalization-step", json.dumps({
-                "target": asdict(target), "before": current.fingerprint, "after": revised.fingerprint,
+                "target": asdict(target), "written_path": target.write_path,
+                "before": current.fingerprint, "after": revised.fingerprint,
                 "remaining_findings": findings, "test_evidence": run.evidence}))
             current = revised
         return current
@@ -53,9 +54,12 @@ class V2NormalizationBatch:
                 or not request.baseline.contains(target.path) or not path.is_file()
                 or self.services.inventory.scan(request.root) != request.baseline):
             raise EngineeringError("V2 normalization exceeded approved source authority")
-        change = self.services.repair.repair(request)
-        if (change.path != target.path or change.content is None or not change.content
+        change = (self.services.adoption.compile(request) if target.existing_binding is not None
+                  else self.services.repair.repair(request))
+        path = request.root / request.policy.safe_path(target.write_path)
+        if (change.path != target.write_path or change.content is None or not change.content
                 or len(change.content.encode()) > request.policy.limits.file_bytes
+                or not request.baseline.contains(target.write_path) or not path.is_file()
                 or self.services.inventory.scan(request.root) != request.baseline):
             raise EngineeringError("V2 normalization exceeded approved source authority")
         content = change.content.encode()

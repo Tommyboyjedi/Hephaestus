@@ -50,6 +50,7 @@ from hephaestus.services.v2_existing_source_design import V2ExistingSourceDesign
 from hephaestus.services.v2_implementation_compiler import V2ImplementationCompiler
 from hephaestus.services.v2_protocol_shape_reader import V2ProtocolShapeReader
 from hephaestus.services.v2_pytest_report import V2PytestReport
+from hephaestus.services.v2_registry_adoption import V2RegistryAdoption
 from hephaestus.services.v2_specification_builder import V2SpecificationBuilder
 
 
@@ -74,7 +75,8 @@ class V2CampaignFactory:
         repair = V2NormalizationRepair(V2NormalizationRepairServices(
             design, V2ImplementationCompiler(), reasoning, self.settings.syntax))
         batch = V2NormalizationBatch(V2NormalizationBatchServices(
-            inventory, repair, self.settings.compliance, verification))
+            inventory, repair, self.settings.compliance, verification,
+            V2RegistryAdoption(RegistryReader(), V2ProtocolShapeReader())))
         normalization = V2NormalizationExecution(V2NormalizationExecutionServices(
             inventory, checkpoints, batch, verification, quality, reasoning))
         campaign: V2CampaignPort = V2Campaign(V2CampaignServices(
