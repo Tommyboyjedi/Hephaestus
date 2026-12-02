@@ -2,7 +2,6 @@ from hephaestus.data_classes.engineering.v2_campaign_review import V2CampaignRev
 from hephaestus.data_classes.engineering.v2_functional_intent import V2FunctionalIntent
 from hephaestus.data_classes.engineering.v2_obligation_intent import V2ObligationIntent
 from hephaestus.data_classes.engineering.v2_obligation_review import V2ObligationReview
-from hephaestus.data_classes.engineering.v2_requirement_quote import V2RequirementQuote
 from hephaestus.data_classes.engineering.v2_specification_decision import V2SpecificationDecision
 from hephaestus.enums.v2_obligation_kind import V2ObligationKind
 from hephaestus.exceptions.engineering_error import EngineeringError
@@ -30,19 +29,15 @@ class V2RequirementCodec:
     def _functional(self, value: object) -> V2FunctionalIntent:
         given, when, then, requirements = self.reader.fields(value, ("given", "when", "then", "requirements"))
         return V2FunctionalIntent(self.reader.text(given), self.reader.text(when), self.reader.text(then),
-                                  tuple(self._quote(item) for item in self.reader.array(requirements)))
-
-    def _quote(self, value: object) -> V2RequirementQuote:
-        requirement, excerpt = self.reader.fields(value, ("requirement", "excerpt"))
-        return V2RequirementQuote(self.reader.text(requirement), self.reader.text(excerpt))
+                                  tuple(self.reader.text(item) for item in self.reader.array(requirements)))
 
     def _obligation(self, value: object) -> V2ObligationIntent:
-        kind, requirement, excerpt = self.reader.fields(value, ("kind", "requirement", "excerpt"))
+        kind, requirement = self.reader.fields(value, ("kind", "requirement"))
         try:
             owner = V2ObligationKind(self.reader.text(kind))
         except ValueError as error:
             raise EngineeringError("V2 obligation kind must be architecture, verification or preservation") from error
-        return V2ObligationIntent(owner, V2RequirementQuote(self.reader.text(requirement), self.reader.text(excerpt)))
+        return V2ObligationIntent(owner, self.reader.text(requirement))
 
     def _review(self, value: object) -> V2ObligationReview:
         identifier, satisfied, evidence, reason = self.reader.fields(

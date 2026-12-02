@@ -21,8 +21,9 @@ class V2Specificator:
 
     def specify(self, request: V2SpecificationRequest) -> V2Specification:
         spans = self.builder.spans(request.task)
-        facts = (("original_task", request.task),
-                 ("requirement_spans", json.dumps([asdict(span) for span in spans])))
+        catalog = json.dumps([asdict(span) for span in spans])
+        request.journal.record("v2-requirement-catalog", catalog)
+        facts = (("original_task", request.task), ("requirement_spans", catalog))
         specification = self._ground(request, V2Commission(V2ReasoningKind.SPECIFICATION, None, facts))
         review = self.reasoning.decide(V2Commission(V2ReasoningKind.SPECIFICATION_REVIEW, None,
             (*facts, ("grounded_specification", json.dumps(asdict(specification))))))

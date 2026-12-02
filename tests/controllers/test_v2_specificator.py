@@ -26,14 +26,19 @@ class TestV2Specificator:
         assert "".join("".join(span.text.split()) for span in specification.spans) == "".join(request.task.split())
         excerpt = specification.behaviours[0].behaviour.request_excerpt
         assert excerpt == "Return Python str.lower() for empty strings,\nUnicode and ordinary input."
-        assert excerpt in specification.spans[1].text
+        assert excerpt == next(span.text for span in specification.spans if span.id == "REQ-002.02")
         assert "find_spec" not in excerpt
         assert {item.kind.value for item in specification.constraints} == {"architecture", "verification", "preservation"}
         assert all(item.ground.excerpt in next(span.text for span in specification.spans
                    if span.id == item.ground.requirement) for item in specification.constraints)
         assert len({item.id for item in specification.constraints}) == len(specification.constraints)
-        assert len(specification.spans) == 3
-        assert specification.behaviours[2].requirements == ("REQ-002",)
+        assert len(specification.spans) == 13
+        assert specification.behaviours[2].requirements == ("REQ-002.09",)
+        assert json.loads(dict(provider.calls[0].facts)["requirement_spans"]) == json.loads(
+            next(tmp_path.glob("*-v2-requirement-catalog.json")).read_text())
+        assert {span.id for span in specification.spans} == (
+            set(specification.context) | {item.ground.requirement for item in specification.constraints}
+            | {identifier for item in specification.behaviours for identifier in item.requirements})
         assert [item.kind for item in provider.calls] == [
             V2ReasoningKind.SPECIFICATION, V2ReasoningKind.SPECIFICATION_REVIEW]
         assert all(item.behaviour is None for item in provider.calls)

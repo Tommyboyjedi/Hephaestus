@@ -19,14 +19,33 @@ class V2SpecificationBuilder:
     def spans(self, task: str) -> tuple[V2RequirementSpan, ...]:
         if not task.strip() or len(task.encode()) > self.limits.authority_chars:
             raise EngineeringError("V2 task must be nonempty and bounded")
-        spans = tuple(V2RequirementSpan(f"REQ-{index:03d}", match.start(), match.end(), match.group())
-                      for index, match in enumerate(re.finditer(
-                          r"\S[\s\S]*?(?=\r?\n[ \t]*\r?\n|\Z)", task), 1))
+        spans = tuple(span for index, paragraph in enumerate(re.finditer(
+            r"\S[\s\S]*?(?=\r?\n[ \t]*\r?\n|\Z)", task), 1)
+            for span in self._clauses(paragraph, f"REQ-{index:03d}"))
         if not spans:
             raise EngineeringError("V2 task requires at least one requirement span")
         if "".join("".join(item.text.split()) for item in spans) != "".join(task.split()):
             raise EngineeringError("V2 requirement spans did not preserve original task")
+        if any(task[item.start:item.end] != item.text for item in spans):
+            raise EngineeringError("V2 requirement clause offsets differ from original task")
         return spans
+
+    def _clauses(self, paragraph: re.Match[str], parent: str) -> tuple[V2RequirementSpan, ...]:
+        source = paragraph.group()
+        # Dots inside names and decimals are not sentence boundaries. Consume
+        # quoted text and inline code before considering punctuation + whitespace.
+        pattern = r"""`[^`]*`|"[^"]*"|(?<!\w)'[^'\n]*'(?!\w)|(?<!\b[A-Za-z]\.)(?<=[.!?;])\s+"""
+        boundaries = (0, *(match.end() for match in re.finditer(pattern, source)
+                          if match.group().isspace()), len(source))
+        clauses = []
+        for start, end in zip(boundaries, boundaries[1:], strict=False):
+            part = source[start:end]
+            text = part.strip()
+            if text:
+                offset = paragraph.start() + start + len(part) - len(part.lstrip())
+                clauses.append(V2RequirementSpan(f"{parent}.{len(clauses) + 1:02d}", offset,
+                                                 offset + len(text), text))
+        return tuple(clauses)
 
     def build(self, task: str, decision: V2SpecificationDecision) -> V2Specification:
         spans = self.spans(task)
@@ -34,9 +53,9 @@ class V2SpecificationBuilder:
         if not decision.behaviours:
             raise EngineeringError("V2 requires a nonempty set of minimal behaviours")
         obligations = self._obligations(decision, spans)
-        covered = {item.ground.requirement for item in obligations}
-        reserved = tuple(item.ground for item in obligations)
+        reserved = {item.ground.requirement for item in obligations}
         context = set(self._references(decision.context, tuple(available)))
+        covered = set(reserved)
         behaviours = []
         seen: set[tuple[str, str, str]] = set()
         for index, intent in enumerate(decision.behaviours, 1):
@@ -44,50 +63,34 @@ class V2SpecificationBuilder:
             if not all(scenario) or scenario in seen:
                 raise EngineeringError("V2 behaviour is empty or duplicated")
             seen.add(scenario)
-            references = self._references(tuple(item.requirement for item in intent.requirements), tuple(available))
+            references = self._references(intent.requirements, tuple(available))
             if not references:
                 raise EngineeringError("V2 behaviour requires original request grounding")
-            grounds = tuple(self._quote(item, spans) for item in intent.requirements)
-            if any(self._overlaps((item, other), available[item.requirement])
-                   for item in grounds for other in reserved if item.requirement == other.requirement):
-                raise EngineeringError("V2 functional behaviour overlaps a controller obligation")
+            overlap = set(references) & reserved
+            if overlap:
+                raise EngineeringError("V2 functional behaviour overlaps a controller obligation: " +
+                                       ", ".join(sorted(overlap)))
             covered.update(references)
-            behaviour = Behaviour(f"BH-{index:03d}", *scenario, "\n".join(item.excerpt for item in grounds))
+            behaviour = Behaviour(f"BH-{index:03d}", *scenario, "\n".join(available[item] for item in references))
             behaviours.append(V2GroundedBehaviour(behaviour, references))
-        if covered & context or covered | context != set(available):
-            raise EngineeringError("V2 specification contains unclassified or conflicting requirement spans")
+        missing, conflicting = set(available) - covered - context, covered & context
+        if missing or conflicting:
+            raise EngineeringError("V2 specification clause coverage: missing [" + ", ".join(sorted(missing)) +
+                                   "]; conflicting [" + ", ".join(sorted(conflicting)) + "]")
         return V2Specification(hashlib.sha256(task.encode()).hexdigest(), spans, tuple(behaviours),
                                obligations, decision.context)
 
     def _obligations(self, decision: V2SpecificationDecision,
                      spans: tuple[V2RequirementSpan, ...]) -> tuple[V2GroundedObligation, ...]:
-        result = []
-        seen: set[tuple[str, str]] = set()
-        for index, intent in enumerate(decision.constraints, 1):
-            ground = self._quote(intent.ground, spans)
-            identity = (ground.requirement, ground.excerpt)
-            if identity in seen:
-                raise EngineeringError("V2 controller obligation is duplicated")
-            seen.add(identity)
-            result.append(V2GroundedObligation(f"OB-{index:03d}", intent.kind, ground))
-        return tuple(result)
-
-    def _quote(self, quote: V2RequirementQuote, spans: tuple[V2RequirementSpan, ...]) -> V2RequirementQuote:
-        self._references((quote.requirement,), tuple(span.id for span in spans))
-        source = next(span.text for span in spans if span.id == quote.requirement)
-        pattern = r"\s+".join(re.escape(part) for part in quote.excerpt.split())
-        matches = tuple(re.finditer(pattern, source)) if pattern else ()
-        if len(matches) != 1:
-            raise EngineeringError("V2 requirement quote must identify exact, unambiguous original text: " + quote.requirement)
-        return V2RequirementQuote(quote.requirement, matches[0].group())
-
-    def _overlaps(self, pair: tuple[V2RequirementQuote, V2RequirementQuote], source: str) -> bool:
-        first, second = pair
-        a, b = source.index(first.excerpt), source.index(second.excerpt)
-        return max(a, b) < min(a + len(first.excerpt), b + len(second.excerpt))
+        available = {span.id: span.text for span in spans}
+        references = self._references(tuple(item.requirement for item in decision.constraints), tuple(available))
+        return tuple(V2GroundedObligation(f"OB-{index:03d}", intent.kind,
+                                        V2RequirementQuote(identifier, available[identifier]))
+                     for index, (intent, identifier) in enumerate(zip(decision.constraints, references, strict=True), 1))
 
     def _references(self, values: tuple[str, ...], available: tuple[str, ...]) -> tuple[str, ...]:
-        if len(set(values)) != len(values) or not set(values) <= set(available):
-            raise EngineeringError("V2 requirement references must be unique and known; permitted IDs: " +
-                                   ", ".join(available))
+        foreign = set(values) - set(available)
+        if len(set(values)) != len(values) or foreign:
+            raise EngineeringError("V2 requirement references must be unique and known; invalid: " +
+                                   ", ".join(sorted(foreign)) + "; permitted IDs: " + ", ".join(available))
         return values

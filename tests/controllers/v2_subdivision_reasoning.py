@@ -35,17 +35,17 @@ class V2SubdivisionReasoning:
     def _children(self, commission: V2Commission) -> str:
         children = [
             {"given": "One mixed-case word beginning with h", "when": "Format",
-             "then": "Capitalize that word and lowercase its suffix", "requirements": ["REQ-002"]},
+             "then": "Capitalize that word and lowercase its suffix", "requirements": ["REQ-002.02"]},
             {"given": "One mixed-case word beginning with w", "when": "Format",
-             "then": "Capitalize the second word and lowercase its suffix", "requirements": ["REQ-002"]},
+             "then": "Capitalize the second word and lowercase its suffix", "requirements": ["REQ-002.02"]},
         ]
         if self.mode == "duplicate_parent":
             assert commission.behaviour is not None
             parent = commission.behaviour
             children[0] = {"given": parent.given, "when": parent.when, "then": parent.then,
-                           "requirements": ["REQ-002"]}
+                           "requirements": ["REQ-002.02"]}
         if self.mode == "foreign_requirement":
-            children[0]["requirements"] = ["REQ-001"]
+            children[0]["requirements"] = ["REQ-001.02"]
         return json.dumps({"children": children})
 
     def _implementation(self, count: int) -> str:

@@ -6,22 +6,22 @@ class V2PiPrompt:
     def system(self, kind: V2ReasoningKind, limits: EngineeringLimits) -> str:
         intent = ('{"given":"condition","when":"action","then":"observable result",'
                   '"requirements":["REQ-001"]}')
-        quote = '{"requirement":"REQ-001","excerpt":"exact source text"}'
-        functional = intent.replace('["REQ-001"]', '[' + quote + ']')
         implementation = '{"methods":[{"method":"approved_name","body":"Python statements only"}]}'
         review = '{"correct_behaviour":true,"preserves_contracts":true,"tests_adequate":true,"reason":"evidence"}'
         specification_review = '{"complete":true,"faithful":true,"minimal":true,"reason":"evidence"}'
         contracts = {
             V2ReasoningKind.SPECIFICATION: (
                 ("Specificator: decompose only observable application behaviour, never engineering mechanics. "
-                "Quote exact original clauses for each behaviour and each nonfunctional constraint. "
+                "Select exact clause IDs from requirement_spans; never quote, abbreviate or invent source text. "
                 "Classify architecture, verification (test structure, imports, red guards) and preservation as constraints, "
-                "not Tester behaviours. Cover every requirement; context contains only IDs of nonrequirements."),
-                ('{"behaviours":[' + functional + '],"constraints":[{"kind":"architecture",'
-                 '"requirement":"REQ-001","excerpt":"exact source text"}],"context":[]}')),
+                "not Tester behaviours. Every clause must be covered by behaviours, one constraint, or context, "
+                "never across categories; behaviours may share a clause. Context contains only nonrequirement IDs."),
+                ('{"behaviours":[' + intent.replace("REQ-001", "REQ-001.01") + '],"constraints":[{"kind":"architecture",'
+                 '"requirement":"REQ-001.02"}],"context":[]}')),
             V2ReasoningKind.SPECIFICATION_REVIEW: (
                 ("Independent specification Reviewer: assess completeness, fidelity and minimality "
-                "against the original request. Reject omitted clauses, artificial fragmentation or engineering mechanics as behaviours."),
+                "against the original request and clause IDs. Reject omitted meaning, misclassified mixed clauses, "
+                "artificial fragmentation or engineering mechanics as behaviours."),
                 specification_review),
             V2ReasoningKind.DESIGN: (
                 ("Architect: select one existing registered implementation as the structural contract "

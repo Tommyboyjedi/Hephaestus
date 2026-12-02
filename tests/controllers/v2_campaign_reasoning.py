@@ -43,18 +43,18 @@ class V2CampaignReasoning:
 
     def _specification(self, commission: V2Commission) -> str:
         constraints = [
-            {"kind": "architecture", "requirement": "REQ-001", "excerpt": "Add LowerFormatter implementing Formatter"},
-            {"kind": "architecture", "requirement": "REQ-002", "excerpt": "Add TitleFormatter implementing Formatter"},
-            {"kind": "preservation", "requirement": "REQ-002", "excerpt": "Retain the original interfaces, registry entries and tests."},
+            {"kind": "architecture", "requirement": "REQ-001.01"},
+            {"kind": "architecture", "requirement": "REQ-002.01"},
+            {"kind": "preservation", "requirement": "REQ-002.03"},
         ]
         composition = "Compose TitleFormatter with a new CaseNormalizer Protocol and constructor-injected TitleNormalizer service."
         if composition in dict(commission.facts).get("original_task", ""):
-            constraints.append({"kind": "architecture", "requirement": "REQ-002", "excerpt": composition})
+            constraints.append({"kind": "architecture", "requirement": "REQ-002.04"})
         return json.dumps({"behaviours": [
             {"given": "Unicode uppercase", "when": "Format", "then": "Lowercase",
-             "requirements": [{"requirement": "REQ-001", "excerpt": "uppercase Unicode becomes lowercase."}]},
+             "requirements": ["REQ-001.02"]},
             {"given": "Mixed case words", "when": "Format", "then": "Title case",
-             "requirements": [{"requirement": "REQ-002", "excerpt": "mixed case words become title case."}]}],
+             "requirements": ["REQ-002.02"]}],
             "constraints": constraints, "context": []})
 
     def _review(self, commission: V2Commission) -> str:

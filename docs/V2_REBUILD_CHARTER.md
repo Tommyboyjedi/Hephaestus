@@ -927,3 +927,19 @@ foreign typed decisions, compiler invariant failures, normalization failure and
 exhaustion remain fail-closed. No controller-owned guards or private calls are
 accepted from the model. The acceptance reporter independently rechecks exact
 obligation ID coverage and candidate-linked reviewer evidence.
+
+## V2 controller-assigned selectable requirement clauses
+
+The Specificator now returns only identifiers from a controller-generated immutable
+catalog, never copied excerpts. Paragraph identities are retained as a prefix and
+punctuation/whitespace boundaries define addressable clauses with original offsets
+and exact text; dotted names, decimals and inline quoted code are preserved by the
+conservative segmentation rule. The controller checks every clause is accounted for,
+rejects foreign, repeated and conflicting ownership references, and constructs
+functional excerpts and obligation grounds directly from the catalog. Missing and
+conflicting IDs are identified in diagnostics. Multiple independent functional
+behaviours may share a clause. The independent specification Reviewer still judges
+semantic completeness, minimality and ownership against the original text; the
+mechanical segmentation is not a semantic parser, and genuinely mixed clauses may
+require a future finer-grained ownership design. The existing evidence-closure,
+Tester correction, rollback and invocation-budget controls remain unchanged.
