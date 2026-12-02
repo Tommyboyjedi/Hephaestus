@@ -17,7 +17,8 @@ class EngineeringLimits:
     parameters: int = 2
     branches: int = 3
     recovery_rounds: int = 1
-    behaviour_steps: int = 6
+    behaviour_steps: int = 6  # Legacy delivery only.
+    subdivision_max_children: int = 3
     report_corrections: int = 1
     role_invocations: int = 128
     repository_context_bytes: int = 128_000

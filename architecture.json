@@ -16,9 +16,30 @@
       "consumer_module": "controllers.engineering_team",
       "receiver": "self.services.verifier",
       "annotation_sites": [
-        "data_classes.engineering.team_services.TeamServices.verifier"
+        "data_classes.engineering.team_services.TeamServices.verifier",
+        "data_classes.verification.v2_verification_services.V2VerificationServices.verifier",
+        "data_classes.verification.v2_quality_services.V2QualityServices.verifier",
+        "data_classes.verification.v2_static_check_services.V2StaticCheckServices.verifier",
+        "data_classes.engineering.v2_import_normalization_services.V2ImportNormalizationServices.verifier"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_verification",
+          "receiver": "self.services.verifier"
+        },
+        {
+          "module": "controllers.v2_quality",
+          "receiver": "self.services.verifier"
+        },
+        {
+          "module": "controllers.v2_static_checks",
+          "receiver": "self.services.verifier"
+        },
+        {
+          "module": "controllers.v2_import_normalizer",
+          "receiver": "self.services.verifier"
+        }
+      ]
     },
     {
       "implementation": "adapters.subprocess_runner.SubprocessRunner",
@@ -27,11 +48,16 @@
       "receiver": "self.runner",
       "annotation_sites": [
         "data_classes.engineering.pi_services.PiServices.runner",
-        "adapters.local_verifier.LocalVerifier.__init__.runner"
+        "adapters.local_verifier.LocalVerifier.__init__.runner",
+        "data_classes.engineering.v2_pi_services.V2PiServices.runner"
       ],
       "additional_consumers": [
         {
           "module": "adapters.pi_agent",
+          "receiver": "self.services.runner"
+        },
+        {
+          "module": "adapters.v2_pi_transport",
           "receiver": "self.services.runner"
         }
       ]
@@ -251,7 +277,26 @@
         "data_classes.repository.context_settings.ContextSettings.inventory",
         "data_classes.engineering.invocation_services.InvocationServices.inventory",
         "services.checkpoint_store.CheckpointStore.__init__.inventory",
-        "services.veto_ledger.VetoLedger.__init__.inventory"
+        "services.veto_ledger.VetoLedger.__init__.inventory",
+        "data_classes.verification.v2_verification_services.V2VerificationServices.inventory",
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.inventory",
+        "services.v2_artifact_writer.V2ArtifactWriter.__init__.inventory",
+        "data_classes.engineering.v2_leaf_run_services.V2LeafRunServices.inventory",
+        "data_classes.engineering.v2_package_test_services.V2PackageTestServices.inventory",
+        "controllers.v2_package_review.V2PackageReview.__init__.inventory",
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.inventory",
+        "data_classes.engineering.v2_campaign_delivery_services.V2CampaignDeliveryServices.inventory",
+        "data_classes.verification.v2_quality_services.V2QualityServices.inventory",
+        "controllers.v2_campaign_acceptance.V2CampaignAcceptance.__init__.inventory",
+        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.inventory",
+        "controllers.v2_subdivision.V2Subdivision.__init__.inventory",
+        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.inventory",
+        "data_classes.verification.v2_static_check_services.V2StaticCheckServices.inventory",
+        "data_classes.engineering.v2_import_normalization_services.V2ImportNormalizationServices.inventory",
+        "controllers.v2_normalization_intake.V2NormalizationIntake.__init__.inventory",
+        "data_classes.engineering.v2_normalization_execution_services.V2NormalizationExecutionServices.inventory",
+        "data_classes.engineering.v2_normalization_batch_services.V2NormalizationBatchServices.inventory",
+        "services.verification_view.VerificationView.__init__.inventory"
       ],
       "additional_consumers": [
         {
@@ -268,6 +313,82 @@
         },
         {
           "module": "services.veto_ledger",
+          "receiver": "self.inventory"
+        },
+        {
+          "module": "controllers.v2_verification",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_leaf_artifact_stages",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "services.v2_artifact_writer",
+          "receiver": "self.inventory"
+        },
+        {
+          "module": "controllers.v2_leaf_runner",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_package_tests",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_package_review",
+          "receiver": "self.inventory"
+        },
+        {
+          "module": "controllers.v2_campaign",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_campaign_delivery",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_quality",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_campaign_acceptance",
+          "receiver": "self.inventory"
+        },
+        {
+          "module": "controllers.v2_source_refactor",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_subdivision",
+          "receiver": "self.inventory"
+        },
+        {
+          "module": "controllers.v2_test_refactor",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_static_checks",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_import_normalizer",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_normalization_intake",
+          "receiver": "self.inventory"
+        },
+        {
+          "module": "controllers.v2_normalization_execution",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_normalization_batch",
+          "receiver": "self.services.inventory"
+        },
+        {
+          "module": "services.verification_view",
           "receiver": "self.inventory"
         }
       ]
@@ -321,11 +442,26 @@
       "receiver": "self.syntax",
       "annotation_sites": [
         "validators.standards.Standards.__init__.syntax",
-        "data_classes.architecture.audit_services.AuditServices.syntax"
+        "data_classes.architecture.audit_services.AuditServices.syntax",
+        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.syntax",
+        "data_classes.engineering.v2_compliance_finding_services.V2ComplianceFindingServices.syntax",
+        "data_classes.engineering.v2_normalization_repair_services.V2NormalizationRepairServices.syntax"
       ],
       "additional_consumers": [
         {
           "module": "validators.architecture_audit",
+          "receiver": "self.services.syntax"
+        },
+        {
+          "module": "controllers.v2_test_refactor",
+          "receiver": "self.services.syntax"
+        },
+        {
+          "module": "controllers.v2_compliance_findings",
+          "receiver": "self.services.syntax"
+        },
+        {
+          "module": "controllers.v2_normalization_repair",
           "receiver": "self.services.syntax"
         }
       ]
@@ -395,7 +531,11 @@
         "data_classes.architecture.audit_services.AuditServices.registry",
         "services.registry_update.RegistryUpdate.__init__.registry",
         "validators.contract_inspection.ContractInspection.__init__.registry",
-        "services.review_facts.ReviewFacts.__init__.registry"
+        "services.review_facts.ReviewFacts.__init__.registry",
+        "services.v2_design_compiler.V2DesignCompiler.__init__.registry",
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.registry",
+        "services.v2_registry_adoption.V2RegistryAdoption.__init__.registry",
+        "data_classes.engineering.v2_legacy_migration_services.V2LegacyMigrationServices.registry"
       ],
       "additional_consumers": [
         {
@@ -409,6 +549,22 @@
         {
           "module": "services.review_facts",
           "receiver": "self.registry"
+        },
+        {
+          "module": "services.v2_design_compiler",
+          "receiver": "self.registry"
+        },
+        {
+          "module": "controllers.v2_leaf_artifact_stages",
+          "receiver": "self.services.registry"
+        },
+        {
+          "module": "services.v2_registry_adoption",
+          "receiver": "self.registry"
+        },
+        {
+          "module": "services.v2_legacy_migration",
+          "receiver": "self.services.registry"
         }
       ]
     },
@@ -460,7 +616,11 @@
       "annotation_sites": [
         "data_classes.engineering.normalization_services.NormalizationServices.compliance",
         "data_classes.engineering.delivery_services.DeliveryServices.compliance",
-        "data_classes.engineering.intake_services.IntakeServices.compliance"
+        "data_classes.engineering.intake_services.IntakeServices.compliance",
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.compliance",
+        "data_classes.verification.v2_quality_services.V2QualityServices.compliance",
+        "data_classes.engineering.v2_compliance_finding_services.V2ComplianceFindingServices.compliance",
+        "data_classes.engineering.v2_normalization_batch_services.V2NormalizationBatchServices.compliance"
       ],
       "additional_consumers": [
         {
@@ -469,6 +629,22 @@
         },
         {
           "module": "controllers.repository_intake",
+          "receiver": "self.services.compliance"
+        },
+        {
+          "module": "controllers.v2_leaf_gate_stages",
+          "receiver": "self.services.compliance"
+        },
+        {
+          "module": "controllers.v2_quality",
+          "receiver": "self.services.compliance"
+        },
+        {
+          "module": "controllers.v2_compliance_findings",
+          "receiver": "self.services.compliance"
+        },
+        {
+          "module": "controllers.v2_normalization_batch",
           "receiver": "self.services.compliance"
         }
       ]
@@ -502,7 +678,10 @@
       "annotation_sites": [
         "data_classes.engineering.delivery_services.DeliveryServices.quality",
         "data_classes.engineering.normalization_services.NormalizationServices.quality",
-        "data_classes.engineering.intake_services.IntakeServices.quality"
+        "data_classes.engineering.intake_services.IntakeServices.quality",
+        "data_classes.verification.v2_quality_services.V2QualityServices.quality",
+        "data_classes.verification.v2_static_check_services.V2StaticCheckServices.quality",
+        "data_classes.engineering.v2_import_normalization_services.V2ImportNormalizationServices.quality"
       ],
       "additional_consumers": [
         {
@@ -516,6 +695,18 @@
         {
           "module": "factories.composition",
           "receiver": "plan"
+        },
+        {
+          "module": "controllers.v2_quality",
+          "receiver": "self.services.quality"
+        },
+        {
+          "module": "controllers.v2_static_checks",
+          "receiver": "self.services.quality"
+        },
+        {
+          "module": "controllers.v2_import_normalizer",
+          "receiver": "self.services.quality"
         }
       ]
     },
@@ -566,12 +757,17 @@
       "receiver": "self.services.extension",
       "annotation_sites": [
         "data_classes.engineering.pi_services.PiServices.extension",
-        "entrypoints.cli.Cli.__init__.extension"
+        "entrypoints.cli.Cli.__init__.extension",
+        "data_classes.engineering.v2_pi_services.V2PiServices.extension"
       ],
       "additional_consumers": [
         {
           "module": "entrypoints.cli",
           "receiver": "self.extension"
+        },
+        {
+          "module": "adapters.v2_pi_transport",
+          "receiver": "self.services.extension"
         }
       ]
     },
@@ -623,7 +819,10 @@
       "annotation_sites": [
         "data_classes.engineering.delivery_services.DeliveryServices.checkpoints",
         "data_classes.engineering.recovery_services.RecoveryServices.checkpoints",
-        "data_classes.engineering.normalization_services.NormalizationServices.checkpoints"
+        "data_classes.engineering.normalization_services.NormalizationServices.checkpoints",
+        "data_classes.engineering.v2_leaf_run_services.V2LeafRunServices.checkpoints",
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.checkpoints",
+        "data_classes.engineering.v2_normalization_execution_services.V2NormalizationExecutionServices.checkpoints"
       ],
       "additional_consumers": [
         {
@@ -632,6 +831,18 @@
         },
         {
           "module": "controllers.normalization",
+          "receiver": "self.services.checkpoints"
+        },
+        {
+          "module": "controllers.v2_leaf_runner",
+          "receiver": "self.services.checkpoints"
+        },
+        {
+          "module": "controllers.v2_campaign",
+          "receiver": "self.services.checkpoints"
+        },
+        {
+          "module": "controllers.v2_normalization_execution",
           "receiver": "self.services.checkpoints"
         }
       ]
@@ -653,6 +864,755 @@
       "receiver": "self.services.traceability",
       "annotation_sites": [
         "data_classes.engineering.team_services.TeamServices.traceability"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_leaf_recovery.V2LeafRecovery",
+      "port": "interfaces.engineering.v2_leaf_recovery_port.V2LeafRecoveryPort",
+      "consumer_module": "services.v2_leaf_transition",
+      "receiver": "self.recovery",
+      "annotation_sites": [
+        "services.v2_leaf_transition.V2LeafTransition.__init__.recovery"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_leaf_transition.V2LeafTransition",
+      "port": "interfaces.engineering.v2_leaf_transition_port.V2LeafTransitionPort",
+      "consumer_module": "controllers.v2_leaf_replay",
+      "receiver": "self.transition",
+      "annotation_sites": [
+        "controllers.v2_leaf_replay.V2LeafReplay.__init__.transition",
+        "data_classes.engineering.v2_leaf_run_services.V2LeafRunServices.transition"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_leaf_runner",
+          "receiver": "self.services.transition"
+        }
+      ]
+    },
+    {
+      "implementation": "controllers.v2_leaf_replay.V2LeafReplay",
+      "port": "interfaces.engineering.v2_leaf_replay_port.V2LeafReplayPort",
+      "consumer_module": "factories.composition",
+      "receiver": "replay",
+      "annotation_sites": [
+        "factories.composition.Composition.replay_v2_leaf.replay"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_symbol_catalog.V2SymbolCatalog",
+      "port": "interfaces.engineering.v2_symbol_catalog_port.V2SymbolCatalogPort",
+      "consumer_module": "services.v2_test_compiler",
+      "receiver": "self.catalog",
+      "annotation_sites": [
+        "services.v2_test_compiler.V2TestCompiler.__init__.catalog",
+        "factories.composition.Composition.v2_symbols.catalog",
+        "data_classes.engineering.v2_package_test_services.V2PackageTestServices.symbols"
+      ],
+      "additional_consumers": [
+        {
+          "module": "factories.composition",
+          "receiver": "catalog"
+        },
+        {
+          "module": "controllers.v2_package_tests",
+          "receiver": "self.services.symbols"
+        }
+      ]
+    },
+    {
+      "implementation": "services.v2_test_body.V2TestBody",
+      "port": "interfaces.engineering.v2_test_body_port.V2TestBodyPort",
+      "consumer_module": "services.v2_test_compiler",
+      "receiver": "self.body",
+      "annotation_sites": [
+        "services.v2_test_compiler.V2TestCompiler.__init__.body",
+        "services.v2_test_repair_compiler.V2TestRepairCompiler.__init__.body"
+      ],
+      "additional_consumers": [
+        {
+          "module": "services.v2_test_repair_compiler",
+          "receiver": "self.body"
+        }
+      ]
+    },
+    {
+      "implementation": "services.v2_test_compiler.V2TestCompiler",
+      "port": "interfaces.engineering.v2_test_compiler_port.V2TestCompilerPort",
+      "consumer_module": "factories.composition",
+      "receiver": "compiler",
+      "annotation_sites": [
+        "factories.composition.Composition.compile_v2_tests.compiler",
+        "data_classes.engineering.v2_package_test_services.V2PackageTestServices.compiler"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_package_tests",
+          "receiver": "self.services.compiler"
+        }
+      ]
+    },
+    {
+      "implementation": "services.v2_protocol_shape_reader.V2ProtocolShapeReader",
+      "port": "interfaces.engineering.v2_protocol_shape_port.V2ProtocolShapePort",
+      "consumer_module": "services.v2_design_compiler",
+      "receiver": "self.services.shapes",
+      "annotation_sites": [
+        "data_classes.architecture.v2_design_services.V2DesignServices.shapes",
+        "services.v2_registry_adoption.V2RegistryAdoption.__init__.shapes",
+        "data_classes.engineering.v2_legacy_migration_services.V2LegacyMigrationServices.shapes"
+      ],
+      "additional_consumers": [
+        {
+          "module": "services.v2_registry_adoption",
+          "receiver": "self.shapes"
+        },
+        {
+          "module": "services.v2_legacy_migration",
+          "receiver": "self.services.shapes"
+        }
+      ]
+    },
+    {
+      "implementation": "services.v2_design_compiler.V2DesignCompiler",
+      "port": "interfaces.engineering.v2_design_compiler_port.V2DesignCompilerPort",
+      "consumer_module": "factories.composition",
+      "receiver": "compiler",
+      "annotation_sites": [
+        "factories.composition.Composition.compile_v2_design.compiler",
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.design",
+        "data_classes.engineering.v2_normalization_repair_services.V2NormalizationRepairServices.design"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_leaf_artifact_stages",
+          "receiver": "self.services.design"
+        },
+        {
+          "module": "controllers.v2_normalization_repair",
+          "receiver": "self.services.design"
+        }
+      ]
+    },
+    {
+      "implementation": "services.v2_implementation_compiler.V2ImplementationCompiler",
+      "port": "interfaces.engineering.v2_implementation_compiler_port.V2ImplementationCompilerPort",
+      "consumer_module": "factories.composition",
+      "receiver": "compiler",
+      "annotation_sites": [
+        "factories.composition.Composition.compile_v2_implementation.compiler",
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.implementation",
+        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.compiler",
+        "data_classes.engineering.v2_normalization_repair_services.V2NormalizationRepairServices.implementation"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_leaf_artifact_stages",
+          "receiver": "self.services.implementation"
+        },
+        {
+          "module": "controllers.v2_source_refactor",
+          "receiver": "self.services.compiler"
+        },
+        {
+          "module": "controllers.v2_normalization_repair",
+          "receiver": "self.services.implementation"
+        }
+      ]
+    },
+    {
+      "implementation": "services.v2_pytest_report.V2PytestReport",
+      "port": "interfaces.verification.v2_pytest_report_port.V2PytestReportPort",
+      "consumer_module": "controllers.v2_verification",
+      "receiver": "self.services.reports",
+      "annotation_sites": [
+        "data_classes.verification.v2_verification_services.V2VerificationServices.reports"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_verification.V2Verification",
+      "port": "interfaces.verification.v2_verification_port.V2VerificationPort",
+      "consumer_module": "factories.composition",
+      "receiver": "verification",
+      "annotation_sites": [
+        "factories.composition.Composition.verify_v2_tests.verification",
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.verification",
+        "controllers.v2_normalization_intake.V2NormalizationIntake.__init__.verification",
+        "data_classes.engineering.v2_normalization_execution_services.V2NormalizationExecutionServices.verification",
+        "data_classes.engineering.v2_normalization_batch_services.V2NormalizationBatchServices.verification"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_leaf_gate_stages",
+          "receiver": "self.services.verification"
+        },
+        {
+          "module": "controllers.v2_normalization_intake",
+          "receiver": "self.verification"
+        },
+        {
+          "module": "controllers.v2_normalization_execution",
+          "receiver": "self.services.verification"
+        },
+        {
+          "module": "controllers.v2_normalization_batch",
+          "receiver": "self.services.verification"
+        }
+      ]
+    },
+    {
+      "implementation": "services.v2_test_judgment.V2TestJudgment",
+      "port": "interfaces.verification.v2_test_judgment_port.V2TestJudgmentPort",
+      "consumer_module": "factories.composition",
+      "receiver": "judgment",
+      "annotation_sites": [
+        "factories.composition.Composition.assess_v2_tests.judgment",
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.judgment"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_leaf_gate_stages",
+          "receiver": "self.services.judgment"
+        }
+      ]
+    },
+    {
+      "implementation": "adapters.v2_wire_reader.V2WireReader",
+      "port": "interfaces.engineering.v2_wire_reader_port.V2WireReaderPort",
+      "consumer_module": "adapters.v2_reasoning_codec",
+      "receiver": "self.reader",
+      "annotation_sites": [
+        "adapters.v2_reasoning_codec.V2ReasoningCodec.__init__.reader",
+        "adapters.v2_requirement_codec.V2RequirementCodec.__init__.reader"
+      ],
+      "additional_consumers": [
+        {
+          "module": "adapters.v2_requirement_codec",
+          "receiver": "self.reader"
+        }
+      ]
+    },
+    {
+      "implementation": "adapters.v2_reasoning_codec.V2ReasoningCodec",
+      "port": "interfaces.engineering.v2_reasoning_codec_port.V2ReasoningCodecPort",
+      "consumer_module": "factories.composition",
+      "receiver": "codec",
+      "annotation_sites": [
+        "factories.composition.Composition.decode_v2_reasoning.codec",
+        "adapters.v2_reasoning_gateway.V2ReasoningGateway.__init__.codec"
+      ],
+      "additional_consumers": [
+        {
+          "module": "adapters.v2_reasoning_gateway",
+          "receiver": "self.codec"
+        }
+      ]
+    },
+    {
+      "implementation": "adapters.v2_reasoning_gateway.V2ReasoningGateway",
+      "port": "interfaces.engineering.v2_reasoning_port.V2ReasoningPort",
+      "consumer_module": "controllers.v2_leaf_artifact_stages",
+      "receiver": "self.services.reasoning",
+      "annotation_sites": [
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.reasoning",
+        "controllers.v2_specificator.V2Specificator.__init__.reasoning",
+        "data_classes.engineering.v2_package_test_services.V2PackageTestServices.reasoning",
+        "controllers.v2_package_review.V2PackageReview.__init__.reasoning",
+        "controllers.v2_campaign_acceptance.V2CampaignAcceptance.__init__.reasoning",
+        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.reasoning",
+        "controllers.v2_subdivision.V2Subdivision.__init__.reasoning",
+        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.reasoning",
+        "data_classes.engineering.v2_normalization_repair_services.V2NormalizationRepairServices.reasoning",
+        "data_classes.engineering.v2_normalization_execution_services.V2NormalizationExecutionServices.reasoning"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_specificator",
+          "receiver": "self.reasoning"
+        },
+        {
+          "module": "controllers.v2_package_tests",
+          "receiver": "self.services.reasoning"
+        },
+        {
+          "module": "controllers.v2_package_review",
+          "receiver": "self.reasoning"
+        },
+        {
+          "module": "controllers.v2_campaign_acceptance",
+          "receiver": "self.reasoning"
+        },
+        {
+          "module": "controllers.v2_source_refactor",
+          "receiver": "self.services.reasoning"
+        },
+        {
+          "module": "controllers.v2_subdivision",
+          "receiver": "self.reasoning"
+        },
+        {
+          "module": "controllers.v2_test_refactor",
+          "receiver": "self.services.reasoning"
+        },
+        {
+          "module": "controllers.v2_normalization_repair",
+          "receiver": "self.services.reasoning"
+        },
+        {
+          "module": "controllers.v2_normalization_execution",
+          "receiver": "self.services.reasoning"
+        }
+      ]
+    },
+    {
+      "implementation": "services.v2_artifact_writer.V2ArtifactWriter",
+      "port": "interfaces.engineering.v2_artifact_writer_port.V2ArtifactWriterPort",
+      "consumer_module": "controllers.v2_leaf_artifact_stages",
+      "receiver": "self.services.writer",
+      "annotation_sites": [
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.writer",
+        "data_classes.engineering.v2_package_test_services.V2PackageTestServices.writer",
+        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.writer",
+        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.writer",
+        "data_classes.engineering.v2_compliance_finding_services.V2ComplianceFindingServices.writer",
+        "data_classes.engineering.v2_import_normalization_services.V2ImportNormalizationServices.writer"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_package_tests",
+          "receiver": "self.services.writer"
+        },
+        {
+          "module": "controllers.v2_source_refactor",
+          "receiver": "self.services.writer"
+        },
+        {
+          "module": "controllers.v2_test_refactor",
+          "receiver": "self.services.writer"
+        },
+        {
+          "module": "controllers.v2_compliance_findings",
+          "receiver": "self.services.writer"
+        },
+        {
+          "module": "controllers.v2_import_normalizer",
+          "receiver": "self.services.writer"
+        }
+      ]
+    },
+    {
+      "implementation": "controllers.v2_leaf_artifact_stages.V2LeafArtifactStages",
+      "port": "interfaces.engineering.v2_leaf_artifact_stages_port.V2LeafArtifactStagesPort",
+      "consumer_module": "controllers.v2_leaf_dispatch",
+      "receiver": "self.artifacts",
+      "annotation_sites": [
+        "controllers.v2_leaf_dispatch.V2LeafDispatch.__init__.artifacts"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_leaf_gate_stages.V2LeafGateStages",
+      "port": "interfaces.engineering.v2_leaf_gate_stages_port.V2LeafGateStagesPort",
+      "consumer_module": "controllers.v2_leaf_dispatch",
+      "receiver": "self.gates",
+      "annotation_sites": [
+        "controllers.v2_leaf_dispatch.V2LeafDispatch.__init__.gates"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_leaf_dispatch.V2LeafDispatch",
+      "port": "interfaces.engineering.v2_leaf_dispatch_port.V2LeafDispatchPort",
+      "consumer_module": "controllers.v2_leaf_runner",
+      "receiver": "self.services.dispatch",
+      "annotation_sites": [
+        "data_classes.engineering.v2_leaf_run_services.V2LeafRunServices.dispatch"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_leaf_runner.V2LeafRunner",
+      "port": "interfaces.engineering.v2_leaf_runner_port.V2LeafRunnerPort",
+      "consumer_module": "factories.v2_leaf_factory",
+      "receiver": "runner",
+      "annotation_sites": [
+        "factories.v2_leaf_factory.V2LeafFactory.run.runner"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "factories.v2_leaf_factory.V2LeafFactory",
+      "port": "interfaces.engineering.v2_leaf_factory_port.V2LeafFactoryPort",
+      "consumer_module": "factories.composition",
+      "receiver": "factory",
+      "annotation_sites": [
+        "factories.composition.Composition.run_v2_leaf.factory",
+        "data_classes.engineering.v2_campaign_delivery_services.V2CampaignDeliveryServices.factory"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_campaign_delivery",
+          "receiver": "self.services.factory"
+        }
+      ]
+    },
+    {
+      "implementation": "services.v2_specification_builder.V2SpecificationBuilder",
+      "port": "interfaces.engineering.v2_specification_builder_port.V2SpecificationBuilderPort",
+      "consumer_module": "controllers.v2_specificator",
+      "receiver": "self.builder",
+      "annotation_sites": [
+        "controllers.v2_specificator.V2Specificator.__init__.builder"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_specificator.V2Specificator",
+      "port": "interfaces.engineering.v2_specificator_port.V2SpecificatorPort",
+      "consumer_module": "factories.composition",
+      "receiver": "specificator",
+      "annotation_sites": [
+        "factories.composition.Composition.specify_v2.specificator",
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.specificator"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_campaign",
+          "receiver": "self.services.specificator"
+        }
+      ]
+    },
+    {
+      "implementation": "services.v2_campaign_planner.V2CampaignPlanner",
+      "port": "interfaces.engineering.v2_campaign_planner_port.V2CampaignPlannerPort",
+      "consumer_module": "factories.composition",
+      "receiver": "planner",
+      "annotation_sites": [
+        "factories.composition.Composition.plan_v2_campaign.planner",
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.planner"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_campaign",
+          "receiver": "self.services.planner"
+        }
+      ]
+    },
+    {
+      "implementation": "controllers.v2_package_tests.V2PackageTests",
+      "port": "interfaces.engineering.v2_package_tests_port.V2PackageTestsPort",
+      "consumer_module": "controllers.v2_leaf_artifact_stages",
+      "receiver": "self.services.package_tests",
+      "annotation_sites": [
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.package_tests"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_package_review.V2PackageReview",
+      "port": "interfaces.engineering.v2_package_review_port.V2PackageReviewPort",
+      "consumer_module": "controllers.v2_leaf_gate_stages",
+      "receiver": "self.services.package_review",
+      "annotation_sites": [
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.package_review"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_campaign_delivery.V2CampaignDelivery",
+      "port": "interfaces.engineering.v2_campaign_delivery_port.V2CampaignDeliveryPort",
+      "consumer_module": "controllers.v2_campaign",
+      "receiver": "self.services.delivery",
+      "annotation_sites": [
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.delivery"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_campaign_acceptance.V2CampaignAcceptance",
+      "port": "interfaces.engineering.v2_campaign_acceptance_port.V2CampaignAcceptancePort",
+      "consumer_module": "controllers.v2_campaign",
+      "receiver": "self.services.acceptance",
+      "annotation_sites": [
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.acceptance"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_quality.V2Quality",
+      "port": "interfaces.verification.v2_quality_port.V2QualityPort",
+      "consumer_module": "controllers.v2_campaign",
+      "receiver": "self.services.quality",
+      "annotation_sites": [
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.quality",
+        "data_classes.engineering.v2_normalization_execution_services.V2NormalizationExecutionServices.quality"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_normalization_execution",
+          "receiver": "self.services.quality"
+        }
+      ]
+    },
+    {
+      "implementation": "controllers.v2_campaign.V2Campaign",
+      "port": "interfaces.engineering.v2_campaign_port.V2CampaignPort",
+      "consumer_module": "factories.v2_campaign_factory",
+      "receiver": "campaign",
+      "annotation_sites": [
+        "factories.v2_campaign_factory.V2CampaignFactory.run.campaign"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "factories.v2_campaign_factory.V2CampaignFactory",
+      "port": "interfaces.engineering.v2_campaign_factory_port.V2CampaignFactoryPort",
+      "consumer_module": "factories.composition",
+      "receiver": "factory",
+      "annotation_sites": [
+        "factories.composition.Composition.run_v2_campaign.factory"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_source_refactor.V2SourceRefactor",
+      "port": "interfaces.engineering.v2_source_refactor_port.V2SourceRefactorPort",
+      "consumer_module": "controllers.v2_leaf_gate_stages",
+      "receiver": "self.services.refactor",
+      "annotation_sites": [
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.refactor"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_subdivision.V2Subdivision",
+      "port": "interfaces.engineering.v2_subdivision_port.V2SubdivisionPort",
+      "consumer_module": "controllers.v2_campaign_delivery",
+      "receiver": "self.services.subdivision",
+      "annotation_sites": [
+        "data_classes.engineering.v2_campaign_delivery_services.V2CampaignDeliveryServices.subdivision"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_test_repair_compiler.V2TestRepairCompiler",
+      "port": "interfaces.engineering.v2_test_repair_compiler_port.V2TestRepairCompilerPort",
+      "consumer_module": "controllers.v2_test_refactor",
+      "receiver": "self.services.compiler",
+      "annotation_sites": [
+        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.compiler"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_test_refactor.V2TestRefactor",
+      "port": "interfaces.engineering.v2_test_refactor_port.V2TestRefactorPort",
+      "consumer_module": "controllers.v2_leaf_gate_stages",
+      "receiver": "self.services.test_refactor",
+      "annotation_sites": [
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.test_refactor"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_diagnostic_reader.V2DiagnosticReader",
+      "port": "interfaces.verification.v2_diagnostic_reader_port.V2DiagnosticReaderPort",
+      "consumer_module": "controllers.v2_static_checks",
+      "receiver": "self.services.reader",
+      "annotation_sites": [
+        "data_classes.verification.v2_static_check_services.V2StaticCheckServices.reader"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_static_checks.V2StaticChecks",
+      "port": "interfaces.verification.v2_static_checks_port.V2StaticChecksPort",
+      "consumer_module": "controllers.v2_compliance_findings",
+      "receiver": "self.services.static",
+      "annotation_sites": [
+        "data_classes.engineering.v2_compliance_finding_services.V2ComplianceFindingServices.static"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_compliance_findings.V2ComplianceFindings",
+      "port": "interfaces.engineering.v2_compliance_findings_port.V2ComplianceFindingsPort",
+      "consumer_module": "controllers.v2_leaf_gate_stages",
+      "receiver": "self.services.findings",
+      "annotation_sites": [
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.findings",
+        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.findings",
+        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.findings"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_source_refactor",
+          "receiver": "self.services.findings"
+        },
+        {
+          "module": "controllers.v2_test_refactor",
+          "receiver": "self.services.findings"
+        }
+      ]
+    },
+    {
+      "implementation": "controllers.v2_import_normalizer.V2ImportNormalizer",
+      "port": "interfaces.engineering.v2_import_normalizer_port.V2ImportNormalizerPort",
+      "consumer_module": "controllers.v2_package_tests",
+      "receiver": "self.services.normalizer",
+      "annotation_sites": [
+        "data_classes.engineering.v2_package_test_services.V2PackageTestServices.normalizer"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_composition_renderer.V2CompositionRenderer",
+      "port": "interfaces.engineering.v2_composition_renderer_port.V2CompositionRendererPort",
+      "consumer_module": "services.v2_design_compiler",
+      "receiver": "self.services.composition",
+      "annotation_sites": [
+        "data_classes.architecture.v2_design_services.V2DesignServices.composition"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_existing_source_design.V2ExistingSourceDesign",
+      "port": "interfaces.engineering.v2_existing_source_design_port.V2ExistingSourceDesignPort",
+      "consumer_module": "services.v2_design_compiler",
+      "receiver": "self.services.existing",
+      "annotation_sites": [
+        "data_classes.architecture.v2_design_services.V2DesignServices.existing"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_normalization_intake.V2NormalizationIntake",
+      "port": "interfaces.engineering.v2_normalization_intake_port.V2NormalizationIntakePort",
+      "consumer_module": "controllers.v2_campaign",
+      "receiver": "self.services.normalization",
+      "annotation_sites": [
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.normalization"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_normalization_repair.V2NormalizationRepair",
+      "port": "interfaces.engineering.v2_normalization_repair_port.V2NormalizationRepairPort",
+      "consumer_module": "controllers.v2_normalization_batch",
+      "receiver": "self.services.repair",
+      "annotation_sites": [
+        "data_classes.engineering.v2_normalization_batch_services.V2NormalizationBatchServices.repair"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_normalization_execution.V2NormalizationExecution",
+      "port": "interfaces.engineering.v2_normalization_execution_port.V2NormalizationExecutionPort",
+      "consumer_module": "controllers.v2_campaign",
+      "receiver": "self.services.normalization_execution",
+      "annotation_sites": [
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.normalization_execution"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_normalization_batch.V2NormalizationBatch",
+      "port": "interfaces.engineering.v2_normalization_batch_port.V2NormalizationBatchPort",
+      "consumer_module": "controllers.v2_normalization_execution",
+      "receiver": "self.services.batch",
+      "annotation_sites": [
+        "data_classes.engineering.v2_normalization_execution_services.V2NormalizationExecutionServices.batch"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_registry_adoption.V2RegistryAdoption",
+      "port": "interfaces.engineering.v2_registry_adoption_port.V2RegistryAdoptionPort",
+      "consumer_module": "controllers.v2_normalization_batch",
+      "receiver": "self.services.adoption",
+      "annotation_sites": [
+        "data_classes.engineering.v2_normalization_batch_services.V2NormalizationBatchServices.adoption"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_legacy_consumer.V2LegacyConsumer",
+      "port": "interfaces.engineering.v2_legacy_consumer_port.V2LegacyConsumerPort",
+      "consumer_module": "services.v2_legacy_migration",
+      "receiver": "self.services.consumer",
+      "annotation_sites": [
+        "data_classes.engineering.v2_legacy_migration_services.V2LegacyMigrationServices.consumer"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_legacy_migration.V2LegacyMigration",
+      "port": "interfaces.engineering.v2_legacy_migration_port.V2LegacyMigrationPort",
+      "consumer_module": "controllers.v2_normalization_batch",
+      "receiver": "self.services.migration",
+      "annotation_sites": [
+        "data_classes.engineering.v2_normalization_batch_services.V2NormalizationBatchServices.migration"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_pi_prompt.V2PiPrompt",
+      "port": "interfaces.engineering.v2_pi_prompt_port.V2PiPromptPort",
+      "consumer_module": "adapters.v2_pi_transport",
+      "receiver": "self.services.prompts",
+      "annotation_sites": [
+        "data_classes.engineering.v2_pi_services.V2PiServices.prompts"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "adapters.v2_pi_transport.V2PiTransport",
+      "port": "interfaces.engineering.v2_pi_transport_port.V2PiTransportPort",
+      "consumer_module": "adapters.v2_reasoning_gateway",
+      "receiver": "transport",
+      "annotation_sites": [
+        "adapters.v2_reasoning_gateway.V2ReasoningGateway._invoke.transport"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.verification_view.VerificationView",
+      "port": "interfaces.verification.verification_view_port.VerificationViewPort",
+      "consumer_module": "controllers.v2_quality",
+      "receiver": "self.services.views",
+      "annotation_sites": [
+        "data_classes.verification.v2_quality_services.V2QualityServices.views",
+        "data_classes.verification.v2_verification_services.V2VerificationServices.views",
+        "data_classes.verification.v2_static_check_services.V2StaticCheckServices.views",
+        "data_classes.engineering.v2_import_normalization_services.V2ImportNormalizationServices.views"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_verification",
+          "receiver": "self.services.views"
+        },
+        {
+          "module": "controllers.v2_static_checks",
+          "receiver": "self.services.views"
+        },
+        {
+          "module": "controllers.v2_import_normalizer",
+          "receiver": "self.services.views"
+        }
+      ]
+    },
+    {
+      "implementation": "adapters.v2_requirement_codec.V2RequirementCodec",
+      "port": "interfaces.engineering.v2_requirement_codec_port.V2RequirementCodecPort",
+      "consumer_module": "adapters.v2_reasoning_codec",
+      "receiver": "self.requirements",
+      "annotation_sites": [
+        "adapters.v2_reasoning_codec.V2ReasoningCodec.__init__.requirements"
       ],
       "additional_consumers": []
     }
@@ -1107,6 +2067,547 @@
     {
       "name": "data_classes.reports.implementation_result.ImplementationResult",
       "reason": "Immutable delivery evidence record.",
+      "methods": []
+    },
+    {
+      "name": "enums.v2_leaf_phase.V2LeafPhase",
+      "reason": "Immutable V2 controller evidence, lifecycle state, policy or classification.",
+      "methods": []
+    },
+    {
+      "name": "enums.v2_gate_outcome.V2GateOutcome",
+      "reason": "Immutable V2 controller evidence, lifecycle state, policy or classification.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_gate_event.V2GateEvent",
+      "reason": "Immutable V2 controller evidence, lifecycle state, policy or classification.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_state.V2LeafState",
+      "reason": "Immutable V2 controller evidence, lifecycle state, policy or classification.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_replay_request.V2LeafReplayRequest",
+      "reason": "Immutable V2 controller evidence, lifecycle state, policy or classification.",
+      "methods": []
+    },
+    {
+      "name": "configuration.v2_recovery_policy.V2RecoveryPolicy",
+      "reason": "Immutable V2 controller evidence, lifecycle state, policy or classification.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_symbol_declaration.V2SymbolDeclaration",
+      "reason": "Immutable V2 symbol, test scenario or rendering boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_symbol.V2Symbol",
+      "reason": "Immutable V2 symbol, test scenario or rendering boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_symbol_request.V2SymbolRequest",
+      "reason": "Immutable V2 symbol, test scenario or rendering boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_call_scenario.V2CallScenario",
+      "reason": "Immutable V2 symbol, test scenario or rendering boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_logic_scenario.V2LogicScenario",
+      "reason": "Immutable V2 symbol, test scenario or rendering boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_test_render_request.V2TestRenderRequest",
+      "reason": "Immutable V2 symbol, test scenario or rendering boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_rendered_tests.V2RenderedTests",
+      "reason": "Immutable V2 symbol, test scenario or rendering boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_test_body_request.V2TestBodyRequest",
+      "reason": "Immutable V2 symbol, test scenario or rendering boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_binding_choice.V2BindingChoice",
+      "reason": "Immutable V2 design choice, evidence or artifact record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_design_request.V2DesignRequest",
+      "reason": "Immutable V2 design choice, evidence or artifact record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_design_artifacts.V2DesignArtifacts",
+      "reason": "Immutable V2 design choice, evidence or artifact record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_protocol_shape.V2ProtocolShape",
+      "reason": "Immutable V2 design choice, evidence or artifact record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_method_logic.V2MethodLogic",
+      "reason": "Immutable V2 method logic and implementation commission records.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_implementation_request.V2ImplementationRequest",
+      "reason": "Immutable V2 method logic and implementation commission records.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_test_case_evidence.V2TestCaseEvidence",
+      "reason": "Immutable V2 structured test evidence and verification boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_test_run.V2TestRun",
+      "reason": "Immutable V2 structured test evidence and verification boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_test_expectation.V2TestExpectation",
+      "reason": "Immutable V2 structured test evidence and verification boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_test_verdict.V2TestVerdict",
+      "reason": "Immutable V2 structured test evidence and verification boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_verification_request.V2VerificationRequest",
+      "reason": "Immutable V2 structured test evidence and verification boundary record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_verification_services.V2VerificationServices",
+      "reason": "Immutable V2 structured test evidence and verification boundary record.",
+      "methods": []
+    },
+    {
+      "name": "enums.v2_reasoning_kind.V2ReasoningKind",
+      "reason": "Immutable V2 reasoning wire or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_wire_reply.V2WireReply",
+      "reason": "Immutable V2 reasoning wire or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_wire_object.V2WireObject",
+      "reason": "Immutable V2 reasoning wire or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_test_decision.V2TestDecision",
+      "reason": "Immutable V2 reasoning wire or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_implementation_decision.V2ImplementationDecision",
+      "reason": "Immutable V2 reasoning wire or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_oracle_decision.V2OracleDecision",
+      "reason": "Immutable V2 reasoning wire or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_commission.V2Commission",
+      "reason": "Immutable V2 leaf authority, commission or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_reasoning_settings.V2ReasoningSettings",
+      "reason": "Immutable V2 leaf authority, commission or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_final_decision.V2FinalDecision",
+      "reason": "Immutable V2 leaf authority, commission or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "enums.v2_artifact_kind.V2ArtifactKind",
+      "reason": "Immutable V2 leaf authority, commission or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_request.V2LeafRequest",
+      "reason": "Immutable V2 leaf authority, commission or semantic decision record.",
+      "methods": [
+        "source_paths",
+        "implementation_path"
+      ]
+    },
+    {
+      "name": "data_classes.engineering.v2_artifact_request.V2ArtifactRequest",
+      "reason": "Immutable V2 leaf authority, commission or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_context.V2LeafContext",
+      "reason": "Immutable V2 leaf authority, commission or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_step.V2LeafStep",
+      "reason": "Immutable V2 leaf authority, commission or semantic decision record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices",
+      "reason": "Immutable V2 leaf stage dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices",
+      "reason": "Immutable V2 leaf stage dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_result.V2LeafResult",
+      "reason": "Immutable V2 leaf result or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_run_services.V2LeafRunServices",
+      "reason": "Immutable V2 leaf result or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_inputs.V2LeafInputs",
+      "reason": "Immutable V2 leaf result or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_leaf_factory_settings.V2LeafFactorySettings",
+      "reason": "Immutable V2 leaf result or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_requirement_span.V2RequirementSpan",
+      "reason": "Immutable V2 requirement and specification record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_behaviour_intent.V2BehaviourIntent",
+      "reason": "Immutable V2 requirement and specification record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_specification_decision.V2SpecificationDecision",
+      "reason": "Immutable V2 requirement and specification record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_grounded_behaviour.V2GroundedBehaviour",
+      "reason": "Immutable V2 requirement and specification record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_specification.V2Specification",
+      "reason": "Immutable V2 requirement and specification record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_specification_review.V2SpecificationReview",
+      "reason": "Immutable V2 requirement and specification record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_specification_request.V2SpecificationRequest",
+      "reason": "Immutable V2 requirement and specification record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_work_target.V2WorkTarget",
+      "reason": "Immutable V2 campaign planning and operator authority record.",
+      "methods": [
+        "source_paths"
+      ]
+    },
+    {
+      "name": "data_classes.engineering.v2_work_assignment.V2WorkAssignment",
+      "reason": "Immutable V2 campaign planning and operator authority record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_work_package.V2WorkPackage",
+      "reason": "Immutable V2 campaign planning and operator authority record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_campaign_plan.V2CampaignPlan",
+      "reason": "Immutable V2 campaign planning and operator authority record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_campaign_plan_request.V2CampaignPlanRequest",
+      "reason": "Immutable V2 campaign planning and operator authority record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_behaviour_tests.V2BehaviourTests",
+      "reason": "Immutable V2 behaviour evidence or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_package_test_services.V2PackageTestServices",
+      "reason": "Immutable V2 behaviour evidence or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_campaign_request.V2CampaignRequest",
+      "reason": "Immutable V2 campaign transaction, result or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_campaign_result.V2CampaignResult",
+      "reason": "Immutable V2 campaign transaction, result or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_campaign_review.V2CampaignReview",
+      "reason": "Immutable V2 campaign transaction, result or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_campaign_context.V2CampaignContext",
+      "reason": "Immutable V2 campaign transaction, result or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_campaign_services.V2CampaignServices",
+      "reason": "Immutable V2 campaign transaction, result or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_campaign_delivery_services.V2CampaignDeliveryServices",
+      "reason": "Immutable V2 campaign transaction, result or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_quality_services.V2QualityServices",
+      "reason": "Immutable V2 campaign transaction, result or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices",
+      "reason": "Immutable V2 source refactor dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_subdivision_seed.V2SubdivisionSeed",
+      "reason": "Immutable V2 subdivision evidence and semantic intent.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_subdivision_decision.V2SubdivisionDecision",
+      "reason": "Immutable V2 subdivision evidence and semantic intent.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_subdivision_request.V2SubdivisionRequest",
+      "reason": "Immutable V2 subdivision commission authority.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_test_repair_request.V2TestRepairRequest",
+      "reason": "Immutable V2 test repair commission or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices",
+      "reason": "Immutable V2 test repair commission or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_diagnostic_request.V2DiagnosticRequest",
+      "reason": "Immutable V2 static diagnostic authority or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_static_check_services.V2StaticCheckServices",
+      "reason": "Immutable V2 static diagnostic authority or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_compliance_finding_services.V2ComplianceFindingServices",
+      "reason": "Immutable V2 static diagnostic authority or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_import_normalization_request.V2ImportNormalizationRequest",
+      "reason": "Immutable V2 import normalization request or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_import_normalization_services.V2ImportNormalizationServices",
+      "reason": "Immutable V2 import normalization request or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_composition_intent.V2CompositionIntent",
+      "reason": "Immutable V2 composition authority, semantic intent or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_composition_plan.V2CompositionPlan",
+      "reason": "Immutable V2 composition authority, semantic intent or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_design_services.V2DesignServices",
+      "reason": "Immutable V2 composition authority, semantic intent or dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_composition_authority.V2CompositionAuthority",
+      "reason": "Immutable V2 composition authority or typed semantic decision.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_composition_decision.V2CompositionDecision",
+      "reason": "Immutable V2 composition authority or typed semantic decision.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_existing_source_authority.V2ExistingSourceAuthority",
+      "reason": "Immutable existing source authority or pinned source evidence.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_existing_source_files.V2ExistingSourceFiles",
+      "reason": "Immutable existing source authority or pinned source evidence.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_quality_assessment.V2QualityAssessment",
+      "reason": "Immutable V2 baseline quality and normalization intake evidence.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_normalization_need.V2NormalizationNeed",
+      "reason": "Immutable V2 baseline quality and normalization intake evidence.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_normalization_target.V2NormalizationTarget",
+      "reason": "Immutable normalization approval, authority or dependency record.",
+      "methods": [
+        "write_path",
+        "write_paths",
+        "findings"
+      ]
+    },
+    {
+      "name": "data_classes.engineering.v2_normalization_approval.V2NormalizationApproval",
+      "reason": "Immutable normalization approval, authority or dependency record.",
+      "methods": [
+        "targets"
+      ]
+    },
+    {
+      "name": "data_classes.engineering.v2_normalization_repair_services.V2NormalizationRepairServices",
+      "reason": "Immutable normalization approval, authority or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_normalization_execution_services.V2NormalizationExecutionServices",
+      "reason": "Immutable normalization approval, authority or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_normalization_batch_services.V2NormalizationBatchServices",
+      "reason": "Immutable normalization batch dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_legacy_dependency_plan.V2LegacyDependencyPlan",
+      "reason": "Immutable legacy migration authority, artifact or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_legacy_consumer_request.V2LegacyConsumerRequest",
+      "reason": "Immutable legacy migration authority, artifact or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.architecture.v2_legacy_consumer_artifact.V2LegacyConsumerArtifact",
+      "reason": "Immutable legacy migration authority, artifact or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_legacy_migration_services.V2LegacyMigrationServices",
+      "reason": "Immutable legacy migration authority, artifact or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "configuration.v2_pi_settings.V2PiSettings",
+      "reason": "Immutable V2 PI configuration or typed dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_pi_services.V2PiServices",
+      "reason": "Immutable V2 PI configuration or typed dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_verification_view_request.V2VerificationViewRequest",
+      "reason": "Immutable verification view authority and pinned manifest record.",
+      "methods": []
+    },
+    {
+      "name": "enums.v2_obligation_kind.V2ObligationKind",
+      "reason": "Immutable requirement ownership, exact grounding or review evidence record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_requirement_quote.V2RequirementQuote",
+      "reason": "Immutable requirement ownership, exact grounding or review evidence record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_functional_intent.V2FunctionalIntent",
+      "reason": "Immutable requirement ownership, exact grounding or review evidence record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_obligation_intent.V2ObligationIntent",
+      "reason": "Immutable requirement ownership, exact grounding or review evidence record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_grounded_obligation.V2GroundedObligation",
+      "reason": "Immutable requirement ownership, exact grounding or review evidence record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_obligation_review.V2ObligationReview",
+      "reason": "Immutable requirement ownership, exact grounding or review evidence record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_test_rejection.V2TestRejection",
+      "reason": "Immutable model test submission rejection record; not a gate verdict.",
       "methods": []
     }
   ]
