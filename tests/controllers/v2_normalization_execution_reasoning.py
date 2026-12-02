@@ -19,14 +19,22 @@ class V2NormalizationExecutionReasoning:
         if commission.kind == V2ReasoningKind.NORMALIZATION_REPAIR:
             assert commission.behaviour is None
             assert "ENG-006" in facts["selected_finding"]
-            assert json.loads(facts["approved_methods"]) == ["format"]
+            methods = json.loads(facts["approved_methods"])
+            assert methods in (["format"], ["render"])
             assert "elif" in facts["approved_source"]
-            body = "return value.upper()"
+            body = "return value.upper()" if methods == ["format"] else "return self._formatter.format(value)"
+            if methods == ["render"] and self.mode == "second_regression":
+                body = "return self._formatter.format('wrong')"
+            if methods == ["render"] and self.mode == "second_no_progress":
+                body = ("if value == 'x':\n    return self._formatter.format('x')\n"
+                        "elif value == 'y':\n    return self._formatter.format('y')\n"
+                        "elif value == 'z':\n    return self._formatter.format('z')\n"
+                        "else:\n    return self._formatter.format(value)")
             if self.mode == "regression":
                 body = "return value.lower()"
             if self.mode == "noncompliant":
                 body = "unused = 1\n" + body
-            method = "other" if self.mode == "foreign_method" else "format"
+            method = "other" if self.mode == "foreign_method" else methods[0]
             return json.dumps({"methods": [{"method": method, "body": body}]})
         if commission.kind == V2ReasoningKind.NORMALIZATION_REVIEW:
             assert commission.behaviour is None

@@ -646,3 +646,27 @@ new registry entries, arbitrary imports, test migration, multiple findings or au
 approval. Approval is trusted operator input, not a cryptographic signature or identity system.
 The tests and independent semantic review do not prove equivalence for all inputs. Further
 normalization strategies and live PI qualification remain outstanding.
+
+## Twenty-first implementation slice: multi-finding normalization transaction
+
+One explicit approval may now carry an ordered batch of distinct registered method targets.
+The approved finding multiset must exactly cover fresh intake findings; duplicate method
+authority, missing findings and oversized batches fail closed. The canonical candidate
+remains untouched while repairs are compiled and applied in a disposable staged copy.
+After each method repair the complete structural audit must lose exactly the assigned
+finding with no additions, all original tests must retain identical passing outcomes,
+and the manifest must preserve every other file. Each successful step journals its
+before/after fingerprints, actual remaining findings and structured pytest evidence.
+The final candidate still requires full integrated quality and independent whole-batch
+semantic review with original and revised source for every changed path, before a
+normalized checkpoint is installed. A later repair failure, normalization veto or feature
+veto restores the original candidate, not an earlier partial repair.
+
+Six added actual-tool campaign scenarios cover two-class normalization, global rollback,
+missing and duplicate targets, second-repair regression and second-repair no progress.
+The original single-finding cases remain unchanged in authority and expected outcomes.
+This broadens one approval to multiple ENG-006 findings in distinct registered public
+methods; it does not support arbitrary class extraction, signature/import changes,
+unregistered legacy migration, repeated repairs in the same method or nonstructural
+quality findings. Static quality is mandatory at the end of the batch; intermediate
+step closure is structural plus original tests, not full Ruff/mypy per step.
