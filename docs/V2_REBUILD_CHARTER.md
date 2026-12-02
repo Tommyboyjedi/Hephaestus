@@ -670,3 +670,26 @@ methods; it does not support arbitrary class extraction, signature/import change
 unregistered legacy migration, repeated repairs in the same method or nonstructural
 quality findings. Static quality is mandatory at the end of the batch; intermediate
 step closure is structural plus original tests, not full Ruff/mypy per step.
+
+## Twenty-second implementation slice: deterministic legacy registry adoption
+
+An explicitly approved normalization target may now identify an unregistered existing
+ordinary class, its source path, approved public method names and an existing registered
+implementation whose Protocol/consumer binding is to be reused. The compiler resolves
+exact source and Protocol identities in the pinned package, validates matching method
+signatures and rejects registered/conflicting identities, unsupported contracts and
+explicitly protected registry authority. It constructs one additional registry binding
+from the existing verified binding; no model commission or source rewrite is needed.
+Only architecture.json may change for this step, with all source and original tests
+preserved. The actual complete audit must remove exactly the selected unregistered-class
+finding, original tests must pass, full mandatory quality and independent whole-batch
+review remain mandatory. Review includes both the unchanged class and old/new registry.
+The same transactional rollback covers later failure or veto. Seven actual campaign
+cases cover success, global veto, incompatible signature, wrong approved method,
+unknown binding, explicitly protected registry and independent normalization veto.
+
+This supports registration of an already structurally compatible ordinary class against
+an existing supported Protocol and typed consumer; it is not arbitrary legacy migration,
+missing-Protocol construction, concrete dependency rewrites, class extraction or proof of
+semantic substitutability. Approval is explicit operator input. The deterministic binding
+compiler does not infer a new interface or consumer. No live model or deployment changes.
