@@ -11,8 +11,10 @@ from hephaestus.data_classes.engineering.v2_import_normalization_services import
 )
 from hephaestus.data_classes.engineering.v2_rendered_tests import V2RenderedTests
 from hephaestus.data_classes.repository.manifest import Manifest
+from hephaestus.data_classes.verification.v2_verification_view_request import (
+    V2VerificationViewRequest,
+)
 from hephaestus.enums.v2_artifact_kind import V2ArtifactKind
-from hephaestus.data_classes.verification.v2_verification_view_request import V2VerificationViewRequest
 from hephaestus.exceptions.engineering_error import EngineeringError
 
 

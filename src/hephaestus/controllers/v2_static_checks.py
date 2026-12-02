@@ -4,7 +4,9 @@ from dataclasses import asdict
 from hephaestus.data_classes.engineering.v2_leaf_request import V2LeafRequest
 from hephaestus.data_classes.verification.v2_diagnostic_request import V2DiagnosticRequest
 from hephaestus.data_classes.verification.v2_static_check_services import V2StaticCheckServices
-from hephaestus.data_classes.verification.v2_verification_view_request import V2VerificationViewRequest
+from hephaestus.data_classes.verification.v2_verification_view_request import (
+    V2VerificationViewRequest,
+)
 from hephaestus.exceptions.engineering_error import EngineeringError
 
 

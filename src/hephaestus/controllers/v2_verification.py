@@ -5,7 +5,9 @@ from pathlib import Path
 from hephaestus.data_classes.verification.v2_test_run import V2TestRun
 from hephaestus.data_classes.verification.v2_verification_request import V2VerificationRequest
 from hephaestus.data_classes.verification.v2_verification_services import V2VerificationServices
-from hephaestus.data_classes.verification.v2_verification_view_request import V2VerificationViewRequest
+from hephaestus.data_classes.verification.v2_verification_view_request import (
+    V2VerificationViewRequest,
+)
 from hephaestus.exceptions.engineering_error import EngineeringError
 
 

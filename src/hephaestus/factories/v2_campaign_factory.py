@@ -61,9 +61,9 @@ from hephaestus.services.v2_legacy_migration import V2LegacyMigration
 from hephaestus.services.v2_pi_prompt import V2PiPrompt
 from hephaestus.services.v2_protocol_shape_reader import V2ProtocolShapeReader
 from hephaestus.services.v2_pytest_report import V2PytestReport
-from hephaestus.services.verification_view import VerificationView
 from hephaestus.services.v2_registry_adoption import V2RegistryAdoption
 from hephaestus.services.v2_specification_builder import V2SpecificationBuilder
+from hephaestus.services.verification_view import VerificationView
 from hephaestus.validators.provider_extension import ProviderExtension
 
 

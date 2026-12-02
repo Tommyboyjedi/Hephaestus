@@ -123,7 +123,6 @@ from hephaestus.services.v2_leaf_recovery import V2LeafRecovery
 from hephaestus.services.v2_leaf_transition import V2LeafTransition
 from hephaestus.services.v2_protocol_shape_reader import V2ProtocolShapeReader
 from hephaestus.services.v2_pytest_report import V2PytestReport
-from hephaestus.services.verification_view import VerificationView
 from hephaestus.services.v2_specification_builder import V2SpecificationBuilder
 from hephaestus.services.v2_symbol_catalog import V2SymbolCatalog
 from hephaestus.services.v2_test_body import V2TestBody
@@ -131,6 +130,7 @@ from hephaestus.services.v2_test_compiler import V2TestCompiler
 from hephaestus.services.v2_test_judgment import V2TestJudgment
 from hephaestus.services.veto_ledger import VetoLedger
 from hephaestus.services.workspace import Workspace
+from hephaestus.services.verification_view import VerificationView
 from hephaestus.validators.architecture_audit import ArchitectureAudit
 from hephaestus.validators.binding_audit import BindingAudit
 from hephaestus.validators.boundary_inspector import BoundaryInspector

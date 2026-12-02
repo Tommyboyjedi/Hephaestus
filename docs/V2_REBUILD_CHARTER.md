@@ -842,3 +842,14 @@ with deterministic in-process reasoning and the operator's verification prefix.
 No PI transport is composed and no Shared Bridge confirmation is needed. It
 requires all four verification record types, real red/green outcomes and successful
 offline delivery. Its evidence is explicitly separate from live qualification.
+
+Slice 26 correction: the intermediate CI exposed an overstrict disjointness
+condition. Controller-owned refactoring and normalization previews already use
+pinned source copies inside journal/v2-refactor-*/candidate and
+journal/v2-normalize-*/candidate. Permit only these existing staging shapes,
+while continuing to prohibit the journal itself, arbitrary journal descendants,
+ancestor candidates, noncanonical paths and overlapping external jobs roots.
+The disposable execution view remains separate from the preview and the
+preview fingerprint must remain unchanged. Six additional cases exercise both
+layouts and reject untrusted evidence paths. No existing test or quality gate
+is weakened.

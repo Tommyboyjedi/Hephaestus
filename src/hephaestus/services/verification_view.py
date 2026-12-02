@@ -4,7 +4,9 @@ from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from hephaestus.data_classes.verification.v2_verification_view_request import V2VerificationViewRequest
+from hephaestus.data_classes.verification.v2_verification_view_request import (
+    V2VerificationViewRequest,
+)
 from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.interfaces.repository.inventory_port import InventoryPort
 
@@ -19,7 +21,8 @@ class VerificationView:
         source, journal = request.source, request.journal
         if (not source.is_dir() or not journal.is_dir()
                 or source.resolve() != source or journal.resolve() != journal
-                or source.is_relative_to(journal) or journal.is_relative_to(source)
+                or journal.is_relative_to(source)
+                or (source.is_relative_to(journal) and not self._staged_source(source, journal))
                 or request.purpose not in ("quality", "verification", "static", "imports")
                 or self.inventory.scan(source) != request.expected):
             raise EngineeringError("V2 verification requires canonical disjoint pinned inputs")
@@ -37,6 +40,11 @@ class VerificationView:
             finally:
                 if self.inventory.scan(source) != request.expected:
                     raise EngineeringError("V2 verification changed canonical candidate")
+
+    def _staged_source(self, source: Path, journal: Path) -> bool:
+        # Controller-owned normalization/refactoring previews are pinned inputs, not evidence roots.
+        return (source.name == "candidate" and source.parent.parent == journal
+                and source.parent.name.startswith(("v2-refactor-", "v2-normalize-")))
 
     def _validate_jobs_root(self, root: Path, protected: tuple[Path, ...]) -> None:
         if (not root.is_absolute() or not root.is_dir() or root.resolve() != root or root.name != "jobs"

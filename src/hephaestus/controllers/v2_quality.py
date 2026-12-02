@@ -5,7 +5,9 @@ from hephaestus.data_classes.engineering.v2_campaign_request import V2CampaignRe
 from hephaestus.data_classes.repository.manifest import Manifest
 from hephaestus.data_classes.verification.v2_quality_assessment import V2QualityAssessment
 from hephaestus.data_classes.verification.v2_quality_services import V2QualityServices
-from hephaestus.data_classes.verification.v2_verification_view_request import V2VerificationViewRequest
+from hephaestus.data_classes.verification.v2_verification_view_request import (
+    V2VerificationViewRequest,
+)
 from hephaestus.exceptions.engineering_error import EngineeringError
 
 
