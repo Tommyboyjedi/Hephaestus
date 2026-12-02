@@ -6,7 +6,9 @@ import pytest
 
 from hephaestus.adapters.local_verifier import LocalVerifier
 from hephaestus.adapters.subprocess_runner import SubprocessRunner
-from hephaestus.data_classes.architecture.v2_existing_source_authority import V2ExistingSourceAuthority
+from hephaestus.data_classes.architecture.v2_existing_source_authority import (
+    V2ExistingSourceAuthority,
+)
 from hephaestus.data_classes.engineering.v2_campaign_request import V2CampaignRequest
 from hephaestus.data_classes.engineering.v2_leaf_inputs import V2LeafInputs
 from hephaestus.data_classes.engineering.v2_work_target import V2WorkTarget

@@ -42,8 +42,8 @@ from hephaestus.services.quality_plan import QualityPlan
 from hephaestus.services.v2_artifact_writer import V2ArtifactWriter
 from hephaestus.services.v2_composition_renderer import V2CompositionRenderer
 from hephaestus.services.v2_design_compiler import V2DesignCompiler
-from hephaestus.services.v2_existing_source_design import V2ExistingSourceDesign
 from hephaestus.services.v2_diagnostic_reader import V2DiagnosticReader
+from hephaestus.services.v2_existing_source_design import V2ExistingSourceDesign
 from hephaestus.services.v2_implementation_compiler import V2ImplementationCompiler
 from hephaestus.services.v2_leaf_recovery import V2LeafRecovery
 from hephaestus.services.v2_leaf_transition import V2LeafTransition

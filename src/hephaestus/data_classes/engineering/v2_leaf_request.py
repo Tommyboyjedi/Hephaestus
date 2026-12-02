@@ -3,7 +3,9 @@ from pathlib import Path
 
 from hephaestus.configuration.policy import Policy
 from hephaestus.data_classes.architecture.v2_composition_authority import V2CompositionAuthority
-from hephaestus.data_classes.architecture.v2_existing_source_authority import V2ExistingSourceAuthority
+from hephaestus.data_classes.architecture.v2_existing_source_authority import (
+    V2ExistingSourceAuthority,
+)
 from hephaestus.data_classes.architecture.v2_symbol_declaration import V2SymbolDeclaration
 from hephaestus.data_classes.engineering.v2_subdivision_seed import V2SubdivisionSeed
 from hephaestus.data_classes.reports.behaviour import Behaviour

@@ -2,7 +2,9 @@ import ast
 import hashlib
 from pathlib import Path
 
-from hephaestus.data_classes.architecture.v2_existing_source_authority import V2ExistingSourceAuthority
+from hephaestus.data_classes.architecture.v2_existing_source_authority import (
+    V2ExistingSourceAuthority,
+)
 from hephaestus.data_classes.engineering.v2_artifact_request import V2ArtifactRequest
 from hephaestus.data_classes.reports.file_change import FileChange
 from hephaestus.data_classes.repository.file_digest import FileDigest

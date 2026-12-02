@@ -5,7 +5,9 @@ import pytest
 
 from hephaestus.data_classes.architecture.v2_binding_choice import V2BindingChoice
 from hephaestus.data_classes.architecture.v2_design_request import V2DesignRequest
-from hephaestus.data_classes.architecture.v2_existing_source_authority import V2ExistingSourceAuthority
+from hephaestus.data_classes.architecture.v2_existing_source_authority import (
+    V2ExistingSourceAuthority,
+)
 from hephaestus.data_classes.engineering.v2_artifact_request import V2ArtifactRequest
 from hephaestus.data_classes.engineering.v2_implementation_request import V2ImplementationRequest
 from hephaestus.data_classes.engineering.v2_leaf_request import V2LeafRequest

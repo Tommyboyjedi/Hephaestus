@@ -1,7 +1,9 @@
 from dataclasses import dataclass
 
 from hephaestus.data_classes.architecture.v2_composition_authority import V2CompositionAuthority
-from hephaestus.data_classes.architecture.v2_existing_source_authority import V2ExistingSourceAuthority
+from hephaestus.data_classes.architecture.v2_existing_source_authority import (
+    V2ExistingSourceAuthority,
+)
 
 
 @dataclass(frozen=True)
