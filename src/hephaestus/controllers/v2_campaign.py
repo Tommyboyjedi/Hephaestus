@@ -29,13 +29,18 @@ class V2Campaign:
             raise
 
     def _execute(self, request: V2CampaignRequest, checkpoint: Checkpoint) -> V2CampaignResult:
+        baseline_quality = self.services.quality.verify(request, request.baseline)
+        if baseline_quality.findings:
+            need = self.services.normalization.assess(request, baseline_quality)
+            self._restore(request, checkpoint)
+            diagnostic = ("V2 normalization approval required" if need.baseline_green else
+                          "V2 original test baseline is not green; normalization blocked")
+            return V2CampaignResult(False, checkpoint.manifest, (), diagnostic, need)
         specification = self.services.specificator.specify(V2SpecificationRequest(request.task, request.journal))
         plan = self.services.planner.plan(V2CampaignPlanRequest(
             specification, request.policy, request.targets, request.assignments))
         request.journal.record("v2-campaign-plan", json.dumps(asdict(plan)))
         initial = V2CampaignContext(request, plan, request.baseline)
-        # Baseline quality is required as well as final quality.
-        self.services.quality.verify(initial)
         context = self.services.delivery.deliver(initial)
         if (len(context.packages) != len(plan.packages)
                 or any(item.state.phase != V2LeafPhase.VERIFIED for item in context.packages)):
@@ -46,7 +51,10 @@ class V2Campaign:
         if (len(verified) != len(set(verified)) or len(children) != len(set(children))
                 or set(required) & set(children) or set(verified) != set(required) | set(children)):
             raise EngineeringError("V2 global behaviour closure is incomplete")
-        context = replace(context, quality_evidence=self.services.quality.verify(context))
+        final_quality = self.services.quality.verify(request, context.current)
+        if final_quality.findings:
+            return self._blocked(context, (checkpoint, "; ".join(final_quality.findings)))
+        context = replace(context, quality_evidence=final_quality.evidence)
         veto = self.services.acceptance.assess(context)
         if veto:
             return self._blocked(context, (checkpoint, veto))

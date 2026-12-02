@@ -3,6 +3,9 @@ from dataclasses import dataclass
 from hephaestus.interfaces.engineering.v2_campaign_acceptance_port import V2CampaignAcceptancePort
 from hephaestus.interfaces.engineering.v2_campaign_delivery_port import V2CampaignDeliveryPort
 from hephaestus.interfaces.engineering.v2_campaign_planner_port import V2CampaignPlannerPort
+from hephaestus.interfaces.engineering.v2_normalization_intake_port import (
+    V2NormalizationIntakePort,
+)
 from hephaestus.interfaces.engineering.v2_specificator_port import V2SpecificatorPort
 from hephaestus.interfaces.repository.checkpoint_port import CheckpointPort
 from hephaestus.interfaces.repository.inventory_port import InventoryPort
@@ -18,3 +21,4 @@ class V2CampaignServices:
     delivery: V2CampaignDeliveryPort
     quality: V2QualityPort
     acceptance: V2CampaignAcceptancePort
+    normalization: V2NormalizationIntakePort

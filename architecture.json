@@ -287,7 +287,8 @@
         "controllers.v2_subdivision.V2Subdivision.__init__.inventory",
         "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.inventory",
         "data_classes.verification.v2_static_check_services.V2StaticCheckServices.inventory",
-        "data_classes.engineering.v2_import_normalization_services.V2ImportNormalizationServices.inventory"
+        "data_classes.engineering.v2_import_normalization_services.V2ImportNormalizationServices.inventory",
+        "controllers.v2_normalization_intake.V2NormalizationIntake.__init__.inventory"
       ],
       "additional_consumers": [
         {
@@ -365,6 +366,10 @@
         {
           "module": "controllers.v2_import_normalizer",
           "receiver": "self.services.inventory"
+        },
+        {
+          "module": "controllers.v2_normalization_intake",
+          "receiver": "self.inventory"
         }
       ]
     },
@@ -965,12 +970,17 @@
       "receiver": "verification",
       "annotation_sites": [
         "factories.composition.Composition.verify_v2_tests.verification",
-        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.verification"
+        "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.verification",
+        "controllers.v2_normalization_intake.V2NormalizationIntake.__init__.verification"
       ],
       "additional_consumers": [
         {
           "module": "controllers.v2_leaf_gate_stages",
           "receiver": "self.services.verification"
+        },
+        {
+          "module": "controllers.v2_normalization_intake",
+          "receiver": "self.verification"
         }
       ]
     },
@@ -1374,6 +1384,16 @@
       "receiver": "self.services.existing",
       "annotation_sites": [
         "data_classes.architecture.v2_design_services.V2DesignServices.existing"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_normalization_intake.V2NormalizationIntake",
+      "port": "interfaces.engineering.v2_normalization_intake_port.V2NormalizationIntakePort",
+      "consumer_module": "controllers.v2_campaign",
+      "receiver": "self.services.normalization",
+      "annotation_sites": [
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.normalization"
       ],
       "additional_consumers": []
     }
@@ -2258,6 +2278,16 @@
     {
       "name": "data_classes.architecture.v2_existing_source_files.V2ExistingSourceFiles",
       "reason": "Immutable existing source authority or pinned source evidence.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.verification.v2_quality_assessment.V2QualityAssessment",
+      "reason": "Immutable V2 baseline quality and normalization intake evidence.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_normalization_need.V2NormalizationNeed",
+      "reason": "Immutable V2 baseline quality and normalization intake evidence.",
       "methods": []
     }
   ]
