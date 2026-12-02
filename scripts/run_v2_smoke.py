@@ -10,13 +10,14 @@ import sys
 import tarfile
 from pathlib import Path
 
+from v2_smoke_execution import V2SmokeExecution
+
 from hephaestus.configuration.policy import Policy
 from hephaestus.data_classes.architecture.v2_symbol_declaration import V2SymbolDeclaration
 from hephaestus.data_classes.engineering.v2_campaign_request import V2CampaignRequest
 from hephaestus.data_classes.engineering.v2_work_target import V2WorkTarget
 from hephaestus.exceptions.engineering_error import EngineeringError
 from hephaestus.factories.composition import Composition
-from v2_smoke_execution import V2SmokeExecution
 
 
 class RunV2Smoke:
