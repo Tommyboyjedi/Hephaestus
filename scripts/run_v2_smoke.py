@@ -3,14 +3,13 @@
 import argparse
 import hashlib
 import inspect
-import io
 import json
 import subprocess
 import sys
-import tarfile
 from pathlib import Path
 
 from v2_smoke_execution import V2SmokeExecution
+from v2_smoke_pin import V2SmokePin
 
 from hephaestus.configuration.policy import Policy
 from hephaestus.data_classes.architecture.v2_symbol_declaration import V2SymbolDeclaration
@@ -39,7 +38,7 @@ class RunV2Smoke:
     def run(self, args: argparse.Namespace) -> int:
         checkout = Path(__file__).resolve().parents[1]
         output = args.output.resolve()
-        revision, tree = self.pin(checkout, args.revision)
+        revision, tree = V2SmokePin().pin(checkout, args.revision)
         if output.is_relative_to(checkout) or output.exists():
             raise EngineeringError("V2 smoke output must be new and outside the checkout")
         if args.execute_live:
@@ -50,9 +49,7 @@ class RunV2Smoke:
             subprocess.run(("git", "diff", "--quiet", revision, "--", "src", "scripts", "pyproject.toml"),
                            cwd=checkout, check=True)
         output.mkdir()
-        archive = subprocess.run(("git", "archive", tree), cwd=checkout, check=True, capture_output=True)
-        with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as fixture:
-            fixture.extractall(output / "fixture", filter="data")
+        V2SmokePin().export(checkout, (tree, output / "fixture"))
         request = self.request(output)
         (output / "run.json").write_text(json.dumps({
             "revision": revision, "fixture_tree": tree, "baseline": request.baseline.fingerprint,
@@ -63,14 +60,6 @@ class RunV2Smoke:
             print(json.dumps({"status": "prepared", "output": str(output)}))
             return 0
         return V2SmokeExecution().run(request, args)
-
-    def pin(self, checkout: Path, revision: str) -> tuple[str, str]:
-        actual = subprocess.check_output(("git", "rev-parse", "HEAD"), cwd=checkout, text=True).strip()
-        tree = subprocess.check_output(("git", "rev-parse", "HEAD:examples/smoke"),
-                                       cwd=checkout, text=True).strip()
-        if revision != actual or tree != "9d00fba71b5ce7ae4add3b5efae20208dea12efc":
-            raise EngineeringError("V2 smoke requires exact revision and original fixture tree")
-        return actual, tree
 
     def request(self, output: Path) -> V2CampaignRequest:
         fixture = output / "fixture"

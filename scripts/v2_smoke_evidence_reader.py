@@ -57,7 +57,8 @@ class V2SmokeEvidenceReader:
                     or not record["quality_evidence"]):
                 raise ValueError("V2 smoke acceptance manifest does not close")
             behaviours = tuple(record["verified_behaviours"])
-            if not behaviours or set(behaviours) != set(record["closed_root_behaviours"]) | set(record["subdivision_children"]):
+            if (not behaviours or len(behaviours) != len(set(behaviours))
+                    or set(behaviours) != set(record["closed_root_behaviours"]) | set(record["subdivision_children"])):
                 raise ValueError("V2 smoke behaviour evidence does not close")
         elif accepted or status["rollback_verified"] is not (candidate.fingerprint == run["baseline"]):
             raise ValueError("V2 smoke inconsistent rejected candidate evidence")

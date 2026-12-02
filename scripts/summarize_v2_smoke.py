@@ -1,16 +1,21 @@
 """Report three original V2 campaigns without invoking PI or promoting any candidate."""
 
 import argparse
+import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from v2_rack_observation import V2RackObservation
 from v2_rack_telemetry import V2RackTelemetry
 from v2_smoke_evidence_reader import V2SmokeEvidenceReader
+from v2_smoke_pin import V2SmokePin
 from v2_smoke_run import V2SmokeRun
 
 from hephaestus.exceptions.engineering_error import EngineeringError
+from hephaestus.factories.composition import Composition
 
 
 class SummarizeV2Smoke:
@@ -25,7 +30,7 @@ class SummarizeV2Smoke:
             if len(args.run) != 3 or (args.telemetry is None) != (args.raw is None):
                 raise ValueError("Exactly three run directories and either both telemetry files or neither")
             return SummarizeV2Smoke().run(tuple(args.run), (args.telemetry, args.raw))
-        except (EngineeringError, OSError, ValueError, KeyError, TypeError) as error:
+        except (EngineeringError, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
             print(json.dumps({"status": "invalid_evidence", "diagnostic": str(error)}), file=sys.stderr)
             return 2
 
@@ -36,6 +41,7 @@ class SummarizeV2Smoke:
                 or len({(item.revision, item.baseline, item.task_sha256, item.policy_sha256) for item in runs}) != 1
                 or len({item.runtime_sha256 for item in runs if item.runtime_sha256}) > 1):
             raise ValueError("Benchmark requires three distinct sequential runs with identical pinned inputs")
+        self.verify_pin(runs[0])
         telemetry, raw = evidence
         matched: tuple[tuple[V2RackObservation, ...], ...] = ((), (), ())
         issues = []
@@ -56,16 +62,32 @@ class SummarizeV2Smoke:
         report = {"status": "original_benchmark_evidence_pass" if qualified else "not_qualified",
                   "revision": runs[0].revision, "accepted": accepted, "runs": rows,
                   "telemetry_issues": issues, "telemetry_complete": complete,
+                  "correlation_method": "unique time-window match; one-second timestamp tolerance",
                   "total_calls": sum(len(run.calls) for run in runs),
                   "elapsed_seconds": sum(run.elapsed for run in runs),
                   "prompt_tokens": sum(row["prompt_tokens"] for row in rows) if complete else None,
                   "completion_tokens": sum(row["completion_tokens"] for row in rows) if complete else None,
+                  "total_tokens": sum(row["prompt_tokens"] + row["completion_tokens"] for row in rows)
+                  if complete else None,
                   "pr6_reference": {"accepted": 0, "calls": 16, "prompt_tokens": 89927,
                                     "completion_tokens": 10943, "elapsed_seconds": 169.589},
                   "v2_release_qualified": False,
-                  "operator_review_required": True}
+                  "operator_review_required": True,
+                  "source_authenticity_verified": False}
         print(json.dumps(report, indent=2))
         return 0 if qualified else 1
+
+    def verify_pin(self, run: V2SmokeRun) -> None:
+        checkout = Path(__file__).resolve().parents[1]
+        _, tree = V2SmokePin().pin(checkout, run.revision)
+        with TemporaryDirectory(prefix="v2-report-pin-") as directory:
+            fixture = Path(directory)
+            V2SmokePin().export(checkout, (tree, fixture))
+            actual = Composition().inventory.scan(fixture / "project").fingerprint
+            hashes = tuple(hashlib.sha256((fixture / name).read_bytes()).hexdigest()
+                           for name in ("task.md", "policy.toml"))
+            if (actual, *hashes) != (run.baseline, run.task_sha256, run.policy_sha256):
+                raise ValueError("V2 report inputs differ from the original committed benchmark")
 
     def report(self, run: V2SmokeRun, observations: tuple[V2RackObservation, ...]) -> str:
         complete = bool(run.calls) and len(observations) == len(run.calls) and all(

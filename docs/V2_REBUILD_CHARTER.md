@@ -790,3 +790,20 @@ model is invented. Per-call metrics now record UTC start/end for external correl
 The subprocess stub is not live PI or independent model reasoning. Isolation wrappers
 remain operator-trusted and an abrupt process/host kill cannot guarantee status.json.
 Independent RackAI telemetry correlation and multi-run qualification remain outstanding.
+
+### Slice 25D: independent telemetry and benchmark reporting
+
+The read-only summarizer requires three distinct sequential original-fixture runs at
+the same pinned revision, task, policy, baseline and runtime configuration. It checks
+actual candidate fingerprints, PI invocation and metrics closure, prompt/commission
+digests, accepted manifests, and compares inputs to the original Git-exported fixture.
+An optional operator-exported RackAI observation set is matched one-to-one to PI UTC
+windows with a one-second tolerance for second-resolution history timestamps. Missing,
+ambiguous, reused or extra invocations fail qualification. Service, actual model,
+terminal status, tool count and token counts are taken from the external evidence,
+not configured values. Missing token/phase measurements remain null. The raw evidence
+SHA256 is verified; the exporter and source authenticity still require operator review.
+The reporter cannot prove a raw log was collected from the real server merely by hashing
+it. The normalized export contract deliberately avoids changes to the existing RackAI
+runtime, and its mapping to the deployed history/log format must be verified on Sidecar.
+No report can mark the full V2 release qualified; a separate benchmark remains required.
