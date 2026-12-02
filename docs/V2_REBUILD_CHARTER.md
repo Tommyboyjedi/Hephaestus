@@ -914,3 +914,16 @@ foreign, duplicate or unsupported decisions and negative verdicts prevent accept
 This is evidence-backed semantic closure, not a claim that arbitrary architectural
 or preservation prose can be proved by a generic automatic verifier. Existing
 manifest, authority, quality, rollback and independent review gates remain binding.
+
+## V2 per-behaviour test submission correction
+
+The compiler distinguishes recoverable model scenario rejection from authority,
+manifest, framework and artifact-write failures. A rejected scenario yields a
+typed diagnostic before any candidate write. The package controller recommissions
+only the active behaviour using the configured report_corrections budget, preserving
+its facts, original diagnostic and all earlier accepted provisional groups. Every
+physical call consumes the existing PI invocation budget. Candidate mutation,
+foreign typed decisions, compiler invariant failures, normalization failure and
+exhaustion remain fail-closed. No controller-owned guards or private calls are
+accepted from the model. The acceptance reporter independently rechecks exact
+obligation ID coverage and candidate-linked reviewer evidence.

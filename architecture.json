@@ -2604,6 +2604,11 @@
       "name": "data_classes.engineering.v2_obligation_review.V2ObligationReview",
       "reason": "Immutable requirement ownership, exact grounding or review evidence record.",
       "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_test_rejection.V2TestRejection",
+      "reason": "Immutable model test submission rejection record; not a gate verdict.",
+      "methods": []
     }
   ]
 }

@@ -34,7 +34,8 @@ class V2TestBody:
 
     def _call(self, scenario: V2CallScenario, symbol: V2Symbol) -> str:
         if scenario.method not in symbol.methods or scenario.method.startswith("_"):
-            raise EngineeringError("V2 call scenario requires an approved public method")
+            raise EngineeringError("V2 call scenario requires an approved public method, not " + scenario.method +
+                                   "; use constructor arguments for initialization")
         constructor = ", ".join(self._literal(value) for value in scenario.constructor)
         arguments = ", ".join(self._literal(value) for value in scenario.arguments)
         return f"assert {symbol.name}({constructor}).{scenario.method}({arguments}) == {self._literal(scenario.expected)}"
@@ -56,7 +57,8 @@ class V2TestBody:
             raise EngineeringError("V2 test logic requires an assertion")
         for node in ast.walk(tree):
             if isinstance(node, prohibited):
-                raise EngineeringError("V2 test logic must not construct imports, wrappers or helpers")
+                raise EngineeringError("V2 test logic must not construct imports, wrappers or helpers; "
+                                       "the Controller supplies selected imports and absence guards")
             if isinstance(node, ast.Name) and (node.id in reserved or (
                     isinstance(node.ctx, (ast.Store, ast.Del)) and node.id in names)):
                 raise EngineeringError("V2 test logic cannot shadow controller bindings")

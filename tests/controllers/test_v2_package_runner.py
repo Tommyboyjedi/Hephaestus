@@ -42,7 +42,7 @@ class TestV2PackageRunner:
             tuple(item for item in symbols.declarations if item.path != target.source_path),
             related_behaviours=behaviours[1:])
 
-    @pytest.mark.parametrize("mode", ["success", "repair", "final_veto"])
+    @pytest.mark.parametrize("mode", ["success", "repair", "final_veto", "tester_constructor", "tester_guard"])
     def test_shared_class_once_with_independent_behaviour_evidence(self, tmp_path: Path, mode: str) -> None:
         request = self._request(tmp_path)
         provider = V2PackageReasoning(mode)
@@ -67,6 +67,17 @@ class TestV2PackageRunner:
             assert any(row["behaviour"] == identifier and row["phase"] == "green"
                        and all(case["status"] == "pass" for case in row["cases"])
                        and row["cases"] for row in records)
+        if mode in ("tester_constructor", "tester_guard"):
+            rejected = [json.loads(path.read_text()) for path in
+                        request.journal.root.glob("*-v2-test-submission-rejected.json")]
+            assert len(rejected) == 1 and not rejected[0]["exhausted"] and rejected[0]["behaviour"] == "BH-002"
+            calls = [item for item in provider.calls if item.kind == V2ReasoningKind.TESTS]
+            assert tuple(item.behaviour.id for item in calls if item.behaviour is not None) == (
+                "BH-001", "BH-002", "BH-002", "BH-003")
+            assert calls[1].facts == calls[2].facts
+            assert "Test contract rejection:" in calls[2].correction
+            groups = [json.loads(path.read_text()) for path in request.journal.root.glob("*-v2-behaviour-tests.json")]
+            assert sum(item["behaviour"]["id"] == "BH-001" for item in groups) == 1
         if mode == "final_veto":
             assert FileInventory().scan(request.root) == request.baseline
         else:
@@ -86,3 +97,16 @@ class TestV2PackageRunner:
         assert FileInventory().scan(request.root) == request.baseline
         assert not any(item.kind == V2ReasoningKind.IMPLEMENTATION for item in provider.calls)
         assert sum(item.kind == V2ReasoningKind.ORACLE for item in provider.calls) == 2
+
+    def test_persistent_invalid_submission_restores_package(self, tmp_path: Path) -> None:
+        request = self._request(tmp_path)
+        provider = V2PackageReasoning("tester_persistent_guard")
+        with pytest.raises(EngineeringError, match="Controller supplies"):
+            Composition().run_v2_leaf(request, V2LeafInputs(
+                provider.reply, LocalVerifier(((), 60), SubprocessRunner())))
+        assert FileInventory().scan(request.root) == request.baseline
+        records = [json.loads(path.read_text()) for path in
+                   sorted(request.journal.root.glob("*-v2-test-submission-rejected.json"))]
+        assert len(records) == 1 + request.policy.limits.report_corrections
+        assert records[-1]["exhausted"] and len({item["candidate"] for item in records}) == 1
+        assert not any(item.kind in (V2ReasoningKind.ORACLE, V2ReasoningKind.IMPLEMENTATION) for item in provider.calls)

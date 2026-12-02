@@ -75,6 +75,7 @@ class TestRunV2Smoke:
             checkout / "examples/smoke/project/tests/services/test_report.py").read_bytes()
         if success:
             assert json.loads(accepted[0].read_text())["verified_behaviours"] == ["BH-001", "BH-002", "BH-003"]
+            assert json.loads(accepted[0].read_text())["closed_obligations"]
             assert Composition().audit(candidate) == ()
             tests = (candidate / "tests/services/test_lower_formatter.py").read_text()
             assert "find_spec" in tests and "module_from_spec" not in tests

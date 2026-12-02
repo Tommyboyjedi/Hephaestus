@@ -43,6 +43,13 @@ class V2PackageReasoning:
                 "body": "assert Report(LowerFormatter()).render('HELLO') == 'hello'\n"
                         "assert Report(UpperFormatter()).render('hello') == 'HELLO'"}]})
         empty = commission.behaviour.id == "BH-002"
+        if empty and self.mode == "tester_constructor" and count == 1:
+            return json.dumps({"scenarios": [{"mode": "call", "description": "Invalid direct constructor",
+                "symbol_id": lower, "method": "__init__", "arguments": [], "expected": None, "constructor": []}]})
+        if empty and (self.mode == "tester_persistent_guard" or self.mode == "tester_guard" and count == 1):
+            return json.dumps({"scenarios": [{"mode": "logic", "description": "Invalid model guard", "symbols": [lower],
+                "body": "import importlib.util\nassert importlib.util.find_spec('src.demo.services.lower_formatter')\n"
+                        "from src.demo.services.lower_formatter import LowerFormatter\nassert LowerFormatter().format('') == ''"}]})
         value, expected = ("", "") if empty else ("ÜBER", "über")
         if empty and (self.mode == "unchanged_sibling" or self.mode == "repair" and count == 1):
             expected = "wrong"

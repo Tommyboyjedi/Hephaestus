@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from itertools import pairwise
 from pathlib import Path
 
+from v2_obligation_evidence_reader import V2ObligationEvidenceReader
 from v2_smoke_call import V2SmokeCall
 from v2_smoke_run import V2SmokeRun
 
@@ -61,6 +62,7 @@ class V2SmokeEvidenceReader:
                     or record["delivery_baseline"] != run["baseline"]
                     or record["task_digest"] != run["task_sha256"]
                     or record["manifest"] != json.loads(json.dumps(asdict(candidate)))
+                    or tuple(record["closed_obligations"]) != V2ObligationEvidenceReader().verify(journal, candidate.fingerprint)
                     or not record["quality_evidence"]):
                 raise ValueError("V2 smoke acceptance manifest does not close")
             for name in record["quality_evidence"]:

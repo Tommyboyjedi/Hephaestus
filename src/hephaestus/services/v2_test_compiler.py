@@ -5,6 +5,7 @@ from textwrap import indent
 
 from hephaestus.data_classes.engineering.v2_rendered_tests import V2RenderedTests
 from hephaestus.data_classes.engineering.v2_test_body_request import V2TestBodyRequest
+from hephaestus.data_classes.engineering.v2_test_rejection import V2TestRejection
 from hephaestus.data_classes.engineering.v2_test_render_request import V2TestRenderRequest
 from hephaestus.data_classes.reports.file_change import FileChange
 from hephaestus.exceptions.engineering_error import EngineeringError
@@ -18,6 +19,12 @@ class V2TestCompiler:
         self.body = body
 
     def compile(self, request: V2TestRenderRequest) -> V2RenderedTests:
+        result = self.propose(request)
+        if isinstance(result, V2TestRejection):
+            raise EngineeringError(result.diagnostic)
+        return result
+
+    def propose(self, request: V2TestRenderRequest) -> V2RenderedTests | V2TestRejection:
         policy = request.symbols.policy
         if (not re.fullmatch(r"BH-[0-9]+(?:\.[0-9]+)*", request.behaviour_id)
                 or not request.scenarios):
@@ -36,15 +43,21 @@ class V2TestCompiler:
             method = "test_" + identifier + (f"_{index:02d}" if index > 1 else "")
             if method in existing:
                 raise EngineeringError("V2 test identity already exists")
-            body = self.body.render(V2TestBodyRequest(scenario, catalog, request.require_find_spec))
+            try:
+                body = self.body.render(V2TestBodyRequest(scenario, catalog, request.require_find_spec))
+            except (EngineeringError, SyntaxError) as error:
+                return V2TestRejection(f"Scenario {index}: {error}")
             self._verify_body(body)
             methods.append(f"    def {method}(self) -> None:\n" + indent(body, "        ") + "\n")
             selectors.append(name + "::" + class_name + "::" + method)
         prefix = previous + ("\n" if previous.endswith("\n") else "\n\n") if previous else f"class {class_name}:\n"
         content = prefix + "\n".join(methods)
         if len(content.encode()) > policy.limits.file_bytes:
-            raise EngineeringError("V2 rendered test exceeds file byte limit")
-        compile(content, name, "exec")
+            return V2TestRejection(f"V2 rendered test exceeds file byte limit {policy.limits.file_bytes}")
+        try:
+            compile(content, name, "exec")
+        except SyntaxError as error:
+            return V2TestRejection("V2 proposed test statements cannot compile: " + str(error))
         return V2RenderedTests(FileChange(name, content), tuple(selectors), catalog)
 
     def _target(self, request: V2TestRenderRequest) -> tuple[str, str]:

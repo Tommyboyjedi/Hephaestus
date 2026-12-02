@@ -73,7 +73,7 @@ class TestSummarizeV2Smoke:
         assert report["accepted"] == 3 and report["telemetry_complete"] is False
         assert report["v2_release_qualified"] is False and report["total_tokens"] is None
 
-    @pytest.mark.parametrize("defect", ["reused_run", "candidate", "commission", "quality", "revision"])
+    @pytest.mark.parametrize("defect", ["reused_run", "candidate", "commission", "quality", "revision", "obligation"])
     def test_inconsistent_local_evidence_is_rejected(self, tmp_path: Path, campaigns: tuple[Path, ...], defect: str) -> None:
         fixture = V2SmokeReportFixture()
         runs = fixture.simulate(tmp_path, campaigns)
@@ -90,6 +90,11 @@ class TestSummarizeV2Smoke:
             path = next((runs[0] / "journal").glob("*-v2-accepted-manifest.json"))
             record = json.loads(path.read_text())
             (runs[0] / "journal" / record["quality_evidence"][0]).unlink()
+        if defect == "obligation":
+            path = next((runs[0] / "journal").glob("*-v2-campaign-review.json"))
+            record = json.loads(path.read_text())
+            record["decision"]["obligations"].pop()
+            path.write_text(json.dumps(record))
         if defect == "revision":
             for run in runs:
                 path = run / "run.json"
