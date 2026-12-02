@@ -24,8 +24,12 @@ class V2CampaignPlanner:
             self._validate_target(target, request.policy)
         identifiers = tuple(f"WP-{index:03d}" for index in range(1, len(targets) + 1))
         assigned = {item.behaviour_id: item.target_id for item in request.assignments}
-        if (len(assigned) != len(request.assignments) or set(assigned) != known
-                or set(assigned.values()) != set(identifiers)):
+        if request.all_behaviours_to_single_target:
+            if len(targets) != 1 or request.assignments:
+                raise EngineeringError("V2 single-target authority requires exactly one target and no explicit assignments")
+            assigned = {identifier: identifiers[0] for identifier in known}
+        elif (len(assigned) != len(request.assignments) or set(assigned) != known
+              or set(assigned.values()) != set(identifiers)):
             raise EngineeringError("V2 campaign assignment must cover each behaviour and approved target exactly")
         packages = tuple(V2WorkPackage(identifier, target, tuple(
             item for item in behaviours if assigned[item.behaviour.id] == identifier))

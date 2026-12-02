@@ -43,7 +43,8 @@ class V2Campaign:
             raise EngineeringError("V2 normalization approval has no current findings")
         specification = self.services.specificator.specify(V2SpecificationRequest(request.task, request.journal))
         plan = self.services.planner.plan(V2CampaignPlanRequest(
-            specification, request.policy, request.targets, request.assignments))
+            specification, request.policy, request.targets, request.assignments,
+            request.all_behaviours_to_single_target))
         request.journal.record("v2-campaign-plan", json.dumps(asdict(plan)))
         initial = V2CampaignContext(request, plan, request.baseline)
         context = self.services.delivery.deliver(initial)

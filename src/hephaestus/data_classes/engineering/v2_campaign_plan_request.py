@@ -12,3 +12,4 @@ class V2CampaignPlanRequest:
     policy: Policy
     targets: tuple[V2WorkTarget, ...]
     assignments: tuple[V2WorkAssignment, ...]
+    all_behaviours_to_single_target: bool = False

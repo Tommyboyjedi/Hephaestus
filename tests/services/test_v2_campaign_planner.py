@@ -69,3 +69,25 @@ class TestV2CampaignPlanner:
         }
         with pytest.raises(EngineeringError):
             Composition().plan_v2_campaign(variants[defect])
+
+    def test_explicit_single_target_authority_maps_all_frozen_behaviours(self, tmp_path: Path) -> None:
+        request = self._request(tmp_path)
+        plan = Composition().plan_v2_campaign(replace(
+            request, assignments=(), all_behaviours_to_single_target=True))
+        assert plan == Composition().plan_v2_campaign(request)
+        assert len(plan.packages[0].behaviours) == 3
+
+    @pytest.mark.parametrize("defect", ["not_approved", "mixed_authority", "multiple_targets"])
+    def test_single_target_mode_does_not_infer_or_expand_authority(self, tmp_path: Path, defect: str) -> None:
+        request = self._request(tmp_path)
+        second = V2WorkTarget("src/demo/services/other.py", "tests/services/test_other.py")
+        policy = replace(request.policy, source=(*request.policy.source, second.source_path),
+                         tests=(*request.policy.tests, second.test_path))
+        variants = {
+            "not_approved": replace(request, assignments=()),
+            "mixed_authority": replace(request, all_behaviours_to_single_target=True),
+            "multiple_targets": replace(request, assignments=(), all_behaviours_to_single_target=True,
+                                        targets=(*request.targets, second), policy=policy),
+        }
+        with pytest.raises(EngineeringError, match="assignment|single-target"):
+            Composition().plan_v2_campaign(variants[defect])

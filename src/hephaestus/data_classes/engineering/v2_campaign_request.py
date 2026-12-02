@@ -24,3 +24,4 @@ class V2CampaignRequest:
     existing_symbols: tuple[V2SymbolDeclaration, ...]
     require_find_spec: bool = True
     normalization_approval: V2NormalizationApproval | None = None
+    all_behaviours_to_single_target: bool = False

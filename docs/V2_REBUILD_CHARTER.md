@@ -745,3 +745,16 @@ and returns typed fixtures. This is not a real PI binary or RackAI model qualifi
 The operator-supplied isolation wrapper is a trusted boundary, not a sandbox proof.
 The old CLI is unchanged; a dedicated reproducible V2 smoke entrypoint, pinned original
 fixture qualification and independent model/throughput evidence remain necessary.
+
+## Twenty-fifth implementation slice A: explicit single-target benchmark authority
+
+The single-target benchmark authorizes one source/test pair before specification, not a
+guessed number of behaviour IDs. Explicit single-target mode binds every subsequently
+frozen behaviour to that one target; it rejects multiple targets, mixed explicit
+assignments and implicit authority. The ordinary multi-target assignment contract
+remains unchanged. Tests cover exact assignment and three unauthorized cases.
+
+The original smoke tree 9d00fba71b5ce7ae4add3b5efae20208dea12efc is verified
+identical to the final PR #6 revision. Dedicated reproducible smoke entrypoint, live
+runtime validation and independently correlated RackAI telemetry remain outstanding.
+No model invocation or host change was performed.
