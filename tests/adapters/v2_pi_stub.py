@@ -47,6 +47,10 @@ class V2PiStub:
             if mode == "smoke_malformed" and commission.kind == V2ReasoningKind.IMPLEMENTATION:
                 print("not JSON")
                 return 0
+            if (mode == "smoke_corrected" and commission.kind == V2ReasoningKind.SPECIFICATION
+                    and "Response contract rejection:" not in commission.correction):
+                print("not JSON")
+                return 0
             print(V2SmokeReasoning(mode).reply(commission))
         else:
             print(V2CampaignReasoning("success").reply(commission))

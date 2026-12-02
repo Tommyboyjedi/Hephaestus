@@ -45,7 +45,7 @@ class TestRunV2Smoke:
         assert not output.exists()
 
     @pytest.mark.parametrize("mode", ["smoke_success", "smoke_veto", "smoke_failure",
-                                      "smoke_malformed", "smoke_bad_digest", "smoke_isolated"])
+                                      "smoke_malformed", "smoke_bad_digest", "smoke_isolated", "smoke_corrected"])
     def test_original_task_through_actual_entrypoint_and_subprocess(self, tmp_path: Path, mode: str) -> None:
         output = tmp_path / "run"
         config, working = V2SmokeRuntimeFixture().create(tmp_path, mode)
@@ -54,7 +54,7 @@ class TestRunV2Smoke:
         result = subprocess.run([sys.executable, str(checkout / "scripts/run_v2_smoke.py"),
             "--revision", revision, "--output", str(output), "--execute-live", "--runtime", str(config),
             "--pi-working-directory", str(working)], cwd=checkout, capture_output=True, text=True, check=False)
-        success, veto = mode in ("smoke_success", "smoke_isolated"), mode == "smoke_veto"
+        success, veto = mode in ("smoke_success", "smoke_isolated", "smoke_corrected"), mode == "smoke_veto"
         assert result.returncode == (0 if success else 1 if veto else 2), result.stdout + result.stderr
         status = json.loads((output / "status.json").read_text())
         assert status["status"] == ("accepted" if success else "blocked" if veto else "aborted")
@@ -68,6 +68,7 @@ class TestRunV2Smoke:
         metrics = [json.loads(path.read_text()) for path in journal.glob("*-v2-pi-metrics.json")]
         metrics.sort(key=lambda item: item["call"])
         expected = 0 if mode == "smoke_bad_digest" else 14 if success or veto else 10
+        expected += int(mode in ("smoke_malformed", "smoke_corrected"))
         assert status["reasoning_calls"] == status["metrics_records"] == len(metrics) == expected
         assert [item["call"] for item in metrics] == list(range(1, expected + 1))
         assert (candidate / "tests/services/test_report.py").read_bytes() == (
@@ -89,6 +90,9 @@ class TestRunV2Smoke:
         elif mode == "smoke_malformed":
             assert "JSON" in status["diagnostic"]
 
+        if mode == "smoke_corrected":
+            rejected = list(journal.glob("*-v2-response-rejected.json"))
+            assert len(rejected) == 1 and not json.loads(rejected[0].read_text())["exhausted"]
         if mode == "smoke_isolated":
             calls = [json.loads(line) for line in (tmp_path / "wrapper.jsonl").read_text().splitlines()]
             assert {row["purpose"] for row in calls} == {"quality", "verification", "static", "imports"}

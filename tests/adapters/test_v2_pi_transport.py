@@ -57,11 +57,14 @@ class TestV2PiTransport:
         with pytest.raises(EngineeringError, match=message):
             gateway.decide(V2Commission(V2ReasoningKind.SPECIFICATION, None, ()))
         assert not provider.calls
-        metrics = json.loads(next(directory.glob("*-v2-pi-metrics.json")).read_text())
+        records = sorted(directory.glob("*-v2-pi-metrics.json"))
+        expected = 1 + (settings.limits.report_corrections if mode == "malformed" else 0)
+        assert len(records) == expected
+        metrics = json.loads(records[0].read_text())
         assert metrics["call"] == 1 and metrics["actual_model"] is None and metrics["tokens"] is None
         assert metrics["status"] == ("timeout" if mode == "timeout" else
             "process_returned" if mode == "malformed" else "execution_failed")
-        assert len(list(directory.glob("*-v2-reply.json"))) == int(mode == "malformed")
+        assert len(list(directory.glob("*-v2-reply.json"))) == (expected if mode == "malformed" else 0)
         assert datetime.fromisoformat(metrics["started_at_utc"]) <= datetime.fromisoformat(
             metrics["finished_at_utc"])
         assert metrics["elapsed_seconds"] >= 0

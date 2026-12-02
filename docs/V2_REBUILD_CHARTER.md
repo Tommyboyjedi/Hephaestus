@@ -865,3 +865,14 @@ Subdivision retains an explicit, independently configurable maximum child count 
 recovery policy, not a feature size limit. Prompt byte and subdivision constraints
 come from the same engineering limits used by the runtime. Legacy behaviour_steps
 remains unchanged for the legacy delivery path.
+
+## V2 bounded wire correction
+
+A successful transport returning a response that fails typed decoding is not a
+functional implementation failure or an independent semantic veto. The gateway
+records the raw reply and deterministic rejection, then reissues the same
+commission with a diagnostic under the configured report_corrections budget.
+Original evidence, role, behaviour and prior controller feedback are preserved.
+Each physical PI call still consumes the shared invocation budget. Exhaustion,
+transport errors, candidate mutation, semantic vetoes and downstream authority
+violations remain fail-closed; no malformed response is accepted or truncated.

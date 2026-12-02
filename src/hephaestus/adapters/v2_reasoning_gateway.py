@@ -1,5 +1,5 @@
 import json
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 from hephaestus.data_classes.engineering.v2_commission import V2Commission
 from hephaestus.data_classes.engineering.v2_reasoning_decision import V2ReasoningDecision
@@ -16,6 +16,27 @@ class V2ReasoningGateway:
         self.settings = settings
 
     def decide(self, commission: V2Commission) -> V2ReasoningDecision:
+        budget = self.settings.limits.report_corrections
+        if budget < 0:
+            raise EngineeringError("V2 response correction budget must be nonnegative")
+        current, corrections = commission, 0
+        while True:
+            raw = self._request(current)
+            try:
+                return self.codec.decode(V2WireReply(current.kind, raw))
+            except EngineeringError as error:
+                exhausted = corrections >= budget
+                self.settings.journal.record("v2-response-rejected", json.dumps({
+                    "kind": current.kind, "corrections": corrections, "budget": budget,
+                    "exhausted": exhausted, "diagnostic": str(error)}))
+                if exhausted:
+                    raise
+                corrections += 1
+                feedback = "Response contract rejection: " + str(error)
+                current = replace(commission, correction="\n".join(
+                    item for item in (commission.correction, feedback) if item))
+
+    def _request(self, commission: V2Commission) -> str:
         serialized = json.dumps(asdict(commission))
         if len(serialized.encode()) > self.settings.limits.review_chars:
             raise EngineeringError("V2 reasoning context exceeds bounded evidence budget")
@@ -27,7 +48,7 @@ class V2ReasoningGateway:
         if not isinstance(raw, str) or len(raw.encode()) > self.settings.limits.review_chars:
             raise EngineeringError("V2 reasoning transport returned an invalid or oversized reply")
         self.settings.journal.record("v2-reply", json.dumps({"kind": commission.kind, "text": raw}))
-        return self.codec.decode(V2WireReply(commission.kind, raw))
+        return raw
 
     def _invoke(self, transport: V2PiTransportPort, commission: V2Commission) -> str:
         return transport.invoke(commission)
