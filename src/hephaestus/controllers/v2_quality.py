@@ -1,13 +1,11 @@
 import json
-import shutil
 from dataclasses import asdict
-from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from hephaestus.data_classes.engineering.v2_campaign_request import V2CampaignRequest
 from hephaestus.data_classes.repository.manifest import Manifest
 from hephaestus.data_classes.verification.v2_quality_assessment import V2QualityAssessment
 from hephaestus.data_classes.verification.v2_quality_services import V2QualityServices
+from hephaestus.data_classes.verification.v2_verification_view_request import V2VerificationViewRequest
 from hephaestus.exceptions.engineering_error import EngineeringError
 
 
@@ -31,11 +29,8 @@ class V2Quality:
         for command in commands:
             if self.services.inventory.scan(request.root) != expected:
                 raise EngineeringError("V2 quality candidate is stale")
-            with TemporaryDirectory(prefix="v2-quality-", dir=request.journal.root) as directory:
-                target = Path(directory) / "candidate"
-                shutil.copytree(request.root, target)
-                if self.services.inventory.scan(target) != expected:
-                    raise EngineeringError("V2 quality view differs from canonical candidate")
+            with self.services.views.open(V2VerificationViewRequest(
+                    request.root, request.journal.root, expected, "quality")) as target:
                 result = self.services.verifier.execute(command, target)
                 record = request.journal.record("v2-integrated-quality", json.dumps({
                     "command": command, "candidate": expected.fingerprint, "result": asdict(result)}))

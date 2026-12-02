@@ -22,6 +22,7 @@ from hephaestus.factories.composition import Composition
 from hephaestus.services.file_inventory import FileInventory
 from hephaestus.services.quality_plan import QualityPlan
 from hephaestus.services.v2_artifact_writer import V2ArtifactWriter
+from hephaestus.services.verification_view import VerificationView
 from tests.controllers.v2_import_mutator import V2ImportMutator
 from tests.services.v2_compiler_fixture import V2CompilerFixture
 
@@ -48,7 +49,7 @@ class TestV2ImportNormalizer:
         requirements = VerificationRequirements()
         writer = V2ArtifactWriter(inventory)
         normalizer = V2ImportNormalizer(V2ImportNormalizationServices(
-            inventory, writer, QualityPlan(requirements), verifier))
+            inventory, writer, QualityPlan(requirements), verifier, VerificationView(inventory)))
         revised = normalizer.normalize(request)
         assert revised.selectors == request.rendered.selectors
         assert inventory.scan(leaf.root) == leaf.baseline
@@ -76,7 +77,8 @@ class TestV2ImportNormalizer:
         inventory = FileInventory()
         verifier = V2ImportMutator(leaf.test_path, defect)
         normalizer = V2ImportNormalizer(V2ImportNormalizationServices(
-            inventory, V2ArtifactWriter(inventory), QualityPlan(VerificationRequirements()), verifier))
+            inventory, V2ArtifactWriter(inventory), QualityPlan(VerificationRequirements()), verifier,
+            VerificationView(inventory)))
         with pytest.raises(EngineeringError, match="V2 import normalization changed"):
             normalizer.normalize(request)
         assert inventory.scan(leaf.root) == leaf.baseline

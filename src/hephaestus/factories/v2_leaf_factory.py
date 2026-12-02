@@ -52,6 +52,7 @@ from hephaestus.services.v2_leaf_recovery import V2LeafRecovery
 from hephaestus.services.v2_leaf_transition import V2LeafTransition
 from hephaestus.services.v2_protocol_shape_reader import V2ProtocolShapeReader
 from hephaestus.services.v2_pytest_report import V2PytestReport
+from hephaestus.services.verification_view import VerificationView
 from hephaestus.services.v2_symbol_catalog import V2SymbolCatalog
 from hephaestus.services.v2_test_body import V2TestBody
 from hephaestus.services.v2_test_compiler import V2TestCompiler
@@ -67,21 +68,22 @@ class V2LeafFactory:
         if inputs.pi_settings is not None:
             raise EngineeringError("V2 PI settings must be initialized at the campaign boundary")
         inventory, limits = self.settings.inventory, self.settings.limits
+        views = VerificationView(inventory, inputs.verification_jobs_root)
         registry, symbols = RegistryReader(), V2SymbolCatalog()
         reasoning = V2ReasoningGateway(V2ReasoningCodec(V2WireReader(limits)),
                                        V2ReasoningSettings(inputs.transport, request.journal, limits, inputs.pi))
         writer = V2ArtifactWriter(inventory)
         quality = QualityPlan(VerificationRequirements())
-        normalizer = V2ImportNormalizer(V2ImportNormalizationServices(inventory, writer, quality, inputs.verifier))
+        normalizer = V2ImportNormalizer(V2ImportNormalizationServices(inventory, writer, quality, inputs.verifier, views))
         package_tests = V2PackageTests(V2PackageTestServices(
             inventory, reasoning, symbols, V2TestCompiler(symbols, V2TestBody()), writer, normalizer))
         artifacts = V2LeafArtifactStages(V2LeafArtifactServices(
             inventory, registry, reasoning, V2DesignCompiler(registry, V2DesignServices(V2ProtocolShapeReader(), V2CompositionRenderer(), V2ExistingSourceDesign())),
             package_tests, V2ImplementationCompiler(), writer))
-        verification = V2Verification(V2VerificationServices(inputs.verifier, inventory, V2PytestReport(limits)))
+        verification = V2Verification(V2VerificationServices(inputs.verifier, inventory, V2PytestReport(limits), views))
         recovery = V2RecoveryPolicy()
         static = V2StaticChecks(V2StaticCheckServices(
-            inventory, quality, inputs.verifier, V2DiagnosticReader()))
+            inventory, quality, inputs.verifier, V2DiagnosticReader(), views))
         findings = V2ComplianceFindings(V2ComplianceFindingServices(
             writer, self.settings.syntax, self.settings.compliance, static))
         refactor = V2SourceRefactor(V2SourceRefactorServices(

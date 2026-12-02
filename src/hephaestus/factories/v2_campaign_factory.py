@@ -61,6 +61,7 @@ from hephaestus.services.v2_legacy_migration import V2LegacyMigration
 from hephaestus.services.v2_pi_prompt import V2PiPrompt
 from hephaestus.services.v2_protocol_shape_reader import V2ProtocolShapeReader
 from hephaestus.services.v2_pytest_report import V2PytestReport
+from hephaestus.services.verification_view import VerificationView
 from hephaestus.services.v2_registry_adoption import V2RegistryAdoption
 from hephaestus.services.v2_specification_builder import V2SpecificationBuilder
 from hephaestus.validators.provider_extension import ProviderExtension
@@ -72,6 +73,7 @@ class V2CampaignFactory:
 
     def run(self, request: V2CampaignRequest, inputs: V2LeafInputs) -> V2CampaignResult:
         limits, inventory = self.settings.limits, self.settings.inventory
+        views = VerificationView(inventory, inputs.verification_jobs_root)
         if inputs.pi_settings is not None:
             settings = inputs.pi_settings
             paths = (settings.working_directory.resolve(), settings.config.agent_dir.resolve(),
@@ -89,8 +91,8 @@ class V2CampaignFactory:
         delivery = V2CampaignDelivery(V2CampaignDeliveryServices(
             inventory, V2LeafFactory(self.settings), inputs, self._journal, V2Subdivision(reasoning, inventory)))
         quality = V2Quality(V2QualityServices(
-            inventory, QualityPlan(VerificationRequirements()), self.settings.compliance, inputs.verifier))
-        verification = V2Verification(V2VerificationServices(inputs.verifier, inventory, V2PytestReport(limits)))
+            inventory, QualityPlan(VerificationRequirements()), self.settings.compliance, inputs.verifier, views))
+        verification = V2Verification(V2VerificationServices(inputs.verifier, inventory, V2PytestReport(limits), views))
         intake = V2NormalizationIntake(inventory, verification)
         checkpoints = CheckpointStore(inventory)
         design = V2DesignCompiler(RegistryReader(), V2DesignServices(

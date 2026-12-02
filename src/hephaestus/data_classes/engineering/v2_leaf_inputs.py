@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 
 from hephaestus.configuration.v2_pi_settings import V2PiSettings
 from hephaestus.data_classes.engineering.v2_commission import V2Commission
@@ -13,3 +14,4 @@ class V2LeafInputs:
     verifier: Verifier
     pi: V2PiTransportPort | None = None
     pi_settings: V2PiSettings | None = None
+    verification_jobs_root: Path | None = None

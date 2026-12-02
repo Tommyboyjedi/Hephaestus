@@ -295,7 +295,8 @@
         "data_classes.engineering.v2_import_normalization_services.V2ImportNormalizationServices.inventory",
         "controllers.v2_normalization_intake.V2NormalizationIntake.__init__.inventory",
         "data_classes.engineering.v2_normalization_execution_services.V2NormalizationExecutionServices.inventory",
-        "data_classes.engineering.v2_normalization_batch_services.V2NormalizationBatchServices.inventory"
+        "data_classes.engineering.v2_normalization_batch_services.V2NormalizationBatchServices.inventory",
+        "services.verification_view.VerificationView.__init__.inventory"
       ],
       "additional_consumers": [
         {
@@ -385,6 +386,10 @@
         {
           "module": "controllers.v2_normalization_batch",
           "receiver": "self.services.inventory"
+        },
+        {
+          "module": "services.verification_view",
+          "receiver": "self.inventory"
         }
       ]
     },
@@ -1568,6 +1573,32 @@
         "adapters.v2_reasoning_gateway.V2ReasoningGateway._invoke.transport"
       ],
       "additional_consumers": []
+    },
+    {
+      "implementation": "services.verification_view.VerificationView",
+      "port": "interfaces.verification.verification_view_port.VerificationViewPort",
+      "consumer_module": "controllers.v2_quality",
+      "receiver": "self.services.views",
+      "annotation_sites": [
+        "data_classes.verification.v2_quality_services.V2QualityServices.views",
+        "data_classes.verification.v2_verification_services.V2VerificationServices.views",
+        "data_classes.verification.v2_static_check_services.V2StaticCheckServices.views",
+        "data_classes.engineering.v2_import_normalization_services.V2ImportNormalizationServices.views"
+      ],
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_verification",
+          "receiver": "self.services.views"
+        },
+        {
+          "module": "controllers.v2_static_checks",
+          "receiver": "self.services.views"
+        },
+        {
+          "module": "controllers.v2_import_normalizer",
+          "receiver": "self.services.views"
+        }
+      ]
     }
   ],
   "exceptions": [

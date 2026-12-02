@@ -123,6 +123,7 @@ from hephaestus.services.v2_leaf_recovery import V2LeafRecovery
 from hephaestus.services.v2_leaf_transition import V2LeafTransition
 from hephaestus.services.v2_protocol_shape_reader import V2ProtocolShapeReader
 from hephaestus.services.v2_pytest_report import V2PytestReport
+from hephaestus.services.verification_view import VerificationView
 from hephaestus.services.v2_specification_builder import V2SpecificationBuilder
 from hephaestus.services.v2_symbol_catalog import V2SymbolCatalog
 from hephaestus.services.v2_test_body import V2TestBody
@@ -200,7 +201,7 @@ class Composition:
         return compiler.compile(request)
     def verify_v2_tests(self, request: V2VerificationRequest, verifier: Verifier) -> V2TestRun:
         verification: V2VerificationPort = V2Verification(V2VerificationServices(
-            verifier, self.inventory, V2PytestReport(self.limits)))
+            verifier, self.inventory, V2PytestReport(self.limits), VerificationView(self.inventory)))
         return verification.pytest(request)
     def assess_v2_tests(self, run: V2TestRun, expectation: V2TestExpectation) -> V2TestVerdict:
         judgment: V2TestJudgmentPort = V2TestJudgment()

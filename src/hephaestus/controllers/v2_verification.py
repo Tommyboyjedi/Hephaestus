@@ -1,12 +1,11 @@
 import json
-import shutil
 from dataclasses import asdict, replace
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from hephaestus.data_classes.verification.v2_test_run import V2TestRun
 from hephaestus.data_classes.verification.v2_verification_request import V2VerificationRequest
 from hephaestus.data_classes.verification.v2_verification_services import V2VerificationServices
+from hephaestus.data_classes.verification.v2_verification_view_request import V2VerificationViewRequest
 from hephaestus.exceptions.engineering_error import EngineeringError
 
 
@@ -22,11 +21,8 @@ class V2Verification:
         if request.journal.root.resolve().is_relative_to(request.root.resolve()):
             raise EngineeringError("V2 verification journal must be outside the candidate")
         before = self.services.inventory.scan(request.root)
-        with TemporaryDirectory(prefix="v2-verification-", dir=request.journal.root) as directory:
-            target = Path(directory) / "candidate"
-            shutil.copytree(request.root, target)
-            if self.services.inventory.scan(target) != before:
-                raise EngineeringError("V2 verification view differs from canonical candidate")
+        with self.services.views.open(V2VerificationViewRequest(
+                request.root, request.journal.root, before, "verification")) as target:
             report = target / ".hephaestus-v2.xml"
             if report.exists() or report.is_symlink():
                 raise EngineeringError("V2 reserved pytest report already exists")

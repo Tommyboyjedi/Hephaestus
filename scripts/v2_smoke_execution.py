@@ -88,7 +88,10 @@ class V2SmokeExecution:
             "provider": config.provider, "configured_model": config.model,
             "provider_extension_sha256": digest, "wrapper_isolation_independently_verified": False
         }, indent=2), encoding="utf-8")
-        return V2LeafInputs(self.no_fallback, verifier, pi_settings=settings)
+        jobs = Path(runtime["verification_jobs_root"]) if "verification_jobs_root" in runtime else None
+        if jobs is not None:
+            self._jobs_root(jobs, output)
+        return V2LeafInputs(self.no_fallback, verifier, pi_settings=settings, verification_jobs_root=jobs)
 
     def _paths(self, paths: tuple[Path, ...], output: Path) -> None:
         checkout = Path(__file__).resolve().parents[1]
@@ -100,6 +103,12 @@ class V2SmokeExecution:
         for index, path in enumerate(paths):
             if any(path.is_relative_to(other) or other.is_relative_to(path) for other in paths[index + 1:]):
                 raise EngineeringError("V2 smoke runtime paths must be mutually isolated")
+
+    def _jobs_root(self, jobs: Path, output: Path) -> None:
+        checkout = Path(__file__).resolve().parents[1]
+        if (not jobs.is_absolute() or not jobs.is_dir() or jobs.resolve() != jobs or jobs.name != "jobs"
+                or any(jobs.is_relative_to(root) or root.is_relative_to(jobs) for root in (checkout, output))):
+            raise EngineeringError("V2 verification jobs root must be canonical and external")
 
     def no_fallback(self, commission: V2Commission) -> str:
         raise EngineeringError("V2 live smoke forbids fallback: " + commission.kind.value)

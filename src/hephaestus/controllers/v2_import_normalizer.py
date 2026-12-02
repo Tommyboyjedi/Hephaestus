@@ -1,10 +1,7 @@
 import ast
 import json
-import shutil
 from dataclasses import asdict, replace
 from itertools import groupby
-from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from hephaestus.data_classes.engineering.v2_import_normalization_request import (
     V2ImportNormalizationRequest,
@@ -15,6 +12,7 @@ from hephaestus.data_classes.engineering.v2_import_normalization_services import
 from hephaestus.data_classes.engineering.v2_rendered_tests import V2RenderedTests
 from hephaestus.data_classes.repository.manifest import Manifest
 from hephaestus.enums.v2_artifact_kind import V2ArtifactKind
+from hephaestus.data_classes.verification.v2_verification_view_request import V2VerificationViewRequest
 from hephaestus.exceptions.engineering_error import EngineeringError
 
 
@@ -35,9 +33,8 @@ class V2ImportNormalizer:
         if len(lint) != 1 or lint[0][-1] != ".":
             raise EngineeringError("V2 import normalization requires mandatory Ruff settings")
         command = (*lint[0][:-1], "--select", "I001", "--fix-only", "--no-cache", "./" + leaf.test_path)
-        with TemporaryDirectory(prefix="v2-imports-", dir=leaf.journal.root) as directory:
-            target = Path(directory) / "candidate"
-            shutil.copytree(leaf.root, target)
+        with self.services.views.open(V2VerificationViewRequest(
+                leaf.root, leaf.journal.root, artifact.expected, "imports")) as target:
             staged = replace(artifact, leaf=replace(leaf, root=target))
             self.services.writer.apply(staged, change)
             before = self.services.inventory.scan(target)

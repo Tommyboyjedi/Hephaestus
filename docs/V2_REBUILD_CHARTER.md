@@ -816,3 +816,16 @@ duplicate, missing, ambiguous or extra observations, mismatched raw digest, inco
 scope, reused run, candidate/commission changes, missing quality record and wrong
 revision. See docs/V2_LIVE_QUALIFICATION.md for operator collection and execution
 instructions. These tests are not live evidence.
+
+## Twenty-sixth implementation slice: shared disposable verification view contract
+
+Sidecar preflight for 8d2b981 passed 685 tests and all host gates, but its approved
+verification wrapper rejects the four V2 journal-local candidate path shapes. No
+live inference occurred. One typed VerificationViewPort now covers integrated
+quality, structured pytest, static compliance and provisional import normalization.
+The shared implementation retains journal-local temporary directories by default,
+or allocates fresh jobs/<unique-job>/verification-view directories under an explicit
+canonical external verification_jobs_root. It checks the original manifest before
+copying, the exact copy, and canonical candidate integrity on exit; each caller
+retains its own result and mutation checks. There is no fallback to another path
+after wrapper rejection. The approved Sidecar wrapper itself is unchanged.
