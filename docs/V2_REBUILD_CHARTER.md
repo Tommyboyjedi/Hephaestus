@@ -807,3 +807,12 @@ The reporter cannot prove a raw log was collected from the real server merely by
 it. The normalized export contract deliberately avoids changes to the existing RackAI
 runtime, and its mapping to the deployed history/log format must be verified on Sidecar.
 No report can mark the full V2 release qualified; a separate benchmark remains required.
+
+The smoke entrypoint and report share one fixture pin/export implementation. Regression
+coverage exercises three actual offline stub campaigns and tests the reporting path
+with separate explicitly synthetic observation fixtures and deterministic clocks.
+Adversarial cases cover missing telemetry, model mismatch, tool count, missing usage,
+duplicate, missing, ambiguous or extra observations, mismatched raw digest, incomplete
+scope, reused run, candidate/commission changes, missing quality record and wrong
+revision. See docs/V2_LIVE_QUALIFICATION.md for operator collection and execution
+instructions. These tests are not live evidence.

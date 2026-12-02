@@ -1,4 +1,3 @@
-import hashlib
 import json
 import subprocess
 import sys
@@ -7,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from hephaestus.factories.composition import Composition
+from tests.entrypoints.v2_smoke_runtime_fixture import V2SmokeRuntimeFixture
 
 
 class TestRunV2Smoke:
@@ -44,29 +44,11 @@ class TestRunV2Smoke:
         assert json.loads(result.stderr)["status"] == "blocked"
         assert not output.exists()
 
-    def _runtime(self, root: Path, mode: str) -> tuple[Path, Path]:
-        working, agent = root / "working", root / "agent"
-        working.mkdir()
-        agent.mkdir()
-        extension = root / "extension.ts"
-        extension.write_text("// offline process fixture only\n")
-        digest = hashlib.sha256(extension.read_bytes()).hexdigest()
-        stub = Path(__file__).resolve().parents[1] / "adapters/v2_pi_stub.py"
-        prefix = [sys.executable, str(stub), mode]
-        verifier = [sys.executable, "-c", "import os,sys; os.execvp(sys.argv[1], sys.argv[1:])"]
-        config = root / "runtime.toml"
-        values = {"provider": "rackai", "model": "maxi-brain", "pi": "pi",
-                  "agent_dir": str(agent), "provider_extension": str(extension),
-                  "provider_extension_sha256": "0" * 64 if mode == "smoke_bad_digest" else digest,
-                  "pi_prefix": prefix, "verify_prefix": verifier, "confirmed_shared_bridge": True}
-        config.write_text("\n".join(f"{key} = {json.dumps(value)}" for key, value in values.items()))
-        return config, working
-
     @pytest.mark.parametrize("mode", ["smoke_success", "smoke_veto", "smoke_failure",
                                       "smoke_malformed", "smoke_bad_digest"])
     def test_original_task_through_actual_entrypoint_and_subprocess(self, tmp_path: Path, mode: str) -> None:
         output = tmp_path / "run"
-        config, working = self._runtime(tmp_path, mode)
+        config, working = V2SmokeRuntimeFixture().create(tmp_path, mode)
         checkout = Path(__file__).resolve().parents[2]
         revision = subprocess.check_output(("git", "rev-parse", "HEAD"), cwd=checkout, text=True).strip()
         result = subprocess.run([sys.executable, str(checkout / "scripts/run_v2_smoke.py"),

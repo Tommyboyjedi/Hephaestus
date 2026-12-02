@@ -41,14 +41,20 @@ class V2SmokeEvidenceReader:
         candidate = inventory.scan(root / "fixture/project")
         accepted = tuple(journal.glob("*-v2-accepted-manifest.json"))
         baseline_path = journal / "campaign-baseline"
-        if baseline_path.is_dir() and inventory.scan(baseline_path).fingerprint != run["baseline"]:
+        baseline = inventory.scan(baseline_path) if baseline_path.is_dir() else None
+        if baseline is not None and baseline.fingerprint != run["baseline"]:
             raise ValueError("V2 smoke baseline evidence changed")
         if candidate.fingerprint != status["manifest"] or len(accepted) != status["accepted_manifest_count"]:
             raise ValueError("V2 smoke candidate or acceptance evidence changed")
         behaviours: tuple[str, ...] = ()
         if status["status"] == "accepted":
-            if len(accepted) != 1 or not baseline_path.is_dir() or not calls:
+            if (len(accepted) != 1 or baseline is None or not calls or calls[-1].kind != "campaign_review"
+                    or any(call.status != "process_returned" for call in calls)):
                 raise ValueError("V2 smoke missing acceptance evidence")
+            if ({entry.path for entry in candidate.entries if not baseline.contains(entry.path)}
+                    != {"src/demo/services/lower_formatter.py", "tests/services/test_lower_formatter.py"}
+                    or any(candidate.get(entry.path) != entry.digest for entry in baseline.entries if entry.path != "architecture.json")):
+                raise ValueError("V2 smoke accepted candidate exceeds original benchmark authority")
             record = json.loads(accepted[0].read_text())
             if (record["fingerprint"] != candidate.fingerprint or record["original_baseline"] != run["baseline"]
                     or record["delivery_baseline"] != run["baseline"]
@@ -56,6 +62,12 @@ class V2SmokeEvidenceReader:
                     or record["manifest"] != json.loads(json.dumps(asdict(candidate)))
                     or not record["quality_evidence"]):
                 raise ValueError("V2 smoke acceptance manifest does not close")
+            for name in record["quality_evidence"]:
+                if Path(name).name != name or not name.endswith("-v2-integrated-quality.json"):
+                    raise ValueError("Invalid quality evidence reference")
+                quality = json.loads((journal / name).read_text())
+                if quality["candidate"] != candidate.fingerprint or quality["result"]["code"] != 0:
+                    raise ValueError("V2 smoke accepted quality evidence does not close")
             behaviours = tuple(record["verified_behaviours"])
             if (not behaviours or len(behaviours) != len(set(behaviours))
                     or set(behaviours) != set(record["closed_root_behaviours"]) | set(record["subdivision_children"])):
@@ -67,7 +79,6 @@ class V2SmokeEvidenceReader:
         return V2SmokeRun(root, run["revision"], run["baseline"], run["task_sha256"], run["policy_sha256"],
                           runtime.get("runtime_sha256", ""), started, finished, elapsed, status["status"],
                           status["diagnostic"], bool(accepted), status["rollback_verified"], behaviours, calls)
-
     def calls(self, journal: Path) -> tuple[V2SmokeCall, ...]:
         invocations = [json.loads(p.read_text()) for p in journal.glob("*-v2-pi-invocation.json")]
         metrics = [json.loads(p.read_text()) for p in journal.glob("*-v2-pi-metrics.json")]
@@ -95,7 +106,6 @@ class V2SmokeEvidenceReader:
             calls.append(V2SmokeCall(index, V2ReasoningKind(metric["kind"]).value, started, finished,
                                      elapsed, metric["status"], metric["commission_sha256"]))
         return tuple(calls)
-
     @staticmethod
     def timestamp(value: str) -> datetime:
         result = datetime.fromisoformat(value)

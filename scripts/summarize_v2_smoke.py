@@ -61,6 +61,7 @@ class SummarizeV2Smoke:
         qualified = accepted == 3 and complete
         report = {"status": "original_benchmark_evidence_pass" if qualified else "not_qualified",
                   "revision": runs[0].revision, "accepted": accepted, "runs": rows,
+                  "reached_developer": sum(row["reached_developer"] for row in rows),
                   "telemetry_issues": issues, "telemetry_complete": complete,
                   "correlation_method": "unique time-window match; one-second timestamp tolerance",
                   "total_calls": sum(len(run.calls) for run in runs),
@@ -97,7 +98,7 @@ class SummarizeV2Smoke:
         calls = []
         for index, call in enumerate(run.calls):
             row = observations[index] if index < len(observations) else None
-            calls.append({"call": call.number, "commission": call.kind, "pi_status": call.status,
+            calls.append({"call": call.number, "commission": call.kind, "role": call.role, "pi_status": call.status,
                           "pi_seconds": call.elapsed, "commission_sha256": call.commission_sha256,
                           "invocation_id": row.invocation_id if row else None,
                           "service": row.service if row else None, "actual_model": row.model if row else None,
