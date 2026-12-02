@@ -48,11 +48,16 @@
       "receiver": "self.runner",
       "annotation_sites": [
         "data_classes.engineering.pi_services.PiServices.runner",
-        "adapters.local_verifier.LocalVerifier.__init__.runner"
+        "adapters.local_verifier.LocalVerifier.__init__.runner",
+        "data_classes.engineering.v2_pi_services.V2PiServices.runner"
       ],
       "additional_consumers": [
         {
           "module": "adapters.pi_agent",
+          "receiver": "self.services.runner"
+        },
+        {
+          "module": "adapters.v2_pi_transport",
           "receiver": "self.services.runner"
         }
       ]
@@ -747,12 +752,17 @@
       "receiver": "self.services.extension",
       "annotation_sites": [
         "data_classes.engineering.pi_services.PiServices.extension",
-        "entrypoints.cli.Cli.__init__.extension"
+        "entrypoints.cli.Cli.__init__.extension",
+        "data_classes.engineering.v2_pi_services.V2PiServices.extension"
       ],
       "additional_consumers": [
         {
           "module": "entrypoints.cli",
           "receiver": "self.extension"
+        },
+        {
+          "module": "adapters.v2_pi_transport",
+          "receiver": "self.services.extension"
         }
       ]
     },
@@ -1536,6 +1546,26 @@
       "receiver": "self.services.migration",
       "annotation_sites": [
         "data_classes.engineering.v2_normalization_batch_services.V2NormalizationBatchServices.migration"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "services.v2_pi_prompt.V2PiPrompt",
+      "port": "interfaces.engineering.v2_pi_prompt_port.V2PiPromptPort",
+      "consumer_module": "adapters.v2_pi_transport",
+      "receiver": "self.services.prompts",
+      "annotation_sites": [
+        "data_classes.engineering.v2_pi_services.V2PiServices.prompts"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "adapters.v2_pi_transport.V2PiTransport",
+      "port": "interfaces.engineering.v2_pi_transport_port.V2PiTransportPort",
+      "consumer_module": "adapters.v2_reasoning_gateway",
+      "receiver": "self.settings.pi",
+      "annotation_sites": [
+        "data_classes.engineering.v2_reasoning_settings.V2ReasoningSettings.pi"
       ],
       "additional_consumers": []
     }
@@ -2481,6 +2511,16 @@
     {
       "name": "data_classes.engineering.v2_legacy_migration_services.V2LegacyMigrationServices",
       "reason": "Immutable legacy migration authority, artifact or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "configuration.v2_pi_settings.V2PiSettings",
+      "reason": "Immutable V2 PI configuration or typed dependency bundle.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_pi_services.V2PiServices",
+      "reason": "Immutable V2 PI configuration or typed dependency bundle.",
       "methods": []
     }
   ]

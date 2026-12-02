@@ -32,7 +32,9 @@ from hephaestus.data_classes.engineering.v2_leaf_result import V2LeafResult
 from hephaestus.data_classes.engineering.v2_leaf_run_services import V2LeafRunServices
 from hephaestus.data_classes.engineering.v2_package_test_services import V2PackageTestServices
 from hephaestus.data_classes.engineering.v2_reasoning_settings import V2ReasoningSettings
-from hephaestus.data_classes.engineering.v2_source_refactor_services import V2SourceRefactorServices
+from hephaestus.data_classes.engineering.v2_source_refactor_services import (
+    V2SourceRefactorServices,
+)
 from hephaestus.data_classes.engineering.v2_test_refactor_services import V2TestRefactorServices
 from hephaestus.data_classes.verification.v2_static_check_services import V2StaticCheckServices
 from hephaestus.data_classes.verification.v2_verification_services import V2VerificationServices
@@ -64,7 +66,7 @@ class V2LeafFactory:
         inventory, limits = self.settings.inventory, self.settings.limits
         registry, symbols = RegistryReader(), V2SymbolCatalog()
         reasoning = V2ReasoningGateway(V2ReasoningCodec(V2WireReader(limits)),
-                                       V2ReasoningSettings(inputs.transport, request.journal, limits))
+                                       V2ReasoningSettings(inputs.transport, request.journal, limits, inputs.pi))
         writer = V2ArtifactWriter(inventory)
         quality = QualityPlan(VerificationRequirements())
         normalizer = V2ImportNormalizer(V2ImportNormalizationServices(inventory, writer, quality, inputs.verifier))

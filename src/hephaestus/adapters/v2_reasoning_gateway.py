@@ -19,7 +19,8 @@ class V2ReasoningGateway:
         if len(serialized.encode()) > self.settings.limits.review_chars:
             raise EngineeringError("V2 reasoning context exceeds bounded evidence budget")
         self.settings.journal.record("v2-commission", serialized)
-        raw = self.settings.transport(commission)
+        raw = (self.settings.pi.invoke(commission) if self.settings.pi is not None
+               else self.settings.transport(commission))
         if not isinstance(raw, str) or len(raw.encode()) > self.settings.limits.review_chars:
             raise EngineeringError("V2 reasoning transport returned an invalid or oversized reply")
         self.settings.journal.record("v2-reply", json.dumps({"kind": commission.kind, "text": raw}))
