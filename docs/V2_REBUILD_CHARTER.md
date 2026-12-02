@@ -718,3 +718,30 @@ method shapes only; no arbitrary class splitting, changing behavior, multiple co
 missing architecture registry, general legacy migration or automatic authorization. Further
 migration patterns require additional qualification; PI and live model verification remain
 outstanding. No deployment or model calls.
+
+## Twenty-fourth implementation slice: V2 PI reasoning provider
+
+The V2 campaign can now construct a shared PI reasoning transport from explicit trusted
+operator configuration, with an isolated working directory, confirmed RackAI Shared Bridge,
+canonical external provider extension checked against its approved SHA256, fixed provider/model
+and explicit isolation wrapper. Every commission is a fresh print-mode process with sessions,
+MCP, skills, default extensions, prompt templates, context files and tools disabled. The only
+explicit extension is the approved RackAI transport. The role-specific system prompt supplies
+the exact typed reply schema and separate semantic criteria for all fifteen commission kinds.
+The payload consists of bounded controller-supplied evidence, not the live repository.
+The existing V2 gateway retains strict decoding; invalid replies are not converted into
+successful decisions. A single call budget is shared across specification, all leaves,
+normalization, recovery and campaign review; subprocess failures and timeouts fail closed.
+Each invocation records prompt and commission digests, exact supplied evidence, configured
+provider/model, exit status, output bytes and elapsed time. Actual model identity and token
+counts remain unknown absent independently observed bridge telemetry. No internal retry or
+alternate model is introduced. Existing callable fixtures remain supported when explicitly
+selected, never as fallback after a failed PI call.
+
+Offline tests validate every prompt schema with the real codec, subprocess error/timeout/
+oversize/malformed reply handling, configuration and extension authority, call budget and
+an actual two-package campaign through a Python subprocess stub that validates PI arguments
+and returns typed fixtures. This is not a real PI binary or RackAI model qualification.
+The operator-supplied isolation wrapper is a trusted boundary, not a sandbox proof.
+The old CLI is unchanged; a dedicated reproducible V2 smoke entrypoint, pinned original
+fixture qualification and independent model/throughput evidence remain necessary.
