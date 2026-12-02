@@ -596,3 +596,25 @@ an absent approved new test file; no append to original test files, import or si
 new methods or existing-consumer redesign. Existing-source subdivision is wired but not
 independently qualified. General legacy normalization, broader contract language, PI and live
 qualification remain outstanding. No Rack/Sidecar/deployment or live model operations.
+
+## Nineteenth implementation slice: pinned normalization intake
+
+Before any feature reasoning commission, the campaign must assess its pinned original
+baseline against the full mandatory quality plan. Actual structural findings or failed
+quality commands now produce a typed assessment with journal evidence rather than allowing
+feature work to proceed. When intake is noncompliant, the Controller additionally captures
+structured original pytest evidence, records whether the original tests are green, and
+returns a nonaccepted campaign result carrying a normalization-needed record. The record
+binds the candidate fingerprint, policy digest, actual findings, test cases and hashes
+of the underlying evidence files into one approval fingerprint. No normalization permission
+or source authority is inferred from this fingerprint. A broken original test baseline is
+reported separately and blocks normalization. The candidate is restored and no Specificator,
+Architect, Tester or Developer is commissioned before successful intake. Final integrated
+quality remains mandatory and any finding still blocks acceptance and restores baseline.
+
+Regression cases exercise actual structural noncompliance, actual Ruff failure and a broken
+original test baseline, asserting exact original manifest preservation, no model commissions,
+no accepted manifest and reproducible evidence fingerprints. This is the approval intake
+boundary, not yet normalization execution: approved scope, deterministic repair or typed
+migration plans, independent behaviour-preservation review and creation of a qualified
+normalized baseline remain the next slice. No live model or deployment changes.
