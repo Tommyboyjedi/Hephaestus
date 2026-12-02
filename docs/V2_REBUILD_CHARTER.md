@@ -890,3 +890,27 @@ report_corrections; wire corrections remain separately bounded per commission an
 all physical live calls share the PI invocation budget. The immutable request and
 independent specification review remain binding. Downstream design/test errors
 outside these narrow normalizations are still fail-closed.
+
+## V2 requirement ownership and evidence closure
+
+The Specificator wire contract now separates functional behaviours from typed
+architecture, verification and preservation obligations. Every functional behaviour
+and obligation must quote exact original source clauses under an existing requirement
+span ID. The builder resolves whitespace-wrapped quotes to original text, assigns
+stable obligation IDs, rejects missing/foreign/ambiguous excerpts and functional
+quotes overlapping controller obligations. Independent specification review assesses
+semantic completeness and ownership of mixed spans; the deterministic builder does
+not claim to infer the meaning of arbitrary prose. Tester facts expose only the
+package's functional behaviours and public callable methods, not the raw campaign
+specification or controller obligations. Existing constructor fields and logic mode
+remain supported; direct private-method call scenarios remain prohibited.
+
+Final acceptance binds all obligation IDs to explicit candidate-specific evidence:
+original and final registry plus architecture audit, structured per-behaviour test
+verification and integrated quality records, or original and final file manifests
+and actual changed artifacts. The independent campaign Reviewer must assess each
+obligation, cite its permitted primary evidence and provide a reason. Missing,
+foreign, duplicate or unsupported decisions and negative verdicts prevent acceptance.
+This is evidence-backed semantic closure, not a claim that arbitrary architectural
+or preservation prose can be proved by a generic automatic verifier. Existing
+manifest, authority, quality, rollback and independent review gates remain binding.

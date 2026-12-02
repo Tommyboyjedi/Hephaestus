@@ -6,6 +6,7 @@ from hephaestus.adapters.subprocess_runner import SubprocessRunner
 from hephaestus.adapters.v2_pi_transport import V2PiTransport
 from hephaestus.adapters.v2_reasoning_codec import V2ReasoningCodec
 from hephaestus.adapters.v2_reasoning_gateway import V2ReasoningGateway
+from hephaestus.adapters.v2_requirement_codec import V2RequirementCodec
 from hephaestus.adapters.v2_wire_reader import V2WireReader
 from hephaestus.configuration.verification_requirements import VerificationRequirements
 from hephaestus.controllers.v2_campaign import V2Campaign
@@ -87,7 +88,7 @@ class V2CampaignFactory:
                 raise EngineeringError("V2 PI campaign requires isolated working directory and matching journal")
             inputs = replace(inputs, pi=V2PiTransport(settings, V2PiServices(
                 SubprocessRunner(), ProviderExtension(), V2PiPrompt())), pi_settings=None)
-        reasoning = V2ReasoningGateway(V2ReasoningCodec(V2WireReader(limits)),
+        reasoning = V2ReasoningGateway(V2ReasoningCodec(V2WireReader(limits), V2RequirementCodec(V2WireReader(limits))),
                                        V2ReasoningSettings(inputs.transport, request.journal, limits, inputs.pi))
         specificator = V2Specificator(reasoning, V2SpecificationBuilder(limits))
         delivery = V2CampaignDelivery(V2CampaignDeliveryServices(

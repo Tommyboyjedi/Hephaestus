@@ -27,9 +27,13 @@ class V2SmokeReasoning:
             return json.dumps({"correct_behaviour": True, "preserves_contracts": True,
                                "tests_adequate": True, "reason": "Independent fixture review"})
         assert kind == V2ReasoningKind.CAMPAIGN_REVIEW
+        evidence = json.loads(dict(commission.facts)["obligation_evidence"])
+        obligations = [{"id": item["id"], "satisfied": True,
+                        "evidence": [item["available_evidence"][0]], "reason": "Independent obligation assessment"}
+                       for item in evidence]
         return json.dumps({"requirements_complete": self.mode != "smoke_veto",
                            "constraints_preserved": True, "integration_correct": True,
-                           "reason": "Independent global fixture review"})
+                           "reason": "Independent global fixture review", "obligations": obligations})
 
     def _tests(self, commission: V2Commission) -> str:
         assert commission.behaviour is not None

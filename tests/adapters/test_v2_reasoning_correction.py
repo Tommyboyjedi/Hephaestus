@@ -5,6 +5,7 @@ import pytest
 
 from hephaestus.adapters.v2_reasoning_codec import V2ReasoningCodec
 from hephaestus.adapters.v2_reasoning_gateway import V2ReasoningGateway
+from hephaestus.adapters.v2_requirement_codec import V2RequirementCodec
 from hephaestus.adapters.v2_wire_reader import V2WireReader
 from hephaestus.configuration.engineering_limits import EngineeringLimits
 from hephaestus.data_classes.engineering.v2_commission import V2Commission
@@ -23,7 +24,7 @@ class TestV2ReasoningCorrection:
         example = V2PiPrompt().system(kind, limits).split("Response shape: ", 1)[1]
         replies = iter(("{}", example))
         journal = Composition().journal_factory(tmp_path)
-        codec = V2ReasoningCodec(V2WireReader(limits))
+        codec = V2ReasoningCodec(V2WireReader(limits), V2RequirementCodec(V2WireReader(limits)))
         gateway = V2ReasoningGateway(codec, V2ReasoningSettings(lambda _: next(replies), journal, limits))
         commission = V2Commission(kind, None, (("authority", "original evidence"),), "prior feedback")
         decision = gateway.decide(commission)
@@ -42,7 +43,7 @@ class TestV2ReasoningCorrection:
     def test_exhaustion_uses_configured_budget(self, tmp_path: Path, budget: int) -> None:
         limits = EngineeringLimits(report_corrections=budget)
         journal = Composition().journal_factory(tmp_path)
-        gateway = V2ReasoningGateway(V2ReasoningCodec(V2WireReader(limits)),
+        gateway = V2ReasoningGateway(V2ReasoningCodec(V2WireReader(limits), V2RequirementCodec(V2WireReader(limits))),
             V2ReasoningSettings(lambda _: "not JSON", journal, limits))
         with pytest.raises(EngineeringError, match="Invalid V2 reasoning JSON"):
             gateway.decide(V2Commission(V2ReasoningKind.DESIGN, None, ()))
@@ -56,7 +57,7 @@ class TestV2ReasoningCorrection:
         limits = EngineeringLimits()
         journal = Composition().journal_factory(tmp_path)
         reply = '{"complete":false,"faithful":true,"minimal":true,"reason":"Omitted requirement"}'
-        codec = V2ReasoningCodec(V2WireReader(limits))
+        codec = V2ReasoningCodec(V2WireReader(limits), V2RequirementCodec(V2WireReader(limits)))
         gateway = V2ReasoningGateway(codec, V2ReasoningSettings(lambda _: reply, journal, limits))
         commission = V2Commission(V2ReasoningKind.SPECIFICATION_REVIEW, None, ())
         assert gateway.decide(commission) == codec.decode(V2WireReply(commission.kind, reply))

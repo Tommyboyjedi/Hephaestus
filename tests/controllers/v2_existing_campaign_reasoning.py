@@ -19,10 +19,13 @@ class V2ExistingCampaignReasoning:
         if kind == V2ReasoningKind.SPECIFICATION:
             return json.dumps({"behaviours": [
                 {"given": "Unicode uppercase", "when": "Format", "then": "Lowercase",
-                 "requirements": ["REQ-001"]},
+                 "requirements": [{"requirement": "REQ-001", "excerpt": "Unicode lowercase."}]},
                 {"given": "Padded text", "when": "Format using UpperFormatter", "then": "Trim and uppercase",
-                 "requirements": ["REQ-002"]}],
-                "constraints": ["REQ-001", "REQ-002"], "context": []})
+                 "requirements": [{"requirement": "REQ-002", "excerpt": "Modify UpperFormatter.format to trim surrounding whitespace and uppercase."}]}],
+                "constraints": [
+                    {"kind": "architecture", "requirement": "REQ-001", "excerpt": "Add LowerFormatter implementing Formatter"},
+                    {"kind": "preservation", "requirement": "REQ-002", "excerpt": "Preserve existing architecture and original tests."}],
+                "context": []})
         if behaviour is None or behaviour.id != "BH-002":
             return self.base.reply(commission)
         if kind == V2ReasoningKind.TESTS:

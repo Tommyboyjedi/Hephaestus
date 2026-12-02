@@ -42,7 +42,9 @@ class V2PackageTests:
         symbols = V2SymbolRequest(request.root, request.policy, declarations,
                                   request.source_paths, request.import_root, before)
         catalog = self.services.symbols.build(symbols)
-        facts = (("campaign_context", request.campaign_context), ("approved_symbols", json.dumps([asdict(symbol) for symbol in catalog])),
+        facts = (("campaign_context", json.dumps([asdict(item) for item in (request.behaviour, *request.related_behaviours)])),
+                 ("approved_symbols", json.dumps([asdict(replace(symbol, methods=tuple(
+                     method for method in symbol.methods if not method.startswith("_")))) for symbol in catalog])),
                  ("approved_scaffold", design.deferred_scaffold.content or ""),
                  ("approved_composition", json.dumps([asdict(item) for item in design.composition_files])),
                  ("implementation_absent", str(not design.existing_source).lower()),

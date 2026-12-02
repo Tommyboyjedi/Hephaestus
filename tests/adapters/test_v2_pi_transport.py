@@ -9,6 +9,7 @@ from hephaestus.adapters.subprocess_runner import SubprocessRunner
 from hephaestus.adapters.v2_pi_transport import V2PiTransport
 from hephaestus.adapters.v2_reasoning_codec import V2ReasoningCodec
 from hephaestus.adapters.v2_reasoning_gateway import V2ReasoningGateway
+from hephaestus.adapters.v2_requirement_codec import V2RequirementCodec
 from hephaestus.adapters.v2_wire_reader import V2WireReader
 from hephaestus.configuration.engineering_limits import EngineeringLimits
 from hephaestus.data_classes.engineering.v2_commission import V2Commission
@@ -52,7 +53,7 @@ class TestV2PiTransport:
         settings = V2PiFixture().settings(journal, mode)
         provider = V2CampaignReasoning("success")
         pi = V2PiTransport(settings, V2PiServices(SubprocessRunner(), ProviderExtension(), V2PiPrompt()))
-        gateway = V2ReasoningGateway(V2ReasoningCodec(V2WireReader(settings.limits)),
+        gateway = V2ReasoningGateway(V2ReasoningCodec(V2WireReader(settings.limits), V2RequirementCodec(V2WireReader(settings.limits))),
             V2ReasoningSettings(provider.reply, journal, settings.limits, pi))
         with pytest.raises(EngineeringError, match=message):
             gateway.decide(V2Commission(V2ReasoningKind.SPECIFICATION, None, ()))

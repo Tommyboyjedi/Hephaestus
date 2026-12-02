@@ -21,9 +21,9 @@ class V2Quality:
         issues = self.services.compliance.inspect(request.root)
         if self.services.inventory.scan(request.root) != expected:
             raise EngineeringError("V2 architecture audit changed canonical candidate")
+        record = request.journal.record("v2-integrated-architecture", json.dumps({
+            "candidate": expected.fingerprint, "findings": issues}))
         if issues:
-            record = request.journal.record("v2-integrated-architecture", json.dumps({
-                "candidate": expected.fingerprint, "findings": issues}))
             return V2QualityAssessment(issues, (record.name,))
         commands = tuple(dict.fromkeys((*request.policy.verify, *self.services.quality.commands(request.root))))
         records = []

@@ -9,6 +9,7 @@ from hephaestus.adapters.report_codec import ReportCodec
 from hephaestus.adapters.subprocess_runner import SubprocessRunner
 from hephaestus.adapters.v2_reasoning_codec import V2ReasoningCodec
 from hephaestus.adapters.v2_reasoning_gateway import V2ReasoningGateway
+from hephaestus.adapters.v2_requirement_codec import V2RequirementCodec
 from hephaestus.adapters.v2_wire_reader import V2WireReader
 from hephaestus.configuration.duplication_rules import DuplicationRules
 from hephaestus.configuration.engineering_limits import EngineeringLimits
@@ -207,7 +208,7 @@ class Composition:
         judgment: V2TestJudgmentPort = V2TestJudgment()
         return judgment.assess(run, expectation)
     def decode_v2_reasoning(self, reply: V2WireReply) -> V2ReasoningDecision:
-        codec: V2ReasoningCodecPort = V2ReasoningCodec(V2WireReader(self.limits))
+        codec: V2ReasoningCodecPort = V2ReasoningCodec(V2WireReader(self.limits), V2RequirementCodec(V2WireReader(self.limits)))
         return codec.decode(reply)
     def run_v2_leaf(self, request: V2LeafRequest, inputs: V2LeafInputs) -> V2LeafResult:
         factory: V2LeafFactoryPort = V2LeafFactory(V2LeafFactorySettings(
@@ -222,7 +223,7 @@ class Composition:
         return planner.plan(request)
     def specify_v2(self, request: V2SpecificationRequest, transport: Callable[[V2Commission], str]) -> V2Specification:
         specificator: V2SpecificatorPort = V2Specificator(V2ReasoningGateway(
-            V2ReasoningCodec(V2WireReader(self.limits)), V2ReasoningSettings(transport, request.journal, self.limits)),
+            V2ReasoningCodec(V2WireReader(self.limits), V2RequirementCodec(V2WireReader(self.limits))), V2ReasoningSettings(transport, request.journal, self.limits)),
             V2SpecificationBuilder(self.limits))
         return specificator.specify(V2SpecificationRequest(request.task, request.journal, self.limits))
     def quality_commands(self, root: Path) -> tuple[tuple[str, ...], ...]:

@@ -1087,9 +1087,15 @@
       "consumer_module": "adapters.v2_reasoning_codec",
       "receiver": "self.reader",
       "annotation_sites": [
-        "adapters.v2_reasoning_codec.V2ReasoningCodec.__init__.reader"
+        "adapters.v2_reasoning_codec.V2ReasoningCodec.__init__.reader",
+        "adapters.v2_requirement_codec.V2RequirementCodec.__init__.reader"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "adapters.v2_requirement_codec",
+          "receiver": "self.reader"
+        }
+      ]
     },
     {
       "implementation": "adapters.v2_reasoning_codec.V2ReasoningCodec",
@@ -1599,6 +1605,16 @@
           "receiver": "self.services.views"
         }
       ]
+    },
+    {
+      "implementation": "adapters.v2_requirement_codec.V2RequirementCodec",
+      "port": "interfaces.engineering.v2_requirement_codec_port.V2RequirementCodecPort",
+      "consumer_module": "adapters.v2_reasoning_codec",
+      "receiver": "self.requirements",
+      "annotation_sites": [
+        "adapters.v2_reasoning_codec.V2ReasoningCodec.__init__.requirements"
+      ],
+      "additional_consumers": []
     }
   ],
   "exceptions": [
@@ -2557,6 +2573,36 @@
     {
       "name": "data_classes.verification.v2_verification_view_request.V2VerificationViewRequest",
       "reason": "Immutable verification view authority and pinned manifest record.",
+      "methods": []
+    },
+    {
+      "name": "enums.v2_obligation_kind.V2ObligationKind",
+      "reason": "Immutable requirement ownership, exact grounding or review evidence record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_requirement_quote.V2RequirementQuote",
+      "reason": "Immutable requirement ownership, exact grounding or review evidence record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_functional_intent.V2FunctionalIntent",
+      "reason": "Immutable requirement ownership, exact grounding or review evidence record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_obligation_intent.V2ObligationIntent",
+      "reason": "Immutable requirement ownership, exact grounding or review evidence record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_grounded_obligation.V2GroundedObligation",
+      "reason": "Immutable requirement ownership, exact grounding or review evidence record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_obligation_review.V2ObligationReview",
+      "reason": "Immutable requirement ownership, exact grounding or review evidence record.",
       "methods": []
     }
   ]

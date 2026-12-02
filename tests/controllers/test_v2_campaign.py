@@ -16,7 +16,9 @@ from tests.controllers.v2_campaign_reasoning import V2CampaignReasoning
 
 
 class TestV2Campaign:
-    @pytest.mark.parametrize("mode", ["success", "second_veto", "global_veto"])
+    @pytest.mark.parametrize("mode", ["success", "second_veto", "global_veto", "obligation_missing",
+                                      "obligation_foreign", "obligation_veto", "obligation_wrong_evidence",
+                                      "obligation_duplicate"])
     def test_real_two_package_campaign_and_global_acceptance(self, tmp_path: Path, mode: str) -> None:
         request = V2CampaignFixture().request(tmp_path)
         provider = V2CampaignReasoning(mode)
@@ -36,6 +38,9 @@ class TestV2Campaign:
             record = json.loads(accepted[0].read_text())
             assert record["fingerprint"] == result.manifest.fingerprint
             assert record["verified_behaviours"] == ["BH-001", "BH-002"]
+            closure = json.loads(next(request.journal.root.glob("*-v2-obligation-evidence.json")).read_text())
+            assert record["closed_obligations"] == [item["id"] for item in closure["obligations"]]
+            assert closure["candidate"] == record["fingerprint"]
             assert composition.audit(request.root) == ()
             for target in request.targets:
                 assert result.manifest.contains(target.source_path)
@@ -60,6 +65,9 @@ class TestV2Campaign:
             assert facts["original_task"] == request.task
             assert "title_formatter.py" in facts["changed_artifacts"]
             assert "--cov-fail-under=90" in facts["quality_evidence"]
+            assert "original_registry" in facts["architecture_evidence"]
+            assert "test_report.py" in facts["preservation_evidence"]
+            assert "v2-behaviour-verification.json" in facts["verification_evidence"]
 
     def test_stale_candidate_cannot_be_accepted(self, tmp_path: Path) -> None:
         request = V2CampaignFixture().request(tmp_path)

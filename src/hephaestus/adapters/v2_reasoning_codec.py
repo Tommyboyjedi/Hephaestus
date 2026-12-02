@@ -3,14 +3,12 @@ from hephaestus.data_classes.architecture.v2_composition_decision import V2Compo
 from hephaestus.data_classes.architecture.v2_composition_intent import V2CompositionIntent
 from hephaestus.data_classes.engineering.v2_behaviour_intent import V2BehaviourIntent
 from hephaestus.data_classes.engineering.v2_call_scenario import V2CallScenario
-from hephaestus.data_classes.engineering.v2_campaign_review import V2CampaignReview
 from hephaestus.data_classes.engineering.v2_final_decision import V2FinalDecision
 from hephaestus.data_classes.engineering.v2_implementation_decision import V2ImplementationDecision
 from hephaestus.data_classes.engineering.v2_logic_scenario import V2LogicScenario
 from hephaestus.data_classes.engineering.v2_method_logic import V2MethodLogic
 from hephaestus.data_classes.engineering.v2_oracle_decision import V2OracleDecision
 from hephaestus.data_classes.engineering.v2_reasoning_decision import V2ReasoningDecision
-from hephaestus.data_classes.engineering.v2_specification_decision import V2SpecificationDecision
 from hephaestus.data_classes.engineering.v2_specification_review import V2SpecificationReview
 from hephaestus.data_classes.engineering.v2_subdivision_decision import V2SubdivisionDecision
 from hephaestus.data_classes.engineering.v2_test_decision import V2TestDecision
@@ -19,17 +17,19 @@ from hephaestus.data_classes.engineering.v2_wire_object import V2WireObject
 from hephaestus.data_classes.engineering.v2_wire_reply import V2WireReply
 from hephaestus.enums.v2_reasoning_kind import V2ReasoningKind
 from hephaestus.exceptions.engineering_error import EngineeringError
+from hephaestus.interfaces.engineering.v2_requirement_codec_port import V2RequirementCodecPort
 from hephaestus.interfaces.engineering.v2_wire_reader_port import V2WireReaderPort
 
 
 class V2ReasoningCodec:
-    def __init__(self, reader: V2WireReaderPort) -> None:
+    def __init__(self, reader: V2WireReaderPort, requirements: V2RequirementCodecPort) -> None:
         self.reader = reader
+        self.requirements = requirements
 
     def decode(self, reply: V2WireReply) -> V2ReasoningDecision:
         value = self.reader.parse(reply.text)
         if reply.kind == V2ReasoningKind.SPECIFICATION:
-            return self._specification(value)
+            return self.requirements.specification(value)
         if reply.kind == V2ReasoningKind.SUBDIVISION:
             children, = self.reader.fields(value, ("children",))
             return V2SubdivisionDecision(tuple(self._intent(item) for item in self.reader.array(children)))
@@ -56,10 +56,7 @@ class V2ReasoningCodec:
         if reply.kind in (V2ReasoningKind.FINAL_REVIEW, V2ReasoningKind.NORMALIZATION_REVIEW):
             return self._final(value)
         if reply.kind == V2ReasoningKind.CAMPAIGN_REVIEW:
-            complete, constraints, integrated, reason = self.reader.fields(
-                value, ("requirements_complete", "constraints_preserved", "integration_correct", "reason"))
-            return V2CampaignReview(self.reader.boolean(complete), self.reader.boolean(constraints),
-                                    self.reader.boolean(integrated), self.reader.text(reason))
+            return self.requirements.campaign_review(value)
         raise EngineeringError("Unknown V2 reasoning commission")
 
     def _tests(self, value: object) -> V2TestDecision:
@@ -109,12 +106,6 @@ class V2ReasoningCodec:
             value, ("correct_behaviour", "preserves_contracts", "tests_adequate", "reason"))
         return V2FinalDecision(self.reader.boolean(correct), self.reader.boolean(contracts),
                                self.reader.boolean(adequate), self.reader.text(reason))
-
-    def _specification(self, value: object) -> V2SpecificationDecision:
-        behaviours, constraints, context = self.reader.fields(value, ("behaviours", "constraints", "context"))
-        return V2SpecificationDecision(tuple(self._intent(item) for item in self.reader.array(behaviours)),
-            tuple(self.reader.text(item) for item in self.reader.array(constraints)),
-            tuple(self.reader.text(item) for item in self.reader.array(context)))
 
     def _intent(self, value: object) -> V2BehaviourIntent:
         given, when, then, requirements = self.reader.fields(value, ("given", "when", "then", "requirements"))

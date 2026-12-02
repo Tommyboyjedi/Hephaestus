@@ -6,19 +6,22 @@ class V2PiPrompt:
     def system(self, kind: V2ReasoningKind, limits: EngineeringLimits) -> str:
         intent = ('{"given":"condition","when":"action","then":"observable result",'
                   '"requirements":["REQ-001"]}')
+        quote = '{"requirement":"REQ-001","excerpt":"exact source text"}'
+        functional = intent.replace('["REQ-001"]', '[' + quote + ']')
         implementation = '{"methods":[{"method":"approved_name","body":"Python statements only"}]}'
         review = '{"correct_behaviour":true,"preserves_contracts":true,"tests_adequate":true,"reason":"evidence"}'
         specification_review = '{"complete":true,"faithful":true,"minimal":true,"reason":"evidence"}'
         contracts = {
             V2ReasoningKind.SPECIFICATION: (
-                ("Specificator: identify the smallest independently meaningful observable behaviours. "
-                "Cover every requirement span using behaviour references, constraints or context; "
-                "do not invent requirements. Return nonempty behaviours with nonempty exact requirement IDs. "
-                "Both constraints and context contain only exact requirement IDs, never prose."),
-                '{"behaviours":[' + intent + '],"constraints":["REQ-001"],"context":[]}'),
+                ("Specificator: decompose only observable application behaviour, never engineering mechanics. "
+                "Quote exact original clauses for each behaviour and each nonfunctional constraint. "
+                "Classify architecture, verification (test structure, imports, red guards) and preservation as constraints, "
+                "not Tester behaviours. Cover every requirement; context contains only IDs of nonrequirements."),
+                ('{"behaviours":[' + functional + '],"constraints":[{"kind":"architecture",'
+                 '"requirement":"REQ-001","excerpt":"exact source text"}],"context":[]}')),
             V2ReasoningKind.SPECIFICATION_REVIEW: (
                 ("Independent specification Reviewer: assess completeness, fidelity and minimality "
-                "against the original request. Reject omitted requirements and artificial fragmentation."),
+                "against the original request. Reject omitted clauses, artificial fragmentation or engineering mechanics as behaviours."),
                 specification_review),
             V2ReasoningKind.DESIGN: (
                 ("Architect: select one existing registered implementation as the structural contract "
@@ -34,7 +37,7 @@ class V2PiPrompt:
                 '"method_names":["operation"]}')),
             V2ReasoningKind.TESTS: (
                 ("Tester: select nonempty discriminating behavioural scenarios using exact approved symbol IDs. "
-                "A call scenario uses finite JSON scalar arguments, constructor arguments and expected value. "
+                "A call scenario uses finite JSON scalars; use constructor arguments, never call __init__ directly. "
                 "A logic scenario uses approved class names directly and Python statements with assertions. "
                 "Do not include imports, file discovery, dynamic loading, helpers, wrappers or absence guards; "
                 "the framework supplies these. Use the approved class names directly; do not write import statements. "
@@ -60,9 +63,11 @@ class V2PiPrompt:
                 "Passing tests are necessary but not sufficient; check contract preservation."), review),
             V2ReasoningKind.CAMPAIGN_REVIEW: (
                 ("Independent campaign Reviewer: judge complete original requirements, constraints and integration "
-                "against actual changed artifacts and verified evidence. Do not invent missing requirements."),
+                "against actual changed artifacts and verified evidence. Assess every supplied obligation ID separately; "
+                "cite only its available evidence keys and reject any unsupported obligation."),
                 ('{"requirements_complete":true,"constraints_preserved":true,'
-                '"integration_correct":true,"reason":"evidence"}')),
+                '"integration_correct":true,"reason":"evidence","obligations":['
+                 '{"id":"OB-001","satisfied":true,"evidence":["architecture_evidence"],"reason":"evidence"}]}')),
             V2ReasoningKind.SOURCE_REFACTOR: (
                 ("Refactorer: correct only the selected source finding in the selected method. "
                 "Preserve functional behavior, signatures and frozen tests. Return one method body."), implementation),

@@ -13,18 +13,11 @@ class V2CampaignReasoning:
         self.calls.append(commission)
         kind = commission.kind
         if kind == V2ReasoningKind.SPECIFICATION:
-            return json.dumps({"behaviours": [
-                {"given": "Unicode uppercase", "when": "Format", "then": "Lowercase",
-                 "requirements": ["REQ-001"]},
-                {"given": "Mixed case words", "when": "Format", "then": "Title case",
-                 "requirements": ["REQ-002"]}],
-                "constraints": ["REQ-001", "REQ-002"], "context": []})
+            return self._specification(commission)
         if kind == V2ReasoningKind.SPECIFICATION_REVIEW:
             return json.dumps({"complete": True, "faithful": True, "minimal": True, "reason": "Task covered"})
         if kind == V2ReasoningKind.CAMPAIGN_REVIEW:
-            return json.dumps({"requirements_complete": self.mode != "global_veto",
-                               "constraints_preserved": True, "integration_correct": True,
-                               "reason": "Independent whole-task review"})
+            return self._review(commission)
         assert commission.behaviour is not None
         first = commission.behaviour.id == "BH-001"
         name = "LowerFormatter" if first else "TitleFormatter"
@@ -47,3 +40,38 @@ class V2CampaignReasoning:
         return json.dumps({"correct_behaviour": first or self.mode != "second_veto",
                            "preserves_contracts": True, "tests_adequate": True,
                            "reason": "Independent package review"})
+
+    def _specification(self, commission: V2Commission) -> str:
+        constraints = [
+            {"kind": "architecture", "requirement": "REQ-001", "excerpt": "Add LowerFormatter implementing Formatter"},
+            {"kind": "architecture", "requirement": "REQ-002", "excerpt": "Add TitleFormatter implementing Formatter"},
+            {"kind": "preservation", "requirement": "REQ-002", "excerpt": "Retain the original interfaces, registry entries and tests."},
+        ]
+        composition = "Compose TitleFormatter with a new CaseNormalizer Protocol and constructor-injected TitleNormalizer service."
+        if composition in dict(commission.facts).get("original_task", ""):
+            constraints.append({"kind": "architecture", "requirement": "REQ-002", "excerpt": composition})
+        return json.dumps({"behaviours": [
+            {"given": "Unicode uppercase", "when": "Format", "then": "Lowercase",
+             "requirements": [{"requirement": "REQ-001", "excerpt": "uppercase Unicode becomes lowercase."}]},
+            {"given": "Mixed case words", "when": "Format", "then": "Title case",
+             "requirements": [{"requirement": "REQ-002", "excerpt": "mixed case words become title case."}]}],
+            "constraints": constraints, "context": []})
+
+    def _review(self, commission: V2Commission) -> str:
+        evidence = json.loads(dict(commission.facts)["obligation_evidence"])
+        obligations = [{"id": item["id"], "satisfied": True,
+                        "evidence": [item["available_evidence"][0]], "reason": "Independent obligation assessment"}
+                       for item in evidence]
+        if self.mode == "obligation_missing":
+            obligations.pop()
+        if self.mode == "obligation_foreign":
+            obligations[0]["id"] = "OB-999"
+        if self.mode == "obligation_veto":
+            obligations[0]["satisfied"] = False
+        if self.mode == "obligation_wrong_evidence":
+            obligations[0]["evidence"] = ["foreign"]
+        if self.mode == "obligation_duplicate":
+            obligations.append(obligations[0])
+        return json.dumps({"requirements_complete": self.mode != "global_veto",
+                           "constraints_preserved": True, "integration_correct": True,
+                           "reason": "Independent whole-task review", "obligations": obligations})

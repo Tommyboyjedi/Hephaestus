@@ -24,7 +24,14 @@ class TestV2Specificator:
         assert tuple(item.behaviour.id for item in specification.behaviours) == ("BH-001", "BH-002", "BH-003")
         assert all(request.task[span.start:span.end] == span.text for span in specification.spans)
         assert "".join("".join(span.text.split()) for span in specification.spans) == "".join(request.task.split())
-        assert specification.behaviours[0].behaviour.request_excerpt == specification.spans[1].text
+        excerpt = specification.behaviours[0].behaviour.request_excerpt
+        assert excerpt == "Return Python str.lower() for empty strings,\nUnicode and ordinary input."
+        assert excerpt in specification.spans[1].text
+        assert "find_spec" not in excerpt
+        assert {item.kind.value for item in specification.constraints} == {"architecture", "verification", "preservation"}
+        assert all(item.ground.excerpt in next(span.text for span in specification.spans
+                   if span.id == item.ground.requirement) for item in specification.constraints)
+        assert len({item.id for item in specification.constraints}) == len(specification.constraints)
         assert len(specification.spans) == 3
         assert specification.behaviours[2].requirements == ("REQ-002",)
         assert [item.kind for item in provider.calls] == [
@@ -45,7 +52,8 @@ class TestV2Specificator:
         assert len(provider.calls) == 2
         assert len(list(tmp_path.glob("*-v2-frozen-specification.json"))) == 1
 
-    @pytest.mark.parametrize("mode", ["missing", "foreign", "duplicate", "overlap", "invented_id", "ungrounded", "veto"])
+    @pytest.mark.parametrize("mode", ["missing", "foreign", "duplicate", "overlap", "invented_id", "ungrounded", "veto",
+                                      "foreign_quote", "obligation_duplicate", "ownership_overlap", "wrong_kind"])
     def test_bad_specification_never_freezes(self, tmp_path: Path, mode: str) -> None:
         request = self._request(tmp_path)
         provider = V2SpecificationFixture(mode)
@@ -54,7 +62,7 @@ class TestV2Specificator:
             composition.specify_v2(request, provider.reply)
         assert not list(tmp_path.glob("*-v2-frozen-specification.json"))
         rejected = sorted(tmp_path.glob("*-v2-response-rejected.json"))
-        if mode == "invented_id":
+        if mode in ("invented_id", "wrong_kind"):
             expected = 1 + composition.limits.report_corrections
             assert len(rejected) == expected
             assert json.loads(rejected[-1].read_text())["exhausted"]

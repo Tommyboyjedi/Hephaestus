@@ -1,6 +1,7 @@
 from hephaestus.adapters.registry_reader import RegistryReader
 from hephaestus.adapters.v2_reasoning_codec import V2ReasoningCodec
 from hephaestus.adapters.v2_reasoning_gateway import V2ReasoningGateway
+from hephaestus.adapters.v2_requirement_codec import V2RequirementCodec
 from hephaestus.adapters.v2_wire_reader import V2WireReader
 from hephaestus.configuration.v2_recovery_policy import V2RecoveryPolicy
 from hephaestus.configuration.verification_requirements import VerificationRequirements
@@ -70,7 +71,7 @@ class V2LeafFactory:
         inventory, limits = self.settings.inventory, self.settings.limits
         views = VerificationView(inventory, inputs.verification_jobs_root)
         registry, symbols = RegistryReader(), V2SymbolCatalog()
-        reasoning = V2ReasoningGateway(V2ReasoningCodec(V2WireReader(limits)),
+        reasoning = V2ReasoningGateway(V2ReasoningCodec(V2WireReader(limits), V2RequirementCodec(V2WireReader(limits))),
                                        V2ReasoningSettings(inputs.transport, request.journal, limits, inputs.pi))
         writer = V2ArtifactWriter(inventory)
         quality = QualityPlan(VerificationRequirements())

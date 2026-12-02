@@ -46,7 +46,7 @@ class V2Campaign:
             specification, request.policy, request.targets, request.assignments,
             request.all_behaviours_to_single_target))
         request.journal.record("v2-campaign-plan", json.dumps(asdict(plan)))
-        initial = V2CampaignContext(request, plan, request.baseline)
+        initial = V2CampaignContext(request, plan, request.baseline, checkpoint.manifest)
         context = self.services.delivery.deliver(initial)
         if (len(context.packages) != len(plan.packages)
                 or any(item.state.phase != V2LeafPhase.VERIFIED for item in context.packages)):
@@ -72,7 +72,8 @@ class V2Campaign:
             "original_baseline": checkpoint.manifest.fingerprint, "delivery_baseline": request.baseline.fingerprint,
             "fingerprint": context.current.fingerprint, "verified_behaviours": verified,
             "closed_root_behaviours": required, "subdivision_children": children,
-            "quality_evidence": context.quality_evidence}))
+            "quality_evidence": context.quality_evidence,
+            "closed_obligations": tuple(item.id for item in specification.constraints)}))
         return result
 
     def _blocked(self, context: V2CampaignContext, details: tuple[Checkpoint, str]) -> V2CampaignResult:
