@@ -693,3 +693,28 @@ an existing supported Protocol and typed consumer; it is not arbitrary legacy mi
 missing-Protocol construction, concrete dependency rewrites, class extraction or proof of
 semantic substitutability. Approval is explicit operator input. The deterministic binding
 compiler does not infer a new interface or consumer. No live model or deployment changes.
+
+## Twenty-third implementation slice: deterministic legacy dependency extraction
+
+An explicitly approved normalization target can group the actual unregistered-class and
+concrete-package-dependency findings and authorize a new absent Protocol, existing
+implementation and existing registered consumer, including its precise constructor parameter.
+The compiler derives supported ordinary public method signatures from the existing class,
+validates the generated Protocol with the existing shape reader, replaces only the exact
+concrete import and constructor annotation in the consumer, verifies the complete resulting
+AST against those two authorized changes, and constructs the registry binding from the
+actual injected receiver. The implementation and all other source bytes are preserved.
+No normalization repair reasoning call is necessary. A staged multi-artifact write checks
+exact approved paths, file presence and manifest closure for every write, followed by exact
+finding removal, original tests, mandatory integrated quality and independent whole-batch
+review, including the newly created file. Any failure or veto rolls back the original
+candidate. Eight real campaign cases cover success, global rollback, missing finding,
+wrong parameter or method, protected consumer, other concrete name uses and normalization veto.
+
+This is deliberately restricted to a single existing ordinary implementation and a single
+ordinary registered consumer with direct constructor injection, absolute simple import,
+exact concrete type annotation and no other concrete name use. Built-in typed synchronous
+method shapes only; no arbitrary class splitting, changing behavior, multiple consumers,
+missing architecture registry, general legacy migration or automatic authorization. Further
+migration patterns require additional qualification; PI and live model verification remain
+outstanding. No deployment or model calls.
