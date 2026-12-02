@@ -1565,7 +1565,7 @@
       "consumer_module": "adapters.v2_reasoning_gateway",
       "receiver": "transport",
       "annotation_sites": [
-        "adapters.v2_reasoning_gateway.V2ReasoningGateway.decide.transport"
+        "adapters.v2_reasoning_gateway.V2ReasoningGateway._invoke.transport"
       ],
       "additional_consumers": []
     }
