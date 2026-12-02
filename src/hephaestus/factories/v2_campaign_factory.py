@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from hephaestus.adapters.registry_reader import RegistryReader
 from hephaestus.adapters.v2_reasoning_codec import V2ReasoningCodec
 from hephaestus.adapters.v2_reasoning_gateway import V2ReasoningGateway
 from hephaestus.adapters.v2_wire_reader import V2WireReader
@@ -7,11 +8,14 @@ from hephaestus.configuration.verification_requirements import VerificationRequi
 from hephaestus.controllers.v2_campaign import V2Campaign
 from hephaestus.controllers.v2_campaign_acceptance import V2CampaignAcceptance
 from hephaestus.controllers.v2_campaign_delivery import V2CampaignDelivery
+from hephaestus.controllers.v2_normalization_execution import V2NormalizationExecution
 from hephaestus.controllers.v2_normalization_intake import V2NormalizationIntake
+from hephaestus.controllers.v2_normalization_repair import V2NormalizationRepair
 from hephaestus.controllers.v2_quality import V2Quality
 from hephaestus.controllers.v2_specificator import V2Specificator
 from hephaestus.controllers.v2_subdivision import V2Subdivision
 from hephaestus.controllers.v2_verification import V2Verification
+from hephaestus.data_classes.architecture.v2_design_services import V2DesignServices
 from hephaestus.data_classes.engineering.v2_campaign_delivery_services import (
     V2CampaignDeliveryServices,
 )
@@ -20,6 +24,12 @@ from hephaestus.data_classes.engineering.v2_campaign_result import V2CampaignRes
 from hephaestus.data_classes.engineering.v2_campaign_services import V2CampaignServices
 from hephaestus.data_classes.engineering.v2_leaf_factory_settings import V2LeafFactorySettings
 from hephaestus.data_classes.engineering.v2_leaf_inputs import V2LeafInputs
+from hephaestus.data_classes.engineering.v2_normalization_execution_services import (
+    V2NormalizationExecutionServices,
+)
+from hephaestus.data_classes.engineering.v2_normalization_repair_services import (
+    V2NormalizationRepairServices,
+)
 from hephaestus.data_classes.engineering.v2_reasoning_settings import V2ReasoningSettings
 from hephaestus.data_classes.verification.v2_quality_services import V2QualityServices
 from hephaestus.data_classes.verification.v2_verification_services import V2VerificationServices
@@ -30,6 +40,11 @@ from hephaestus.services.checkpoint_store import CheckpointStore
 from hephaestus.services.journal import Journal
 from hephaestus.services.quality_plan import QualityPlan
 from hephaestus.services.v2_campaign_planner import V2CampaignPlanner
+from hephaestus.services.v2_composition_renderer import V2CompositionRenderer
+from hephaestus.services.v2_design_compiler import V2DesignCompiler
+from hephaestus.services.v2_existing_source_design import V2ExistingSourceDesign
+from hephaestus.services.v2_implementation_compiler import V2ImplementationCompiler
+from hephaestus.services.v2_protocol_shape_reader import V2ProtocolShapeReader
 from hephaestus.services.v2_pytest_report import V2PytestReport
 from hephaestus.services.v2_specification_builder import V2SpecificationBuilder
 
@@ -49,9 +64,16 @@ class V2CampaignFactory:
             inventory, QualityPlan(VerificationRequirements()), self.settings.compliance, inputs.verifier))
         verification = V2Verification(V2VerificationServices(inputs.verifier, inventory, V2PytestReport(limits)))
         intake = V2NormalizationIntake(inventory, verification)
+        checkpoints = CheckpointStore(inventory)
+        design = V2DesignCompiler(RegistryReader(), V2DesignServices(
+            V2ProtocolShapeReader(), V2CompositionRenderer(), V2ExistingSourceDesign()))
+        repair = V2NormalizationRepair(V2NormalizationRepairServices(
+            design, V2ImplementationCompiler(), reasoning, self.settings.syntax))
+        normalization = V2NormalizationExecution(V2NormalizationExecutionServices(
+            inventory, checkpoints, repair, verification, quality, reasoning))
         campaign: V2CampaignPort = V2Campaign(V2CampaignServices(
-            inventory, CheckpointStore(inventory), specificator, V2CampaignPlanner(),
-            delivery, quality, V2CampaignAcceptance(reasoning, inventory), intake))
+            inventory, checkpoints, specificator, V2CampaignPlanner(),
+            delivery, quality, V2CampaignAcceptance(reasoning, inventory), intake, normalization))
         return campaign.run(request)
 
     def _journal(self, root: Path) -> JournalPort:

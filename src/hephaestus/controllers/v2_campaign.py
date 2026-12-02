@@ -32,10 +32,15 @@ class V2Campaign:
         baseline_quality = self.services.quality.verify(request, request.baseline)
         if baseline_quality.findings:
             need = self.services.normalization.assess(request, baseline_quality)
-            self._restore(request, checkpoint)
-            diagnostic = ("V2 normalization approval required" if need.baseline_green else
-                          "V2 original test baseline is not green; normalization blocked")
-            return V2CampaignResult(False, checkpoint.manifest, (), diagnostic, need)
+            if request.normalization_approval is None:
+                self._restore(request, checkpoint)
+                diagnostic = ("V2 normalization approval required" if need.baseline_green else
+                              "V2 original test baseline is not green; normalization blocked")
+                return V2CampaignResult(False, checkpoint.manifest, (), diagnostic, need)
+            normalized = self.services.normalization_execution.normalize(request, need)
+            request = replace(request, baseline=normalized, normalization_approval=None)
+        elif request.normalization_approval is not None:
+            raise EngineeringError("V2 normalization approval has no current findings")
         specification = self.services.specificator.specify(V2SpecificationRequest(request.task, request.journal))
         plan = self.services.planner.plan(V2CampaignPlanRequest(
             specification, request.policy, request.targets, request.assignments))
@@ -63,6 +68,7 @@ class V2Campaign:
         result = V2CampaignResult(True, context.current, context.packages)
         request.journal.record("v2-accepted-manifest", json.dumps({
             "task_digest": specification.task_digest, "manifest": asdict(context.current),
+            "original_baseline": checkpoint.manifest.fingerprint, "delivery_baseline": request.baseline.fingerprint,
             "fingerprint": context.current.fingerprint, "verified_behaviours": verified,
             "closed_root_behaviours": required, "subdivision_children": children,
             "quality_evidence": context.quality_evidence}))

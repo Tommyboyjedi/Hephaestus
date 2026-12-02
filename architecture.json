@@ -288,7 +288,8 @@
         "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.inventory",
         "data_classes.verification.v2_static_check_services.V2StaticCheckServices.inventory",
         "data_classes.engineering.v2_import_normalization_services.V2ImportNormalizationServices.inventory",
-        "controllers.v2_normalization_intake.V2NormalizationIntake.__init__.inventory"
+        "controllers.v2_normalization_intake.V2NormalizationIntake.__init__.inventory",
+        "data_classes.engineering.v2_normalization_execution_services.V2NormalizationExecutionServices.inventory"
       ],
       "additional_consumers": [
         {
@@ -370,6 +371,10 @@
         {
           "module": "controllers.v2_normalization_intake",
           "receiver": "self.inventory"
+        },
+        {
+          "module": "controllers.v2_normalization_execution",
+          "receiver": "self.services.inventory"
         }
       ]
     },
@@ -424,7 +429,8 @@
         "validators.standards.Standards.__init__.syntax",
         "data_classes.architecture.audit_services.AuditServices.syntax",
         "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.syntax",
-        "data_classes.engineering.v2_compliance_finding_services.V2ComplianceFindingServices.syntax"
+        "data_classes.engineering.v2_compliance_finding_services.V2ComplianceFindingServices.syntax",
+        "data_classes.engineering.v2_normalization_repair_services.V2NormalizationRepairServices.syntax"
       ],
       "additional_consumers": [
         {
@@ -437,6 +443,10 @@
         },
         {
           "module": "controllers.v2_compliance_findings",
+          "receiver": "self.services.syntax"
+        },
+        {
+          "module": "controllers.v2_normalization_repair",
           "receiver": "self.services.syntax"
         }
       ]
@@ -776,7 +786,8 @@
         "data_classes.engineering.recovery_services.RecoveryServices.checkpoints",
         "data_classes.engineering.normalization_services.NormalizationServices.checkpoints",
         "data_classes.engineering.v2_leaf_run_services.V2LeafRunServices.checkpoints",
-        "data_classes.engineering.v2_campaign_services.V2CampaignServices.checkpoints"
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.checkpoints",
+        "data_classes.engineering.v2_normalization_execution_services.V2NormalizationExecutionServices.checkpoints"
       ],
       "additional_consumers": [
         {
@@ -793,6 +804,10 @@
         },
         {
           "module": "controllers.v2_campaign",
+          "receiver": "self.services.checkpoints"
+        },
+        {
+          "module": "controllers.v2_normalization_execution",
           "receiver": "self.services.checkpoints"
         }
       ]
@@ -923,11 +938,16 @@
       "receiver": "compiler",
       "annotation_sites": [
         "factories.composition.Composition.compile_v2_design.compiler",
-        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.design"
+        "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.design",
+        "data_classes.engineering.v2_normalization_repair_services.V2NormalizationRepairServices.design"
       ],
       "additional_consumers": [
         {
           "module": "controllers.v2_leaf_artifact_stages",
+          "receiver": "self.services.design"
+        },
+        {
+          "module": "controllers.v2_normalization_repair",
           "receiver": "self.services.design"
         }
       ]
@@ -940,7 +960,8 @@
       "annotation_sites": [
         "factories.composition.Composition.compile_v2_implementation.compiler",
         "data_classes.engineering.v2_leaf_artifact_services.V2LeafArtifactServices.implementation",
-        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.compiler"
+        "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.compiler",
+        "data_classes.engineering.v2_normalization_repair_services.V2NormalizationRepairServices.implementation"
       ],
       "additional_consumers": [
         {
@@ -950,6 +971,10 @@
         {
           "module": "controllers.v2_source_refactor",
           "receiver": "self.services.compiler"
+        },
+        {
+          "module": "controllers.v2_normalization_repair",
+          "receiver": "self.services.implementation"
         }
       ]
     },
@@ -971,7 +996,8 @@
       "annotation_sites": [
         "factories.composition.Composition.verify_v2_tests.verification",
         "data_classes.engineering.v2_leaf_gate_services.V2LeafGateServices.verification",
-        "controllers.v2_normalization_intake.V2NormalizationIntake.__init__.verification"
+        "controllers.v2_normalization_intake.V2NormalizationIntake.__init__.verification",
+        "data_classes.engineering.v2_normalization_execution_services.V2NormalizationExecutionServices.verification"
       ],
       "additional_consumers": [
         {
@@ -981,6 +1007,10 @@
         {
           "module": "controllers.v2_normalization_intake",
           "receiver": "self.verification"
+        },
+        {
+          "module": "controllers.v2_normalization_execution",
+          "receiver": "self.services.verification"
         }
       ]
     },
@@ -1039,7 +1069,9 @@
         "controllers.v2_campaign_acceptance.V2CampaignAcceptance.__init__.reasoning",
         "data_classes.engineering.v2_source_refactor_services.V2SourceRefactorServices.reasoning",
         "controllers.v2_subdivision.V2Subdivision.__init__.reasoning",
-        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.reasoning"
+        "data_classes.engineering.v2_test_refactor_services.V2TestRefactorServices.reasoning",
+        "data_classes.engineering.v2_normalization_repair_services.V2NormalizationRepairServices.reasoning",
+        "data_classes.engineering.v2_normalization_execution_services.V2NormalizationExecutionServices.reasoning"
       ],
       "additional_consumers": [
         {
@@ -1068,6 +1100,14 @@
         },
         {
           "module": "controllers.v2_test_refactor",
+          "receiver": "self.services.reasoning"
+        },
+        {
+          "module": "controllers.v2_normalization_repair",
+          "receiver": "self.services.reasoning"
+        },
+        {
+          "module": "controllers.v2_normalization_execution",
           "receiver": "self.services.reasoning"
         }
       ]
@@ -1252,9 +1292,15 @@
       "consumer_module": "controllers.v2_campaign",
       "receiver": "self.services.quality",
       "annotation_sites": [
-        "data_classes.engineering.v2_campaign_services.V2CampaignServices.quality"
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.quality",
+        "data_classes.engineering.v2_normalization_execution_services.V2NormalizationExecutionServices.quality"
       ],
-      "additional_consumers": []
+      "additional_consumers": [
+        {
+          "module": "controllers.v2_normalization_execution",
+          "receiver": "self.services.quality"
+        }
+      ]
     },
     {
       "implementation": "controllers.v2_campaign.V2Campaign",
@@ -1394,6 +1440,26 @@
       "receiver": "self.services.normalization",
       "annotation_sites": [
         "data_classes.engineering.v2_campaign_services.V2CampaignServices.normalization"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_normalization_repair.V2NormalizationRepair",
+      "port": "interfaces.engineering.v2_normalization_repair_port.V2NormalizationRepairPort",
+      "consumer_module": "controllers.v2_normalization_execution",
+      "receiver": "self.services.repair",
+      "annotation_sites": [
+        "data_classes.engineering.v2_normalization_execution_services.V2NormalizationExecutionServices.repair"
+      ],
+      "additional_consumers": []
+    },
+    {
+      "implementation": "controllers.v2_normalization_execution.V2NormalizationExecution",
+      "port": "interfaces.engineering.v2_normalization_execution_port.V2NormalizationExecutionPort",
+      "consumer_module": "controllers.v2_campaign",
+      "receiver": "self.services.normalization_execution",
+      "annotation_sites": [
+        "data_classes.engineering.v2_campaign_services.V2CampaignServices.normalization_execution"
       ],
       "additional_consumers": []
     }
@@ -2288,6 +2354,26 @@
     {
       "name": "data_classes.engineering.v2_normalization_need.V2NormalizationNeed",
       "reason": "Immutable V2 baseline quality and normalization intake evidence.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_normalization_target.V2NormalizationTarget",
+      "reason": "Immutable normalization approval, authority or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_normalization_approval.V2NormalizationApproval",
+      "reason": "Immutable normalization approval, authority or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_normalization_repair_services.V2NormalizationRepairServices",
+      "reason": "Immutable normalization approval, authority or dependency record.",
+      "methods": []
+    },
+    {
+      "name": "data_classes.engineering.v2_normalization_execution_services.V2NormalizationExecutionServices",
+      "reason": "Immutable normalization approval, authority or dependency record.",
       "methods": []
     }
   ]

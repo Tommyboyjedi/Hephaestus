@@ -49,11 +49,11 @@ class V2ReasoningCodec:
         if reply.kind == V2ReasoningKind.TESTS:
             return self._tests(value)
         if reply.kind in (V2ReasoningKind.IMPLEMENTATION, V2ReasoningKind.SOURCE_REFACTOR,
-                          V2ReasoningKind.TEST_REFACTOR):
+                          V2ReasoningKind.TEST_REFACTOR, V2ReasoningKind.NORMALIZATION_REPAIR):
             return self._implementation(value)
         if reply.kind == V2ReasoningKind.ORACLE:
             return self._oracle(value)
-        if reply.kind == V2ReasoningKind.FINAL_REVIEW:
+        if reply.kind in (V2ReasoningKind.FINAL_REVIEW, V2ReasoningKind.NORMALIZATION_REVIEW):
             return self._final(value)
         if reply.kind == V2ReasoningKind.CAMPAIGN_REVIEW:
             complete, constraints, integrated, reason = self.reader.fields(
