@@ -4,6 +4,7 @@ import math
 import re
 from dataclasses import asdict
 from datetime import datetime, timedelta
+from itertools import pairwise
 from pathlib import Path
 
 from v2_smoke_call import V2SmokeCall
@@ -35,7 +36,7 @@ class V2SmokeEvidenceReader:
         calls = self.calls(journal)
         if (len(calls) != status["reasoning_calls"] or len(calls) != status["metrics_records"]
                 or any(call.started < started or call.finished > finished for call in calls)
-                or any(a.finished > b.started for a, b in zip(calls, calls[1:]))):
+                or any(a.finished > b.started for a, b in pairwise(calls))):
             raise ValueError("V2 smoke call evidence does not close")
         inventory = Composition().inventory
         candidate = inventory.scan(root / "fixture/project")

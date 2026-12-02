@@ -5,6 +5,7 @@ import hashlib
 import json
 import subprocess
 import sys
+from itertools import pairwise
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -37,7 +38,7 @@ class SummarizeV2Smoke:
     def run(self, paths: tuple[Path, ...], evidence: tuple[Path | None, Path | None]) -> int:
         reader = V2SmokeEvidenceReader()
         runs = tuple(sorted((reader.read(path) for path in paths), key=lambda item: item.started))
-        if (len({item.root for item in runs}) != 3 or any(a.finished > b.started for a, b in zip(runs, runs[1:]))
+        if (len({item.root for item in runs}) != 3 or any(a.finished > b.started for a, b in pairwise(runs))
                 or len({(item.revision, item.baseline, item.task_sha256, item.policy_sha256) for item in runs}) != 1
                 or len({item.runtime_sha256 for item in runs if item.runtime_sha256}) > 1):
             raise ValueError("Benchmark requires three distinct sequential runs with identical pinned inputs")
