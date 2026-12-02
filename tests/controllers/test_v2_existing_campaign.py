@@ -64,7 +64,8 @@ class TestV2ExistingCampaign:
             assert (request.root / "architecture.json").read_text() == design["registry_change"]["content"]
             assert list(request.journal.root.glob("*-v2-accepted-manifest.json"))
         else:
-            assert second.state.phase == V2LeafPhase.BLOCKED
+            expected = V2LeafPhase.VERIFIED if mode == "global_veto" else V2LeafPhase.BLOCKED
+            assert second.state.phase == expected
             assert result.manifest == request.baseline
             assert not list(request.journal.root.glob("*-v2-accepted-manifest.json"))
 
