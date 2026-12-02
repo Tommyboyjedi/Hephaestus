@@ -56,6 +56,15 @@ class TestV2TestCompiler:
         assert "4 passed" in green.stdout
         assert FileInventory().scan(root).includes(original)
 
+    def test_scenario_count_is_not_an_arbitrary_contract_limit(self, tmp_path: Path) -> None:
+        request = V2CompilerFixture().request(tmp_path)
+        lower = next(symbol for symbol in Composition().v2_symbols(request.symbols) if symbol.prospective)
+        scenarios = tuple(V2CallScenario(f"case {index}", lower.id, "format",
+                                         (f"ABC{index}",), f"abc{index}") for index in range(10))
+        result = Composition().compile_v2_tests(replace(request, scenarios=scenarios))
+        assert len(result.selectors) == len(scenarios)
+        assert result.file.content is not None
+
     @pytest.mark.parametrize("body", [
         "import importlib\nassert True",
         "assert __import__('os')",

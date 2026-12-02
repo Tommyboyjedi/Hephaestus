@@ -10,6 +10,7 @@ from hephaestus.adapters.v2_pi_transport import V2PiTransport
 from hephaestus.adapters.v2_reasoning_codec import V2ReasoningCodec
 from hephaestus.adapters.v2_reasoning_gateway import V2ReasoningGateway
 from hephaestus.adapters.v2_wire_reader import V2WireReader
+from hephaestus.configuration.engineering_limits import EngineeringLimits
 from hephaestus.data_classes.engineering.v2_commission import V2Commission
 from hephaestus.data_classes.engineering.v2_pi_services import V2PiServices
 from hephaestus.data_classes.engineering.v2_reasoning_settings import V2ReasoningSettings
@@ -27,9 +28,16 @@ from tests.controllers.v2_campaign_reasoning import V2CampaignReasoning
 class TestV2PiTransport:
     @pytest.mark.parametrize("kind", list(V2ReasoningKind))
     def test_role_contract_example_decodes_without_extra_fields(self, kind: V2ReasoningKind) -> None:
-        system = V2PiPrompt().system(kind)
+        system = V2PiPrompt().system(kind, EngineeringLimits())
         example = system.split("Response shape: ", 1)[1]
         assert Composition().decode_v2_reasoning(V2WireReply(kind, example)) is not None
+
+    def test_commission_exposes_configured_wire_and_subdivision_limits(self) -> None:
+        limits = EngineeringLimits(review_chars=12345, file_bytes=6789, subdivision_max_children=4)
+        prompt = V2PiPrompt().system(V2ReasoningKind.SUBDIVISION, limits)
+        assert "between 2 and 4" in prompt
+        assert "12345 UTF-8 bytes" in prompt
+        assert "6789 UTF-8 bytes" in prompt
 
     @pytest.mark.parametrize(("mode", "message"), [
         ("failure", "process failed"), ("empty", "empty or oversized"),

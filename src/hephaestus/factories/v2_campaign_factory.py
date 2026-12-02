@@ -73,6 +73,8 @@ class V2CampaignFactory:
 
     def run(self, request: V2CampaignRequest, inputs: V2LeafInputs) -> V2CampaignResult:
         limits, inventory = self.settings.limits, self.settings.inventory
+        if request.policy.limits != limits:
+            raise EngineeringError("V2 campaign requires matching engineering limits")
         views = VerificationView(inventory, inputs.verification_jobs_root)
         if inputs.pi_settings is not None:
             settings = inputs.pi_settings

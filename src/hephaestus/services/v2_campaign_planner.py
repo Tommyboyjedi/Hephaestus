@@ -15,8 +15,8 @@ class V2CampaignPlanner:
         if not behaviours or len(known) != len(behaviours):
             raise EngineeringError("V2 campaign requires unique frozen behaviours")
         targets = request.targets
-        if not targets or len(targets) > request.policy.limits.behaviour_steps:
-            raise EngineeringError("V2 campaign requires bounded approved targets")
+        if not targets:
+            raise EngineeringError("V2 campaign requires approved targets")
         paths = tuple(path for target in targets for path in (*target.source_paths, target.test_path))
         if len(set(paths)) != len(paths):
             raise EngineeringError("V2 work targets must have distinct artifact paths")

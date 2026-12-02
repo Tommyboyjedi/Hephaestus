@@ -63,9 +63,9 @@ class V2Subdivision:
     def _children(self, request: V2SubdivisionRequest, decision: V2SubdivisionDecision) -> tuple[Behaviour, ...]:
         parent = request.parent
         original = parent.behaviour
-        limit = min(3, request.leaf.policy.limits.behaviour_steps - 1)
+        limit = request.leaf.policy.limits.subdivision_max_children
         if not 2 <= len(decision.children) <= limit:
-            raise EngineeringError("V2 subdivision requires two or three bounded children")
+            raise EngineeringError(f"V2 subdivision requires between 2 and {limit} children")
         seen = {self._identity((original.given, original.when, original.then))}
         children = []
         covered: set[str] = set()

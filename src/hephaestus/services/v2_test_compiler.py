@@ -20,8 +20,8 @@ class V2TestCompiler:
     def compile(self, request: V2TestRenderRequest) -> V2RenderedTests:
         policy = request.symbols.policy
         if (not re.fullmatch(r"BH-[0-9]+(?:\.[0-9]+)*", request.behaviour_id)
-                or not 1 <= len(request.scenarios) <= policy.limits.behaviour_steps):
-            raise EngineeringError("V2 test requires an active behaviour and bounded scenarios")
+                or not request.scenarios):
+            raise EngineeringError("V2 test requires an active behaviour and nonempty scenarios")
         catalog = self.catalog.build(request.symbols)
         name, previous = self._target(request)
         class_name = "".join(part.capitalize() for part in name[:-3].split("/")[-1].split("_"))

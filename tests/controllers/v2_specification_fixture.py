@@ -5,8 +5,9 @@ from hephaestus.enums.v2_reasoning_kind import V2ReasoningKind
 
 
 class V2SpecificationFixture:
-    def __init__(self, mode: str = "success") -> None:
+    def __init__(self, mode: str = "success", count: int = 3) -> None:
         self.mode = mode
+        self.count = count
         self.calls: list[V2Commission] = []
 
     def reply(self, commission: V2Commission) -> str:
@@ -22,6 +23,10 @@ class V2SpecificationFixture:
             {"given": "Report and either formatter", "when": "Render text", "then": "Use the same abstraction",
              "requirements": ["REQ-002"]},
         ]
+        behaviours.extend(
+            {"given": f"Distinct uppercase input {index}", "when": "Format text",
+             "then": f"Return lowercase input {index}", "requirements": ["REQ-002"]}
+            for index in range(len(behaviours), self.count))
         constraints, context = ["REQ-002", "REQ-003"], ["REQ-001"]
         if self.mode == "missing":
             constraints.remove("REQ-003")

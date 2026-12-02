@@ -35,6 +35,16 @@ class TestV2Specificator:
         assert json.loads(review["grounded_specification"])["task_digest"] == specification.task_digest
         assert len(list(tmp_path.glob("*-v2-frozen-specification.json"))) == 1
 
+    @pytest.mark.parametrize("count", [8, 9, 10, 30])
+    def test_behaviour_count_is_not_an_arbitrary_contract_limit(self, tmp_path: Path, count: int) -> None:
+        request = self._request(tmp_path)
+        provider = V2SpecificationFixture(count=count)
+        specification = Composition().specify_v2(request, provider.reply)
+        assert len(specification.behaviours) == count
+        assert len({item.behaviour.id for item in specification.behaviours}) == count
+        assert len(provider.calls) == 2
+        assert len(list(tmp_path.glob("*-v2-frozen-specification.json"))) == 1
+
     @pytest.mark.parametrize("mode", ["missing", "foreign", "duplicate", "overlap", "invented_id", "ungrounded", "veto"])
     def test_bad_specification_never_freezes(self, tmp_path: Path, mode: str) -> None:
         request = self._request(tmp_path)

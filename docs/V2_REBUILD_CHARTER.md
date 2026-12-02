@@ -853,3 +853,15 @@ The disposable execution view remains separate from the preview and the
 preview fingerprint must remain unchanged. Six additional cases exercise both
 layouts and reject untrusted evidence paths. No existing test or quality gate
 is weakened.
+
+## V2 response and campaign resource policy
+
+V2 does not impose a universal behaviour, scenario, requirement-reference or target count.
+Wire replies are bounded by the configured UTF-8 byte budget, source/test artifacts by
+file byte and engineering limits, and live campaigns by configured invocation and
+recovery budgets. Semantic validation and independent review remain mandatory; no
+truncation, artificial requirement merging, scope expansion or bypass is permitted.
+Subdivision retains an explicit, independently configurable maximum child count as a
+recovery policy, not a feature size limit. Prompt byte and subdivision constraints
+come from the same engineering limits used by the runtime. Legacy behaviour_steps
+remains unchanged for the legacy delivery path.

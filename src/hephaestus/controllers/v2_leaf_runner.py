@@ -45,8 +45,7 @@ class V2LeafRunner:
                 or (root / ".git").exists() or self.services.inventory.scan(root) != request.baseline):
             raise EngineeringError("V2 requires a pinned disposable candidate and fresh external journal")
         behaviours = (request.behaviour, *request.related_behaviours)
-        if (len(behaviours) > request.policy.limits.behaviour_steps
-                or len({item.id for item in behaviours}) != len(behaviours)
+        if (len({item.id for item in behaviours}) != len(behaviours)
                 or any(not re.fullmatch(r"BH-[0-9]+(?:\.[0-9]+)*", item.id)
                        or not all((item.given.strip(), item.when.strip(), item.then.strip(), item.request_excerpt.strip()))
                        for item in behaviours)

@@ -31,8 +31,8 @@ class V2WireReader:
         return value
 
     def array(self, value: object) -> tuple[object, ...]:
-        if not isinstance(value, list) or len(value) > self.limits.behaviour_steps:
-            raise EngineeringError("V2 field requires a bounded JSON array")
+        if not isinstance(value, list):
+            raise EngineeringError("V2 field requires a JSON array")
         return tuple(value)
 
     def literal(self, value: object) -> V2Literal:

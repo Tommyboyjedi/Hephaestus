@@ -32,7 +32,7 @@ class V2PiTransport:
         if self.calls >= min(config.total_calls, settings.limits.role_invocations):
             raise EngineeringError("V2 PI campaign call budget exhausted")
         extension = self.services.extension.arguments(config)
-        system = self.services.prompts.system(commission.kind)
+        system = self.services.prompts.system(commission.kind, settings.limits)
         prompt = json.dumps(asdict(commission), ensure_ascii=False)
         if len((system + prompt).encode()) > settings.limits.review_chars:
             raise EngineeringError("V2 PI commission exceeds evidence budget")

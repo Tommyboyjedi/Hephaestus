@@ -20,8 +20,8 @@ class V2SpecificationBuilder:
         spans = tuple(V2RequirementSpan(f"REQ-{index:03d}", match.start(), match.end(), match.group())
                       for index, match in enumerate(re.finditer(
                           r"\S[\s\S]*?(?=\r?\n[ \t]*\r?\n|\Z)", task), 1))
-        if not spans or len(spans) > self.limits.role_invocations:
-            raise EngineeringError("V2 task exceeds bounded requirement span count")
+        if not spans:
+            raise EngineeringError("V2 task requires at least one requirement span")
         if "".join("".join(item.text.split()) for item in spans) != "".join(task.split()):
             raise EngineeringError("V2 requirement spans did not preserve original task")
         return spans
@@ -29,8 +29,8 @@ class V2SpecificationBuilder:
     def build(self, task: str, decision: V2SpecificationDecision) -> V2Specification:
         spans = self.spans(task)
         available = {span.id: span.text for span in spans}
-        if not 1 <= len(decision.behaviours) <= self.limits.behaviour_steps:
-            raise EngineeringError("V2 requires a bounded nonempty set of minimal behaviours")
+        if not decision.behaviours:
+            raise EngineeringError("V2 requires a nonempty set of minimal behaviours")
         covered = set(self._references(decision.constraints, tuple(available)))
         context = set(self._references(decision.context, tuple(available)))
         behaviours = []
